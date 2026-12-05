@@ -20,7 +20,7 @@ const CORE = fileURLToPath(new URL('../../../../core/dist/', import.meta.url));
 const ID = 'mis_review_recovery_cli_12345678';
 const REVIEWER = 'core:independent-code-reviewer';
 
-async function stoppedReview(bounded: boolean, inputRecipe?: 'project-v1', targeted = false, writerBinding = false, missingEvidence = false, closed = true) {
+async function stoppedReview(bounded: boolean, inputRecipe?: 'project-v1', targeted = false, writerBinding = false, missingEvidence = false, closed = true, delayedNegative = false) {
   const root = await mkdtemp(join(tmpdir(), 'void-review-recovery-cli-'));
   vi.stubEnv('CODEX_SESSION_ID', 'fixture-native-review-recovery');
   const git = (args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8',
@@ -56,8 +56,8 @@ async function stoppedReview(bounded: boolean, inputRecipe?: 'project-v1', targe
     await recordSpecialistLifecycle(root, ID, { status: 'started', envelope, contextId });
     const completion = { schemaVersion: 1, specialistId: envelope.specialistId,
         contractVersion: envelope.contractVersion, completionId: `completion_${contextId}_${envelope.reviewRound}`,
-        verdict: writerBinding || missingEvidence ? 'degraded' : targeted && envelope.reviewScope?.kind === 'general' ? 'changes-requested' : 'pass',
-        findings: (targeted || writerBinding || missingEvidence) && envelope.reviewScope?.kind === 'general' ? [{ id: 'readiness-unverified',
+        verdict: writerBinding || missingEvidence ? 'degraded' : (targeted || delayedNegative) && envelope.reviewScope?.kind === 'general' ? 'changes-requested' : 'pass',
+        findings: (targeted || writerBinding || missingEvidence || delayedNegative) && envelope.reviewScope?.kind === 'general' ? [{ id: 'readiness-unverified',
           severity: 'high' as const, classification: 'blocking' as const, basis: 'initial-scope-defect' as const,
           criterion: 'The readiness tag is verified', consequence: 'Unverified readiness is rendered',
           resolutionCondition: 'The command checks the verified tag', summary: 'Readiness lacks verification',
@@ -66,12 +66,12 @@ async function stoppedReview(bounded: boolean, inputRecipe?: 'project-v1', targe
           { ...finding, id: 'status-unverified', summary: 'Status lacks verification',
             evidence: [{ path: 'runtime.ts', line: 1, detail: 'Status lacks a verified tag' }] }] : [finding]) : [], evidenceRequests: missingEvidence ? ['General CI and deployment proof remain due.'] : [], limitations: writerBinding ? ['Retained original degraded review'] : missingEvidence ? ['General proofs are missing; source review is complete.'] : [],
         ...(envelope.reviewSubject === undefined ? {} : { review: { ...envelope.reviewSubject,
-          reviewerId: 'reviewer:independent', writerId: targeted || missingEvidence ? 'writer:primary' : '/root/original_writer', readOnly: true,
+          reviewerId: 'reviewer:independent', writerId: targeted || missingEvidence || delayedNegative ? 'writer:primary' : '/root/original_writer', readOnly: true,
           scope: envelope.reviewScope ?? { kind: 'general' as const }, proofIds: correctionProofIds,
           resolutions: envelope.reviewScope?.kind === 'targeted' ? [{ findingId: 'readiness-unverified',
             status: 'resolved' as const, proofIds: correctionProofIds }] : [],
           provenance: { kind: 'native-context' as const, contextId } } }) } satisfies SpecialistCompletion;
-    if (!targeted && !missingEvidence && envelope.reviewSubject !== undefined) {
+    if (!targeted && !missingEvidence && !delayedNegative && envelope.reviewSubject !== undefined) {
       // Replay a legacy malformed receipt; current ingestion must continue rejecting it.
       await appendMissionEvent(root, ID, { source: `runtime:${envelope.runtime}`,
         kind: 'specialist.completed', subject: envelope.specialistId, correlationId: ID,
@@ -92,6 +92,11 @@ async function stoppedReview(bounded: boolean, inputRecipe?: 'project-v1', targe
   await recordLeadWriterCompletion(root, { kind: 'writer-event', missionId: ID, json: true });
   const review = await dispatch();
   expect(review.action).toMatchObject({ kind: 'invoke-specialists', stage: 'post-implementation' });
+  if (delayedNegative) {
+    await writeFile(join(root, 'runtime.ts'), "export const ready = 'verified';\n");
+    git(['add', 'runtime.ts']);
+    commit();
+  }
   for (const [index, envelope] of review.envelopes.entries()) await complete(envelope, `review_${index}`);
   if (targeted) {
     expect((await dispatch()).action.kind).toBe('run-correction');
@@ -455,5 +460,95 @@ it('dispatches correction directly from an admitted degraded review without clos
     const events = (await inspectMission(fixture.root, ID, { dependencies: {} })).stream.events;
     expect(events.some(event => event.kind === 'mission.closed')).toBe(false);
     expect(events.filter(event => event.kind === 'specialist.requested')).toHaveLength(1);
+  } finally { vi.unstubAllEnvs(); }
+});
+
+
+it.each(['current', 'historical-reclosure'] as const)('retains a negative review across a changed candidate without accepting stale evidence (%s)', async scenario => {
+  try {
+    const fixture = await stoppedReview(true, 'project-v1', false, false, false,
+      scenario === 'historical-reclosure', true);
+    const read = async () => (await inspectMission(fixture.root, ID, { dependencies: {} })).stream.events;
+    const original = fixture.events.find(item => item.kind === 'specialist.completed' && item.subject === REVIEWER);
+    if (!original) throw Error('Expected original independent completion');
+    const payload = original.payload;
+    if (!payload || typeof payload !== 'object' || !('completion' in payload)
+      || !('contextId' in payload) || typeof payload.contextId !== 'string') throw Error('Expected completion payload');
+    const parsed = parseSpecialistCompletionValue(payload.completion);
+    if (!parsed?.review) throw Error('Expected bound receipt');
+    const stored = { completion: parsed, contextId: payload.contextId };
+    const originalReceipt = parsed.review;
+    const candidate = fixture.git(['rev-parse', 'HEAD']);
+    expect(candidate).not.toBe(stored.completion.review?.reviewedCommit);
+    if (scenario === 'historical-reclosure') {
+      const artifact = { path: '.void/machine/approved-correction.md', sha256: canonicalBody('Correct the verified readiness tag.\n') };
+      await writeFile(join(fixture.root, artifact.path), 'Correct the verified readiness tag.\n');
+      const recover = async () => {
+        const events = await read();
+        const closure = events.at(-1);
+        if (!closure) throw Error('Expected closure');
+        return recoverStoppedMission(fixture.roots, ID, { schemaVersion: 1,
+          closureEventId: closure.eventId, expectedJournalHash: canonicalJsonHash(events),
+          disposition: { kind: 'review-blocker', completionEventIds: [original.eventId], resolutionArtifact: artifact } });
+      };
+      expect(await recover()).toMatchObject({ recorded: true });
+      // Released controller immediately reclosed this admission on the old receipt's HEAD.
+      await recordMissionClosure(fixture.root, ID, 'controller-stop', 'void-harness:mission.dispatch');
+      expect(await recover()).toMatchObject({ recorded: true });
+    }
+    const prefix = await read();
+    expect((await fixture.dispatch()).action).toMatchObject({ kind: 'run-correction',
+      writerId: 'writer:primary', findingIds: [expect.stringMatching(/^fnd_/)] });
+    const proof = await verifyMissionCommand({ roots: fixture.roots, missionId: ID, shell: false, echo: false,
+      command: [process.execPath, '-e', "require('node:assert/strict').match(require('node:fs').readFileSync('runtime.ts','utf8'), /verified/)"] });
+    expect(proof.exitCode).toBe(0);
+    await recordLeadWriterCompletion(fixture.root, { kind: 'writer-event', missionId: ID, json: true });
+    const target = await fixture.dispatch();
+    expect(target.action).toMatchObject({ kind: 'invoke-specialists', reviewScope: { kind: 'targeted',
+      findingIds: ['readiness-unverified'], affectedPaths: ['runtime.ts'] } });
+    const envelope = target.envelopes[0];
+    if (!envelope?.reviewSubject || !envelope.reviewScope) throw Error('Expected targeted review envelope');
+    expect(envelope.reviewSubject?.reviewedCommit).toBe(candidate);
+    await recordSpecialistLifecycle(fixture.root, ID, { status: 'started', envelope, contextId: stored.contextId });
+    const completion: SpecialistCompletion = { ...stored.completion, completionId: 'completion_changed_candidate',
+      verdict: 'pass', findings: [], limitations: [], review: { ...originalReceipt, ...envelope.reviewSubject,
+        scope: envelope.reviewScope, proofIds: [proof.evidenceId],
+        resolutions: [{ findingId: 'readiness-unverified', status: 'resolved', proofIds: [proof.evidenceId] }] } };
+    await recordSpecialistLifecycle(fixture.root, ID, { status: 'completed', envelope, contextId: stored.contextId, completion });
+    expect((await fixture.dispatch()).action.kind).toBe('complete');
+    const final = await read();
+    expect(final.slice(0, prefix.length)).toEqual(prefix);
+    expect(final.filter(item => item.kind === 'lead-writer.requested')).toHaveLength(2);
+    expect(final.filter(item => item.kind === 'specialist.completed')).toHaveLength(2);
+  } finally { vi.unstubAllEnvs(); }
+});
+
+
+it.each(['action-between', 'third-recovery'] as const)('does not replay the historical reclosure exception after %s', async invalid => {
+  try {
+    const fixture = await stoppedReview(true, 'project-v1', false, false, false, true, true);
+    const read = async () => (await inspectMission(fixture.root, ID, { dependencies: {} })).stream.events;
+    const original = fixture.events.find(item => item.kind === 'specialist.completed' && item.subject === REVIEWER);
+    if (!original) throw Error('Expected original independent completion');
+    const artifact = { path: '.void/machine/approved-correction.md', sha256: canonicalBody('Correct readiness.') };
+    await writeFile(join(fixture.root, artifact.path), 'Correct readiness.');
+    const recover = async () => {
+      const events = await read();
+      const closure = events.at(-1);
+      if (!closure) throw Error('Expected closure');
+      return recoverStoppedMission(fixture.roots, ID, { schemaVersion: 1,
+        closureEventId: closure.eventId, expectedJournalHash: canonicalJsonHash(events),
+        disposition: { kind: 'review-blocker', completionEventIds: [original.eventId], resolutionArtifact: artifact } });
+    };
+    await recover();
+    if (invalid === 'action-between') await fixture.dispatch();
+    await recordMissionClosure(fixture.root, ID, 'controller-stop', 'void-harness:mission.dispatch');
+    if (invalid === 'third-recovery') {
+      await recover();
+      await recordMissionClosure(fixture.root, ID, 'controller-stop', 'void-harness:mission.dispatch');
+    }
+    const before = await read();
+    await expect(recover()).rejects.toThrow(invalid === 'action-between' ? 'ambiguous-effect' : 'no-recovery-progress');
+    expect(await read()).toEqual(before);
   } finally { vi.unstubAllEnvs(); }
 });

@@ -8,7 +8,7 @@ import { reduceEvidenceObligations } from '../specialist/evidence-obligations.js
 import { type IndependentReviewReceipt, isReviewSubject, parseReviewReceipt, type ReviewSubject, sameReviewSubject } from '../specialist/review-receipt.js';
 import type { SpecialistId, SpecialistInvocationStage } from '../specialist/routing.js';
 import { projectMissionLifecycle } from './mission-lifecycle.js';
-import { BOUNDED_REVIEW_BUDGET, freshReviewProofIds, reduceReviewLoop, validNativeContextId, validNativeReviewContinuation } from './review-loop.js';
+import { boundNativeRequest, BOUNDED_REVIEW_BUDGET, freshReviewProofIds, reduceReviewLoop, validNativeContextId, validNativeReviewContinuation } from './review-loop.js';
 import { validatedSpecialistContractMigrationBoundary } from './specialist-contract-migration.js';
 import { validatedReviewWriterBindingResponse } from './review-writer-binding.js';
 
@@ -487,6 +487,40 @@ function validEvidenceDispositionRecovery(input: MissionRecoveryInput): boolean 
   });
 }
 
+/** Compatibility for the released receipt guard's immediate reclosure, not a general retry. */
+function historicalNegativeReclosure(input: MissionRecoveryInput, previous: CanonicalEvent): boolean {
+  const { stream, request, observation } = input;
+  const events = stream.events;
+  const priorRequest = field(previous, 'request');
+  if (request.disposition.kind !== 'review-blocker' || observation.stage !== 'post-implementation'
+    || observation.reviewPolicy !== 'bounded-corrections-v1'
+    || events.filter(event => event.kind === 'mission.recovered').length !== 1
+    || !priorRequest || !record(priorRequest)
+    || canonicalJsonHash(priorRequest['disposition']) !== canonicalJsonHash(request.disposition)
+    || events.length !== events.indexOf(previous) + 2
+    || events.at(-1)?.kind !== 'mission.closed'
+    || field(previous, 'nextAction') !== 'clarification') return false;
+  const start = events[0];
+  if (!start) return false;
+  return request.disposition.completionEventIds.every(id => {
+    const event = events.find(candidate => candidate.eventId === id);
+    const completion = event && parseSpecialistCompletionValue(field(event, 'completion'));
+    const receipt = completion?.review;
+    const subject = event && field(event, 'reviewSubject');
+    if (!event || !completion || !receipt || !isReviewSubject(subject)
+      || event.subject !== 'core:independent-code-reviewer' || event.seq >= previous.seq
+      || event.source !== observation.expectedSource || completion.verdict === 'pass'
+      || !completion.findings.some(finding => finding.classification === 'blocking')
+      || !sameReviewSubject(receipt, subject) || receipt.taskId !== event.missionId
+      || receipt.writerId !== field(start, 'leadWriterId') || receipt.reviewerId === receipt.writerId
+      || receipt.provenance.kind !== 'native-context' || receipt.provenance.contextId !== field(event, 'contextId')
+      || completion.contractVersion !== observation.contractVersions[event.subject]
+      || field(event, 'inputHash') === observation.currentInputHashes[event.subject]) return false;
+    const contextId = field(event, 'contextId');
+    return typeof contextId === 'string' && boundNativeRequest(events, { event, completion, contextId }) !== undefined;
+  });
+}
+
 function admitStoppedMission(input: MissionRecoveryInput, projectedHistory = input.stream.events): MissionRecoveryDecision {
   const { stream, request, observation } = input;
   const events = stream.events;
@@ -523,6 +557,7 @@ function admitStoppedMission(input: MissionRecoveryInput, projectedHistory = inp
   }
   if (previousRecovery !== undefined && !events.some((event) => event.seq > previousRecovery.seq
     && event.kind === 'lead-writer.completed')
+    && !historicalNegativeReclosure(input, previousRecovery)
     && !pendingPreparationClarification(input, previousRecovery)
     && !validEvidenceDispositionRecovery(input)
     && !(amendment && amendment.response.seq > previousRecovery.seq)

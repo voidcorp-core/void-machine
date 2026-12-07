@@ -5,13 +5,12 @@ import {
   mkdir,
   mkdtemp,
   readFile,
-  rename,
   rm,
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { PRODUCT_IDENTITY } from '../../../scripts/product-identity.mjs';
+import { dirname, join } from 'node:path';
+import { installPackage } from './conformance-install.mjs';
 import { conformanceArtifactFromEnvironment } from './conformance-artifact.mjs';
 import {
   assertCanonicalHookReplay,
@@ -22,7 +21,6 @@ import {
 } from './conformance-hooks-lib.mjs';
 import {
   conformanceFixtureEnvironment,
-  packageManagerCommand,
   requireConformanceExit,
   runConformanceProcess,
 } from './conformance-process.mjs';
@@ -138,12 +136,13 @@ async function exerciseRuntime(runner, fixture, missionId, runtime) {
     input: JSON.stringify(payload),
     timeoutMs: HOOK_TIMEOUT_MS,
   });
-  await run(process.execPath, [runner, 'enforce', 'no-console', runtime], {
+  const allowed = await run(process.execPath, [runner, 'enforce', 'secret-content', runtime], {
     cwd: fixture,
     env,
     input: JSON.stringify(payload),
     timeoutMs: HOOK_TIMEOUT_MS,
   });
+  requireNoDecision(allowed, `${runtime} safe content`);
   const refusal = [runner, 'enforce', 'dangerous-command', runtime];
   const base = { cwd: fixture, env, timeoutMs: HOOK_TIMEOUT_MS };
   await requireRefusal(
@@ -194,7 +193,7 @@ function manifestHook(manifest, suffix) {
 async function exerciseCodexManifest(fixture, mode) {
   const manifest = JSON.parse(await readFile(join(fixture, '.codex', 'hooks.json'), 'utf8'));
   const blockHook = manifestHook(manifest, ' enforce dangerous-command codex');
-  const allowHook = manifestHook(manifest, ' enforce no-console codex');
+  const allowHook = manifestHook(manifest, ' enforce secret-content codex');
   const nested = join(fixture, 'src', 'nested');
   await mkdir(nested, { recursive: true });
   const env = conformanceFixtureEnvironment(fixture, {
@@ -241,55 +240,78 @@ async function exerciseCodexManifest(fixture, mode) {
   return blockLaunchers.map((launcher) => launcher.shell);
 }
 
-async function assertBrokenWiring(bin, fixture, mode, env) {
-  const relativeManifest = mode === 'claude'
-    ? join('.claude', 'settings.json')
-    : join('.codex', 'hooks.json');
-  const manifest = join(fixture, relativeManifest);
-  const broken = `${manifest}.broken`;
-  await rename(manifest, broken);
-  try {
-    const result = await run(process.execPath, [bin, 'doctor', '--no-remote'], {
-      cwd: fixture,
-      env,
-      expectedCodes: [1],
-    });
-    requireDiagnostic(
-      result,
-      mode === 'claude' ? /settings\.json missing/ : /hooks\.json missing/,
-      `${mode} broken wiring`,
-    );
-  } finally {
-    await rename(broken, manifest);
+async function seedUserFiles(fixture, runtimes) {
+  const files = [
+    ['.void/PROJECT-DOCTRINE.md', '# Project rules\r\nKeep these exact bytes.\r\n'],
+  ];
+  for (const runtime of runtimes) {
+    const skillRoot = runtime === 'claude' ? '.claude' : '.agents';
+    files.push([`${skillRoot}/skills/private/SKILL.md`, '# private user skill\n']);
+    files.push(runtime === 'claude'
+      ? ['.claude/settings.local.json', '{"permissions":{"deny":["Read(./private)"]}}\n']
+      : ['.codex/config.toml', 'model = "project-model"\n']);
   }
+  for (const [relative, bytes] of files) {
+    const path = join(fixture, relative);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, bytes);
+  }
+  return files;
 }
 
-async function exerciseFixture(temporary, tarball, npmCache, mode) {
+async function assertRuntimeRepair(bin, fixture, runtime, runtimes, env, preserved) {
+  const manifestFor = (id) => join(fixture, id === 'claude'
+    ? '.claude/settings.json' : '.codex/hooks.json');
+  const untouched = [...preserved];
+  for (const other of runtimes.filter((id) => id !== runtime)) {
+    untouched.push([other === 'claude' ? '.claude/settings.json' : '.codex/hooks.json',
+      await readFile(manifestFor(other))]);
+  }
+  const manifest = manifestFor(runtime);
+  // Claude settings are co-owned: lose the harness wiring but retain user permissions.
+  const permissions = { deny: ['Read(./private)'] };
+  if (runtime === 'claude') {
+    const settings = JSON.parse(await readFile(manifest, 'utf8'));
+    await writeFile(manifest, JSON.stringify({ ...settings, permissions, hooks: {} }));
+  } else {
+    await rm(manifest);
+  }
+  const skill = join(fixture, runtime === 'claude' ? '.claude' : '.agents',
+    'skills', 'void-tdd', 'SKILL.md');
+  const skillBytes = await readFile(skill);
+  await rm(skill);
+  const broken = await run(process.execPath, [bin, 'doctor', '--no-remote'], {
+    cwd: fixture, env, expectedCodes: [1], label: `${runtime} broken wiring`,
+  });
+  requireDiagnostic(broken, runtime === 'claude'
+    ? /missing: extraKnownMarketplaces/ : /hooks\.json missing/, `${runtime} broken wiring`);
+  await run(process.execPath, [bin, 'runtime', 'add', runtime], {
+    cwd: fixture, env, label: `${runtime} repair`,
+  });
+  await run(process.execPath, [bin, 'doctor', '--no-remote'], {
+    cwd: fixture, env, label: `${runtime} repaired doctor`,
+  });
+  if (!(await readFile(skill)).equals(skillBytes)) {
+    throw new Error(`${runtime} repair did not restore the missing owned skill`);
+  }
+  if (runtime === 'claude'
+    && JSON.stringify(JSON.parse(await readFile(manifest, 'utf8')).permissions)
+      !== JSON.stringify(permissions)) {
+    throw new Error('claude repair changed user permissions');
+  }
+  for (const [path, bytes] of untouched) {
+    if (!(await readFile(join(fixture, path))).equals(Buffer.from(bytes))) {
+      throw new Error(`${runtime} repair changed preserved file ${path}`);
+    }
+  }
+  await exerciseRuntime(join(fixture, '.void', 'hooks', '_void-hook.mjs'), fixture,
+    `mis_conformance_repair_${runtimes.join('_')}_${runtime}`, runtime);
+}
+
+async function exerciseFixture(temporary, bin, mode) {
   const fixture = join(temporary, `fixture ${mode}`);
   await mkdir(join(fixture, 'tmp'), { recursive: true });
-  const env = conformanceFixtureEnvironment(fixture, {
-    npm_config_cache: npmCache,
-  });
-  await run(
-    npm.executable,
-    [
-      ...npm.prefixArguments,
-      'install',
-      '--offline',
-      '--ignore-scripts',
-      '--no-audit',
-      '--no-fund',
-      tarball,
-    ],
-    { cwd: fixture, env },
-  );
-  const bin = join(
-    fixture,
-    'node_modules',
-    PRODUCT_IDENTITY.packageName,
-    'bin',
-    `${PRODUCT_IDENTITY.commands.primary}.mjs`,
-  );
+  const env = conformanceFixtureEnvironment(fixture);
   await requireRegularFile(bin, `${mode} installed CLI`);
   await writeFile(join(fixture, 'example.py'), 'print("safe")\n', 'utf8');
   await run(
@@ -315,34 +337,29 @@ async function exerciseFixture(temporary, tarball, npmCache, mode) {
     runtimes,
   });
 
-  const shells = runtimes.includes('codex') ? await exerciseCodexManifest(fixture, mode) : [];
-
   await run(process.execPath, [bin, 'doctor', '--no-remote'], {
     cwd: fixture,
     env,
   });
-  await assertBrokenWiring(bin, fixture, mode, env);
-  await run(process.execPath, [bin, 'doctor', '--no-remote'], {
-    cwd: fixture,
-    env,
-  });
-  return shells;
+  const preserved = await seedUserFiles(fixture, runtimes);
+  for (const runtime of runtimes) {
+    await assertRuntimeRepair(bin, fixture, runtime, runtimes, env, preserved);
+  }
+  return runtimes.includes('codex') ? await exerciseCodexManifest(fixture, mode) : [];
 }
 
-const npm = packageManagerCommand('npm');
 const temporary = await mkdtemp(join(tmpdir(), 'void hook conformance-'));
 try {
   const { manifest, tarball } = await conformanceArtifactFromEnvironment();
-  const npmCache = join(temporary, 'npm-cache');
-  await mkdir(npmCache, { recursive: true });
+  const bin = process.env.VOID_CONFORMANCE_BIN ?? await installPackage(temporary, tarball);
   const codexShells = new Set();
   for (const mode of ['claude', 'codex', 'both']) {
-    for (const shell of await exerciseFixture(temporary, tarball, npmCache, mode)) {
+    for (const shell of await exerciseFixture(temporary, bin, mode)) {
       codexShells.add(shell);
     }
   }
   process.stdout.write(
-    `hook conformance passed (${process.platform}) for ${manifest.sourceSha}: claude, codex, both; `
+    `hook conformance passed (${process.platform}) for ${manifest.sourceSha}: claude, codex, both; runtime add repaired wiring and owned skills; `
       + `codex manifest from root and subdirectory via ${[...codexShells].join(', ')}\n`,
   );
 } finally {

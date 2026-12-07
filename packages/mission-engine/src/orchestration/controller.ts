@@ -23,10 +23,12 @@ import type {
 import { validatedRecoveredReviewEvents } from './mission-recovery.js';
 import {
   BOUNDED_REVIEW_BUDGET,
+  boundNativeRequest,
   freshReviewProofIds,
   writerBindingCorrectionFindings,
   type ReviewLoopState,
   reduceReviewLoop,
+  reconcileReviewFindings,
 } from './review-loop.js';
 import { validatedSpecialistContractMigrations } from './specialist-contract-migration.js';
 import { writerBindingRecovery } from './review-writer-binding.js';
@@ -416,10 +418,39 @@ function decideReviewPhase(
   };
 }
 
+/** Negative receipts retain correction obligations, never acceptance of a changed commit. */
+function historicalBlockingCompletions(
+  input: MissionTeamControllerInput, start: MissionStart, events: readonly CanonicalEvent[],
+) {
+  const current = input.reviewSubject;
+  if (!current) return [];
+  const lastWriter = writerCompletions(input).at(-1)?.seq ?? 0;
+  return events.flatMap(event => {
+    if (event.kind !== 'specialist.completed' || event.seq <= lastWriter
+      || event.subject !== 'core:independent-code-reviewer'
+      || lifecycleField(event, 'stage') !== 'post-implementation') return [];
+    const completion = parseSpecialistCompletionValue(lifecycleField(event, 'completion'));
+    const receipt = completion?.review;
+    const original = lifecycleField(event, 'reviewSubject');
+    if (!completion || !receipt || completion.verdict === 'pass'
+      || !completion.findings.some(finding => finding.classification === 'blocking')
+      || !isReviewSubject(original) || !sameReviewSubject(receipt, original)
+      || sameReviewSubject(receipt, current)
+      || !sameReviewSubject({ ...receipt, reviewedCommit: current.reviewedCommit }, current)
+      || receipt.writerId !== start.leadWriterId || receipt.reviewerId === start.leadWriterId
+      || completion.contractVersion !== contractVersions(input.plan)[event.subject]
+      || unboundCompletionReasons(input, start.runtime, [event]).length > 0) return [];
+    const contextId = lifecycleField(event, 'contextId');
+    if (typeof contextId !== 'string' || !boundNativeRequest(events, { event, completion, contextId })) return [];
+    return [{ event, completion }];
+  });
+}
+
 function boundedReceiptReasons(
   input: MissionTeamControllerInput, start: MissionStart, events: readonly CanonicalEvent[],
 ): readonly string[] {
   const lastWriter = writerCompletions(input).at(-1)?.seq ?? 0;
+  const historical = historicalBlockingCompletions(input, start, events);
   const recovery = writerBindingRecovery(events);
   const binding = recovery && record(lifecycleField(recovery, 'writerBinding') as JsonValue);
   return events.filter(event => event.kind === 'specialist.completed' && event.seq > lastWriter
@@ -431,6 +462,7 @@ function boundedReceiptReasons(
       return ['Independent review requires its durable committed subject and reviewer receipt'];
     }
     const subject = binding?.['completionEventId'] === event.eventId
+      || historical.some(item => item.event.eventId === event.eventId)
       ? lifecycleField(event, 'reviewSubject') : input.reviewSubject;
     if (!isReviewSubject(subject) || !sameReviewSubject(receipt, subject) || receipt.taskId !== event.missionId
       || receipt.writerId !== start.leadWriterId || receipt.reviewerId === start.leadWriterId) {
@@ -806,6 +838,15 @@ export function orchestrateMissionTeam(
   if (start.boundedReview && postReview) {
     const receiptReasons = boundedReceiptReasons(input, start, reviewEvents);
     if (receiptReasons.length > 0) return stopped('degraded', postReview, baseVerdict, receiptReasons);
+  }
+  if (start.boundedReview && postReview?.status === 'awaiting-review' && postReview.issues.length === 0) {
+    const historical = historicalBlockingCompletions(input, start, reviewEvents);
+    if (historical.length > 0) {
+      const corrections = completions.filter(event => leadWriterActionKind(event) === 'run-correction').length;
+      postReview = { ...postReview, status: corrections >= 2 ? 'blocked' : 'correction-required',
+        readyForVerdict: false, findings: [...new Map([...postReview.findings,
+          ...reconcileReviewFindings(historical, [])].map(finding => [finding.findingId, finding])).values()] };
+    }
   }
   if (postReview?.status === 'blocked' || postReview?.status === 'degraded') {
     return applyRuntimeCertification(

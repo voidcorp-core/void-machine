@@ -1,7 +1,7 @@
 {
   "name": "@voidcorp/pack-nextjs",
-  "version": "7.0.3",
-  "description": "Next.js 16 App Router conventions for Void Machine \u2014 route groups, Cache Components, instrumentation. Composes with @voidcorp/pack-react (UI) and @voidcorp/pack-server (Server Actions, webhooks).",
+  "version": "8.0.0",
+  "description": "Next.js 16 App Router conventions for Void Machine — route groups, Cache Components, instrumentation. Composes with @voidcorp/pack-react (UI) and @voidcorp/pack-server (Server Actions, webhooks).",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",

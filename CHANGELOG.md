@@ -1,5 +1,16 @@
 # Changelog
 
+## [8.0.0](https://github.com/voidcorp-core/void-machine/compare/v7.0.3...v8.0.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* **release:** Node.js 26.12.1 is required; graph, why and audit commands and aggregate status scores are retired; delivered doctrine moves to .void/PHILOSOPHY.md and obsolete doctor/self-host flags are removed.
+
+### Miscellaneous Chores
+
+* **release:** declare complete harness release ([c3af1b2](https://github.com/voidcorp-core/void-machine/commit/c3af1b29848d32ed412ff86e81e341d457c9562d))
+
 ## [7.0.3](https://github.com/voidcorp-core/void-machine/compare/v7.0.2...v7.0.3) (2026-12-07)
 
 

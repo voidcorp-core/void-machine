@@ -413,10 +413,15 @@ do not change the 120-second execution limit or authorize a retry.
 The consumer invocation performs one offline npm installation of the verified
 tarball in a temporary package directory. The real
 `npm exec --offline --yes -- file:<tarball> --version` still proves manifest-based
-bin selection against that package directory and cache. npm may materialize its
+bin selection against that package directory and cache, and requires the exact
+version recorded in the verified artifact manifest. npm may materialize its
 internal execution tree. Install, hooks and autopilot suites share the immutable
 CLI on that OS; every writable runtime project keeps its own environment,
 receipts and user files. Real init/update and installed-hook assertions remain.
+Hook conformance removes each runtime's wiring and an owned skill, requires doctor
+failure, repairs through `runtime add`, and proves healthy doctor and hook allow/refusal
+behavior. The `both` fixture repairs Claude then Codex separately, preserving user
+settings, private skills, project doctrine and the other runtime's hook manifest.
 Package installation is measured separately; runtime p50 covers init/update only.
 No package directory survives the invocation or crosses OS boundaries, and the
 existing suite deadlines remain unchanged.

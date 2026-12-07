@@ -49,7 +49,7 @@ export async function installPackage(temporary, tarball) {
 // path: with several bin files, npm runs only the one named after the package.
 // Every other step here calls the installed bin directly and cannot see that.
 // Keep the file spec for manifest inference, but reuse the installed tree/cache.
-export async function execByPackageName(temporary, tarball) {
+export async function execByPackageName(temporary, tarball, expectedVersion) {
   const fixture = join(temporary, 'package');
   await mkdir(join(fixture, 'tmp'), { recursive: true });
   const npm = packageManagerCommand('npm');
@@ -60,8 +60,10 @@ export async function execByPackageName(temporary, tarball) {
     fixture,
     conformanceFixtureEnvironment(fixture),
   );
-  if (!/\d+\.\d+\.\d+/.test(result.stdout)) {
-    throw new Error(`install conformance package exec printed no version: ${result.stdout.trim()}`);
+  if (result.stdout.trim() !== expectedVersion) {
+    throw new Error(
+      `install conformance package exec version mismatch: expected ${expectedVersion}, received ${result.stdout.trim()}`,
+    );
   }
 }
 
@@ -202,7 +204,7 @@ async function main() {
       () => process.env.VOID_CONFORMANCE_BIN ?? installPackage(temporary, tarball),
       (bin, runtime) => exerciseRuntime(temporary, bin, runtime),
     );
-    if (!process.env.VOID_CONFORMANCE_BIN) await execByPackageName(temporary, tarball);
+    if (!process.env.VOID_CONFORMANCE_BIN) await execByPackageName(temporary, tarball, manifest.packageVersion);
     durations.sort((left, right) => left - right);
     const medianMs = Math.round(durations[Math.floor(durations.length / 2)] ?? 0);
     process.stdout.write(

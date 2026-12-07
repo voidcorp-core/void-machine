@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.0.1](https://github.com/voidcorp-core/void-machine/compare/v8.0.0...v8.0.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **test:** isolate hook journals from the release checkout ([8ee8728](https://github.com/voidcorp-core/void-machine/commit/8ee87284119632524e761e5a46892e9f0f3c0764))
+* **test:** isolate hook journals from the release checkout ([5794246](https://github.com/voidcorp-core/void-machine/commit/579424696b61f83e142abc0695f0770e4dfa1d79))
+
 ## [8.0.0](https://github.com/voidcorp-core/void-machine/compare/v7.0.3...v8.0.0) (2026-12-07)
 
 

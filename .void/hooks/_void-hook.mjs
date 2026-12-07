@@ -1,4 +1,3 @@
-// syntax-worker: {"sha256":"462f4c488e85f6e104338e09b283bb934a84442f26c40102ec268eeb89c12ffe","bytes":3588428}
 import { createRequire as createNodeRequire } from 'node:module'; const require = createNodeRequire(import.meta.url);
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -12,14 +11,6 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   if (typeof require !== "undefined") return require.apply(this, arguments);
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
-var __esm = (fn, res, err) => function __init() {
-  if (err) throw err[0];
-  try {
-    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
-  } catch (e) {
-    throw err = [e], e;
-  }
-};
 var __commonJS = (cb, mod) => function __require2() {
   try {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
@@ -48,18 +39,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// <define:__VOID_SYNTAX_WORKER_IDENTITY__>
-var define_VOID_SYNTAX_WORKER_IDENTITY_default;
-var init_define_VOID_SYNTAX_WORKER_IDENTITY = __esm({
-  "<define:__VOID_SYNTAX_WORKER_IDENTITY__>"() {
-    define_VOID_SYNTAX_WORKER_IDENTITY_default = { sha256: "462f4c488e85f6e104338e09b283bb934a84442f26c40102ec268eeb89c12ffe", bytes: 3588428 };
-  }
-});
-
 var require_identity = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/nodes/identity.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var ALIAS = /* @__PURE__ */ Symbol.for("yaml.alias");
     var DOC = /* @__PURE__ */ Symbol.for("yaml.document");
     var MAP = /* @__PURE__ */ Symbol.for("yaml.map");
@@ -116,14 +98,13 @@ var require_identity = __commonJS({
 var require_visit = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/visit.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var BREAK = /* @__PURE__ */ Symbol("break visit");
     var SKIP = /* @__PURE__ */ Symbol("skip children");
     var REMOVE = /* @__PURE__ */ Symbol("remove node");
     function visit2(node, visitor) {
       const visitor_ = initVisitor(visitor);
-      if (identity2.isDocument(node)) {
+      if (identity.isDocument(node)) {
         const cd = visit_(null, node.contents, visitor_, Object.freeze([node]));
         if (cd === REMOVE)
           node.contents = null;
@@ -135,12 +116,12 @@ var require_visit = __commonJS({
     visit2.REMOVE = REMOVE;
     function visit_(key, node, visitor, path2) {
       const ctrl = callVisitor(key, node, visitor, path2);
-      if (identity2.isNode(ctrl) || identity2.isPair(ctrl)) {
+      if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
         replaceNode(key, path2, ctrl);
         return visit_(key, ctrl, visitor, path2);
       }
       if (typeof ctrl !== "symbol") {
-        if (identity2.isCollection(node)) {
+        if (identity.isCollection(node)) {
           path2 = Object.freeze(path2.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
             const ci = visit_(i, node.items[i], visitor, path2);
@@ -153,7 +134,7 @@ var require_visit = __commonJS({
               i -= 1;
             }
           }
-        } else if (identity2.isPair(node)) {
+        } else if (identity.isPair(node)) {
           path2 = Object.freeze(path2.concat(node));
           const ck = visit_("key", node.key, visitor, path2);
           if (ck === BREAK)
@@ -171,7 +152,7 @@ var require_visit = __commonJS({
     }
     async function visitAsync(node, visitor) {
       const visitor_ = initVisitor(visitor);
-      if (identity2.isDocument(node)) {
+      if (identity.isDocument(node)) {
         const cd = await visitAsync_(null, node.contents, visitor_, Object.freeze([node]));
         if (cd === REMOVE)
           node.contents = null;
@@ -183,12 +164,12 @@ var require_visit = __commonJS({
     visitAsync.REMOVE = REMOVE;
     async function visitAsync_(key, node, visitor, path2) {
       const ctrl = await callVisitor(key, node, visitor, path2);
-      if (identity2.isNode(ctrl) || identity2.isPair(ctrl)) {
+      if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
         replaceNode(key, path2, ctrl);
         return visitAsync_(key, ctrl, visitor, path2);
       }
       if (typeof ctrl !== "symbol") {
-        if (identity2.isCollection(node)) {
+        if (identity.isCollection(node)) {
           path2 = Object.freeze(path2.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
             const ci = await visitAsync_(i, node.items[i], visitor, path2);
@@ -201,7 +182,7 @@ var require_visit = __commonJS({
               i -= 1;
             }
           }
-        } else if (identity2.isPair(node)) {
+        } else if (identity.isPair(node)) {
           path2 = Object.freeze(path2.concat(node));
           const ck = await visitAsync_("key", node.key, visitor, path2);
           if (ck === BREAK)
@@ -238,31 +219,31 @@ var require_visit = __commonJS({
     function callVisitor(key, node, visitor, path2) {
       if (typeof visitor === "function")
         return visitor(key, node, path2);
-      if (identity2.isMap(node))
+      if (identity.isMap(node))
         return visitor.Map?.(key, node, path2);
-      if (identity2.isSeq(node))
+      if (identity.isSeq(node))
         return visitor.Seq?.(key, node, path2);
-      if (identity2.isPair(node))
+      if (identity.isPair(node))
         return visitor.Pair?.(key, node, path2);
-      if (identity2.isScalar(node))
+      if (identity.isScalar(node))
         return visitor.Scalar?.(key, node, path2);
-      if (identity2.isAlias(node))
+      if (identity.isAlias(node))
         return visitor.Alias?.(key, node, path2);
       return void 0;
     }
     function replaceNode(key, path2, node) {
       const parent = path2[path2.length - 1];
-      if (identity2.isCollection(parent)) {
+      if (identity.isCollection(parent)) {
         parent.items[key] = node;
-      } else if (identity2.isPair(parent)) {
+      } else if (identity.isPair(parent)) {
         if (key === "key")
           parent.key = node;
         else
           parent.value = node;
-      } else if (identity2.isDocument(parent)) {
+      } else if (identity.isDocument(parent)) {
         parent.contents = node;
       } else {
-        const pt = identity2.isAlias(parent) ? "alias" : "scalar";
+        const pt = identity.isAlias(parent) ? "alias" : "scalar";
         throw new Error(`Cannot replace node with ${pt} parent`);
       }
     }
@@ -274,8 +255,7 @@ var require_visit = __commonJS({
 var require_directives = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/doc/directives.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var visit2 = require_visit();
     var escapeChars = {
       "!": "%21",
@@ -369,26 +349,26 @@ var require_directives = __commonJS({
        * @returns Resolved tag, which may also be the non-specific tag `'!'` or a
        *   `'!local'` tag, or `null` if unresolvable.
        */
-      tagName(source2, onError) {
-        if (source2 === "!")
+      tagName(source, onError) {
+        if (source === "!")
           return "!";
-        if (source2[0] !== "!") {
-          onError(`Not a valid tag: ${source2}`);
+        if (source[0] !== "!") {
+          onError(`Not a valid tag: ${source}`);
           return null;
         }
-        if (source2[1] === "<") {
-          const verbatim = source2.slice(2, -1);
+        if (source[1] === "<") {
+          const verbatim = source.slice(2, -1);
           if (verbatim === "!" || verbatim === "!!") {
-            onError(`Verbatim tags aren't resolved, so ${source2} is invalid.`);
+            onError(`Verbatim tags aren't resolved, so ${source} is invalid.`);
             return null;
           }
-          if (source2[source2.length - 1] !== ">")
+          if (source[source.length - 1] !== ">")
             onError("Verbatim tags must end with a >");
           return verbatim;
         }
-        const [, handle, suffix] = source2.match(/^(.*!)([^!]*)$/s);
+        const [, handle, suffix] = source.match(/^(.*!)([^!]*)$/s);
         if (!suffix)
-          onError(`The ${source2} tag has no suffix`);
+          onError(`The ${source} tag has no suffix`);
         const prefix = this.tags[handle];
         if (prefix) {
           try {
@@ -399,8 +379,8 @@ var require_directives = __commonJS({
           }
         }
         if (handle === "!")
-          return source2;
-        onError(`Could not resolve tag: ${source2}`);
+          return source;
+        onError(`Could not resolve tag: ${source}`);
         return null;
       }
       /**
@@ -418,10 +398,10 @@ var require_directives = __commonJS({
         const lines = this.yaml.explicit ? [`%YAML ${this.yaml.version || "1.2"}`] : [];
         const tagEntries = Object.entries(this.tags);
         let tagNames;
-        if (doc && tagEntries.length > 0 && identity2.isNode(doc.contents)) {
+        if (doc && tagEntries.length > 0 && identity.isNode(doc.contents)) {
           const tags = {};
           visit2.visit(doc.contents, (_key, node) => {
-            if (identity2.isNode(node) && node.tag)
+            if (identity.isNode(node) && node.tag)
               tags[node.tag] = true;
           });
           tagNames = Object.keys(tags);
@@ -445,8 +425,7 @@ var require_directives = __commonJS({
 var require_anchors = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/doc/anchors.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var visit2 = require_visit();
     function anchorIsValid(anchor2) {
       if (/[\x00-\x19\s,[\]{}]/.test(anchor2)) {
@@ -478,8 +457,8 @@ var require_anchors = __commonJS({
       const sourceObjects = /* @__PURE__ */ new Map();
       let prevAnchors = null;
       return {
-        onAnchor: (source2) => {
-          aliasObjects.push(source2);
+        onAnchor: (source) => {
+          aliasObjects.push(source);
           prevAnchors ?? (prevAnchors = anchorNames(doc));
           const anchor2 = findNewAnchor(prefix, prevAnchors);
           prevAnchors.add(anchor2);
@@ -491,13 +470,13 @@ var require_anchors = __commonJS({
          * the nodes have been created.
          */
         setAnchors: () => {
-          for (const source2 of aliasObjects) {
-            const ref = sourceObjects.get(source2);
-            if (typeof ref === "object" && ref.anchor && (identity2.isScalar(ref.node) || identity2.isCollection(ref.node))) {
+          for (const source of aliasObjects) {
+            const ref = sourceObjects.get(source);
+            if (typeof ref === "object" && ref.anchor && (identity.isScalar(ref.node) || identity.isCollection(ref.node))) {
               ref.node.anchor = ref.anchor;
             } else {
               const error = new Error("Failed to resolve repeated object (this should not happen)");
-              error.source = source2;
+              error.source = source;
               throw error;
             }
           }
@@ -515,7 +494,6 @@ var require_anchors = __commonJS({
 var require_applyReviver = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/doc/applyReviver.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     function applyReviver(reviver, obj, key, val) {
       if (val && typeof val === "object") {
         if (Array.isArray(val)) {
@@ -565,13 +543,12 @@ var require_applyReviver = __commonJS({
 var require_toJS = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/nodes/toJS.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     function toJS(value, arg, ctx) {
       if (Array.isArray(value))
         return value.map((v, i) => toJS(v, String(i), ctx));
       if (value && typeof value.toJSON === "function") {
-        if (!ctx || !identity2.hasAnchor(value))
+        if (!ctx || !identity.hasAnchor(value))
           return value.toJSON(arg, ctx);
         const data = { aliasCount: 0, count: 1, res: void 0 };
         ctx.anchors.set(value, data);
@@ -595,13 +572,12 @@ var require_toJS = __commonJS({
 var require_Node = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/nodes/Node.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var applyReviver = require_applyReviver();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var toJS = require_toJS();
     var NodeBase = class {
       constructor(type) {
-        Object.defineProperty(this, identity2.NODE_TYPE, { value: type });
+        Object.defineProperty(this, identity.NODE_TYPE, { value: type });
       }
       /** Create a copy of this node.  */
       clone() {
@@ -612,7 +588,7 @@ var require_Node = __commonJS({
       }
       /** A plain JavaScript representation of this node. */
       toJS(doc, { mapAsMap, maxAliasCount, onAnchor, reviver } = {}) {
-        if (!identity2.isDocument(doc))
+        if (!identity.isDocument(doc))
           throw new TypeError("A document argument is required");
         const ctx = {
           anchors: /* @__PURE__ */ new Map(),
@@ -636,16 +612,15 @@ var require_Node = __commonJS({
 var require_Alias = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/nodes/Alias.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var anchors = require_anchors();
     var visit2 = require_visit();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var Node = require_Node();
     var toJS = require_toJS();
     var Alias = class extends Node.NodeBase {
-      constructor(source2) {
-        super(identity2.ALIAS);
-        this.source = source2;
+      constructor(source) {
+        super(identity.ALIAS);
+        this.source = source;
         Object.defineProperty(this, "tag", {
           set() {
             throw new Error("Alias nodes cannot have tags");
@@ -666,7 +641,7 @@ var require_Alias = __commonJS({
           nodes = [];
           visit2.visit(doc, {
             Node: (_key, node) => {
-              if (identity2.isAlias(node) || identity2.hasAnchor(node))
+              if (identity.isAlias(node) || identity.hasAnchor(node))
                 nodes.push(node);
             }
           });
@@ -686,15 +661,15 @@ var require_Alias = __commonJS({
         if (!ctx)
           return { source: this.source };
         const { anchors: anchors2, doc, maxAliasCount } = ctx;
-        const source2 = this.resolve(doc, ctx);
-        if (!source2) {
+        const source = this.resolve(doc, ctx);
+        if (!source) {
           const msg = `Unresolved alias (the anchor must be set before the alias): ${this.source}`;
           throw new ReferenceError(msg);
         }
-        let data = anchors2.get(source2);
+        let data = anchors2.get(source);
         if (!data) {
-          toJS.toJS(source2, null, ctx);
-          data = anchors2.get(source2);
+          toJS.toJS(source, null, ctx);
+          data = anchors2.get(source);
         }
         if (data?.res === void 0) {
           const msg = "This should not happen: Alias anchor was not resolved?";
@@ -703,7 +678,7 @@ var require_Alias = __commonJS({
         if (maxAliasCount >= 0) {
           data.count += 1;
           if (data.aliasCount === 0)
-            data.aliasCount = getAliasCount(doc, source2, anchors2);
+            data.aliasCount = getAliasCount(doc, source, anchors2);
           if (data.count * data.aliasCount > maxAliasCount) {
             const msg = "Excessive alias count indicates a resource exhaustion attack";
             throw new ReferenceError(msg);
@@ -726,11 +701,11 @@ var require_Alias = __commonJS({
       }
     };
     function getAliasCount(doc, node, anchors2) {
-      if (identity2.isAlias(node)) {
-        const source2 = node.resolve(doc);
-        const anchor2 = anchors2 && source2 && anchors2.get(source2);
+      if (identity.isAlias(node)) {
+        const source = node.resolve(doc);
+        const anchor2 = anchors2 && source && anchors2.get(source);
         return anchor2 ? anchor2.count * anchor2.aliasCount : 0;
-      } else if (identity2.isCollection(node)) {
+      } else if (identity.isCollection(node)) {
         let count = 0;
         for (const item of node.items) {
           const c = getAliasCount(doc, item, anchors2);
@@ -738,7 +713,7 @@ var require_Alias = __commonJS({
             count = c;
         }
         return count;
-      } else if (identity2.isPair(node)) {
+      } else if (identity.isPair(node)) {
         const kc = getAliasCount(doc, node.key, anchors2);
         const vc = getAliasCount(doc, node.value, anchors2);
         return Math.max(kc, vc);
@@ -752,14 +727,13 @@ var require_Alias = __commonJS({
 var require_Scalar = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/nodes/Scalar.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var Node = require_Node();
     var toJS = require_toJS();
     var isScalarValue = (value) => !value || typeof value !== "function" && typeof value !== "object";
     var Scalar = class extends Node.NodeBase {
       constructor(value) {
-        super(identity2.SCALAR);
+        super(identity.SCALAR);
         this.value = value;
       }
       toJSON(arg, ctx) {
@@ -782,9 +756,8 @@ var require_Scalar = __commonJS({
 var require_createNode = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/doc/createNode.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var Alias = require_Alias();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var Scalar = require_Scalar();
     var defaultTagPrefix = "tag:yaml.org,2002:";
     function findTagObject(value, tagName, tags) {
@@ -798,12 +771,12 @@ var require_createNode = __commonJS({
       return tags.find((t) => t.identify?.(value) && !t.format);
     }
     function createNode(value, tagName, ctx) {
-      if (identity2.isDocument(value))
+      if (identity.isDocument(value))
         value = value.contents;
-      if (identity2.isNode(value))
+      if (identity.isNode(value))
         return value;
-      if (identity2.isPair(value)) {
-        const map = ctx.schema[identity2.MAP].createNode?.(ctx.schema, null, ctx);
+      if (identity.isPair(value)) {
+        const map = ctx.schema[identity.MAP].createNode?.(ctx.schema, null, ctx);
         map.items.push(value);
         return map;
       }
@@ -835,7 +808,7 @@ var require_createNode = __commonJS({
             ref.node = node2;
           return node2;
         }
-        tagObj = value instanceof Map ? schema[identity2.MAP] : Symbol.iterator in Object(value) ? schema[identity2.SEQ] : schema[identity2.MAP];
+        tagObj = value instanceof Map ? schema[identity.MAP] : Symbol.iterator in Object(value) ? schema[identity.SEQ] : schema[identity.MAP];
       }
       if (onTagObj) {
         onTagObj(tagObj);
@@ -857,9 +830,8 @@ var require_createNode = __commonJS({
 var require_Collection = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/nodes/Collection.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var createNode = require_createNode();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var Node = require_Node();
     function collectionFromPath(schema, path2, value) {
       let v = value;
@@ -903,7 +875,7 @@ var require_Collection = __commonJS({
         const copy = Object.create(Object.getPrototypeOf(this), Object.getOwnPropertyDescriptors(this));
         if (schema)
           copy.schema = schema;
-        copy.items = copy.items.map((it) => identity2.isNode(it) || identity2.isPair(it) ? it.clone(schema) : it);
+        copy.items = copy.items.map((it) => identity.isNode(it) || identity.isPair(it) ? it.clone(schema) : it);
         if (this.range)
           copy.range = this.range.slice();
         return copy;
@@ -919,7 +891,7 @@ var require_Collection = __commonJS({
         else {
           const [key, ...rest] = path2;
           const node = this.get(key, true);
-          if (identity2.isCollection(node))
+          if (identity.isCollection(node))
             node.addIn(rest, value);
           else if (node === void 0 && this.schema)
             this.set(key, collectionFromPath(this.schema, rest, value));
@@ -936,7 +908,7 @@ var require_Collection = __commonJS({
         if (rest.length === 0)
           return this.delete(key);
         const node = this.get(key, true);
-        if (identity2.isCollection(node))
+        if (identity.isCollection(node))
           return node.deleteIn(rest);
         else
           throw new Error(`Expected YAML collection at ${key}. Remaining path: ${rest}`);
@@ -950,16 +922,16 @@ var require_Collection = __commonJS({
         const [key, ...rest] = path2;
         const node = this.get(key, true);
         if (rest.length === 0)
-          return !keepScalar && identity2.isScalar(node) ? node.value : node;
+          return !keepScalar && identity.isScalar(node) ? node.value : node;
         else
-          return identity2.isCollection(node) ? node.getIn(rest, keepScalar) : void 0;
+          return identity.isCollection(node) ? node.getIn(rest, keepScalar) : void 0;
       }
       hasAllNullValues(allowScalar) {
         return this.items.every((node) => {
-          if (!identity2.isPair(node))
+          if (!identity.isPair(node))
             return false;
           const n = node.value;
-          return n == null || allowScalar && identity2.isScalar(n) && n.value == null && !n.commentBefore && !n.comment && !n.tag;
+          return n == null || allowScalar && identity.isScalar(n) && n.value == null && !n.commentBefore && !n.comment && !n.tag;
         });
       }
       /**
@@ -970,7 +942,7 @@ var require_Collection = __commonJS({
         if (rest.length === 0)
           return this.has(key);
         const node = this.get(key, true);
-        return identity2.isCollection(node) ? node.hasIn(rest) : false;
+        return identity.isCollection(node) ? node.hasIn(rest) : false;
       }
       /**
        * Sets a value in this collection. For `!!set`, `value` needs to be a
@@ -982,7 +954,7 @@ var require_Collection = __commonJS({
           this.set(key, value);
         } else {
           const node = this.get(key, true);
-          if (identity2.isCollection(node))
+          if (identity.isCollection(node))
             node.setIn(rest, value);
           else if (node === void 0 && this.schema)
             this.set(key, collectionFromPath(this.schema, rest, value));
@@ -1000,7 +972,6 @@ var require_Collection = __commonJS({
 var require_stringifyComment = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/stringify/stringifyComment.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var stringifyComment = (str) => str.replace(/^(?!$)(?: $)?/gm, "#");
     function indentComment(comment, indent) {
       if (/^\n+$/.test(comment))
@@ -1017,7 +988,6 @@ var require_stringifyComment = __commonJS({
 var require_foldFlowLines = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/stringify/foldFlowLines.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var FOLD_FLOW = "flow";
     var FOLD_BLOCK = "block";
     var FOLD_QUOTED = "quoted";
@@ -1153,7 +1123,6 @@ ${indent}${text3.slice(fold + 1, end2)}`;
 var require_stringifyString = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/stringify/stringifyString.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var Scalar = require_Scalar();
     var foldFlowLines = require_foldFlowLines();
     var getFoldOptions = (ctx, isBlock) => ({
@@ -1436,9 +1405,8 @@ ${indent}`);
 var require_stringify = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/stringify/stringify.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var anchors = require_anchors();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var stringifyComment = require_stringifyComment();
     var stringifyString = require_stringifyString();
     function createStringifyContext(doc, options) {
@@ -1491,7 +1459,7 @@ var require_stringify = __commonJS({
       }
       let tagObj = void 0;
       let obj;
-      if (identity2.isScalar(item)) {
+      if (identity.isScalar(item)) {
         obj = item.value;
         let match = tags.filter((t) => t.identify?.(obj));
         if (match.length > 1) {
@@ -1514,7 +1482,7 @@ var require_stringify = __commonJS({
       if (!doc.directives)
         return "";
       const props = [];
-      const anchor2 = (identity2.isScalar(node) || identity2.isCollection(node)) && node.anchor;
+      const anchor2 = (identity.isScalar(node) || identity.isCollection(node)) && node.anchor;
       if (anchor2 && anchors.anchorIsValid(anchor2)) {
         anchors$1.add(anchor2);
         props.push(`&${anchor2}`);
@@ -1525,9 +1493,9 @@ var require_stringify = __commonJS({
       return props.join(" ");
     }
     function stringify(item, ctx, onComment, onChompKeep) {
-      if (identity2.isPair(item))
+      if (identity.isPair(item))
         return item.toString(ctx, onComment, onChompKeep);
-      if (identity2.isAlias(item)) {
+      if (identity.isAlias(item)) {
         if (ctx.doc.directives)
           return item.toString(ctx);
         if (ctx.resolvedAliases?.has(item)) {
@@ -1541,15 +1509,15 @@ var require_stringify = __commonJS({
         }
       }
       let tagObj = void 0;
-      const node = identity2.isNode(item) ? item : ctx.doc.createNode(item, { onTagObj: (o) => tagObj = o });
+      const node = identity.isNode(item) ? item : ctx.doc.createNode(item, { onTagObj: (o) => tagObj = o });
       tagObj ?? (tagObj = getTagObject(ctx.doc.schema.tags, node));
       const props = stringifyProps(node, tagObj, ctx);
       if (props.length > 0)
         ctx.indentAtStart = (ctx.indentAtStart ?? 0) + props.length + 1;
-      const str = typeof tagObj.stringify === "function" ? tagObj.stringify(node, ctx, onComment, onChompKeep) : identity2.isScalar(node) ? stringifyString.stringifyString(node, ctx, onComment, onChompKeep) : node.toString(ctx, onComment, onChompKeep);
+      const str = typeof tagObj.stringify === "function" ? tagObj.stringify(node, ctx, onComment, onChompKeep) : identity.isScalar(node) ? stringifyString.stringifyString(node, ctx, onComment, onChompKeep) : node.toString(ctx, onComment, onChompKeep);
       if (!props)
         return str;
-      return identity2.isScalar(node) || str[0] === "{" || str[0] === "[" ? `${props} ${str}` : `${props}
+      return identity.isScalar(node) || str[0] === "{" || str[0] === "[" ? `${props} ${str}` : `${props}
 ${ctx.indent}${str}`;
     }
     exports.createStringifyContext = createStringifyContext;
@@ -1560,24 +1528,23 @@ ${ctx.indent}${str}`;
 var require_stringifyPair = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/stringify/stringifyPair.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var Scalar = require_Scalar();
     var stringify = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyPair({ key, value }, ctx, onComment, onChompKeep) {
       const { allNullValues, doc, indent, indentStep, options: { commentString, indentSeq, simpleKeys } } = ctx;
-      let keyComment = identity2.isNode(key) && key.comment || null;
+      let keyComment = identity.isNode(key) && key.comment || null;
       if (simpleKeys) {
         if (keyComment) {
           throw new Error("With simple keys, key nodes cannot have comments");
         }
-        if (identity2.isCollection(key) || !identity2.isNode(key) && typeof key === "object") {
+        if (identity.isCollection(key) || !identity.isNode(key) && typeof key === "object") {
           const msg = "With simple keys, collection cannot be used as a key value";
           throw new Error(msg);
         }
       }
-      let explicitKey = !simpleKeys && (!key || keyComment && value == null && !ctx.inFlow || identity2.isCollection(key) || (identity2.isScalar(key) ? key.type === Scalar.Scalar.BLOCK_FOLDED || key.type === Scalar.Scalar.BLOCK_LITERAL : typeof key === "object"));
+      let explicitKey = !simpleKeys && (!key || keyComment && value == null && !ctx.inFlow || identity.isCollection(key) || (identity.isScalar(key) ? key.type === Scalar.Scalar.BLOCK_FOLDED || key.type === Scalar.Scalar.BLOCK_LITERAL : typeof key === "object"));
       ctx = Object.assign({}, ctx, {
         allNullValues: false,
         implicitKey: !explicitKey && (simpleKeys || !allNullValues),
@@ -1618,7 +1585,7 @@ ${indent}:`;
           str += stringifyComment.lineComment(str, ctx.indent, commentString(keyComment));
       }
       let vsb, vcb, valueComment;
-      if (identity2.isNode(value)) {
+      if (identity.isNode(value)) {
         vsb = !!value.spaceBefore;
         vcb = value.commentBefore;
         valueComment = value.comment;
@@ -1630,10 +1597,10 @@ ${indent}:`;
           value = doc.createNode(value);
       }
       ctx.implicitKey = false;
-      if (!explicitKey && !keyComment && identity2.isScalar(value))
+      if (!explicitKey && !keyComment && identity.isScalar(value))
         ctx.indentAtStart = str.length + 1;
       chompKeep = false;
-      if (!indentSeq && indentStep.length >= 2 && !ctx.inFlow && !explicitKey && identity2.isSeq(value) && !value.flow && !value.tag && !value.anchor) {
+      if (!indentSeq && indentStep.length >= 2 && !ctx.inFlow && !explicitKey && identity.isSeq(value) && !value.flow && !value.tag && !value.anchor) {
         ctx.indent = ctx.indent.substring(2);
       }
       let valueCommentDone = false;
@@ -1653,7 +1620,7 @@ ${stringifyComment.indentComment(cs, ctx.indent)}`;
           ws += `
 ${ctx.indent}`;
         }
-      } else if (!explicitKey && identity2.isCollection(value)) {
+      } else if (!explicitKey && identity.isCollection(value)) {
         const vs0 = valueStr[0];
         const nl0 = valueStr.indexOf("\n");
         const hasNewline = nl0 !== -1;
@@ -1693,7 +1660,6 @@ ${ctx.indent}`;
 var require_log = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/log.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var node_process = __require("process");
     function debug(logLevel, ...messages) {
       if (logLevel === "debug")
@@ -1715,8 +1681,7 @@ var require_log = __commonJS({
 var require_merge = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/yaml-1.1/merge.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var Scalar = require_Scalar();
     var MERGE_KEY = "<<";
     var merge2 = {
@@ -1729,23 +1694,23 @@ var require_merge = __commonJS({
       }),
       stringify: () => MERGE_KEY
     };
-    var isMergeKey = (ctx, key) => (merge2.identify(key) || identity2.isScalar(key) && (!key.type || key.type === Scalar.Scalar.PLAIN) && merge2.identify(key.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge2.tag && tag.default);
+    var isMergeKey = (ctx, key) => (merge2.identify(key) || identity.isScalar(key) && (!key.type || key.type === Scalar.Scalar.PLAIN) && merge2.identify(key.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge2.tag && tag.default);
     function addMergeToJSMap(ctx, map, value) {
-      const source2 = resolveAliasValue(ctx, value);
-      if (identity2.isSeq(source2))
-        for (const it of source2.items)
+      const source = resolveAliasValue(ctx, value);
+      if (identity.isSeq(source))
+        for (const it of source.items)
           mergeValue(ctx, map, it);
-      else if (Array.isArray(source2))
-        for (const it of source2)
+      else if (Array.isArray(source))
+        for (const it of source)
           mergeValue(ctx, map, it);
       else
-        mergeValue(ctx, map, source2);
+        mergeValue(ctx, map, source);
     }
     function mergeValue(ctx, map, value) {
-      const source2 = resolveAliasValue(ctx, value);
-      if (!identity2.isMap(source2))
+      const source = resolveAliasValue(ctx, value);
+      if (!identity.isMap(source))
         throw new Error("Merge sources must be maps or map aliases");
-      const srcMap = source2.toJSON(null, ctx, Map);
+      const srcMap = source.toJSON(null, ctx, Map);
       for (const [key, value2] of srcMap) {
         if (map instanceof Map) {
           if (!map.has(key))
@@ -1764,7 +1729,7 @@ var require_merge = __commonJS({
       return map;
     }
     function resolveAliasValue(ctx, value) {
-      return ctx && identity2.isAlias(value) ? value.resolve(ctx.doc, ctx) : value;
+      return ctx && identity.isAlias(value) ? value.resolve(ctx.doc, ctx) : value;
     }
     exports.addMergeToJSMap = addMergeToJSMap;
     exports.isMergeKey = isMergeKey;
@@ -1775,14 +1740,13 @@ var require_merge = __commonJS({
 var require_addPairToJSMap = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/nodes/addPairToJSMap.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var log = require_log();
     var merge2 = require_merge();
     var stringify = require_stringify();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var toJS = require_toJS();
     function addPairToJSMap(ctx, map, { key, value }) {
-      if (identity2.isNode(key) && key.addToJSMap)
+      if (identity.isNode(key) && key.addToJSMap)
         key.addToJSMap(ctx, map, value);
       else if (merge2.isMergeKey(ctx, key))
         merge2.addMergeToJSMap(ctx, map, value);
@@ -1813,7 +1777,7 @@ var require_addPairToJSMap = __commonJS({
         return "";
       if (typeof jsKey !== "object")
         return String(jsKey);
-      if (identity2.isNode(key) && ctx?.doc) {
+      if (identity.isNode(key) && ctx?.doc) {
         const strCtx = stringify.createStringifyContext(ctx.doc, {});
         strCtx.anchors = /* @__PURE__ */ new Set();
         for (const node of ctx.anchors.keys())
@@ -1839,11 +1803,10 @@ var require_addPairToJSMap = __commonJS({
 var require_Pair = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/nodes/Pair.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var createNode = require_createNode();
     var stringifyPair = require_stringifyPair();
     var addPairToJSMap = require_addPairToJSMap();
-    var identity2 = require_identity();
+    var identity = require_identity();
     function createPair(key, value, ctx) {
       const k = createNode.createNode(key, void 0, ctx);
       const v = createNode.createNode(value, void 0, ctx);
@@ -1851,15 +1814,15 @@ var require_Pair = __commonJS({
     }
     var Pair = class _Pair {
       constructor(key, value = null) {
-        Object.defineProperty(this, identity2.NODE_TYPE, { value: identity2.PAIR });
+        Object.defineProperty(this, identity.NODE_TYPE, { value: identity.PAIR });
         this.key = key;
         this.value = value;
       }
       clone(schema) {
         let { key, value } = this;
-        if (identity2.isNode(key))
+        if (identity.isNode(key))
           key = key.clone(schema);
-        if (identity2.isNode(value))
+        if (identity.isNode(value))
           value = value.clone(schema);
         return new _Pair(key, value);
       }
@@ -1879,8 +1842,7 @@ var require_Pair = __commonJS({
 var require_stringifyCollection = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/stringify/stringifyCollection.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var stringify = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyCollection(collection, ctx, options) {
@@ -1896,14 +1858,14 @@ var require_stringifyCollection = __commonJS({
       for (let i = 0; i < items.length; ++i) {
         const item = items[i];
         let comment2 = null;
-        if (identity2.isNode(item)) {
+        if (identity.isNode(item)) {
           if (!chompKeep && item.spaceBefore)
             lines.push("");
           addCommentBefore(ctx, lines, item.commentBefore, chompKeep);
           if (item.comment)
             comment2 = item.comment;
-        } else if (identity2.isPair(item)) {
-          const ik = identity2.isNode(item.key) ? item.key : null;
+        } else if (identity.isPair(item)) {
+          const ik = identity.isNode(item.key) ? item.key : null;
           if (ik) {
             if (!chompKeep && ik.spaceBefore)
               lines.push("");
@@ -1951,14 +1913,14 @@ ${indent}${line}` : "\n";
       for (let i = 0; i < items.length; ++i) {
         const item = items[i];
         let comment = null;
-        if (identity2.isNode(item)) {
+        if (identity.isNode(item)) {
           if (item.spaceBefore)
             lines.push("");
           addCommentBefore(ctx, lines, item.commentBefore, false);
           if (item.comment)
             comment = item.comment;
-        } else if (identity2.isPair(item)) {
-          const ik = identity2.isNode(item.key) ? item.key : null;
+        } else if (identity.isPair(item)) {
+          const ik = identity.isNode(item.key) ? item.key : null;
           if (ik) {
             if (ik.spaceBefore)
               lines.push("");
@@ -1966,7 +1928,7 @@ ${indent}${line}` : "\n";
             if (ik.comment)
               reqNewline = true;
           }
-          const iv = identity2.isNode(item.value) ? item.value : null;
+          const iv = identity.isNode(item.value) ? item.value : null;
           if (iv) {
             if (iv.comment)
               comment = iv.comment;
@@ -2030,20 +1992,19 @@ ${indent}${end}`;
 var require_YAMLMap = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/nodes/YAMLMap.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var stringifyCollection = require_stringifyCollection();
     var addPairToJSMap = require_addPairToJSMap();
     var Collection = require_Collection();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var Pair = require_Pair();
     var Scalar = require_Scalar();
     function findPair(items, key) {
-      const k = identity2.isScalar(key) ? key.value : key;
+      const k = identity.isScalar(key) ? key.value : key;
       for (const it of items) {
-        if (identity2.isPair(it)) {
+        if (identity.isPair(it)) {
           if (it.key === key || it.key === k)
             return it;
-          if (identity2.isScalar(it.key) && it.key.value === k)
+          if (identity.isScalar(it.key) && it.key.value === k)
             return it;
         }
       }
@@ -2054,7 +2015,7 @@ var require_YAMLMap = __commonJS({
         return "tag:yaml.org,2002:map";
       }
       constructor(schema) {
-        super(identity2.MAP, schema);
+        super(identity.MAP, schema);
         this.items = [];
       }
       /**
@@ -2092,7 +2053,7 @@ var require_YAMLMap = __commonJS({
        */
       add(pair, overwrite) {
         let _pair;
-        if (identity2.isPair(pair))
+        if (identity.isPair(pair))
           _pair = pair;
         else if (!pair || typeof pair !== "object" || !("key" in pair)) {
           _pair = new Pair.Pair(pair, pair?.value);
@@ -2103,7 +2064,7 @@ var require_YAMLMap = __commonJS({
         if (prev) {
           if (!overwrite)
             throw new Error(`Key ${_pair.key} already set`);
-          if (identity2.isScalar(prev.value) && Scalar.isScalarValue(_pair.value))
+          if (identity.isScalar(prev.value) && Scalar.isScalarValue(_pair.value))
             prev.value.value = _pair.value;
           else
             prev.value = _pair.value;
@@ -2127,7 +2088,7 @@ var require_YAMLMap = __commonJS({
       get(key, keepScalar) {
         const it = findPair(this.items, key);
         const node = it?.value;
-        return (!keepScalar && identity2.isScalar(node) ? node.value : node) ?? void 0;
+        return (!keepScalar && identity.isScalar(node) ? node.value : node) ?? void 0;
       }
       has(key) {
         return !!findPair(this.items, key);
@@ -2152,7 +2113,7 @@ var require_YAMLMap = __commonJS({
         if (!ctx)
           return JSON.stringify(this);
         for (const item of this.items) {
-          if (!identity2.isPair(item))
+          if (!identity.isPair(item))
             throw new Error(`Map items must all be pairs; found ${JSON.stringify(item)} instead`);
         }
         if (!ctx.allNullValues && this.hasAllNullValues(false))
@@ -2174,8 +2135,7 @@ var require_YAMLMap = __commonJS({
 var require_map = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/common/map.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var YAMLMap = require_YAMLMap();
     var map = {
       collection: "map",
@@ -2183,7 +2143,7 @@ var require_map = __commonJS({
       nodeClass: YAMLMap.YAMLMap,
       tag: "tag:yaml.org,2002:map",
       resolve(map2, onError) {
-        if (!identity2.isMap(map2))
+        if (!identity.isMap(map2))
           onError("Expected a mapping for this tag");
         return map2;
       },
@@ -2196,11 +2156,10 @@ var require_map = __commonJS({
 var require_YAMLSeq = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/nodes/YAMLSeq.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var createNode = require_createNode();
     var stringifyCollection = require_stringifyCollection();
     var Collection = require_Collection();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var Scalar = require_Scalar();
     var toJS = require_toJS();
     var YAMLSeq = class extends Collection.Collection {
@@ -2208,7 +2167,7 @@ var require_YAMLSeq = __commonJS({
         return "tag:yaml.org,2002:seq";
       }
       constructor(schema) {
-        super(identity2.SEQ, schema);
+        super(identity.SEQ, schema);
         this.items = [];
       }
       add(value) {
@@ -2234,7 +2193,7 @@ var require_YAMLSeq = __commonJS({
         if (typeof idx !== "number")
           return void 0;
         const it = this.items[idx];
-        return !keepScalar && identity2.isScalar(it) ? it.value : it;
+        return !keepScalar && identity.isScalar(it) ? it.value : it;
       }
       /**
        * Checks if the collection includes a value with the key `key`.
@@ -2258,7 +2217,7 @@ var require_YAMLSeq = __commonJS({
         if (typeof idx !== "number")
           throw new Error(`Expected a valid index, not ${key}.`);
         const prev = this.items[idx];
-        if (identity2.isScalar(prev) && Scalar.isScalarValue(value))
+        if (identity.isScalar(prev) && Scalar.isScalarValue(value))
           prev.value = value;
         else
           this.items[idx] = value;
@@ -2300,7 +2259,7 @@ var require_YAMLSeq = __commonJS({
       }
     };
     function asItemIndex(key) {
-      let idx = identity2.isScalar(key) ? key.value : key;
+      let idx = identity.isScalar(key) ? key.value : key;
       if (idx && typeof idx === "string")
         idx = Number(idx);
       return typeof idx === "number" && Number.isInteger(idx) && idx >= 0 ? idx : null;
@@ -2312,8 +2271,7 @@ var require_YAMLSeq = __commonJS({
 var require_seq = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/common/seq.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var YAMLSeq = require_YAMLSeq();
     var seq = {
       collection: "seq",
@@ -2321,7 +2279,7 @@ var require_seq = __commonJS({
       nodeClass: YAMLSeq.YAMLSeq,
       tag: "tag:yaml.org,2002:seq",
       resolve(seq2, onError) {
-        if (!identity2.isSeq(seq2))
+        if (!identity.isSeq(seq2))
           onError("Expected a sequence for this tag");
         return seq2;
       },
@@ -2334,7 +2292,6 @@ var require_seq = __commonJS({
 var require_string = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/common/string.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var stringifyString = require_stringifyString();
     var string3 = {
       identify: (value) => typeof value === "string",
@@ -2353,7 +2310,6 @@ var require_string = __commonJS({
 var require_null = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/common/null.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var Scalar = require_Scalar();
     var nullTag = {
       identify: (value) => value == null,
@@ -2362,7 +2318,7 @@ var require_null = __commonJS({
       tag: "tag:yaml.org,2002:null",
       test: /^(?:~|[Nn]ull|NULL)?$/,
       resolve: () => new Scalar.Scalar(null),
-      stringify: ({ source: source2 }, ctx) => typeof source2 === "string" && nullTag.test.test(source2) ? source2 : ctx.options.nullStr
+      stringify: ({ source }, ctx) => typeof source === "string" && nullTag.test.test(source) ? source : ctx.options.nullStr
     };
     exports.nullTag = nullTag;
   }
@@ -2371,7 +2327,6 @@ var require_null = __commonJS({
 var require_bool = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/core/bool.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var Scalar = require_Scalar();
     var boolTag = {
       identify: (value) => typeof value === "boolean",
@@ -2379,11 +2334,11 @@ var require_bool = __commonJS({
       tag: "tag:yaml.org,2002:bool",
       test: /^(?:[Tt]rue|TRUE|[Ff]alse|FALSE)$/,
       resolve: (str) => new Scalar.Scalar(str[0] === "t" || str[0] === "T"),
-      stringify({ source: source2, value }, ctx) {
-        if (source2 && boolTag.test.test(source2)) {
-          const sv = source2[0] === "t" || source2[0] === "T";
+      stringify({ source, value }, ctx) {
+        if (source && boolTag.test.test(source)) {
+          const sv = source[0] === "t" || source[0] === "T";
           if (value === sv)
-            return source2;
+            return source;
         }
         return value ? ctx.options.trueStr : ctx.options.falseStr;
       }
@@ -2395,7 +2350,6 @@ var require_bool = __commonJS({
 var require_stringifyNumber = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/stringify/stringifyNumber.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     function stringifyNumber({ format, minFractionDigits, tag, value }) {
       if (typeof value === "bigint")
         return String(value);
@@ -2422,7 +2376,6 @@ var require_stringifyNumber = __commonJS({
 var require_float = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/core/float.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var Scalar = require_Scalar();
     var stringifyNumber = require_stringifyNumber();
     var floatNaN = {
@@ -2468,7 +2421,6 @@ var require_float = __commonJS({
 var require_int = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/core/int.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
     var intResolve = (str, offset, radix, { intAsBigInt }) => intAsBigInt ? BigInt(str) : parseInt(str.substring(offset), radix);
@@ -2513,7 +2465,6 @@ var require_int = __commonJS({
 var require_schema = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/core/schema.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var map = require_map();
     var _null3 = require_null();
     var seq = require_seq();
@@ -2541,7 +2492,6 @@ var require_schema = __commonJS({
 var require_schema2 = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/json/schema.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var Scalar = require_Scalar();
     var map = require_map();
     var seq = require_seq();
@@ -2608,7 +2558,6 @@ var require_schema2 = __commonJS({
 var require_binary = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/yaml-1.1/binary.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var node_buffer = __require("buffer");
     var Scalar = require_Scalar();
     var stringifyString = require_stringifyString();
@@ -2674,18 +2623,17 @@ var require_binary = __commonJS({
 var require_pairs = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/yaml-1.1/pairs.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var Pair = require_Pair();
     var Scalar = require_Scalar();
     var YAMLSeq = require_YAMLSeq();
     function resolvePairs(seq, onError) {
-      if (identity2.isSeq(seq)) {
+      if (identity.isSeq(seq)) {
         for (let i = 0; i < seq.items.length; ++i) {
           let item = seq.items[i];
-          if (identity2.isPair(item))
+          if (identity.isPair(item))
             continue;
-          else if (identity2.isMap(item)) {
+          else if (identity.isMap(item)) {
             if (item.items.length > 1)
               onError("Each pair must have its own sequence indicator");
             const pair = item.items[0] || new Pair.Pair(new Scalar.Scalar(null));
@@ -2699,7 +2647,7 @@ ${cn.comment}` : item.comment;
             }
             item = pair;
           }
-          seq.items[i] = identity2.isPair(item) ? item : new Pair.Pair(item);
+          seq.items[i] = identity.isPair(item) ? item : new Pair.Pair(item);
         }
       } else
         onError("Expected a sequence for this tag");
@@ -2752,8 +2700,7 @@ ${cn.comment}` : item.comment;
 var require_omap = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/yaml-1.1/omap.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var toJS = require_toJS();
     var YAMLMap = require_YAMLMap();
     var YAMLSeq = require_YAMLSeq();
@@ -2780,7 +2727,7 @@ var require_omap = __commonJS({
           ctx.onCreate(map);
         for (const pair of this.items) {
           let key, value;
-          if (identity2.isPair(pair)) {
+          if (identity.isPair(pair)) {
             key = toJS.toJS(pair.key, "", ctx);
             value = toJS.toJS(pair.value, key, ctx);
           } else {
@@ -2810,7 +2757,7 @@ var require_omap = __commonJS({
         const pairs$1 = pairs.resolvePairs(seq, onError);
         const seenKeys = [];
         for (const { key } of pairs$1.items) {
-          if (identity2.isScalar(key)) {
+          if (identity.isScalar(key)) {
             if (seenKeys.includes(key.value)) {
               onError(`Ordered maps must not include duplicate keys: ${key.value}`);
             } else {
@@ -2830,12 +2777,11 @@ var require_omap = __commonJS({
 var require_bool2 = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/yaml-1.1/bool.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var Scalar = require_Scalar();
-    function boolStringify({ value, source: source2 }, ctx) {
+    function boolStringify({ value, source }, ctx) {
       const boolObj = value ? trueTag : falseTag;
-      if (source2 && boolObj.test.test(source2))
-        return source2;
+      if (source && boolObj.test.test(source))
+        return source;
       return value ? ctx.options.trueStr : ctx.options.falseStr;
     }
     var trueTag = {
@@ -2862,7 +2808,6 @@ var require_bool2 = __commonJS({
 var require_float2 = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/yaml-1.1/float.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var Scalar = require_Scalar();
     var stringifyNumber = require_stringifyNumber();
     var floatNaN = {
@@ -2911,7 +2856,6 @@ var require_float2 = __commonJS({
 var require_int2 = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/yaml-1.1/int.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
     function intResolve(str, offset, radix, { intAsBigInt }) {
@@ -2990,8 +2934,7 @@ var require_int2 = __commonJS({
 var require_set = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/yaml-1.1/set.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var Pair = require_Pair();
     var YAMLMap = require_YAMLMap();
     var YAMLSet = class _YAMLSet extends YAMLMap.YAMLMap {
@@ -3001,7 +2944,7 @@ var require_set = __commonJS({
       }
       add(key) {
         let pair;
-        if (identity2.isPair(key))
+        if (identity.isPair(key))
           pair = key;
         else if (key && typeof key === "object" && "key" in key && "value" in key && key.value === null)
           pair = new Pair.Pair(key.key, null);
@@ -3017,7 +2960,7 @@ var require_set = __commonJS({
        */
       get(key, keepPair) {
         const pair = YAMLMap.findPair(this.items, key);
-        return !keepPair && identity2.isPair(pair) ? identity2.isScalar(pair.key) ? pair.key.value : pair.key : pair;
+        return !keepPair && identity.isPair(pair) ? identity.isScalar(pair.key) ? pair.key.value : pair.key : pair;
       }
       set(key, value) {
         if (typeof value !== "boolean")
@@ -3061,7 +3004,7 @@ var require_set = __commonJS({
       tag: "tag:yaml.org,2002:set",
       createNode: (schema, iterable, ctx) => YAMLSet.from(schema, iterable, ctx),
       resolve(map, onError) {
-        if (identity2.isMap(map)) {
+        if (identity.isMap(map)) {
           if (map.hasAllNullValues(true))
             return Object.assign(new YAMLSet(), map);
           else
@@ -3079,7 +3022,6 @@ var require_set = __commonJS({
 var require_timestamp = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/yaml-1.1/timestamp.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var stringifyNumber = require_stringifyNumber();
     function parseSexagesimal(str, asBigInt) {
       const sign = str[0];
@@ -3167,7 +3109,6 @@ var require_timestamp = __commonJS({
 var require_schema3 = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/yaml-1.1/schema.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var map = require_map();
     var _null3 = require_null();
     var seq = require_seq();
@@ -3211,7 +3152,6 @@ var require_schema3 = __commonJS({
 var require_tags = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/tags.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var map = require_map();
     var _null3 = require_null();
     var seq = require_seq();
@@ -3305,8 +3245,7 @@ var require_tags = __commonJS({
 var require_Schema = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/schema/Schema.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var map = require_map();
     var seq = require_seq();
     var string3 = require_string();
@@ -3319,9 +3258,9 @@ var require_Schema = __commonJS({
         this.knownTags = resolveKnownTags ? tags.coreKnownTags : {};
         this.tags = tags.getTags(customTags, this.name, merge2);
         this.toStringOptions = toStringDefaults ?? null;
-        Object.defineProperty(this, identity2.MAP, { value: map.map });
-        Object.defineProperty(this, identity2.SCALAR, { value: string3.string });
-        Object.defineProperty(this, identity2.SEQ, { value: seq.seq });
+        Object.defineProperty(this, identity.MAP, { value: map.map });
+        Object.defineProperty(this, identity.SCALAR, { value: string3.string });
+        Object.defineProperty(this, identity.SEQ, { value: seq.seq });
         this.sortMapEntries = typeof sortMapEntries === "function" ? sortMapEntries : sortMapEntries === true ? sortMapEntriesByKey : null;
       }
       clone() {
@@ -3337,8 +3276,7 @@ var require_Schema = __commonJS({
 var require_stringifyDocument = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/stringify/stringifyDocument.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var stringify = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyDocument(doc, options) {
@@ -3365,7 +3303,7 @@ var require_stringifyDocument = __commonJS({
       let chompKeep = false;
       let contentComment = null;
       if (doc.contents) {
-        if (identity2.isNode(doc.contents)) {
+        if (identity.isNode(doc.contents)) {
           if (doc.contents.spaceBefore && hasDirectives)
             lines.push("");
           if (doc.contents.commentBefore) {
@@ -3417,10 +3355,9 @@ var require_stringifyDocument = __commonJS({
 var require_Document = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/doc/Document.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var Alias = require_Alias();
     var Collection = require_Collection();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var Pair = require_Pair();
     var toJS = require_toJS();
     var Schema = require_Schema();
@@ -3435,7 +3372,7 @@ var require_Document = __commonJS({
         this.comment = null;
         this.errors = [];
         this.warnings = [];
-        Object.defineProperty(this, identity2.NODE_TYPE, { value: identity2.DOC });
+        Object.defineProperty(this, identity.NODE_TYPE, { value: identity.DOC });
         let _replacer = null;
         if (typeof replacer === "function" || Array.isArray(replacer)) {
           _replacer = replacer;
@@ -3471,7 +3408,7 @@ var require_Document = __commonJS({
        */
       clone() {
         const copy = Object.create(_Document.prototype, {
-          [identity2.NODE_TYPE]: { value: identity2.DOC }
+          [identity.NODE_TYPE]: { value: identity.DOC }
         });
         copy.commentBefore = this.commentBefore;
         copy.comment = this.comment;
@@ -3481,7 +3418,7 @@ var require_Document = __commonJS({
         if (this.directives)
           copy.directives = this.directives.clone();
         copy.schema = this.schema.clone();
-        copy.contents = identity2.isNode(this.contents) ? this.contents.clone(copy.schema) : this.contents;
+        copy.contents = identity.isNode(this.contents) ? this.contents.clone(copy.schema) : this.contents;
         if (this.range)
           copy.range = this.range.slice();
         return copy;
@@ -3544,7 +3481,7 @@ var require_Document = __commonJS({
           sourceObjects
         };
         const node = createNode.createNode(value, tag, ctx);
-        if (flow && identity2.isCollection(node))
+        if (flow && identity.isCollection(node))
           node.flow = true;
         setAnchors();
         return node;
@@ -3584,7 +3521,7 @@ var require_Document = __commonJS({
        * `true` (collections are always returned intact).
        */
       get(key, keepScalar) {
-        return identity2.isCollection(this.contents) ? this.contents.get(key, keepScalar) : void 0;
+        return identity.isCollection(this.contents) ? this.contents.get(key, keepScalar) : void 0;
       }
       /**
        * Returns item at `path`, or `undefined` if not found. By default unwraps
@@ -3593,14 +3530,14 @@ var require_Document = __commonJS({
        */
       getIn(path2, keepScalar) {
         if (Collection.isEmptyPath(path2))
-          return !keepScalar && identity2.isScalar(this.contents) ? this.contents.value : this.contents;
-        return identity2.isCollection(this.contents) ? this.contents.getIn(path2, keepScalar) : void 0;
+          return !keepScalar && identity.isScalar(this.contents) ? this.contents.value : this.contents;
+        return identity.isCollection(this.contents) ? this.contents.getIn(path2, keepScalar) : void 0;
       }
       /**
        * Checks if the document includes a value with the key `key`.
        */
       has(key) {
-        return identity2.isCollection(this.contents) ? this.contents.has(key) : false;
+        return identity.isCollection(this.contents) ? this.contents.has(key) : false;
       }
       /**
        * Checks if the document includes a value at `path`.
@@ -3608,7 +3545,7 @@ var require_Document = __commonJS({
       hasIn(path2) {
         if (Collection.isEmptyPath(path2))
           return this.contents !== void 0;
-        return identity2.isCollection(this.contents) ? this.contents.hasIn(path2) : false;
+        return identity.isCollection(this.contents) ? this.contents.hasIn(path2) : false;
       }
       /**
        * Sets a value in this document. For `!!set`, `value` needs to be a
@@ -3715,7 +3652,7 @@ var require_Document = __commonJS({
       }
     };
     function assertCollection(contents) {
-      if (identity2.isCollection(contents))
+      if (identity.isCollection(contents))
         return true;
       throw new Error("Expected a YAML collection as document contents");
     }
@@ -3726,7 +3663,6 @@ var require_Document = __commonJS({
 var require_errors = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/errors.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var YAMLError = class extends Error {
       constructor(name, pos, code2, message) {
         super();
@@ -3791,7 +3727,6 @@ ${pointer}
 var require_resolve_props = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/resolve-props.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     function resolveProps(tokens, { flow, indicator, next, offset, onError, parentIndent, startOnNewline }) {
       let spaceBefore = false;
       let atNewline = startOnNewline;
@@ -3925,7 +3860,6 @@ var require_resolve_props = __commonJS({
 var require_util_contains_newline = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/util-contains-newline.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     function containsNewline(key) {
       if (!key)
         return null;
@@ -3967,7 +3901,6 @@ var require_util_contains_newline = __commonJS({
 var require_util_flow_indent_check = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/util-flow-indent-check.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var utilContainsNewline = require_util_contains_newline();
     function flowIndentCheck(indent, fc, onError) {
       if (fc?.type === "flow-collection") {
@@ -3985,13 +3918,12 @@ var require_util_flow_indent_check = __commonJS({
 var require_util_map_includes = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/util-map-includes.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     function mapIncludes(ctx, items, search) {
       const { uniqueKeys } = ctx.options;
       if (uniqueKeys === false)
         return false;
-      const isEqual = typeof uniqueKeys === "function" ? uniqueKeys : (a, b) => a === b || identity2.isScalar(a) && identity2.isScalar(b) && a.value === b.value;
+      const isEqual = typeof uniqueKeys === "function" ? uniqueKeys : (a, b) => a === b || identity.isScalar(a) && identity.isScalar(b) && a.value === b.value;
       return items.some((pair) => isEqual(pair.key, search));
     }
     exports.mapIncludes = mapIncludes;
@@ -4001,7 +3933,6 @@ var require_util_map_includes = __commonJS({
 var require_resolve_block_map = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/resolve-block-map.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var Pair = require_Pair();
     var YAMLMap = require_YAMLMap();
     var resolveProps = require_resolve_props();
@@ -4109,7 +4040,6 @@ var require_resolve_block_map = __commonJS({
 var require_resolve_block_seq = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/resolve-block-seq.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var YAMLSeq = require_YAMLSeq();
     var resolveProps = require_resolve_props();
     var utilFlowIndentCheck = require_util_flow_indent_check();
@@ -4160,14 +4090,13 @@ var require_resolve_block_seq = __commonJS({
 var require_resolve_end = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/resolve-end.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     function resolveEnd(end, offset, reqSpace, onError) {
       let comment = "";
       if (end) {
         let hasSpace = false;
         let sep2 = "";
         for (const token of end) {
-          const { source: source2, type } = token;
+          const { source, type } = token;
           switch (type) {
             case "space":
               hasSpace = true;
@@ -4175,7 +4104,7 @@ var require_resolve_end = __commonJS({
             case "comment": {
               if (reqSpace && !hasSpace)
                 onError(token, "MISSING_CHAR", "Comments must be separated from other tokens by white space characters");
-              const cb = source2.substring(1) || " ";
+              const cb = source.substring(1) || " ";
               if (!comment)
                 comment = cb;
               else
@@ -4185,13 +4114,13 @@ var require_resolve_end = __commonJS({
             }
             case "newline":
               if (comment)
-                sep2 += source2;
+                sep2 += source;
               hasSpace = true;
               break;
             default:
               onError(token, "UNEXPECTED_TOKEN", `Unexpected ${type} at node end`);
           }
-          offset += source2.length;
+          offset += source.length;
         }
       }
       return { comment, offset };
@@ -4203,8 +4132,7 @@ var require_resolve_end = __commonJS({
 var require_resolve_flow_collection = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/resolve-flow-collection.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var Pair = require_Pair();
     var YAMLMap = require_YAMLMap();
     var YAMLSeq = require_YAMLSeq();
@@ -4283,7 +4211,7 @@ var require_resolve_flow_collection = __commonJS({
             }
             if (prevItemComment) {
               let prev = coll.items[coll.items.length - 1];
-              if (identity2.isPair(prev))
+              if (identity.isPair(prev))
                 prev = prev.value ?? prev.key;
               if (prev.comment)
                 prev.comment += "\n" + prevItemComment;
@@ -4397,8 +4325,7 @@ var require_resolve_flow_collection = __commonJS({
 var require_compose_collection = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/compose-collection.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var Scalar = require_Scalar();
     var YAMLMap = require_YAMLMap();
     var YAMLSeq = require_YAMLSeq();
@@ -4448,7 +4375,7 @@ var require_compose_collection = __commonJS({
       }
       const coll = resolveCollection(CN, ctx, token, onError, tagName, tag);
       const res = tag.resolve?.(coll, (msg) => onError(tagToken, "TAG_RESOLVE_FAILED", msg), ctx.options) ?? coll;
-      const node = identity2.isNode(res) ? res : new Scalar.Scalar(res);
+      const node = identity.isNode(res) ? res : new Scalar.Scalar(res);
       node.range = coll.range;
       node.tag = tagName;
       if (tag?.format)
@@ -4462,15 +4389,14 @@ var require_compose_collection = __commonJS({
 var require_resolve_block_scalar = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/resolve-block-scalar.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var Scalar = require_Scalar();
-    function resolveBlockScalar(ctx, scalar2, onError) {
-      const start = scalar2.offset;
-      const header = parseBlockScalarHeader(scalar2, ctx.options.strict, onError);
+    function resolveBlockScalar(ctx, scalar, onError) {
+      const start = scalar.offset;
+      const header = parseBlockScalarHeader(scalar, ctx.options.strict, onError);
       if (!header)
         return { value: "", type: null, comment: "", range: [start, start, start] };
       const type = header.mode === ">" ? Scalar.Scalar.BLOCK_FOLDED : Scalar.Scalar.BLOCK_LITERAL;
-      const lines = scalar2.source ? splitLines(scalar2.source) : [];
+      const lines = scalar.source ? splitLines(scalar.source) : [];
       let chompStart = lines.length;
       for (let i = lines.length - 1; i >= 0; --i) {
         const content = lines[i][1];
@@ -4482,12 +4408,12 @@ var require_resolve_block_scalar = __commonJS({
       if (chompStart === 0) {
         const value2 = header.chomp === "+" && lines.length > 0 ? "\n".repeat(Math.max(1, lines.length - 1)) : "";
         let end2 = start + header.length;
-        if (scalar2.source)
-          end2 += scalar2.source.length;
+        if (scalar.source)
+          end2 += scalar.source.length;
         return { value: value2, type, comment: header.comment, range: [start, end2, end2] };
       }
-      let trimIndent = scalar2.indent + header.indent;
-      let offset = scalar2.offset + header.length;
+      let trimIndent = scalar.indent + header.indent;
+      let offset = scalar.offset + header.length;
       let contentStart = 0;
       for (let i = 0; i < chompStart; ++i) {
         const [indent, content] = lines[i];
@@ -4565,7 +4491,7 @@ var require_resolve_block_scalar = __commonJS({
         default:
           value += "\n";
       }
-      const end = start + header.length + scalar2.source.length;
+      const end = start + header.length + scalar.source.length;
       return { value, type, comment: header.comment, range: [start, end, end] };
     }
     function parseBlockScalarHeader({ offset, props }, strict, onError) {
@@ -4573,13 +4499,13 @@ var require_resolve_block_scalar = __commonJS({
         onError(props[0], "IMPOSSIBLE", "Block scalar header not found");
         return null;
       }
-      const { source: source2 } = props[0];
-      const mode = source2[0];
+      const { source } = props[0];
+      const mode = source[0];
       let indent = 0;
       let chomp = "";
       let error = -1;
-      for (let i = 1; i < source2.length; ++i) {
-        const ch = source2[i];
+      for (let i = 1; i < source.length; ++i) {
+        const ch = source[i];
         if (!chomp && (ch === "-" || ch === "+"))
           chomp = ch;
         else {
@@ -4591,10 +4517,10 @@ var require_resolve_block_scalar = __commonJS({
         }
       }
       if (error !== -1)
-        onError(error, "UNEXPECTED_TOKEN", `Block scalar header includes extra characters: ${source2}`);
+        onError(error, "UNEXPECTED_TOKEN", `Block scalar header includes extra characters: ${source}`);
       let hasSpace = false;
       let comment = "";
-      let length = source2.length;
+      let length = source.length;
       for (let i = 1; i < props.length; ++i) {
         const token = props[i];
         switch (token.type) {
@@ -4628,8 +4554,8 @@ var require_resolve_block_scalar = __commonJS({
       }
       return { mode, indent, chomp, comment, length };
     }
-    function splitLines(source2) {
-      const split = source2.split(/\n( *)/);
+    function splitLines(source) {
+      const split = source.split(/\n( *)/);
       const first = split[0];
       const m = first.match(/^( *)/);
       const line0 = m?.[1] ? [m[1], first.slice(m[1].length)] : ["", first];
@@ -4645,38 +4571,37 @@ var require_resolve_block_scalar = __commonJS({
 var require_resolve_flow_scalar = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/resolve-flow-scalar.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var Scalar = require_Scalar();
     var resolveEnd = require_resolve_end();
-    function resolveFlowScalar(scalar2, strict, onError) {
-      const { offset, type, source: source2, end } = scalar2;
+    function resolveFlowScalar(scalar, strict, onError) {
+      const { offset, type, source, end } = scalar;
       let _type;
       let value;
       const _onError = (rel, code2, msg) => onError(offset + rel, code2, msg);
       switch (type) {
         case "scalar":
           _type = Scalar.Scalar.PLAIN;
-          value = plainValue(source2, _onError);
+          value = plainValue(source, _onError);
           break;
         case "single-quoted-scalar":
           _type = Scalar.Scalar.QUOTE_SINGLE;
-          value = singleQuotedValue(source2, _onError);
+          value = singleQuotedValue(source, _onError);
           break;
         case "double-quoted-scalar":
           _type = Scalar.Scalar.QUOTE_DOUBLE;
-          value = doubleQuotedValue(source2, _onError);
+          value = doubleQuotedValue(source, _onError);
           break;
         /* istanbul ignore next should not happen */
         default:
-          onError(scalar2, "UNEXPECTED_TOKEN", `Expected a flow scalar value, but found: ${type}`);
+          onError(scalar, "UNEXPECTED_TOKEN", `Expected a flow scalar value, but found: ${type}`);
           return {
             value: "",
             type: null,
             comment: "",
-            range: [offset, offset + source2.length, offset + source2.length]
+            range: [offset, offset + source.length, offset + source.length]
           };
       }
-      const valueEnd = offset + source2.length;
+      const valueEnd = offset + source.length;
       const re = resolveEnd.resolveEnd(end, valueEnd, strict, onError);
       return {
         value,
@@ -4685,9 +4610,9 @@ var require_resolve_flow_scalar = __commonJS({
         range: [offset, valueEnd, re.offset]
       };
     }
-    function plainValue(source2, onError) {
+    function plainValue(source, onError) {
       let badChar = "";
-      switch (source2[0]) {
+      switch (source[0]) {
         /* istanbul ignore next should not happen */
         case "	":
           badChar = "a tab character";
@@ -4700,25 +4625,25 @@ var require_resolve_flow_scalar = __commonJS({
           break;
         case "|":
         case ">": {
-          badChar = `block scalar indicator ${source2[0]}`;
+          badChar = `block scalar indicator ${source[0]}`;
           break;
         }
         case "@":
         case "`": {
-          badChar = `reserved character ${source2[0]}`;
+          badChar = `reserved character ${source[0]}`;
           break;
         }
       }
       if (badChar)
         onError(0, "BAD_SCALAR_START", `Plain value cannot start with ${badChar}`);
-      return foldLines(source2);
+      return foldLines(source);
     }
-    function singleQuotedValue(source2, onError) {
-      if (source2[source2.length - 1] !== "'" || source2.length === 1)
-        onError(source2.length, "MISSING_CHAR", "Missing closing 'quote");
-      return foldLines(source2.slice(1, -1)).replace(/''/g, "'");
+    function singleQuotedValue(source, onError) {
+      if (source[source.length - 1] !== "'" || source.length === 1)
+        onError(source.length, "MISSING_CHAR", "Missing closing 'quote");
+      return foldLines(source.slice(1, -1)).replace(/''/g, "'");
     }
-    function foldLines(source2) {
+    function foldLines(source) {
       let first, line;
       try {
         first = new RegExp("(.*?)(?<![ 	])[ 	]*\r?\n", "sy");
@@ -4727,14 +4652,14 @@ var require_resolve_flow_scalar = __commonJS({
         first = /(.*?)[ \t]*\r?\n/sy;
         line = /[ \t]*(.*?)[ \t]*\r?\n/sy;
       }
-      let match = first.exec(source2);
+      let match = first.exec(source);
       if (!match)
-        return source2;
+        return source;
       let res = match[1];
       let sep2 = " ";
       let pos = first.lastIndex;
       line.lastIndex = pos;
-      while (match = line.exec(source2)) {
+      while (match = line.exec(source)) {
         if (match[1] === "") {
           if (sep2 === "\n")
             res += sep2;
@@ -4748,66 +4673,66 @@ var require_resolve_flow_scalar = __commonJS({
       }
       const last = /[ \t]*(.*)/sy;
       last.lastIndex = pos;
-      match = last.exec(source2);
+      match = last.exec(source);
       return res + sep2 + (match?.[1] ?? "");
     }
-    function doubleQuotedValue(source2, onError) {
+    function doubleQuotedValue(source, onError) {
       let res = "";
-      for (let i = 1; i < source2.length - 1; ++i) {
-        const ch = source2[i];
-        if (ch === "\r" && source2[i + 1] === "\n")
+      for (let i = 1; i < source.length - 1; ++i) {
+        const ch = source[i];
+        if (ch === "\r" && source[i + 1] === "\n")
           continue;
         if (ch === "\n") {
-          const { fold, offset } = foldNewline(source2, i);
+          const { fold, offset } = foldNewline(source, i);
           res += fold;
           i = offset;
         } else if (ch === "\\") {
-          let next = source2[++i];
+          let next = source[++i];
           const cc = escapeCodes[next];
           if (cc)
             res += cc;
           else if (next === "\n") {
-            next = source2[i + 1];
+            next = source[i + 1];
             while (next === " " || next === "	")
-              next = source2[++i + 1];
-          } else if (next === "\r" && source2[i + 1] === "\n") {
-            next = source2[++i + 1];
+              next = source[++i + 1];
+          } else if (next === "\r" && source[i + 1] === "\n") {
+            next = source[++i + 1];
             while (next === " " || next === "	")
-              next = source2[++i + 1];
+              next = source[++i + 1];
           } else if (next === "x" || next === "u" || next === "U") {
             const length = next === "x" ? 2 : next === "u" ? 4 : 8;
-            res += parseCharCode(source2, i + 1, length, onError);
+            res += parseCharCode(source, i + 1, length, onError);
             i += length;
           } else {
-            const raw = source2.substr(i - 1, 2);
+            const raw = source.substr(i - 1, 2);
             onError(i - 1, "BAD_DQ_ESCAPE", `Invalid escape sequence ${raw}`);
             res += raw;
           }
         } else if (ch === " " || ch === "	") {
           const wsStart = i;
-          let next = source2[i + 1];
+          let next = source[i + 1];
           while (next === " " || next === "	")
-            next = source2[++i + 1];
-          if (next !== "\n" && !(next === "\r" && source2[i + 2] === "\n"))
-            res += i > wsStart ? source2.slice(wsStart, i + 1) : ch;
+            next = source[++i + 1];
+          if (next !== "\n" && !(next === "\r" && source[i + 2] === "\n"))
+            res += i > wsStart ? source.slice(wsStart, i + 1) : ch;
         } else {
           res += ch;
         }
       }
-      if (source2[source2.length - 1] !== '"' || source2.length === 1)
-        onError(source2.length, "MISSING_CHAR", 'Missing closing "quote');
+      if (source[source.length - 1] !== '"' || source.length === 1)
+        onError(source.length, "MISSING_CHAR", 'Missing closing "quote');
       return res;
     }
-    function foldNewline(source2, offset) {
+    function foldNewline(source, offset) {
       let fold = "";
-      let ch = source2[offset + 1];
+      let ch = source[offset + 1];
       while (ch === " " || ch === "	" || ch === "\n" || ch === "\r") {
-        if (ch === "\r" && source2[offset + 2] !== "\n")
+        if (ch === "\r" && source[offset + 2] !== "\n")
           break;
         if (ch === "\n")
           fold += "\n";
         offset += 1;
-        ch = source2[offset + 1];
+        ch = source[offset + 1];
       }
       if (!fold)
         fold = " ";
@@ -4846,14 +4771,14 @@ var require_resolve_flow_scalar = __commonJS({
       "\\": "\\",
       "	": "	"
     };
-    function parseCharCode(source2, offset, length, onError) {
-      const cc = source2.substr(offset, length);
+    function parseCharCode(source, offset, length, onError) {
+      const cc = source.substr(offset, length);
       const ok = cc.length === length && /^[0-9a-fA-F]+$/.test(cc);
       const code2 = ok ? parseInt(cc, 16) : NaN;
       try {
         return String.fromCodePoint(code2);
       } catch {
-        const raw = source2.substr(offset - 2, length + 2);
+        const raw = source.substr(offset - 2, length + 2);
         onError(offset - 2, "BAD_DQ_ESCAPE", `Invalid escape sequence ${raw}`);
         return raw;
       }
@@ -4865,8 +4790,7 @@ var require_resolve_flow_scalar = __commonJS({
 var require_compose_scalar = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/compose-scalar.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var Scalar = require_Scalar();
     var resolveBlockScalar = require_resolve_block_scalar();
     var resolveFlowScalar = require_resolve_flow_scalar();
@@ -4875,37 +4799,37 @@ var require_compose_scalar = __commonJS({
       const tagName = tagToken ? ctx.directives.tagName(tagToken.source, (msg) => onError(tagToken, "TAG_RESOLVE_FAILED", msg)) : null;
       let tag;
       if (ctx.options.stringKeys && ctx.atKey) {
-        tag = ctx.schema[identity2.SCALAR];
+        tag = ctx.schema[identity.SCALAR];
       } else if (tagName)
         tag = findScalarTagByName(ctx.schema, value, tagName, tagToken, onError);
       else if (token.type === "scalar")
         tag = findScalarTagByTest(ctx, value, token, onError);
       else
-        tag = ctx.schema[identity2.SCALAR];
-      let scalar2;
+        tag = ctx.schema[identity.SCALAR];
+      let scalar;
       try {
         const res = tag.resolve(value, (msg) => onError(tagToken ?? token, "TAG_RESOLVE_FAILED", msg), ctx.options);
-        scalar2 = identity2.isScalar(res) ? res : new Scalar.Scalar(res);
+        scalar = identity.isScalar(res) ? res : new Scalar.Scalar(res);
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
         onError(tagToken ?? token, "TAG_RESOLVE_FAILED", msg);
-        scalar2 = new Scalar.Scalar(value);
+        scalar = new Scalar.Scalar(value);
       }
-      scalar2.range = range;
-      scalar2.source = value;
+      scalar.range = range;
+      scalar.source = value;
       if (type)
-        scalar2.type = type;
+        scalar.type = type;
       if (tagName)
-        scalar2.tag = tagName;
+        scalar.tag = tagName;
       if (tag.format)
-        scalar2.format = tag.format;
+        scalar.format = tag.format;
       if (comment)
-        scalar2.comment = comment;
-      return scalar2;
+        scalar.comment = comment;
+      return scalar;
     }
     function findScalarTagByName(schema, value, tagName, tagToken, onError) {
       if (tagName === "!")
-        return schema[identity2.SCALAR];
+        return schema[identity.SCALAR];
       const matchWithTest = [];
       for (const tag of schema.tags) {
         if (!tag.collection && tag.tag === tagName) {
@@ -4924,12 +4848,12 @@ var require_compose_scalar = __commonJS({
         return kt;
       }
       onError(tagToken, "TAG_RESOLVE_FAILED", `Unresolved tag: ${tagName}`, tagName !== "tag:yaml.org,2002:str");
-      return schema[identity2.SCALAR];
+      return schema[identity.SCALAR];
     }
     function findScalarTagByTest({ atKey, directives, schema }, value, token, onError) {
-      const tag = schema.tags.find((tag2) => (tag2.default === true || atKey && tag2.default === "key") && tag2.test?.test(value)) || schema[identity2.SCALAR];
+      const tag = schema.tags.find((tag2) => (tag2.default === true || atKey && tag2.default === "key") && tag2.test?.test(value)) || schema[identity.SCALAR];
       if (schema.compat) {
-        const compat = schema.compat.find((tag2) => tag2.default && tag2.test?.test(value)) ?? schema[identity2.SCALAR];
+        const compat = schema.compat.find((tag2) => tag2.default && tag2.test?.test(value)) ?? schema[identity.SCALAR];
         if (tag.tag !== compat.tag) {
           const ts = directives.tagString(tag.tag);
           const cs = directives.tagString(compat.tag);
@@ -4946,7 +4870,6 @@ var require_compose_scalar = __commonJS({
 var require_util_empty_scalar_position = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/util-empty-scalar-position.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     function emptyScalarPosition(offset, before, pos) {
       if (before) {
         pos ?? (pos = before.length);
@@ -4976,9 +4899,8 @@ var require_util_empty_scalar_position = __commonJS({
 var require_compose_node = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/compose-node.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var Alias = require_Alias();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var composeCollection = require_compose_collection();
     var composeScalar = require_compose_scalar();
     var resolveEnd = require_resolve_end();
@@ -5024,7 +4946,7 @@ var require_compose_node = __commonJS({
       node ?? (node = composeEmptyNode(ctx, token.offset, void 0, null, props, onError));
       if (anchor2 && node.anchor === "")
         onError(anchor2, "BAD_ALIAS", "Anchor cannot be an empty string");
-      if (atKey && ctx.options.stringKeys && (!identity2.isScalar(node) || typeof node.value !== "string" || node.tag && node.tag !== "tag:yaml.org,2002:str")) {
+      if (atKey && ctx.options.stringKeys && (!identity.isScalar(node) || typeof node.value !== "string" || node.tag && node.tag !== "tag:yaml.org,2002:str")) {
         const msg = "With stringKeys, all keys must be strings";
         onError(tag ?? token, "NON_STRING_KEY", msg);
       }
@@ -5061,13 +4983,13 @@ var require_compose_node = __commonJS({
       }
       return node;
     }
-    function composeAlias({ options }, { offset, source: source2, end }, onError) {
-      const alias = new Alias.Alias(source2.substring(1));
+    function composeAlias({ options }, { offset, source, end }, onError) {
+      const alias = new Alias.Alias(source.substring(1));
       if (alias.source === "")
         onError(offset, "BAD_ALIAS", "Alias cannot be an empty string");
       if (alias.source.endsWith(":"))
-        onError(offset + source2.length - 1, "BAD_ALIAS", "Alias ending in : is ambiguous", true);
-      const valueEnd = offset + source2.length;
+        onError(offset + source.length - 1, "BAD_ALIAS", "Alias ending in : is ambiguous", true);
+      const valueEnd = offset + source.length;
       const re = resolveEnd.resolveEnd(end, valueEnd, options.strict, onError);
       alias.range = [offset, valueEnd, re.offset];
       if (re.comment)
@@ -5082,7 +5004,6 @@ var require_compose_node = __commonJS({
 var require_compose_doc = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/compose-doc.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var Document = require_Document();
     var composeNode = require_compose_node();
     var resolveEnd = require_resolve_end();
@@ -5125,12 +5046,11 @@ var require_compose_doc = __commonJS({
 var require_composer = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/compose/composer.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var node_process = __require("process");
     var directives = require_directives();
     var Document = require_Document();
     var errors = require_errors();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var composeDoc = require_compose_doc();
     var resolveEnd = require_resolve_end();
     function getErrorPos(src) {
@@ -5138,18 +5058,18 @@ var require_composer = __commonJS({
         return [src, src + 1];
       if (Array.isArray(src))
         return src.length === 2 ? src : [src[0], src[1]];
-      const { offset, source: source2 } = src;
-      return [offset, offset + (typeof source2 === "string" ? source2.length : 1)];
+      const { offset, source } = src;
+      return [offset, offset + (typeof source === "string" ? source.length : 1)];
     }
     function parsePrelude(prelude) {
       let comment = "";
       let atComment = false;
       let afterEmptyLine = false;
       for (let i = 0; i < prelude.length; ++i) {
-        const source2 = prelude[i];
-        switch (source2[0]) {
+        const source = prelude[i];
+        switch (source[0]) {
           case "#":
-            comment += (comment === "" ? "" : afterEmptyLine ? "\n\n" : "\n") + (source2.substring(1) || " ");
+            comment += (comment === "" ? "" : afterEmptyLine ? "\n\n" : "\n") + (source.substring(1) || " ");
             atComment = true;
             afterEmptyLine = false;
             break;
@@ -5173,8 +5093,8 @@ var require_composer = __commonJS({
         this.prelude = [];
         this.errors = [];
         this.warnings = [];
-        this.onError = (source2, code2, message, warning) => {
-          const pos = getErrorPos(source2);
+        this.onError = (source, code2, message, warning) => {
+          const pos = getErrorPos(source);
           if (warning)
             this.warnings.push(new errors.YAMLWarning(pos, code2, message));
           else
@@ -5192,9 +5112,9 @@ var require_composer = __commonJS({
 ${comment}` : comment;
           } else if (afterEmptyLine || doc.directives.docStart || !dc) {
             doc.commentBefore = comment;
-          } else if (identity2.isCollection(dc) && !dc.flow && dc.items.length > 0) {
+          } else if (identity.isCollection(dc) && !dc.flow && dc.items.length > 0) {
             let it = dc.items[0];
-            if (identity2.isPair(it))
+            if (identity.isPair(it))
               it = it.key;
             const cb = it.commentBefore;
             it.commentBefore = cb ? `${comment}
@@ -5333,7 +5253,6 @@ ${end.comment}` : end.comment;
 var require_cst_scalar = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/parse/cst-scalar.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var resolveBlockScalar = require_resolve_block_scalar();
     var resolveFlowScalar = require_resolve_flow_scalar();
     var errors = require_errors();
@@ -5360,7 +5279,7 @@ var require_cst_scalar = __commonJS({
     }
     function createScalarToken(value, context) {
       const { implicitKey = false, indent, inFlow = false, offset = -1, type = "PLAIN" } = context;
-      const source2 = stringifyString.stringifyString({ type, value }, {
+      const source = stringifyString.stringifyString({ type, value }, {
         implicitKey,
         indent: indent > 0 ? " ".repeat(indent) : "",
         inFlow,
@@ -5369,12 +5288,12 @@ var require_cst_scalar = __commonJS({
       const end = context.end ?? [
         { type: "newline", offset: -1, indent, source: "\n" }
       ];
-      switch (source2[0]) {
+      switch (source[0]) {
         case "|":
         case ">": {
-          const he = source2.indexOf("\n");
-          const head = source2.substring(0, he);
-          const body = source2.substring(he + 1) + "\n";
+          const he = source.indexOf("\n");
+          const head = source.substring(0, he);
+          const body = source.substring(he + 1) + "\n";
           const props = [
             { type: "block-scalar-header", offset, indent, source: head }
           ];
@@ -5383,11 +5302,11 @@ var require_cst_scalar = __commonJS({
           return { type: "block-scalar", offset, indent, props, source: body };
         }
         case '"':
-          return { type: "double-quoted-scalar", offset, indent, source: source2, end };
+          return { type: "double-quoted-scalar", offset, indent, source, end };
         case "'":
-          return { type: "single-quoted-scalar", offset, indent, source: source2, end };
+          return { type: "single-quoted-scalar", offset, indent, source, end };
         default:
-          return { type: "scalar", offset, indent, source: source2, end };
+          return { type: "scalar", offset, indent, source, end };
       }
     }
     function setScalarValue(token, value, context = {}) {
@@ -5413,31 +5332,31 @@ var require_cst_scalar = __commonJS({
           default:
             type = "PLAIN";
         }
-      const source2 = stringifyString.stringifyString({ type, value }, {
+      const source = stringifyString.stringifyString({ type, value }, {
         implicitKey: implicitKey || indent === null,
         indent: indent !== null && indent > 0 ? " ".repeat(indent) : "",
         inFlow,
         options: { blockQuote: true, lineWidth: -1 }
       });
-      switch (source2[0]) {
+      switch (source[0]) {
         case "|":
         case ">":
-          setBlockScalarValue(token, source2);
+          setBlockScalarValue(token, source);
           break;
         case '"':
-          setFlowScalarValue(token, source2, "double-quoted-scalar");
+          setFlowScalarValue(token, source, "double-quoted-scalar");
           break;
         case "'":
-          setFlowScalarValue(token, source2, "single-quoted-scalar");
+          setFlowScalarValue(token, source, "single-quoted-scalar");
           break;
         default:
-          setFlowScalarValue(token, source2, "scalar");
+          setFlowScalarValue(token, source, "scalar");
       }
     }
-    function setBlockScalarValue(token, source2) {
-      const he = source2.indexOf("\n");
-      const head = source2.substring(0, he);
-      const body = source2.substring(he + 1) + "\n";
+    function setBlockScalarValue(token, source) {
+      const he = source.indexOf("\n");
+      const head = source.substring(0, he);
+      const body = source.substring(he + 1) + "\n";
       if (token.type === "block-scalar") {
         const header = token.props[0];
         if (header.type !== "block-scalar-header")
@@ -5472,31 +5391,31 @@ var require_cst_scalar = __commonJS({
           }
       return false;
     }
-    function setFlowScalarValue(token, source2, type) {
+    function setFlowScalarValue(token, source, type) {
       switch (token.type) {
         case "scalar":
         case "double-quoted-scalar":
         case "single-quoted-scalar":
           token.type = type;
-          token.source = source2;
+          token.source = source;
           break;
         case "block-scalar": {
           const end = token.props.slice(1);
-          let oa = source2.length;
+          let oa = source.length;
           if (token.props[0].type === "block-scalar-header")
             oa -= token.props[0].source.length;
           for (const tok of end)
             tok.offset += oa;
           delete token.props;
-          Object.assign(token, { type, source: source2, end });
+          Object.assign(token, { type, source, end });
           break;
         }
         case "block-map":
         case "block-seq": {
-          const offset = token.offset + source2.length;
+          const offset = token.offset + source.length;
           const nl = { type: "newline", offset, indent: token.indent, source: "\n" };
           delete token.items;
-          Object.assign(token, { type, source: source2, end: [nl] });
+          Object.assign(token, { type, source, end: [nl] });
           break;
         }
         default: {
@@ -5505,7 +5424,7 @@ var require_cst_scalar = __commonJS({
           for (const key of Object.keys(token))
             if (key !== "type" && key !== "offset")
               delete token[key];
-          Object.assign(token, { type, indent, source: source2, end });
+          Object.assign(token, { type, indent, source, end });
         }
       }
     }
@@ -5518,7 +5437,6 @@ var require_cst_scalar = __commonJS({
 var require_cst_stringify = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/parse/cst-stringify.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var stringify = (cst) => "type" in cst ? stringifyToken(cst) : stringifyItem(cst);
     function stringifyToken(token) {
       switch (token.type) {
@@ -5579,7 +5497,6 @@ var require_cst_stringify = __commonJS({
 var require_cst_visit = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/parse/cst-visit.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var BREAK = /* @__PURE__ */ Symbol("break visit");
     var SKIP = /* @__PURE__ */ Symbol("skip children");
     var REMOVE = /* @__PURE__ */ Symbol("remove item");
@@ -5641,7 +5558,6 @@ var require_cst_visit = __commonJS({
 var require_cst = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/parse/cst.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var cstScalar = require_cst_scalar();
     var cstStringify = require_cst_stringify();
     var cstVisit = require_cst_visit();
@@ -5665,8 +5581,8 @@ var require_cst = __commonJS({
           return JSON.stringify(token);
       }
     }
-    function tokenType(source2) {
-      switch (source2) {
+    function tokenType(source) {
+      switch (source) {
         case BOM:
           return "byte-order-mark";
         case DOCUMENT:
@@ -5700,7 +5616,7 @@ var require_cst = __commonJS({
         case ",":
           return "comma";
       }
-      switch (source2[0]) {
+      switch (source[0]) {
         case " ":
         case "	":
           return "space";
@@ -5743,7 +5659,6 @@ var require_cst = __commonJS({
 var require_lexer = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/parse/lexer.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var cst = require_cst();
     function isEmpty(ch) {
       switch (ch) {
@@ -5782,11 +5697,11 @@ var require_lexer = __commonJS({
        *
        * @returns A generator of lexical tokens
        */
-      *lex(source2, incomplete = false) {
-        if (source2) {
-          if (typeof source2 !== "string")
+      *lex(source, incomplete = false) {
+        if (source) {
+          if (typeof source !== "string")
             throw TypeError("source is not a string");
-          this.buffer = this.buffer ? this.buffer + source2 : source2;
+          this.buffer = this.buffer ? this.buffer + source : source;
           this.lineEndPos = null;
         }
         this.atEnd = !incomplete;
@@ -6332,7 +6247,6 @@ var require_lexer = __commonJS({
 var require_line_counter = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/parse/line-counter.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var LineCounter = class {
       constructor() {
         this.lineStarts = [];
@@ -6363,7 +6277,6 @@ var require_line_counter = __commonJS({
 var require_parser = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/parse/parser.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var node_process = __require("process");
     var cst = require_cst();
     var lexer = require_lexer();
@@ -6431,12 +6344,12 @@ var require_parser = __commonJS({
       }
       return prev.splice(i, prev.length);
     }
-    function arrayPushArray(target, source2) {
-      if (source2.length < 1e5)
-        Array.prototype.push.apply(target, source2);
+    function arrayPushArray(target, source) {
+      if (source.length < 1e5)
+        Array.prototype.push.apply(target, source);
       else
-        for (let i = 0; i < source2.length; ++i)
-          target.push(source2[i]);
+        for (let i = 0; i < source.length; ++i)
+          target.push(source[i]);
     }
     function fixFlowSeqItems(fc) {
       if (fc.start.type === "flow-seq-start") {
@@ -6482,10 +6395,10 @@ var require_parser = __commonJS({
        *
        * @returns A generator of tokens representing each directive, document, and other structure.
        */
-      *parse(source2, incomplete = false) {
+      *parse(source, incomplete = false) {
         if (this.onNewLine && this.offset === 0)
           this.onNewLine(0);
-        for (const lexeme of this.lexer.lex(source2, incomplete))
+        for (const lexeme of this.lexer.lex(source, incomplete))
           yield* this.next(lexeme);
         if (!incomplete)
           yield* this.end();
@@ -6493,21 +6406,21 @@ var require_parser = __commonJS({
       /**
        * Advance the parser by the `source` of one lexical token.
        */
-      *next(source2) {
-        this.source = source2;
+      *next(source) {
+        this.source = source;
         if (node_process.env.LOG_TOKENS)
-          console.log("|", cst.prettyToken(source2));
+          console.log("|", cst.prettyToken(source));
         if (this.atScalar) {
           this.atScalar = false;
           yield* this.step();
-          this.offset += source2.length;
+          this.offset += source.length;
           return;
         }
-        const type = cst.tokenType(source2);
+        const type = cst.tokenType(source);
         if (!type) {
-          const message = `Not a YAML token: ${source2}`;
-          yield* this.pop({ type: "error", offset: this.offset, message, source: source2 });
-          this.offset += source2.length;
+          const message = `Not a YAML token: ${source}`;
+          yield* this.pop({ type: "error", offset: this.offset, message, source });
+          this.offset += source.length;
         } else if (type === "scalar") {
           this.atNewLine = false;
           this.atScalar = true;
@@ -6520,17 +6433,17 @@ var require_parser = __commonJS({
               this.atNewLine = true;
               this.indent = 0;
               if (this.onNewLine)
-                this.onNewLine(this.offset + source2.length);
+                this.onNewLine(this.offset + source.length);
               break;
             case "space":
-              if (this.atNewLine && source2[0] === " ")
-                this.indent += source2.length;
+              if (this.atNewLine && source[0] === " ")
+                this.indent += source.length;
               break;
             case "explicit-key-ind":
             case "map-value-ind":
             case "seq-item-ind":
               if (this.atNewLine)
-                this.indent += source2.length;
+                this.indent += source.length;
               break;
             case "doc-mode":
             case "flow-error-end":
@@ -6538,7 +6451,7 @@ var require_parser = __commonJS({
             default:
               this.atNewLine = false;
           }
-          this.offset += source2.length;
+          this.offset += source.length;
         }
       }
       /** Call at end of input to push out any remaining constructions */
@@ -6729,37 +6642,37 @@ var require_parser = __commonJS({
           };
         }
       }
-      *scalar(scalar2) {
+      *scalar(scalar) {
         if (this.type === "map-value-ind") {
           const prev = getPrevProps(this.peek(2));
           const start = getFirstKeyStartProps(prev);
           let sep2;
-          if (scalar2.end) {
-            sep2 = scalar2.end;
+          if (scalar.end) {
+            sep2 = scalar.end;
             sep2.push(this.sourceToken);
-            delete scalar2.end;
+            delete scalar.end;
           } else
             sep2 = [this.sourceToken];
           const map = {
             type: "block-map",
-            offset: scalar2.offset,
-            indent: scalar2.indent,
-            items: [{ start, key: scalar2, sep: sep2 }]
+            offset: scalar.offset,
+            indent: scalar.indent,
+            items: [{ start, key: scalar, sep: sep2 }]
           };
           this.onKeyLine = true;
           this.stack[this.stack.length - 1] = map;
         } else
-          yield* this.lineEnd(scalar2);
+          yield* this.lineEnd(scalar);
       }
-      *blockScalar(scalar2) {
+      *blockScalar(scalar) {
         switch (this.type) {
           case "space":
           case "comment":
           case "newline":
-            scalar2.props.push(this.sourceToken);
+            scalar.props.push(this.sourceToken);
             return;
           case "scalar":
-            scalar2.source = this.source;
+            scalar.source = this.source;
             this.atNewLine = true;
             this.indent = 0;
             if (this.onNewLine) {
@@ -7237,12 +7150,11 @@ var require_parser = __commonJS({
 var require_public_api = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/public-api.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var composer = require_composer();
     var Document = require_Document();
     var errors = require_errors();
     var log = require_log();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var lineCounter = require_line_counter();
     var parser = require_parser();
     function parseOptions(options) {
@@ -7250,26 +7162,26 @@ var require_public_api = __commonJS({
       const lineCounter$1 = options.lineCounter || prettyErrors && new lineCounter.LineCounter() || null;
       return { lineCounter: lineCounter$1, prettyErrors };
     }
-    function parseAllDocuments(source2, options = {}) {
+    function parseAllDocuments(source, options = {}) {
       const { lineCounter: lineCounter2, prettyErrors } = parseOptions(options);
       const parser$1 = new parser.Parser(lineCounter2?.addNewLine);
       const composer$1 = new composer.Composer(options);
-      const docs = Array.from(composer$1.compose(parser$1.parse(source2)));
+      const docs = Array.from(composer$1.compose(parser$1.parse(source)));
       if (prettyErrors && lineCounter2)
         for (const doc of docs) {
-          doc.errors.forEach(errors.prettifyError(source2, lineCounter2));
-          doc.warnings.forEach(errors.prettifyError(source2, lineCounter2));
+          doc.errors.forEach(errors.prettifyError(source, lineCounter2));
+          doc.warnings.forEach(errors.prettifyError(source, lineCounter2));
         }
       if (docs.length > 0)
         return docs;
       return Object.assign([], { empty: true }, composer$1.streamInfo());
     }
-    function parseDocument2(source2, options = {}) {
+    function parseDocument2(source, options = {}) {
       const { lineCounter: lineCounter2, prettyErrors } = parseOptions(options);
       const parser$1 = new parser.Parser(lineCounter2?.addNewLine);
       const composer$1 = new composer.Composer(options);
       let doc = null;
-      for (const _doc of composer$1.compose(parser$1.parse(source2), true, source2.length)) {
+      for (const _doc of composer$1.compose(parser$1.parse(source), true, source.length)) {
         if (!doc)
           doc = _doc;
         else if (doc.options.logLevel !== "silent") {
@@ -7278,8 +7190,8 @@ var require_public_api = __commonJS({
         }
       }
       if (prettyErrors && lineCounter2) {
-        doc.errors.forEach(errors.prettifyError(source2, lineCounter2));
-        doc.warnings.forEach(errors.prettifyError(source2, lineCounter2));
+        doc.errors.forEach(errors.prettifyError(source, lineCounter2));
+        doc.warnings.forEach(errors.prettifyError(source, lineCounter2));
       }
       return doc;
     }
@@ -7320,7 +7232,7 @@ var require_public_api = __commonJS({
         if (!keepUndefined)
           return void 0;
       }
-      if (identity2.isDocument(value) && !_replacer)
+      if (identity.isDocument(value) && !_replacer)
         return value.toString(options);
       return new Document.Document(value, _replacer, options).toString(options);
     }
@@ -7334,13 +7246,12 @@ var require_public_api = __commonJS({
 var require_dist = __commonJS({
   "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/dist/index.js"(exports) {
     "use strict";
-    init_define_VOID_SYNTAX_WORKER_IDENTITY();
     var composer = require_composer();
     var Document = require_Document();
     var Schema = require_Schema();
     var errors = require_errors();
     var Alias = require_Alias();
-    var identity2 = require_identity();
+    var identity = require_identity();
     var Pair = require_Pair();
     var Scalar = require_Scalar();
     var YAMLMap = require_YAMLMap();
@@ -7358,14 +7269,14 @@ var require_dist = __commonJS({
     exports.YAMLParseError = errors.YAMLParseError;
     exports.YAMLWarning = errors.YAMLWarning;
     exports.Alias = Alias.Alias;
-    exports.isAlias = identity2.isAlias;
-    exports.isCollection = identity2.isCollection;
-    exports.isDocument = identity2.isDocument;
-    exports.isMap = identity2.isMap;
-    exports.isNode = identity2.isNode;
-    exports.isPair = identity2.isPair;
-    exports.isScalar = identity2.isScalar;
-    exports.isSeq = identity2.isSeq;
+    exports.isAlias = identity.isAlias;
+    exports.isCollection = identity.isCollection;
+    exports.isDocument = identity.isDocument;
+    exports.isMap = identity.isMap;
+    exports.isNode = identity.isNode;
+    exports.isPair = identity.isPair;
+    exports.isScalar = identity.isScalar;
+    exports.isSeq = identity.isSeq;
     exports.Pair = Pair.Pair;
     exports.Scalar = Scalar.Scalar;
     exports.YAMLMap = YAMLMap.YAMLMap;
@@ -7383,40 +7294,19 @@ var require_dist = __commonJS({
   }
 });
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 var GOVERNING_SKILL = {
-  "boundary-direction": "void-hexagonal-architecture",
   // The remedy the refusal teaches -- build the byte rather than type it -- is a
   // fixture practice, and void-testing is the only skill that already carries it.
   "control-character": "void-testing",
   "dangerous-command": "void-security-guidance",
-  "design-slop": "void-frontend-design",
-  "no-any": "void-typescript-strict",
-  "no-as-cast": "void-typescript-strict",
-  "no-console": "void-observability",
-  "no-focused-test": "void-testing",
-  "no-null": "void-functional",
   "protected-file": "void-security-guidance",
-  "secret-content": "void-security-guidance",
-  "tdd-order": "void-tdd",
-  "test-name": "void-testing"
+  "secret-content": "void-security-guidance"
 };
 var RULE_NAMES = [
-  "boundary-direction",
   "control-character",
   "dangerous-command",
-  "design-slop",
-  "no-any",
-  "no-as-cast",
-  "no-console",
-  "no-focused-test",
-  "no-null",
   "protected-file",
-  "secret-content",
-  "tdd-order",
-  "test-name"
+  "secret-content"
 ];
 function governingSkill(rule) {
   return GOVERNING_SKILL[rule];
@@ -7425,29 +7315,17 @@ function withGoverningSkill(rule, message) {
   return `${message} (doctrine: the ${governingSkill(rule)} skill)`;
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 import {
-  existsSync as existsSync3,
-  readFileSync as readFileSync5,
-  realpathSync,
-  statSync as statSync2
+  existsSync,
+  realpathSync as realpathSync2
 } from "node:fs";
 import {
-  basename as basename2,
-  dirname as dirname2,
-  isAbsolute as isAbsolute2,
-  join as join3,
-  relative as relative2,
+  basename as basename5,
+  dirname,
+  join,
   resolve as resolve4
 } from "node:path";
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 function allow(code2 = "ALLOW", message = "allowed") {
   return { allow: true, code: code2, message, evidence: [] };
 }
@@ -7458,83 +7336,10 @@ function block(code2, message, evidence) {
 function normalizedPath(path2) {
   return path2.replaceAll("\\", "/");
 }
-function isTestPath(path2) {
-  return /\.(?:test|spec)\.(?:ts|tsx|js|jsx)$/.test(path2);
-}
-function isGeneratedPath(path2) {
-  return /\/__(?:generated|fixtures)__\//.test(path2);
-}
-function lineEvidence(edits, applies, violates, allowTag) {
-  const evidence = [];
-  for (const edit of edits) {
-    const path2 = normalizedPath(edit.path);
-    if (!applies(path2)) continue;
-    edit.addedContent.split(/\r?\n/).forEach((line, index) => {
-      if (allowTag !== void 0 && line.includes(allowTag)) return;
-      if (violates(line, path2)) evidence.push(`${path2}:${index + 1}`);
-    });
-  }
-  return evidence;
-}
 function evidenceVerdict(code2, message, evidence) {
   return evidence.length === 0 ? allow() : block(code2, message, evidence);
 }
 
-var IMPORT = /\bfrom\s+['"](@[A-Za-z0-9_-]+\/[A-Za-z0-9._-]+)/;
-function nearestManifest(projectRoot2, filePath) {
-  const root = resolve(projectRoot2);
-  let directory2 = dirname(resolve(projectRoot2, filePath));
-  while (directory2.startsWith(root)) {
-    const candidate = join(directory2, "package.json");
-    if (existsSync(candidate)) {
-      try {
-        const parsed = JSON.parse(readFileSync(candidate, "utf8"));
-        return {
-          ...parsed.name === void 0 ? {} : { name: parsed.name },
-          declared: /* @__PURE__ */ new Set([
-            ...Object.keys(parsed.dependencies ?? {}),
-            ...Object.keys(parsed.devDependencies ?? {}),
-            ...Object.keys(parsed.peerDependencies ?? {}),
-            ...Object.keys(parsed.optionalDependencies ?? {})
-          ])
-        };
-      } catch {
-        return void 0;
-      }
-    }
-    const parent = dirname(directory2);
-    if (parent === directory2) break;
-    directory2 = parent;
-  }
-  return void 0;
-}
-function boundaryDirection(edits, projectRoot2) {
-  const evidence = [];
-  if (projectRoot2 !== void 0) {
-    const manifests = /* @__PURE__ */ new Map();
-    for (const edit of edits) {
-      const path2 = normalizedPath(edit.path);
-      if (!/\.(?:ts|tsx|js|jsx)$/.test(path2) || isTestPath(path2) || isGeneratedPath(path2)) continue;
-      if (!manifests.has(path2)) manifests.set(path2, nearestManifest(projectRoot2, path2));
-      const manifest = manifests.get(path2);
-      if (manifest === void 0) continue;
-      edit.addedContent.split(/\r?\n/).forEach((line, index) => {
-        if (line.includes("allow-boundary:")) return;
-        const target = line.match(IMPORT)?.[1];
-        if (target === void 0 || target === manifest.name) return;
-        if (manifest.declared.has(target)) return;
-        evidence.push(`${path2}:${index + 1} -> ${target}`);
-      });
-    }
-  }
-  return evidenceVerdict(
-    "MONOREPO_UNDECLARED_DEPENDENCY",
-    "imports a workspace package this one does not declare; add it to package.json dependencies",
-    evidence
-  );
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 var SOURCE_EXTENSIONS = /\.(?:ts|tsx|js|mjs|json|md|yaml|sh)$/;
 var ALLOWED = /* @__PURE__ */ new Set([9, 10, 13]);
 function isControl(point) {
@@ -7560,12 +7365,166 @@ function controlCharacter(edits) {
   }
   return evidenceVerdict(
     "CONTROL_CHARACTER_IN_SOURCE",
-    "control character in a source file; it is invisible in the diff and drops the file out of the project graph. A fixture that needs the byte builds it (String.fromCharCode(0), Buffer.concat) instead of holding it literally.",
+    "control character in a source file; it is invisible in the diff and drops the file out of text indexing. A fixture that needs the byte builds it (String.fromCharCode(0), Buffer.concat) instead of holding it literally.",
     evidence
   );
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
+import { basename } from "node:path";
+
+function ansiWord(source) {
+  const match = /^\$'((?:\\[\s\S]|[^'\\])*)'/.exec(source);
+  if (!match) return void 0;
+  const escapes = {
+    a: "\x07",
+    b: "\b",
+    e: "\x1B",
+    E: "\x1B",
+    f: "\f",
+    n: "\n",
+    r: "\r",
+    t: "	",
+    v: "\v",
+    "\\": "\\",
+    "'": "'",
+    '"': '"',
+    "?": "?"
+  };
+  let supported = true;
+  const value = (match[1] ?? "").replace(
+    /\\([0-7]{1,3}|x[\da-fA-F]{1,2}|u[\da-fA-F]{1,4}|U[\da-fA-F]{1,8}|c[\s\S]|[\s\S])/g,
+    (raw, sequence) => {
+      if (escapes[sequence] !== void 0) return escapes[sequence];
+      if (sequence[0] === "c") return String.fromCharCode(
+        sequence[1] === "?" ? 127 : sequence.toUpperCase().charCodeAt(1) & 31
+      );
+      if (!/^(?:[0-7]|[xuU][\da-fA-F])/.test(sequence)) return raw;
+      const octal = /^[0-7]/.test(sequence);
+      const code2 = Number.parseInt(octal ? sequence : sequence.slice(1), octal ? 8 : 16);
+      if (code2 > 1114111) {
+        supported = false;
+        return "";
+      }
+      return String.fromCodePoint(octal ? code2 & 255 : code2);
+    }
+  );
+  return supported ? { value: value.split("\0", 1)[0] ?? "", length: match[0].length } : void 0;
+}
+function heredoc(source, start) {
+  const header = /^<<(-?)[ \t]*('[^']+'|"[^"]+"|[\w]+)[ \t]*\n/.exec(source.slice(start));
+  if (!header) return void 0;
+  const raw = header[2] ?? "";
+  const delimiter2 = raw.replace(/['"]/g, "");
+  const bodyStart = start + header[0].length;
+  let end = bodyStart;
+  while (end <= source.length) {
+    const next = source.indexOf("\n", end);
+    const line = source.slice(end, next < 0 ? source.length : next);
+    if ((header[1] ? line.replace(/^\t+/, "") : line) === delimiter2) {
+      return {
+        body: source.slice(bodyStart, end),
+        end: next < 0 ? source.length : next,
+        expands: !/['"]/.test(raw)
+      };
+    }
+    if (next < 0) break;
+    end = next + 1;
+  }
+  return void 0;
+}
+function scanShell(source, start = 0, closing = "", depth = 0, text3 = false) {
+  const tokens = [];
+  const substitutions = [];
+  let value = "";
+  let started = false;
+  let quote = text3 ? '"' : "";
+  let groups = 0;
+  const flush = () => {
+    if (started) tokens.push({ value, control: false });
+    value = "";
+    started = false;
+  };
+  const result = (end, unsupported) => {
+    flush();
+    return { tokens, substitutions, end, unsupported };
+  };
+  if (depth > 8) return result(source.length, true);
+  for (let i = start; i < source.length; i += 1) {
+    const char = source[i] ?? "";
+    const next = source[i + 1] ?? "";
+    if (!quote && char === closing && (closing !== ")" || groups === 0)) return result(i, false);
+    if (!quote && /[()]/.test(char)) groups += char === "(" ? 1 : -1;
+    if (quote === "'") {
+      if (char === quote) quote = "";
+      else value += char;
+      continue;
+    }
+    if (char === "\\" && (!quote || /[$`"\\\n]/.test(next))) {
+      if (next !== "\n") {
+        value += next;
+        started = true;
+      }
+      i += 1;
+      continue;
+    }
+    if (!text3 && (!quote && char === "'" || char === '"')) {
+      quote = quote === char ? "" : char;
+      started = true;
+      continue;
+    }
+    if (char === "$" && next === "(" || char === "`" || !quote && /[<>]/.test(char) && next === "(") {
+      const child = scanShell(source, i + (char === "`" ? 1 : 2), char === "`" ? "`" : ")", depth + 1);
+      substitutions.push(child);
+      value += "$()";
+      started = true;
+      i = child.end;
+      if (child.unsupported) return result(i, true);
+      continue;
+    }
+    if (!quote && char === "$" && next === "'") {
+      const literal2 = ansiWord(source.slice(i));
+      if (!literal2) return result(i, true);
+      value += literal2.value;
+      started = true;
+      i += literal2.length - 1;
+      continue;
+    }
+    if (!quote && source.startsWith("<<", i) && source[i + 2] !== "<") {
+      const document = heredoc(source, i);
+      if (!document) return result(i, true);
+      flush();
+      tokens.push({ value: "<<<", control: true }, { value: document.body, control: false });
+      if (document.expands) {
+        const expanded = scanShell(document.body, 0, "", depth + 1, true);
+        if (expanded.unsupported) return result(i, true);
+        substitutions.push(...expanded.substitutions);
+      }
+      i = document.end - 1;
+      continue;
+    }
+    if (!quote && char === "#" && !started) {
+      const newline = source.indexOf("\n", i);
+      i = newline < 0 ? source.length : newline - 1;
+      continue;
+    }
+    if (!quote && (/[\s;|&<>()]/.test(char) || !started && /[{}]/.test(char))) {
+      flush();
+      if (/[^\s]|\n/.test(char)) {
+        let operator = char;
+        while (/[|&<>]/.test(char) && source[i + 1] === char) {
+          operator += char;
+          i += 1;
+        }
+        tokens.push({ value: operator, control: true });
+      }
+    } else {
+      value += char;
+      started = true;
+    }
+  }
+  return result(source.length, Boolean(quote && !text3 || closing || groups));
+}
+
 var BRACED_HOME = `$${"{"}HOME}`;
 var ROOT_TARGETS = /* @__PURE__ */ new Set([
   "/",
@@ -7584,45 +7543,188 @@ var ROOT_TARGETS = /* @__PURE__ */ new Set([
   "./*",
   "*"
 ]);
-function unquote(command) {
-  return command.replaceAll('"', "").replaceAll("'", "");
-}
-function shellSegments(command) {
-  return command.split(/&&|\|\||[;\n]/).map((segment2) => segment2.trim()).filter(Boolean);
-}
-function recursiveRootOperation(segment2, operation) {
-  const tokens = unquote(segment2).split(/\s+/);
-  const index = tokens.indexOf(operation);
-  if (index < 0) return false;
-  const args = tokens.slice(index + 1);
-  const recursive = args.some(
-    (token) => token === "--recursive" || /^-[A-Za-z]*R[A-Za-z]*$/.test(token) || /^-[A-Za-z]*r[A-Za-z]*$/.test(token)
-  );
-  if (!recursive) return false;
-  return args.some((target) => ROOT_TARGETS.has(target));
-}
-function violation(command) {
-  if (/:\(\)\s*\{\s*:\s*\|\s*:/.test(command)) return "fork bomb";
-  if (/(^|\s)mkfs(?:\.[a-z0-9]+)?(?:\s|$)/i.test(command)) return "filesystem / raw-device write";
-  if (/(^|\s)dd\b[^|]*\bof=\/dev\//i.test(command) || />\s*\/dev\/(?:sd|nvme|hd|disk)/i.test(command)) {
-    return "raw-device write";
+var SQL = /\b(?:drop\s+(?:database|table|schema)|truncate\s+table)\b/i;
+var SHELLS = /* @__PURE__ */ new Set(["sh", "bash", "dash", "zsh", "ksh"]);
+var SQL_CLIENTS = /* @__PURE__ */ new Set(["psql", "mysql", "mariadb", "sqlite3", "sqlcmd"]);
+var WRAPPERS = /* @__PURE__ */ new Set(["sudo", "env", "command", "builtin", "exec", "nohup", "time"]);
+var WRAPPER_VALUES = {
+  sudo: [
+    "-u",
+    "-g",
+    "-h",
+    "-p",
+    "-C",
+    "-D",
+    "-R",
+    "-T",
+    "--user",
+    "--group",
+    "--host",
+    "--prompt",
+    "--close-from",
+    "--chdir",
+    "--chroot",
+    "--command-timeout"
+  ],
+  env: ["-u", "-C", "-P", "--unset", "--chdir"],
+  exec: ["-a"],
+  time: ["-f", "-o", "--format", "--output"]
+};
+function commandWords(words2) {
+  let index = 0;
+  while (index < words2.length) {
+    const word = words2[index] ?? "";
+    if (/^[A-Za-z_][A-Za-z_0-9]*=/.test(word) || ["then", "do", "else", "if", "while", "until", "!"].includes(word)) {
+      index += 1;
+      continue;
+    }
+    const wrapper = basename(word);
+    if (!WRAPPERS.has(wrapper)) break;
+    index += 1;
+    while (words2[index]?.startsWith("-")) {
+      const flag = words2[index] ?? "";
+      if (wrapper === "env" && (flag === "-S" || /^--split-string(?:=|$)/.test(flag))) {
+        const attached = flag.startsWith("--split-string=") ? flag.slice(15) : "";
+        return ["eval", attached, ...words2.slice(index + 1)];
+      }
+      if (wrapper === "sudo" && (/^-[^-]*[si]/.test(flag) || flag === "--shell" || flag === "--login")) return ["eval", ...words2.slice(index + 1)];
+      index += WRAPPER_VALUES[wrapper]?.includes(flag) ? 2 : 1;
+      if (flag === "--") break;
+    }
   }
-  if (/\b(?:drop\s+(?:database|table|schema)|truncate\s+table)\b/i.test(command)) {
-    return "destructive SQL (DROP / TRUNCATE)";
+  return words2.slice(index);
+}
+function psqlCommands(args) {
+  const commands = [];
+  const longValues = /* @__PURE__ */ new Set([
+    "--command",
+    "--dbname",
+    "--file",
+    "--field-separator",
+    "--host",
+    "--log-file",
+    "--output",
+    "--port",
+    "--pset",
+    "--record-separator",
+    "--table-attr",
+    "--username",
+    "--set",
+    "--variable"
+  ]);
+  for (let i = 0; i < args.length && args[i] !== "--"; i += 1) {
+    const arg = args[i] ?? "";
+    if (arg.startsWith("--")) {
+      const [flag = "", attached] = arg.split(/=(.*)/s);
+      if (flag === "--command") commands.push(attached ?? args[i + 1] ?? "");
+      if (longValues.has(flag) && attached === void 0) i += 1;
+    } else if (arg.startsWith("-")) {
+      for (let j = 1; j < arg.length; j += 1) {
+        const option = arg[j] ?? "";
+        if (!"cdfFhLopPRTUv".includes(option)) continue;
+        const attached = arg.slice(j + 1);
+        if (option === "c") commands.push(attached || args[i + 1] || "");
+        if (!attached) i += 1;
+        break;
+      }
+    }
   }
-  for (const segment2 of shellSegments(command)) {
-    if (recursiveRootOperation(segment2, "rm")) return "recursive delete of a root path";
-    if (recursiveRootOperation(segment2, "chmod") || recursiveRootOperation(segment2, "chown")) {
-      return "recursive permission/ownership change on a root path";
+  return commands.join(" ");
+}
+function sqlArguments(name, args) {
+  if (name === "psql") return psqlCommands(args);
+  if (name === "sqlite3") return args.slice(1).join(" ");
+  const short = name === "sqlcmd" ? "Qq" : "e";
+  const long = "--execute";
+  return args.flatMap((arg, i) => {
+    if (arg === long || arg.length === 2 && short.includes(arg[1] ?? "") && arg[0] === "-") {
+      return [args[i + 1] ?? ""];
     }
-    if (/\bgit\s+push\b/.test(segment2) && /(?:^|\s)(?:--force(?:\s|$)|-f(?:\s|$))/.test(segment2) && !/--force-with-lease/.test(segment2)) {
-      return "git push --force (use --force-with-lease)";
-    }
-    if (/\bgit(?:\s+-\S+)*\s+(?:rebase|am|apply|cherry-pick)\b/.test(segment2) && /(?:--exec(?:\s|=|$)|--rebase-merges|--strategy-option|--unsafe-paths)/.test(segment2)) {
-      return "git command-execution / unsafe-path flag";
-    }
+    if (arg.startsWith(`${long}=`)) return [arg.slice(long.length + 1)];
+    if (arg[0] === "-" && short.includes(arg[1] ?? "") && arg.length > 2) return [arg.slice(2)];
+    return [];
+  }).join(" ");
+}
+function gitViolation(args) {
+  let index = 0;
+  while (args[index]?.startsWith("-")) {
+    index += ["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env"].includes(args[index] ?? "") ? 2 : 1;
+  }
+  const operation = args[index];
+  const options = [];
+  const values = new Set(operation === "rebase" ? ["--onto", "--strategy", "-s", "--strategy-option", "-X"] : operation === "push" ? ["--repo", "--receive-pack", "--exec", "--push-option", "-o"] : ["--include", "--exclude", "--directory", "--whitespace"]);
+  for (let i = index + 1; i < args.length && args[i] !== "--"; i += 1) {
+    const arg = args[i] ?? "";
+    options.push(arg);
+    if (values.has(arg)) i += 1;
+  }
+  if (operation === "push" && options.some((arg) => arg === "--force" || /^-[^-]*f/.test(arg)) && !options.some((arg) => /^--force-with-lease(?:=|$)/.test(arg))) {
+    return "git push --force (use --force-with-lease)";
+  }
+  if (operation === "rebase" && options.some((arg) => /^--exec(?:=|$)|^-x/.test(arg))) {
+    return "git command-execution flag";
+  }
+  if (["am", "apply"].includes(operation ?? "") && options.includes("--unsafe-paths")) {
+    return "git unsafe-path flag";
   }
   return void 0;
+}
+function operationViolation(words2, input, depth) {
+  const [executable = "", ...args] = commandWords(words2);
+  const name = basename(executable);
+  if (["rm", "chmod", "chown"].includes(name) && args.some((arg) => arg === "--recursive" || /^-[A-Za-z]*[rR][A-Za-z]*$/.test(arg)) && args.some((arg) => ROOT_TARGETS.has(arg))) {
+    return name === "rm" ? "recursive delete of a root path" : "recursive permission/ownership change on a root path";
+  }
+  if (/^mkfs(?:\.[a-z0-9]+)?$/i.test(name)) return "filesystem / raw-device write";
+  if (name === "dd" && args.some((arg) => /^of=\/dev\//.test(arg))) return "raw-device write";
+  if (name === "git") return gitViolation(args);
+  if (SQL_CLIENTS.has(name) && SQL.test(`${input} ${sqlArguments(name, args)}`)) {
+    return "destructive SQL (DROP / TRUNCATE)";
+  }
+  if (name === "eval") return violation(args.join(" "), depth + 1);
+  if (SHELLS.has(name)) {
+    const index = args.findIndex((arg) => /^-[^-]*c/.test(arg));
+    if (index >= 0) return violation(args[index + 1] ?? "", depth + 1);
+    if (input) return violation(input, depth + 1);
+  }
+  if (/[$`]/.test(executable)) return "unsupported dynamic command";
+  return void 0;
+}
+function scanViolation(scan, depth) {
+  if (scan.unsupported) return "unsupported executable shell syntax";
+  for (const child of scan.substitutions) {
+    const found = scanViolation(child, depth + 1);
+    if (found) return found;
+  }
+  let words2 = [];
+  let input = "";
+  const tokens = scan.tokens;
+  for (let i = 0; i <= tokens.length; i += 1) {
+    const token = tokens[i];
+    if (token && !token.control) {
+      words2.push(token.value);
+      continue;
+    }
+    if (token && /^[<>]/.test(token.value)) {
+      const target = tokens[i + 1]?.value ?? "";
+      if (token.value.startsWith(">") && /^\/dev\/(sd|nvme|hd|disk)/.test(target)) {
+        return "raw-device write";
+      }
+      if (token.value === "<<<") input += ` ${target}`;
+      i += 1;
+      continue;
+    }
+    if (words2[0] === ":" && token?.value === "(" && tokens[i + 1]?.value === ")" && tokens[i + 2]?.value === "{" && tokens[i + 3]?.value === ":" && tokens[i + 4]?.value === "|" && tokens[i + 5]?.value === ":") return "fork bomb";
+    const found = operationViolation(words2, input, depth);
+    if (found) return found;
+    input = token?.value === "|" ? `${input} ${words2.slice(1).join(" ")}` : "";
+    words2 = [];
+  }
+  return void 0;
+}
+function violation(command, depth = 0) {
+  if (depth > 8) return "shell inspection nesting limit";
+  return scanViolation(scanShell(command), depth);
 }
 function dangerousCommand(command) {
   const evidence = violation(command);
@@ -7633,253 +7735,9 @@ function dangerousCommand(command) {
   );
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-var INTER = /font-family[^;]*\bInter\b|font-\[.?Inter|fontFamily[^,]*\bInter\b/i;
-var GRADIENT = /(?:from|to)-(?:purple|indigo|violet|fuchsia)-\d+[^"' ]*[^"']*(?:from|to)-(?:blue|cyan|teal|sky|indigo)-\d+|linear-gradient\([^)]*(?:purple|indigo|violet)[^)]*(?:blue|cyan|teal)/i;
-var GREY_ON_COLOR = /\btext-(?:gray|grey|slate|zinc|neutral)-\d+\b[^"']*\bbg-(?:indigo|purple|blue|violet|fuchsia|emerald|rose|pink)-\d+\b/i;
-var NESTED_CARD = /class(?:Name)?="[^"]*\bcard\b[^"]*"[^>]*>[^<]*<[^>]*class(?:Name)?="[^"]*\bcard\b/i;
-function designSlop(edits) {
-  const evidence = [];
-  for (const edit of edits) {
-    const path2 = normalizedPath(edit.path);
-    if (!/\.(?:tsx|jsx|css|scss)$/.test(path2) || isTestPath(path2) || isGeneratedPath(path2)) {
-      continue;
-    }
-    edit.addedContent.split(/\r?\n/).forEach((line, index) => {
-      if (/allow-design-slop:/.test(line)) return;
-      const code2 = line.replace(/`[^`]*`|\/\*.*?\*\/|\/\/.*$/g, "");
-      if (INTER.test(code2)) evidence.push(`${path2}:${index + 1}: default Inter font`);
-      if (GRADIENT.test(code2)) evidence.push(`${path2}:${index + 1}: clich\xE9 gradient`);
-      if (GREY_ON_COLOR.test(code2)) evidence.push(`${path2}:${index + 1}: grey text on color`);
-    });
-    if (NESTED_CARD.test(edit.addedContent) && !edit.addedContent.includes("allow-design-slop:")) {
-      evidence.push(`${path2}: card nested directly inside card`);
-    }
-  }
-  return evidenceVerdict(
-    "GENERIC_AI_DESIGN_TELL",
-    "conservative generic-design tell detected; apply the project visual language",
-    evidence
-  );
-}
+import { readFileSync } from "node:fs";
+import { basename as basename2, isAbsolute, relative, resolve } from "node:path";
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-var ANY = /:\s*any\b|<any>|\bas\s+any\b/;
-function noAny(edits) {
-  const evidence = lineEvidence(
-    edits,
-    (path2) => /\.(?:ts|tsx)$/.test(path2) && !isTestPath(path2) && !path2.endsWith(".d.ts") && !isGeneratedPath(path2),
-    (line) => ANY.test(line),
-    "allow-any:"
-  );
-  return evidenceVerdict(
-    "TYPESCRIPT_ANY",
-    "any weakens the type boundary; use a precise type or unknown plus narrowing",
-    evidence
-  );
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-var ASSERTION_CAST = /\bas\s+[A-Z][A-Za-z0-9_]*/;
-function noAsCast(edits) {
-  const evidence = lineEvidence(
-    edits,
-    (path2) => /\.(?:ts|tsx)$/.test(path2) && !isTestPath(path2) && !path2.endsWith(".d.ts") && !isGeneratedPath(path2),
-    (line) => ASSERTION_CAST.test(line),
-    "allow-as-cast:"
-  );
-  return evidenceVerdict(
-    "TYPESCRIPT_ASSERTION_CAST",
-    "assertion cast detected; prefer narrowing, a type guard, a generic or boundary parsing",
-    evidence
-  );
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { existsSync as existsSync2, readFileSync as readFileSync2 } from "node:fs";
-import { join as join2 } from "node:path";
-var CONFIGS = ["biome.json", "biome.jsonc"];
-function normalize(path2) {
-  return path2.replaceAll("\\", "/").replace(/^\.\//, "");
-}
-function globMatches(pattern2, path2) {
-  const source2 = normalize(pattern2);
-  const target = normalize(path2);
-  let regex = "";
-  for (let index = 0; index < source2.length; index += 1) {
-    const character = source2[index];
-    if (character === "*") {
-      const doubled = source2[index + 1] === "*";
-      if (doubled && source2[index + 2] === "/") {
-        regex += "(?:[^/]*/)*";
-        index += 2;
-        continue;
-      }
-      if (doubled) {
-        regex += ".*";
-        index += 1;
-        continue;
-      }
-      regex += "[^/]*";
-      continue;
-    }
-    if (character === "?") {
-      regex += "[^/]";
-      continue;
-    }
-    regex += character.replace(/[.*+?^${}()|[\]\\]/, (match) => `\\${match}`);
-  }
-  try {
-    return new RegExp(`^${regex}$`).test(target);
-  } catch {
-    return false;
-  }
-}
-function stripJsonc(text3) {
-  let out = "";
-  let inString = false;
-  let inLine = false;
-  let inBlock = false;
-  for (let index = 0; index < text3.length; index += 1) {
-    const character = text3[index];
-    const next = text3[index + 1];
-    if (inLine) {
-      if (character === "\n") {
-        inLine = false;
-        out += character;
-      }
-      continue;
-    }
-    if (inBlock) {
-      if (character === "*" && next === "/") {
-        inBlock = false;
-        index += 1;
-      }
-      continue;
-    }
-    if (inString) {
-      out += character;
-      if (character === "\\") {
-        out += next ?? "";
-        index += 1;
-      } else if (character === '"') {
-        inString = false;
-      }
-      continue;
-    }
-    if (character === '"') {
-      inString = true;
-      out += character;
-      continue;
-    }
-    if (character === "/" && next === "/") {
-      inLine = true;
-      index += 1;
-      continue;
-    }
-    if (character === "/" && next === "*") {
-      inBlock = true;
-      index += 1;
-      continue;
-    }
-    out += character;
-  }
-  return out.replace(/,(\s*[}\]])/g, "$1");
-}
-function readConfig(root) {
-  for (const name of CONFIGS) {
-    const path2 = join2(root, name);
-    if (!existsSync2(path2)) continue;
-    try {
-      return JSON.parse(stripJsonc(readFileSync2(path2, "utf8")));
-    } catch {
-      return void 0;
-    }
-  }
-  return void 0;
-}
-function severityOf(rules, rule) {
-  if (rules === void 0) return void 0;
-  for (const group of Object.values(rules)) {
-    const severity = group?.[rule];
-    if (severity === void 0) continue;
-    if (typeof severity === "string") return severity === "off" ? "off" : "on";
-    if (typeof severity === "object" && severity !== null) return severity.level === "off" ? "off" : "on";
-  }
-  return void 0;
-}
-function pathList(override) {
-  const raw = override.includes ?? override.include;
-  return Array.isArray(raw) ? raw.filter((entry) => typeof entry === "string") : [];
-}
-function isRuleSuppressed(projectRoot2, rule, path2) {
-  const config2 = readConfig(projectRoot2);
-  if (config2 === void 0) return false;
-  const target = normalize(path2);
-  for (const override of [...config2.overrides ?? []].reverse()) {
-    if (!pathList(override).some((pattern2) => globMatches(pattern2, target))) continue;
-    const severity = severityOf(override.linter?.rules, rule);
-    if (severity !== void 0) return severity === "off";
-  }
-  return severityOf(config2.linter?.rules, rule) === "off";
-}
-
-var CONSOLE = /\bconsole\.(?:log|error|warn|info|debug)\b/;
-function noConsole(edits, projectRoot2) {
-  const evidence = lineEvidence(
-    edits,
-    (path2) => /\.(?:ts|tsx|js|jsx)$/.test(path2) && !/(^|\/)scripts\//.test(path2) && !isTestPath(path2) && !isGeneratedPath(path2) && !(projectRoot2 !== void 0 && isRuleSuppressed(projectRoot2, "noConsole", path2)),
-    (line) => CONSOLE.test(line),
-    "allow-console:"
-  );
-  return evidenceVerdict(
-    "CONSOLE_IN_SOURCE",
-    "console call detected in source; use the project logger",
-    evidence.map((item) => `console.* in ${item}`)
-  );
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-var FOCUSED = /\b(?:it|test|describe)\.only\b|\b(?:it|test|describe)\.skip\b|\b(?:xit|xdescribe|fit|fdescribe)\b/;
-function noFocusedTest(edits) {
-  return evidenceVerdict(
-    "FOCUSED_OR_SKIPPED_TEST",
-    "focused or skipped test detected; use todo only for explicitly pending coverage",
-    lineEvidence(edits, isTestPath, (line) => FOCUSED.test(line))
-  );
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-function codeOnly(line) {
-  return line.replace(/"(?:[^"\\]|\\.)*"/g, "").replace(/'(?:[^'\\]|\\.)*'/g, "").replace(/`[^`]*`/g, "").replace(/\/\*.*?\*\//g, "").replace(/\/\/.*$/, "");
-}
-function noNull(edits) {
-  const evidence = lineEvidence(
-    edits,
-    (path2) => /\.(?:ts|tsx)$/.test(path2) && !isTestPath(path2) && !path2.endsWith(".d.ts") && !isGeneratedPath(path2),
-    (line, path2) => {
-      if (/from\s+['"]drizzle-orm|JSON\.(?:stringify|parse)|typeof.*===\s*['"]null/.test(line)) {
-        return false;
-      }
-      const code2 = path2.endsWith(".tsx") ? codeOnly(line).replace(/\breturn\s+null\b/g, "") : codeOnly(line);
-      return /\bnull\b/.test(code2);
-    },
-    "allow-null:"
-  );
-  return evidenceVerdict(
-    "NULL_IN_TYPESCRIPT",
-    "null literal detected; prefer undefined or an explicit Option type",
-    evidence
-  );
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { readFileSync as readFileSync3 } from "node:fs";
-import { basename, isAbsolute, relative, resolve as resolve2 } from "node:path";
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 var PROJECT_DOCTRINE_PATH = ".void/PROJECT-DOCTRINE.md";
 var CO_OWNED_FILES = [
   ".gitignore",
@@ -7894,9 +7752,13 @@ function isCoOwned(path2) {
   return CO_OWNED.has(path2);
 }
 
+function isSecretEnvironment(path2) {
+  const base = basename2(path2.replaceAll("\\", "/").toLowerCase());
+  return /^\.env(?:\..+)?$/.test(base) && !/\.(?:example|sample|template|dist)$/.test(base);
+}
 function manifestOwnedPaths(root) {
   try {
-    const parsed = JSON.parse(readFileSync3(resolve2(root, ".void/install-manifest.json"), "utf8"));
+    const parsed = JSON.parse(readFileSync(resolve(root, ".void/install-manifest.json"), "utf8"));
     if (typeof parsed !== "object" || parsed === void 0 || Array.isArray(parsed)) return /* @__PURE__ */ new Set();
     const files = parsed.files;
     if (!Array.isArray(files)) return /* @__PURE__ */ new Set();
@@ -7910,8 +7772,8 @@ function manifestOwnedPaths(root) {
   }
 }
 function projectPath(root, path2) {
-  const absolute = resolve2(root, path2);
-  const relativePath = relative(resolve2(root), absolute).replaceAll("\\", "/");
+  const absolute = resolve(root, path2);
+  const relativePath = relative(resolve(root), absolute).replaceAll("\\", "/");
   return relativePath === ".." || relativePath.startsWith("../") || isAbsolute(relativePath) ? void 0 : relativePath;
 }
 function protectedReason(path2, root, shellWrite) {
@@ -7922,8 +7784,8 @@ function protectedReason(path2, root, shellWrite) {
     }
   }
   const normalized = path2.replaceAll("\\", "/").toLowerCase();
-  const base = basename(normalized);
-  if (/^\.env(?:\..+)?$/.test(base) && !/\.(?:example|sample|template|dist)$/.test(base)) {
+  const base = basename2(normalized);
+  if (isSecretEnvironment(path2)) {
     return "environment file with secrets";
   }
   if (/\.(?:pem|key|p12|pfx|keystore|jks|asc)$/.test(base) || /^id_(?:rsa|ed25519|ecdsa|dsa)$/.test(base)) {
@@ -7960,7 +7822,6 @@ function protectedFile(paths, options = {}) {
   return allow();
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 var HIGH_CONFIDENCE = [
   /\b(?:AKIA|ASIA)[0-9A-Z]{16}/,
   /\bgh[posru]_[A-Za-z0-9]{36}/,
@@ -7977,9 +7838,10 @@ var CAMEL_ASSIGNMENT = /\b[a-z][A-Za-z0-9_$]*(?:Key|Secret|Token|Password|Passwd
 var PLACEHOLDER = /process\.env|import\.meta\.env|xxx|changeme|example|redacted|your[-_]|<[a-z]|placeholder|todo/i;
 var EXEMPT_PATH = /\.(?:test|spec)\.|\/__tests__\/|\/__fixtures__\/|\/fixtures\/|\/__generated__\//;
 var CREDENTIAL_SOURCE_MODULE = /(?:secret|credential)[^/]*\.(?:[cm]?[jt]s|[jt]sx)$/i;
-function lineHasSecret(line) {
+function lineHasSecret(line, checkGeneric) {
   if (line.includes("allow-secret-pattern:")) return false;
   if (HIGH_CONFIDENCE.some((pattern2) => pattern2.test(line))) return true;
+  if (!checkGeneric) return false;
   for (const pattern2 of [GENERIC_ASSIGNMENT, CAMEL_ASSIGNMENT]) {
     for (const assignment of line.matchAll(pattern2)) {
       const value = assignment[1] ?? "";
@@ -7996,171 +7858,17 @@ function secretContent(edits) {
   const evidence = [];
   for (const edit of edits) {
     const path2 = edit.path.replaceAll("\\", "/");
-    if (EXEMPT_PATH.test(path2) && !CREDENTIAL_SOURCE_MODULE.test(path2)) continue;
+    const checkGeneric = !EXEMPT_PATH.test(path2) || CREDENTIAL_SOURCE_MODULE.test(path2);
     edit.addedContent.split(/\r?\n/).forEach((line, index) => {
-      if (lineHasSecret(line)) evidence.push(`${edit.path}:${index + 1}`);
+      if (lineHasSecret(line, checkGeneric)) evidence.push(`${edit.path}:${index + 1}`);
     });
   }
   return evidence.length === 0 ? allow() : block("SECRET_IN_CONTENT", "secret-in-content: likely secret detected in edited content", evidence);
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-function globRegExp(glob) {
-  let pattern2 = "^";
-  for (let index = 0; index < glob.length; index += 1) {
-    const char = glob[index] ?? "";
-    if (char === "*" && glob[index + 1] === "*") {
-      pattern2 += ".*";
-      index += 1;
-    } else if (char === "*") {
-      pattern2 += "[^/]*";
-    } else {
-      pattern2 += char.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
-    }
-  }
-  return new RegExp(`${pattern2}$`);
-}
-function matches(path2, globs) {
-  return globs.some((glob) => globRegExp(glob).test(path2));
-}
-function bypass(path2, spikeGlobs) {
-  return !/\.(?:ts|tsx|js|jsx)$/.test(path2) || /(^|\/)docs\//.test(path2) || /\.(?:test|spec)\.(?:ts|tsx|js|jsx)$/.test(path2) || /\.d\.ts$/.test(path2) || /\/(?:tests?|__tests__)\/fixtures\/|\/seed\/|\/migrations\/|\/drizzle\/meta\/|\/codemods?\//.test(path2) || /\/__generated__\//.test(path2) || matches(path2, spikeGlobs);
-}
-function tddApplies(path2, businessGlobs, spikeGlobs) {
-  return !bypass(path2, spikeGlobs) && matches(path2, businessGlobs);
-}
-var MAX_TOP_LEVEL_STATEMENTS = 512;
-var DIRECTIVE = /^(['"])use [a-z][a-z ]*\1\s*;?/;
-var TYPE_IMPORT = /^import\s+type\s+[^;'"]*from\s*(['"])[^'"]*\1\s*;?/;
-var RE_EXPORT = /^export\s+(?:type\s+)?(?:\*(?:\s+as\s+[A-Za-z_$][\w$]*)?|\{[^}]*\})\s*(?:from\s*(['"])[^'"]*\1)?\s*;?/;
-function endOfLiteral(source2, start) {
-  const quote = source2[start] ?? "";
-  for (let index = start + 1; index < source2.length; index += 1) {
-    const char = source2[index] ?? "";
-    if (char === "\\") {
-      index += 1;
-      continue;
-    }
-    if (char === quote) return index;
-  }
-  return void 0;
-}
-function withoutComments(source2) {
-  let output = "";
-  let index = 0;
-  while (index < source2.length) {
-    const char = source2[index] ?? "";
-    const next = source2[index + 1] ?? "";
-    if (char === "/" && next === "/") {
-      const end = source2.indexOf("\n", index);
-      if (end === -1) return output;
-      index = end;
-      continue;
-    }
-    if (char === "/" && next === "*") {
-      const end = source2.indexOf("*/", index + 2);
-      if (end === -1) return void 0;
-      index = end + 2;
-      continue;
-    }
-    if (char === '"' || char === "'" || char === "`") {
-      const end = endOfLiteral(source2, index);
-      if (end === void 0) return void 0;
-      output += source2.slice(index, end + 1);
-      index = end + 1;
-      continue;
-    }
-    output += char;
-    index += 1;
-  }
-  return output;
-}
-function isPureReExport(source2) {
-  const stripped = withoutComments(source2);
-  if (stripped === void 0) return false;
-  let rest = stripped.replace(/\s+/g, " ").trim();
-  for (let count = 0; rest !== "" && count < MAX_TOP_LEVEL_STATEMENTS; count += 1) {
-    const statement = DIRECTIVE.exec(rest) ?? TYPE_IMPORT.exec(rest) ?? RE_EXPORT.exec(rest) ?? void 0;
-    if (statement === void 0) return false;
-    rest = rest.slice(statement[0].length).trim();
-  }
-  return rest === "";
-}
-function carriesNoBehaviour(original, proposed) {
-  return isPureReExport(original) && isPureReExport(proposed);
-}
-function fileMode(path2, input) {
-  const header = (input.existingHeaders[path2] ?? "").split(/\r?\n/).slice(0, 5).join("\n");
-  const marker = header.match(/\/\/\s*tdd-mode:\s*(strict|souple|exploratory)/)?.[1];
-  return marker === "strict" || marker === "souple" || marker === "exploratory" ? marker : input.mode;
-}
-function siblingFor(path2) {
-  if (path2.endsWith(".tsx")) return `${path2.slice(0, -4)}.test.tsx`;
-  if (path2.endsWith(".ts")) return `${path2.slice(0, -3)}.test.ts`;
-  if (path2.endsWith(".jsx")) return `${path2.slice(0, -4)}.test.jsx`;
-  if (path2.endsWith(".js")) return `${path2.slice(0, -3)}.test.js`;
-  return `${path2}.test`;
-}
-function tddOrder(input) {
-  const warnings = [];
-  const declared = [];
-  for (const edit of input.edits) {
-    if (edit.operation === "delete" && edit.addedContent === "") continue;
-    const path2 = edit.path.replaceAll("\\", "/");
-    if (!tddApplies(path2, input.businessGlobs, input.spikeGlobs)) continue;
-    const original = input.originalSources[path2];
-    const proposed = input.proposedSources[path2];
-    if (original !== void 0 && proposed !== void 0 && carriesNoBehaviour(original, proposed)) continue;
-    const declaredTest2 = input.declaredTests?.[path2];
-    if (declaredTest2 !== void 0) {
-      declared.push(`${path2} -> ${declaredTest2}`);
-      continue;
-    }
-    const mode = fileMode(path2, input);
-    if (mode === "exploratory") continue;
-    const sibling = siblingFor(path2);
-    if (input.siblingTests.has(sibling)) continue;
-    const evidence = `${path2} -> ${sibling}`;
-    if (mode === "souple") {
-      warnings.push(evidence);
-      continue;
-    }
-    return block(
-      "TDD_SIBLING_TEST_MISSING",
-      "missing sibling test: add one or declare // tdd-cover: e2e <project-relative spec> on the first line",
-      [evidence]
-    );
-  }
-  if (warnings.length === 0 && declared.length > 0) return {
-    allow: true,
-    code: "TDD_DECLARED_TEST",
-    message: "declared test file exists; suite not executed",
-    evidence: declared
-  };
-  return warnings.length === 0 ? allow() : {
-    allow: true,
-    code: "TDD_SIBLING_TEST_WARNING",
-    message: "warning: souple mode, sibling test missing",
-    evidence: warnings
-  };
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-var GENERIC_NAME = /\b(?:it|test)\(\s*['"]should\s|\b(?:it|test)\(\s*['"]works?\b|\b(?:it|test)\(\s*['"]test['"]/;
-function testName(edits) {
-  return evidenceVerdict(
-    "GENERIC_TEST_NAME",
-    "generic test name must describe observable behavior",
-    lineEvidence(edits, isTestPath, (line) => GENERIC_NAME.test(line))
-  );
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 var REDIRECTION = /(?:^|\s)(?:\d*|&)>{1,2}\s*("[^"]*"|'[^']*'|[^\s;|&<>]+)/g;
 var TEE = /(?:^|[\s|])tee\s+(?:-a\s+)?("[^"]*"|'[^']*'|[^\s;|&<>-][^\s;|&<>]*)/g;
-function unquote2(target) {
+function unquote(target) {
   const quoted = /^(["'])(.*)\1$/.exec(target);
   return quoted?.[2] ?? target;
 }
@@ -8170,13 +7878,189 @@ function shellWriteTargets(command) {
     for (const match of command.matchAll(pattern2)) {
       const target = match[1];
       if (target === void 0) continue;
-      const path2 = unquote2(target);
+      const path2 = unquote(target);
       if (path2 !== "") targets.add(path2);
     }
   }
   return [...targets].sort();
 }
 
+import { basename as basename3 } from "node:path";
+function isShellTool(tool) {
+  return ["Bash", "shell", "shell_command", "exec_command"].includes(tool);
+}
+function words(command) {
+  return (command.match(/(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|[^\s;|&<>"'\\])+|[;|&<>]+|\n/g) ?? []).map((word) => ({
+    control: /^[;|&<>]+$|^\n$/.test(word),
+    value: word.replace(
+      /"((?:\\.|[^"\\])*)"|'([^']*)'|\\(.)/g,
+      (_match, double, single, escaped) => double ?? single ?? escaped ?? ""
+    )
+  }));
+}
+var READERS = /* @__PURE__ */ new Set(["cat", "head", "tail", "sed", "grep", "rg"]);
+var VALUE_OPTIONS = {
+  head: ["-n", "-c", "--lines", "--bytes"],
+  tail: ["-n", "-c", "--lines", "--bytes"],
+  grep: [
+    "-A",
+    "-B",
+    "-C",
+    "--after-context",
+    "--before-context",
+    "--context",
+    "-m",
+    "--max-count",
+    "--exclude-dir",
+    "-d",
+    "--directories"
+  ],
+  rg: [
+    "-A",
+    "-B",
+    "-C",
+    "--after-context",
+    "--before-context",
+    "--context",
+    "-m",
+    "--max-count",
+    "--encoding",
+    "--max-depth",
+    "--maxdepth",
+    "-t",
+    "--type",
+    "-T",
+    "--type-not",
+    "--color",
+    "--colors"
+  ]
+};
+function readArguments(command, args) {
+  if (command === "rg" && args.includes("--files")) {
+    return { paths: [], unsafeSearch: false, searchPaths: [] };
+  }
+  const paths = [];
+  const searchPaths = [];
+  const patternReader = ["grep", "rg", "sed"].includes(command);
+  let pattern2 = !patternReader;
+  let options = true;
+  let hidden = false;
+  let excluded = false;
+  let followsLinks = false;
+  let unrestricted = 0;
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i] ?? "";
+    if (options && arg === "--") {
+      options = false;
+      continue;
+    }
+    if (options && arg.startsWith("-")) {
+      const [flag = "", attached] = arg.split(/=(.*)/s);
+      const value = attached ?? args[i + 1] ?? "";
+      if (command === "rg" && (flag === "--follow" || /^-[^-]*L/.test(flag))) followsLinks = true;
+      if (command === "grep" && (flag === "--dereference-recursive" || /^-[^-]*R/.test(flag))) {
+        followsLinks = true;
+      }
+      if (patternReader && ["-e", "--regexp", "--expression"].includes(flag)) {
+        pattern2 = true;
+        if (attached === void 0) i += 1;
+      } else if (patternReader && ["-f", "--file"].includes(flag)) {
+        paths.push(value);
+        pattern2 = true;
+        if (attached === void 0) i += 1;
+      } else if (["-g", "--glob", "--iglob", "--exclude", "--include"].includes(flag)) {
+        if (flag === "--exclude") excluded ||= value === ".env*";
+        else {
+          if (!value.startsWith("!")) {
+            paths.push(value);
+            hidden = true;
+            excluded = false;
+          }
+          if (value === "!.env*") excluded = true;
+        }
+        if (attached === void 0) i += 1;
+      } else if (command === "rg" && (flag === "--hidden" || /^-[^-]*u/.test(flag))) {
+        unrestricted += [...flag].filter((letter) => letter === "u").length;
+        hidden ||= flag === "--hidden" || unrestricted >= 2;
+      } else if (command === "grep" && (flag === "--recursive" || /^-[^-]*[rR]/.test(flag) || ["-d", "--directories"].includes(flag) && value === "recurse")) {
+        hidden = true;
+        if (flag === "-d" || flag === "--directories" && attached === void 0) i += 1;
+      } else if (VALUE_OPTIONS[command]?.includes(flag)) {
+        if (attached === void 0) i += 1;
+      } else if (patternReader && /^-(?:e|f|g).+/.test(flag)) {
+        const value2 = flag.slice(2);
+        if (flag[1] === "f") {
+          paths.push(value2);
+          pattern2 = true;
+        }
+        if (flag[1] === "e") pattern2 = true;
+        if (flag[1] === "g") {
+          if (!value2.startsWith("!")) {
+            paths.push(value2);
+            hidden = true;
+            excluded = false;
+          }
+          if (value2 === "!.env*") excluded = true;
+        }
+      }
+      continue;
+    }
+    if (!pattern2) {
+      pattern2 = true;
+      continue;
+    }
+    if (arg !== "-") {
+      paths.push(arg);
+      searchPaths.push(arg);
+    }
+  }
+  const unsafeSearch = hidden && !excluded || followsLinks;
+  return { paths, unsafeSearch, searchPaths: unsafeSearch ? searchPaths.length ? searchPaths : ["."] : [] };
+}
+function shellReadTargets(command) {
+  const paths = [];
+  const searchPaths = [];
+  let unsafeSearch = false;
+  let segment2 = [];
+  const inspect = () => {
+    const name = basename3(segment2[0] ?? "");
+    if (READERS.has(name)) {
+      const read = readArguments(name, segment2.slice(1));
+      paths.push(...read.paths);
+      searchPaths.push(...read.searchPaths);
+      unsafeSearch ||= read.unsafeSearch;
+    }
+    segment2 = [];
+  };
+  const tokens = words(command);
+  for (let i = 0; i < tokens.length; i += 1) {
+    const word = tokens[i];
+    if (word === void 0) continue;
+    const token = word.value;
+    if (!word.control) {
+      segment2.push(token);
+      continue;
+    }
+    if (/^[;|&]+$|^\n$/.test(token)) {
+      inspect();
+      continue;
+    }
+    if (token === "<") {
+      paths.push(tokens[i + 1]?.value ?? "");
+      i += 1;
+      continue;
+    }
+    if (/^[<>]+$/.test(token)) {
+      i += 1;
+      continue;
+    }
+    segment2.push(token);
+  }
+  inspect();
+  return { paths, unsafeSearch, searchPaths };
+}
+
+import { resolve as resolve2 } from "node:path";
 var MAX_FIELD_BYTES = 1024 * 1024;
 function record(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? value : void 0;
@@ -8189,7 +8073,7 @@ function safeString(value, label, limit = MAX_FIELD_BYTES) {
   return value;
 }
 function commandText(value) {
-  if (Array.isArray(value)) return value.map((part) => safeString(part, "command")).join(" ");
+  if (Array.isArray(value)) return value.map((part) => `'${safeString(part, "command").replaceAll("'", "'\\''")}'`).join(" ");
   return safeString(value, "command");
 }
 function patchText(input) {
@@ -8199,7 +8083,7 @@ function patchText(input) {
     input["content"],
     input["command"]
   ];
-  return candidates.map((value) => commandText(value)).filter((value) => value.includes("*** Begin Patch")).join("\n");
+  return candidates.map((value) => Array.isArray(value) ? value.map((part) => safeString(part, "patch")).join("\n") : safeString(value, "patch")).filter((value) => value.includes("*** Begin Patch")).join("\n");
 }
 function parsePatchEdits(patch) {
   const edits = [];
@@ -8235,7 +8119,7 @@ function normalizeToolCall(value, contentLimit = MAX_FIELD_BYTES) {
   if (raw === void 0) throw new Error("invalid hook input: expected object");
   const input = record(raw["tool_input"]) ?? {};
   const tool = safeString(raw["tool_name"], "tool_name");
-  const command = commandText(input["command"]);
+  const command = commandText(input["command"] ?? input["cmd"]);
   const file = safeString(input["file_path"] ?? input["path"], "file_path");
   let edits;
   if (file !== "") {
@@ -8249,257 +8133,72 @@ function normalizeToolCall(value, contentLimit = MAX_FIELD_BYTES) {
   const shellTargets = shellWriteTargets(command).filter((path2) => !edits.some((edit) => edit.path === path2)).map((path2) => ({ path: path2, addedContent: "" }));
   return { tool, command, edits: [...edits, ...shellTargets] };
 }
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { closeSync, constants, fstatSync, openSync, readSync } from "node:fs";
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { resolve as resolve3 } from "node:path";
-var MAX_SOURCE_BYTES = 65536;
-var unresolved = (reason) => ({ kind: "unresolved", reason });
-function object(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? value : {};
-}
-function source(content) {
-  return Buffer.byteLength(content) <= MAX_SOURCE_BYTES ? { kind: "source", content } : unresolved("proposed file exceeds 64 KiB");
-}
-function replace(existing, input) {
-  const before = input["old_string"];
-  const after = input["new_string"];
-  if (existing === void 0 || typeof before !== "string" || before === "" || typeof after !== "string") {
-    return unresolved("Edit requires an existing file and a nonempty old_string");
+function normalizeReadCall(value, root) {
+  const raw = record(value) ?? {};
+  const input = record(raw["tool_input"]) ?? {};
+  const tool = safeString(raw["tool_name"], "tool_name");
+  const cwd = resolve2(
+    root,
+    safeString(raw["cwd"], "cwd") || root,
+    safeString(input["workdir"] ?? input["cwd"], "workdir") || "."
+  );
+  if (isShellTool(tool)) {
+    return { ...shellReadTargets(commandText(input["command"] ?? input["cmd"])), cwd };
   }
-  const first = existing.indexOf(before);
-  if (first < 0) return unresolved("old_string no longer matches the file");
-  if (input["replace_all"] === true) {
-    let count = 0;
-    for (let index = first; index >= 0; index = existing.indexOf(before, index + before.length)) count += 1;
-    const length = existing.length + count * (after.length - before.length);
-    if (length > MAX_SOURCE_BYTES) return unresolved("replacement exceeds the 64 KiB source limit");
-    return source(existing.split(before).join(after));
-  }
-  if (existing.indexOf(before, first + 1) >= 0) return unresolved("old_string matches more than once");
-  return source(existing.slice(0, first) + after + existing.slice(first + before.length));
-}
-function update(existing, patch) {
-  let lines = existing.replaceAll("\r\n", "\n").split("\n");
-  let cursor = 0;
-  let index = 0;
-  let hunks = 0;
-  let comparisons = 0;
-  while (index < patch.length) {
-    if (++hunks > 128 || !patch[index]?.startsWith("@@")) return unresolved("unsupported patch hunk");
-    index += 1;
-    const before = [];
-    const after = [];
-    while (index < patch.length && !patch[index]?.startsWith("@@")) {
-      const line = patch[index++] ?? "";
-      if (line === "*** End of File") {
-        if (index !== patch.length) return unresolved("misplaced end-of-file marker");
-        break;
+  const paths = [];
+  let unsafeSearch = false;
+  if (["Read", "read_file", "Grep"].includes(tool)) {
+    const path2 = safeString(input["file_path"] ?? input["path"], "read path");
+    if (path2 !== "") paths.push(path2);
+    if (tool === "Grep") {
+      const glob = safeString(input["glob"], "read glob");
+      if (glob !== "" && !glob.startsWith("!")) {
+        paths.push(glob);
+        unsafeSearch = true;
       }
-      if (![" ", "+", "-"].includes(line[0] ?? "")) return unresolved("unsupported patch line");
-      if (!line.startsWith("+")) before.push(line.slice(1));
-      if (!line.startsWith("-")) after.push(line.slice(1));
-    }
-    if (before.length === 0) return unresolved("patch insertion has no exact context");
-    const matches2 = [];
-    for (let start2 = cursor; start2 + before.length <= lines.length; start2 += 1) {
-      comparisons += before.length;
-      if (comparisons > 1e6) return unresolved("patch matching exceeds its comparison limit");
-      if (before.every((line, offset) => lines[start2 + offset] === line)) matches2.push(start2);
-      if (matches2.length > 1) break;
-    }
-    const start = matches2[0];
-    if (matches2.length !== 1 || start === void 0) return unresolved("patch context is stale or ambiguous");
-    lines = [...lines.slice(0, start), ...after, ...lines.slice(start + before.length)];
-    cursor = start + after.length;
-    if (Buffer.byteLength(lines.join("\n")) > MAX_SOURCE_BYTES) return unresolved("proposed file exceeds 64 KiB");
-  }
-  return source(lines.join("\n"));
-}
-function fromPatch(patch, root, target, existing) {
-  if (Buffer.byteLength(patch) > 1024 * 1024) return unresolved("patch exceeds input limit");
-  const lines = patch.replaceAll("\r\n", "\n").split("\n");
-  if (lines[0] !== "*** Begin Patch" || !patch.trimEnd().endsWith("*** End Patch")) {
-    return unresolved("patch requires complete begin and end markers");
-  }
-  const sections = [];
-  let active;
-  for (const line of lines) {
-    const header = /^\*\*\* (Add|Update|Delete) File: (.+)$/.exec(line);
-    if (header !== null) {
-      active = resolve3(root, header[2] ?? "") === target ? { kind: header[1] ?? "", lines: [] } : void 0;
-      if (active !== void 0) sections.push(active);
-    } else if (line === "*** End Patch") {
-      active = void 0;
-    } else if (active !== void 0) active.lines.push(line);
-  }
-  const section = sections[0];
-  if (sections.length !== 1 || section === void 0) return unresolved("patch must name the file exactly once");
-  if (section.kind === "Add") {
-    if (existing !== void 0 || section.lines.some((line) => !line.startsWith("+"))) {
-      return unresolved("Add File requires a new file and literal added lines");
-    }
-    return source(`${section.lines.map((line) => line.slice(1)).join("\n")}
-`);
-  }
-  if (section.kind !== "Update" || existing === void 0) return unresolved("patch requires an existing file");
-  return update(existing, section.lines);
-}
-function proposedSource(raw, root, path2, existing) {
-  const call = object(raw);
-  const input = object(call["tool_input"]);
-  if (call["tool_name"] === "Write" && typeof input["content"] === "string") return source(input["content"]);
-  if (call["tool_name"] === "Edit") return replace(existing, input);
-  for (const key of ["patch", "input", "content", "command"]) {
-    const value = input[key];
-    if (typeof value === "string" && value.includes("*** Begin Patch")) {
-      return fromPatch(value, root, resolve3(root, path2), existing);
     }
   }
-  return unresolved("tool input does not describe a reconstructable file");
+  return { paths, unsafeSearch, searchPaths: unsafeSearch ? [paths[0] ?? "."] : [], cwd };
 }
 
-function readOriginalSource(path2) {
-  let descriptor;
+import { realpathSync, statSync } from "node:fs";
+import { basename as basename4, resolve as resolve3 } from "node:path";
+function secretTarget(path2) {
+  return isSecretEnvironment(path2) || /^\.env[^/]*[*?{[]/i.test(basename4(path2.replaceAll("\\", "/")));
+}
+function regularFile(path2, cwd) {
   try {
-    descriptor = openSync(path2, constants.O_RDONLY | constants.O_NONBLOCK);
-    const before = fstatSync(descriptor);
-    if (!before.isFile()) return { kind: "unavailable" };
-    const buffer = Buffer.alloc(MAX_SOURCE_BYTES + 1);
-    let size = 0;
-    while (size < buffer.length) {
-      const count = readSync(descriptor, buffer, size, buffer.length - size, size);
-      if (count === 0) break;
-      size += count;
-    }
-    const after = fstatSync(descriptor);
-    if (after.size !== before.size || after.mtimeMs !== before.mtimeMs || size !== Math.min(before.size, buffer.length)) return { kind: "unavailable" };
-    return {
-      kind: "read",
-      header: buffer.subarray(0, Math.min(size, 8192)).toString("utf8"),
-      source: size <= MAX_SOURCE_BYTES ? buffer.subarray(0, size).toString("utf8") : void 0
-    };
-  } catch (error) {
-    return error instanceof Error && "code" in error && error.code === "ENOENT" ? { kind: "absent" } : { kind: "unavailable" };
-  } finally {
-    if (descriptor !== void 0) closeSync(descriptor);
-  }
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-var SYNTAX_OPERATION_BUDGET_MS = 5e3;
-function syntaxResult(value) {
-  if (!value || typeof value !== "object" || !("version" in value) || value.version !== 1 || !("kind" in value)) return void 0;
-  if (value.kind === "invalid-request" || value.kind === "invalid-source" || value.kind === "limit" || value.kind === "unavailable") return { version: 1, kind: value.kind };
-  if (value.kind !== "inspected" || !("lines" in value) || !Array.isArray(value.lines) || value.lines.length > 2e4 || !value.lines.every((line) => Number.isSafeInteger(line) && line > 0 && line <= 65537)) return void 0;
-  return { version: 1, kind: "inspected", lines: value.lines };
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { readFileSync as readFileSync4, statSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-var SYNTAX_WORKER_IDENTITY = { "sha256": "462f4c488e85f6e104338e09b283bb934a84442f26c40102ec268eeb89c12ffe", "bytes": 3588428 };
-
-function runSyntaxWorker(root, input, remainingMs) {
-  const started = performance.now();
-  const worker = fileURLToPath(new URL(true ? "./_syntax-worker.cjs" : "../../../core/hooks/_syntax-worker.cjs", import.meta.url));
-  const identity2 = typeof define_VOID_SYNTAX_WORKER_IDENTITY_default === "object" ? define_VOID_SYNTAX_WORKER_IDENTITY_default : SYNTAX_WORKER_IDENTITY;
-  try {
-    if (identity2.bytes > 8 * 1024 * 1024 || statSync(worker).size !== identity2.bytes || createHash("sha256").update(readFileSync4(worker)).digest("hex") !== identity2.sha256) {
-      return { version: 1, kind: "unavailable" };
-    }
-    const timeout = Math.min(SYNTAX_OPERATION_BUDGET_MS, remainingMs) - (performance.now() - started);
-    if (timeout < 1) return { version: 1, kind: "limit" };
-    const child = spawnSync(process.execPath, ["--max-old-space-size=128", worker], {
-      cwd: root,
-      env: {},
-      encoding: "utf8",
-      timeout: Math.ceil(timeout),
-      killSignal: "SIGKILL",
-      maxBuffer: 65536,
-      input: JSON.stringify({ version: 1, ...input }),
-      windowsHide: true
-    });
-    if (child.error !== void 0 || child.status !== 0 || performance.now() - started > remainingMs) {
-      return { version: 1, kind: "limit" };
-    }
-    return syntaxResult(JSON.parse(child.stdout)) ?? { version: 1, kind: "unavailable" };
+    return statSync(resolve3(cwd, path2)).isFile();
   } catch {
-    return { version: 1, kind: "unavailable" };
+    return false;
   }
 }
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-function unavailableSyntax(reason, path2, correction = "provide valid complete source within the limits; if the bundled parser is unavailable, repair the harness installation, then retry") {
-  return {
-    allow: false,
-    code: "TEST_SYNTAX_UNVERIFIED",
-    message: `source syntax verification unavailable: ${reason}; ${correction}`,
-    evidence: [path2]
-  };
-}
-function syntaxVerdict(result, path2, purpose) {
-  try {
-    if (!result || typeof result !== "object") throw new Error();
-    if ("unavailable" in result && typeof result.unavailable === "string") {
-      const permitted = [
-        "bundled syntax parser is unavailable",
-        "source could not be parsed within the supported limits"
-      ];
-      return unavailableSyntax(permitted.includes(result.unavailable) ? result.unavailable : "parser returned an invalid result", path2);
+function secretRead(reads, cwd) {
+  if (reads.paths.length + reads.searchPaths.length > 128) {
+    return block("SECRET_READ_SCOPE", "too many read targets to check; split the operation", []);
+  }
+  for (const path2 of reads.paths) {
+    let physical = path2;
+    try {
+      physical = realpathSync(resolve3(cwd, path2));
+    } catch {
     }
-    const lines = "lines" in result ? result.lines : void 0;
-    if (!Array.isArray(lines) || lines.length > 2e4 || !lines.every((line) => Number.isSafeInteger(line) && line > 0)) throw new Error();
-    if (purpose === "declarations") return lines.length === 0 || lines.length === 1 && lines[0] === 1 ? {
-      allow: true,
-      code: lines.length === 0 ? "TDD_DECLARATION_NONE" : "TDD_DECLARATION_HEADER",
-      message: "declaration comment syntax checked",
-      evidence: []
-    } : {
-      allow: false,
-      code: "TDD_DECLARATION_INVALID",
-      message: "put exactly one E2E declaration comment on the first line",
-      evidence: [path2]
-    };
-    return lines.length === 0 ? { allow: true, code: "OK", message: "focused-test syntax checked", evidence: [] } : {
-      allow: false,
-      code: "FOCUSED_OR_SKIPPED_TEST",
-      message: "focused or skipped test detected; use todo only for explicitly pending coverage",
-      evidence: lines.map((line) => `${path2}:${line}`)
-    };
-  } catch {
-    return unavailableSyntax("parser returned an invalid result", path2);
+    if (secretTarget(path2) || secretTarget(physical)) {
+      return block(
+        "SECRET_FILE_READ",
+        "refusing to read a secret environment file; use a safe example or non-sensitive metadata",
+        []
+      );
+    }
   }
+  return reads.unsafeSearch && !reads.searchPaths.every((path2) => regularFile(path2, cwd)) ? block(
+    "SECRET_READ_SCOPE",
+    "search can include secret environment files; use explicit files or exclude .env* from traversal",
+    []
+  ) : allow();
 }
 
-function inspectSourceSyntax(root, path2, source2, remainingMs = SYNTAX_OPERATION_BUDGET_MS, purpose = "focused-tests") {
-  if (Buffer.byteLength(source2) > MAX_SOURCE_BYTES) return unavailableSyntax("file exceeds 64 KiB", path2);
-  if (remainingMs < 1) return unavailableSyntax("operation exhausted its five-second parsing budget", path2, "split the operation into smaller edits");
-  const result = runSyntaxWorker(root, { path: path2, source: source2, purpose }, remainingMs);
-  switch (result.kind) {
-    case "inspected":
-      return syntaxVerdict({ lines: result.lines }, path2, purpose);
-    case "invalid-source":
-      return unavailableSyntax("source could not be parsed within the supported limits", path2);
-    case "limit":
-      return unavailableSyntax("parser process failed or exceeded its resource limit", path2);
-    case "invalid-request":
-    case "unavailable":
-      return unavailableSyntax("bundled syntax parser is unavailable", path2);
-  }
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-// packages/core/data/identity.json
+// packages/core/src/data/identity.json
 var identity_default = {
   repository: { owner: "voidcorp-core", name: "void-machine", formerNames: ["void-harness"] },
   packageName: "voidmachine",
@@ -8527,12 +8226,12 @@ function formerPackages(value) {
   if (value === void 0) return [];
   if (!Array.isArray(value)) throw new Error("product identity: formerPackages must be a list");
   return value.map((entry, index) => {
-    const record9 = isRecord(entry) ? entry : {};
-    const lastMajor = record9["lastMajor"];
+    const record6 = isRecord(entry) ? entry : {};
+    const lastMajor = record6["lastMajor"];
     if (typeof lastMajor !== "number" || !Number.isInteger(lastMajor) || lastMajor < 0) {
       throw new Error(`product identity: formerPackages[${index}].lastMajor must be a whole number`);
     }
-    return { name: segment(record9["name"], `formerPackages[${index}].name`), lastMajor };
+    return { name: segment(record6["name"], `formerPackages[${index}].name`), lastMajor };
   });
 }
 var NAMESPACE = SEGMENT;
@@ -8555,10 +8254,10 @@ function managed(namespaces, pair) {
   return { current, recognized };
 }
 function markers(value) {
-  const record9 = isRecord(value) ? value : {};
+  const record6 = isRecord(value) ? value : {};
   const rule = "a lowercase name without separators";
-  const namespace = pattern(record9["namespace"], NAMESPACE, "markers.namespace", rule);
-  const deprecated = patterns(record9["deprecated"], NAMESPACE, "markers.deprecated", rule);
+  const namespace = pattern(record6["namespace"], NAMESPACE, "markers.namespace", rule);
+  const deprecated = patterns(record6["deprecated"], NAMESPACE, "markers.deprecated", rule);
   exclusive(namespace, deprecated, "markers");
   const namespaces = [namespace, ...deprecated];
   return {
@@ -8571,10 +8270,10 @@ function markers(value) {
   };
 }
 function environment(value) {
-  const record9 = isRecord(value) ? value : {};
+  const record6 = isRecord(value) ? value : {};
   const rule = "an upper-case prefix ending in _";
-  const prefix = pattern(record9["prefix"], PREFIX, "environment.prefix", rule);
-  const deprecated = patterns(record9["deprecated"], PREFIX, "environment.deprecated", rule);
+  const prefix = pattern(record6["prefix"], PREFIX, "environment.prefix", rule);
+  const deprecated = patterns(record6["deprecated"], PREFIX, "environment.deprecated", rule);
   exclusive(prefix, deprecated, "environment");
   return { prefix, deprecated };
 }
@@ -8616,8 +8315,8 @@ function parseProductIdentity(value) {
 }
 var PRODUCT_IDENTITY = parseProductIdentity(identity_default);
 var PRODUCT_COMMAND = PRODUCT_IDENTITY.commands.primary;
-function productSetting(env, name, identity2 = PRODUCT_IDENTITY) {
-  for (const prefix of [identity2.environment.prefix, ...identity2.environment.deprecated]) {
+function productSetting(env, name, identity = PRODUCT_IDENTITY) {
+  for (const prefix of [identity.environment.prefix, ...identity.environment.deprecated]) {
     const value = env[`${prefix}${name}`];
     if (value !== void 0) return value;
   }
@@ -8660,11 +8359,11 @@ function physicalPath(path2) {
   const suffix = [];
   while (true) {
     try {
-      return join3(realpathSync(existing), ...suffix);
+      return join(realpathSync2(existing), ...suffix);
     } catch {
-      const parent = dirname2(existing);
+      const parent = dirname(existing);
       if (parent === existing) return absolute;
-      suffix.unshift(basename2(existing));
+      suffix.unshift(basename5(existing));
       existing = parent;
     }
   }
@@ -8672,202 +8371,13 @@ function physicalPath(path2) {
 function discoverProjectRoot(start) {
   let current = physicalPath(start);
   while (true) {
-    if (existsSync3(join3(current, ".void", "config.json")) || existsSync3(join3(current, ".git"))) {
+    if (existsSync(join(current, ".void", "config.json")) || existsSync(join(current, ".git"))) {
       return current;
     }
-    const parent = dirname2(current);
+    const parent = dirname(current);
     if (parent === current) return physicalPath(start);
     current = parent;
   }
-}
-function projectRelativePath(root, path2) {
-  const physicalRoot = physicalPath(root);
-  const absolute = physicalPath(isAbsolute2(path2) ? path2 : resolve4(physicalRoot, path2));
-  const projectPath2 = relative2(physicalRoot, absolute).replaceAll("\\", "/");
-  return projectPath2 === ".." || projectPath2.startsWith("../") || isAbsolute2(projectPath2) ? void 0 : projectPath2;
-}
-function projectEdits(root, edits) {
-  return edits.flatMap((edit) => {
-    const path2 = projectRelativePath(root, edit.path);
-    return path2 === void 0 ? [] : [{ ...edit, path: path2, originalPath: edit.path }];
-  });
-}
-function record2(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? value : void 0;
-}
-function configuredString(parent, key, fallback) {
-  const value = parent?.[key];
-  return typeof value === "string" ? value : fallback;
-}
-function configuredStrings(parent, key, fallback) {
-  const value = parent?.[key];
-  if (typeof value === "string") return [value];
-  if (Array.isArray(value)) {
-    const kept = value.filter((entry) => typeof entry === "string");
-    if (kept.length > 0) return kept;
-  }
-  return [fallback];
-}
-function readTddConfig(root) {
-  let config2 = {};
-  try {
-    config2 = record2(JSON.parse(readFileSync5(join3(root, ".void/config.json"), "utf8"))) ?? {};
-  } catch {
-  }
-  const modes = record2(config2["modes"]);
-  const paths = record2(config2["paths"]);
-  const configuredMode = configuredString(modes, "tdd", "auto");
-  const mode = configuredMode === "strict" || configuredMode === "souple" || configuredMode === "exploratory" ? configuredMode : "auto";
-  return {
-    mode,
-    businessGlobs: configuredStrings(paths, "business", "apps/*/src/**"),
-    spikesGlob: configuredString(paths, "spikes", "apps/*/scripts/spike-*")
-  };
-}
-function focusedVerdict(root, edits, raw, syntaxInspector) {
-  const deadline = performance.now() + SYNTAX_OPERATION_BUDGET_MS;
-  const governed = projectEdits(root, edits).filter((edit) => isTestPath(edit.path) && edit.operation !== "delete");
-  const limit = () => unavailableSyntax(
-    "operation exceeds its file or five-second work budget",
-    "",
-    "split the operation into smaller edits"
-  );
-  if (governed.length > 32) return limit();
-  if (new Set(governed.map((edit) => edit.path)).size !== governed.length) {
-    return unavailableSyntax("patch must name each physical file exactly once", "", "combine edits to the same file");
-  }
-  for (const edit of governed) {
-    if (performance.now() >= deadline) return limit();
-    const original = readOriginalSource(join3(root, edit.path));
-    const proposed = proposedSource(raw, root, edit.originalPath, original.kind === "read" ? original.source : void 0);
-    if (performance.now() >= deadline) return limit();
-    if (proposed.kind === "unresolved") return unavailableSyntax(
-      proposed.reason,
-      edit.path,
-      "provide an exact supported Edit/patch or a complete Write within 64 KiB"
-    );
-    if (!/\b(?:only|skip|xit|xdescribe|fit|fdescribe)\b|\\u/.test(proposed.content)) continue;
-    if (/^[ \t]*(?:(?:it|test|describe)\.only|(?:it|test|describe)\.skip|xit|xdescribe|fit|fdescribe)[ \t]*\(/.test(proposed.content)) {
-      return noFocusedTest([{ path: edit.path, addedContent: proposed.content.split("\n")[0] ?? "" }]);
-    }
-    const verdict = syntaxInspector(root, edit.path, proposed.content, deadline - performance.now());
-    if (performance.now() >= deadline) return limit();
-    if (!verdict.allow) return verdict;
-  }
-  return governed.length > 0 && performance.now() >= deadline ? limit() : allow();
-}
-function declaredTest(root, content) {
-  const lines = content.split(/\r?\n/);
-  if (!/^\s*\/\/\s*tdd-cover:/.test(lines[0] ?? "")) return void 0;
-  const match = /^\/\/ tdd-cover: e2e (.+)$/.exec(lines[0] ?? "");
-  const path2 = match?.[1];
-  if (path2 === void 0 || path2 !== path2.trim() || isAbsolute2(path2) || /^[A-Za-z]:|\\/.test(path2) || path2.split("/").some((part) => part === ".." || part === ".") || !isTestPath(path2)) throw new Error("declare exactly one project-relative E2E spec on the first line");
-  const target = realpathSync(join3(root, path2));
-  const location = relative2(root, target);
-  if (location.startsWith(`..${process.platform === "win32" ? "\\" : "/"}`) || location === ".." || isAbsolute2(location) || !statSync2(target).isFile()) {
-    throw new Error("E2E spec must be a regular file inside the physical project root");
-  }
-  return path2;
-}
-function tddOperationLimit(reason) {
-  return {
-    allow: false,
-    code: "TDD_DECLARATION_UNVERIFIED",
-    message: `cannot verify TDD evidence: ${reason}; split the operation into smaller edits`,
-    evidence: []
-  };
-}
-function tddVerdict(root, edits, raw, checkedOut, syntaxInspector) {
-  const physicalRoot = physicalPath(root);
-  const projectChanges = projectEdits(physicalRoot, edits);
-  const config2 = readTddConfig(physicalRoot);
-  const existingHeaders = {};
-  const originalSources = {};
-  const siblingTests = /* @__PURE__ */ new Set();
-  const declaredTests = {};
-  const proposedSources = {};
-  const deadline = performance.now() + SYNTAX_OPERATION_BUDGET_MS;
-  const governed = projectChanges.filter((edit) => !(edit.operation === "delete" && edit.addedContent === "") && tddApplies(edit.path, config2.businessGlobs, [config2.spikesGlob]));
-  if (governed.length > 32) return tddOperationLimit("operation exceeds 32 governed production files");
-  if (new Set(governed.map((edit) => edit.path)).size !== governed.length) {
-    return tddOperationLimit("patch must name each physical file exactly once");
-  }
-  for (const edit of governed) {
-    if (performance.now() >= deadline) return tddOperationLimit("operation exhausted its five-second work budget");
-    const original = readOriginalSource(join3(physicalRoot, edit.path));
-    if (original.kind === "unavailable") return {
-      allow: false,
-      code: "TDD_DECLARATION_UNVERIFIED",
-      message: "cannot read original TDD mode; restore readable regular source before editing",
-      evidence: [edit.path]
-    };
-    const existing = original.kind === "read" ? original.source : void 0;
-    const proposed = checkedOut ? existing === void 0 ? { kind: "unresolved", reason: "checked-out source is absent or exceeds 64 KiB" } : { kind: "source", content: existing } : proposedSource(raw, physicalRoot, edit.originalPath, existing);
-    if (performance.now() >= deadline) return tddOperationLimit("operation exhausted its five-second work budget");
-    if (proposed.kind === "unresolved") return {
-      allow: false,
-      code: "TDD_DECLARATION_UNVERIFIED",
-      message: `cannot verify E2E declaration: ${proposed.reason}; provide exact context, or a complete Write within 64 KiB (oversized originals require replacement or restructuring)`,
-      evidence: [edit.path]
-    };
-    const [header = "", ...body] = proposed.content.split(/\r?\n/);
-    const startsWithDeclaration = /^\/\/\s*tdd-cover:/.test(header);
-    if (body.some((line) => line.includes("tdd-cover:")) || header.includes("tdd-cover:") && !startsWithDeclaration) {
-      const syntax = syntaxInspector(
-        physicalRoot,
-        edit.path,
-        proposed.content,
-        deadline - performance.now(),
-        "declarations"
-      );
-      if (performance.now() >= deadline) return tddOperationLimit("operation exhausted its five-second work budget");
-      if (syntax.code === "TDD_DECLARATION_HEADER" && !startsWithDeclaration) {
-        return {
-          allow: false,
-          code: "TDD_DECLARATION_INVALID",
-          message: "put the E2E declaration on its own first line before code",
-          evidence: [edit.path]
-        };
-      }
-      if (!syntax.allow) return { ...syntax, code: syntax.code === "TDD_DECLARATION_INVALID" ? syntax.code : "TDD_DECLARATION_UNVERIFIED" };
-    }
-    try {
-      proposedSources[edit.path] = proposed.content;
-      const test = declaredTest(physicalRoot, proposed.content);
-      if (test !== void 0) declaredTests[edit.path] = test;
-      existingHeaders[edit.path] = original.kind === "read" ? original.header : "";
-      originalSources[edit.path] = original.kind === "read" ? original.source : "";
-    } catch {
-      return {
-        allow: false,
-        code: "TDD_DECLARATION_INVALID",
-        message: "put one // tdd-cover: e2e <project-relative spec> on the first line, pointing to an existing regular test file inside the project",
-        evidence: [edit.path]
-      };
-    }
-    for (const sibling of [
-      edit.path.replace(/\.tsx$/, ".test.tsx"),
-      edit.path.replace(/\.ts$/, ".test.ts"),
-      edit.path.replace(/\.jsx$/, ".test.jsx"),
-      edit.path.replace(/\.js$/, ".test.js")
-    ]) {
-      if (sibling !== edit.path && existsSync3(join3(physicalRoot, sibling))) {
-        siblingTests.add(sibling);
-      }
-    }
-  }
-  const verdict = tddOrder({
-    edits: projectChanges,
-    mode: config2.mode,
-    businessGlobs: config2.businessGlobs,
-    spikeGlobs: [config2.spikesGlob],
-    existingHeaders,
-    originalSources,
-    siblingTests,
-    declaredTests,
-    proposedSources
-  });
-  return governed.length > 0 && performance.now() >= deadline ? tddOperationLimit("operation exhausted its five-second work budget") : verdict;
 }
 function evaluateRule(rule, rawInput, options) {
   const call = normalizeToolCall(
@@ -8875,6 +8385,11 @@ function evaluateRule(rule, rawInput, options) {
     options.source === "checked-out" ? MAX_CI_CONTENT_BYTES : MAX_HOOK_INPUT_BYTES
   );
   const env = options.env ?? process.env;
+  if (rule === "protected-file" && options.source !== "checked-out") {
+    const reads = normalizeReadCall(rawInput, options.root);
+    const verdict = secretRead(reads, reads.cwd);
+    if (!verdict.allow) return verdict;
+  }
   if (rule === "dangerous-command") {
     if (call.tool !== "Bash" && call.tool !== "shell") return allow();
     if (productSetting(env, "ALLOW_DANGEROUS") === "1") return allow("OVERRIDE", "one-shot override");
@@ -8891,41 +8406,19 @@ function evaluateRule(rule, rawInput, options) {
   }
   if (rule === "secret-content") return secretContent(call.edits);
   if (rule === "control-character") return controlCharacter(call.edits);
-  if (rule === "tdd-order") return tddVerdict(
-    options.root,
-    call.edits,
-    rawInput,
-    options.source === "checked-out",
-    options.syntaxInspector ?? inspectSourceSyntax
-  );
-  if (rule === "no-focused-test") return focusedVerdict(
-    options.root,
-    call.edits,
-    rawInput,
-    options.syntaxInspector ?? inspectSourceSyntax
-  );
-  const edits = projectEdits(options.root, call.edits);
-  if (rule === "no-any") return noAny(edits);
-  if (rule === "no-as-cast") return noAsCast(edits);
-  if (rule === "no-console") return noConsole(edits, options.root);
-  if (rule === "no-null") return noNull(edits);
-  if (rule === "boundary-direction") return boundaryDirection(edits, options.root);
-  if (rule === "test-name") return testName(edits);
-  if (rule === "design-slop") return designSlop(edits);
   rule;
   throw new Error("UNKNOWN_ENFORCEMENT_RULE");
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { mkdirSync, readFileSync as readFileSync6, renameSync, writeFileSync } from "node:fs";
-import { dirname as dirname3, join as join4 } from "node:path";
+import { mkdirSync, readFileSync as readFileSync2, renameSync, writeFileSync } from "node:fs";
+import { dirname as dirname2, join as join2 } from "node:path";
 var CACHE_TTL_MS = 24 * 60 * 60 * 1e3;
 var isRecord2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 function cacheFilePath(env) {
   const xdg = env["XDG_CACHE_HOME"]?.trim();
   const home = env["HOME"]?.trim();
-  const base = xdg !== void 0 && xdg !== "" ? xdg : home !== void 0 && home !== "" ? join4(home, ".cache") : void 0;
-  return base === void 0 ? void 0 : join4(base, PRODUCT_COMMAND, "freshness.json");
+  const base = xdg !== void 0 && xdg !== "" ? xdg : home !== void 0 && home !== "" ? join2(home, ".cache") : void 0;
+  return base === void 0 ? void 0 : join2(base, PRODUCT_COMMAND, "freshness.json");
 }
 function parseEntry(raw) {
   let json;
@@ -8945,7 +8438,7 @@ function readFreshnessCache(env, now) {
   if (path2 === void 0) return void 0;
   let raw;
   try {
-    raw = readFileSync6(path2, "utf8");
+    raw = readFileSync2(path2, "utf8");
   } catch {
     return void 0;
   }
@@ -8959,7 +8452,7 @@ async function writeFreshnessCache(env, entry) {
   if (path2 === void 0) return void 0;
   const tmp = `${path2}.${process.pid}.tmp`;
   try {
-    mkdirSync(dirname3(path2), { recursive: true });
+    mkdirSync(dirname2(path2), { recursive: true });
     writeFileSync(tmp, JSON.stringify({ latest: entry.latest, checkedAt: entry.checkedAt }), "utf8");
     renameSync(tmp, path2);
   } catch {
@@ -8967,7 +8460,6 @@ async function writeFreshnessCache(env, entry) {
   return void 0;
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 var SEMVER_TRIPLE = /^(\d{1,10})\.(\d{1,10})\.(\d{1,10})$/;
 function clean(raw) {
   return raw.trim().replace(/^v/, "");
@@ -9016,9 +8508,6 @@ function compareFreshness(installed, latest) {
   return { verdict: "up-to-date", installed, latest };
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 var DEFAULT_REGISTRY = "https://registry.npmjs.org";
 var NPM_PACKAGE = PRODUCT_IDENTITY.packageName;
 var DEFAULT_TIMEOUT_MS = 1500;
@@ -9101,23 +8590,22 @@ async function fetchLatestVersion(options = {}) {
   }
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { readFileSync as readFileSync7, statSync as statSync3 } from "node:fs";
-import { join as join5 } from "node:path";
+import { readFileSync as readFileSync3, statSync as statSync2 } from "node:fs";
+import { join as join3 } from "node:path";
 var MAX_NPMRC_BYTES = 64 * 1024;
 function readIfSmall(path2) {
   try {
-    if (statSync3(path2).size > MAX_NPMRC_BYTES) return void 0;
-    return readFileSync7(path2, "utf8");
+    if (statSync2(path2).size > MAX_NPMRC_BYTES) return void 0;
+    return readFileSync3(path2, "utf8");
   } catch {
     return void 0;
   }
 }
 function readNpmrc(cwd, env) {
-  const project = readIfSmall(join5(cwd, ".npmrc"));
+  const project = readIfSmall(join3(cwd, ".npmrc"));
   if (project !== void 0) return project;
   const home = env["HOME"]?.trim();
-  return home === void 0 || home === "" ? void 0 : readIfSmall(join5(home, ".npmrc"));
+  return home === void 0 || home === "" ? void 0 : readIfSmall(join3(home, ".npmrc"));
 }
 
 async function resolveFreshness(options) {
@@ -9139,33 +8627,57 @@ async function resolveFreshness(options) {
   await writeFreshnessCache(env, { latest, checkedAt: now });
   return compareFreshness(installed, latest);
 }
-function freshnessRelay(freshness, source2) {
-  if (freshness.verdict !== "behind" || source2 !== "local") return void 0;
+function freshnessRelay(freshness, source) {
+  if (freshness.verdict !== "behind" || source !== "local") return void 0;
   const { installed, latest } = freshness;
   return `A newer harness is published: ${installed} is installed, ${latest ?? "a newer version"} is available. Tell the user this once, near the start of your first reply, and offer to run \`${PRODUCT_COMMAND} update\`. Explain that update writes project files and link the release notes for possible breaking changes: ${PRODUCT_IDENTITY.repositoryUrl}/releases. Wait for explicit human permission before running it, even in autonomous mode. If the user declines or does not reply, continue the task without updating. Do not repeat the offer later in this session.`;
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { existsSync as existsSync5, mkdirSync as mkdirSync2, readFileSync as readFileSync9, readdirSync as readdirSync2, renameSync as renameSync2, writeFileSync as writeFileSync2 } from "node:fs";
-import { dirname as dirname4, join as join8 } from "node:path";
+function sessionStartOutput(version2, notice, resumeContext) {
+  const installed = version2.trim() === "" ? "unknown" : version2.trim();
+  const base = `${PRODUCT_COMMAND} ${installed} is active. Non-negotiable floor: external credential operations require explicit bounded user authorization and verified opaque or direct external transfer under void-security-guidance; never expose secret values to the model; local file/content guards and runtime restrictions remain binding; never hand-edit lockfiles; regenerate them via the package manager for requested dependency changes; never run destructive shell commands; tests and fresh evidence gate "done". Capture durable project rules explicitly. Run \`${PRODUCT_COMMAND} doctor\` if runtime health is uncertain.`;
+  const suffix = notice === void 0 || notice.trim() === "" ? "" : ` ${notice.trim()}`;
+  const resume = resumeContext === void 0 || resumeContext.trim() === "" ? "" : `
+${resumeContext.trimEnd()}`;
+  return {
+    hookSpecificOutput: {
+      hookEventName: "SessionStart",
+      additionalContext: `${base}${suffix}${resume}`
+    }
+  };
+}
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { lstatSync, readFileSync as readFileSync8, readdirSync, statSync as statSync4 } from "node:fs";
-import { join as join7 } from "node:path";
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { existsSync as existsSync4 } from "node:fs";
 import { join as join6 } from "node:path";
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
+import {
+  accessSync,
+  constants,
+  readFileSync as readFileSync4
+} from "node:fs";
+import { delimiter, isAbsolute as isAbsolute2, join as join4, relative as relative2 } from "node:path";
+function record2(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value) ? value : void 0;
+}
+function within(root, target) {
+  const rel = relative2(root, target);
+  return rel === "" || !rel.startsWith("..") && !isAbsolute2(rel);
+}
+function readJson(path2) {
+  try {
+    return JSON.parse(readFileSync4(path2, "utf8"));
+  } catch {
+    return void 0;
+  }
+}
 
+import { existsSync as existsSync2 } from "node:fs";
+import { join as join5 } from "node:path";
 var VOID_DIR = ".void";
 var VOID_MACHINE_DIR = "machine";
 var VOID_PREVIOUS_MACHINE_DIR = "local";
 var VOID_OWNERSHIP = Object.freeze({
   // Declared: authored or hand-edited, never regenerable from a pin. These are
-  // the ONLY things at the top of `.void/`, which is what makes "everything at
-  // the top is committed" a rule you can see rather than one you must look up.
+  // Their ownership differs from the delivered philosophy beside them.
   "config.json": "project",
   "PROJECT-DOCTRINE.md": "project",
   "program.md": "project",
@@ -9182,8 +8694,7 @@ var VOID_OWNERSHIP = Object.freeze({
   // pin. Not committed — 1.2 MB of vendored prose rewritten on every bump — but
   // their absence degrades the agent rather than breaking the project.
   "PHILOSOPHY.md": "derived",
-  // Derived AND committed, which is why it stays at the top rather than moving
-  // into `installed/`. `.claude/settings.json` names this path and is itself
+  // Derived AND committed: `.claude/settings.json` names this path and is itself
   // committed, so ignoring the runner would give a fresh clone a settings file
   // pointing at a missing file and every tool call would fail on it. See
   // `DERIVED_LOAD_BEARING`: its absence is an error, not a degradation.
@@ -9238,7 +8749,9 @@ var MATERIALIZED_OWNERSHIP = Object.freeze({
   ".agents/skills/": "derived",
   ".codex/agents/": "derived",
   ".void/hooks/": "derived",
+  ".void/PHILOSOPHY.md": "derived",
   ".void/installed/PHILOSOPHY.md": "derived",
+  // Legacy ownership remains readable.
   ".codex/hooks.json": "derived"
 });
 var DERIVED_LOAD_BEARING = Object.freeze([
@@ -9264,24 +8777,21 @@ var LISTED_UNIT_ROOTS = Object.freeze([
 var MACHINE_ENTRIES = Object.freeze(
   Object.keys(VOID_OWNERSHIP).filter((entry) => VOID_OWNERSHIP[entry] === "observed").sort()
 );
-var INSTALLED_ENTRIES = Object.freeze(
-  Object.keys(VOID_OWNERSHIP).filter((entry) => VOID_OWNERSHIP[entry] === "derived").filter((entry) => !DERIVED_LOAD_BEARING.includes(`${VOID_DIR}/${entry}/`)).sort()
-);
 var IGNORE_MARKERS = PRODUCT_IDENTITY.markers.gitignore;
 function voidDir(root) {
-  return join6(root, VOID_DIR);
+  return join5(root, VOID_DIR);
 }
 function voidMachineDir(root) {
-  return join6(root, VOID_DIR, VOID_MACHINE_DIR);
+  return join5(root, VOID_DIR, VOID_MACHINE_DIR);
 }
 function previousMachinePath(root, ...segments2) {
-  return join6(root, VOID_DIR, VOID_PREVIOUS_MACHINE_DIR, ...segments2);
+  return join5(root, VOID_DIR, VOID_PREVIOUS_MACHINE_DIR, ...segments2);
 }
 function voidMachinePath(root, ...segments2) {
-  return join6(voidMachineDir(root), ...segments2);
+  return join5(voidMachineDir(root), ...segments2);
 }
 function legacyVoidPath(root, ...segments2) {
-  return join6(voidDir(root), ...segments2);
+  return join5(voidDir(root), ...segments2);
 }
 function voidReadPath(root, ...segments2) {
   const candidates = [
@@ -9289,1813 +8799,12 @@ function voidReadPath(root, ...segments2) {
     previousMachinePath(root, ...segments2),
     legacyVoidPath(root, ...segments2)
   ];
-  return candidates.find((candidate) => existsSync4(candidate)) ?? candidates[0];
+  return candidates.find((candidate) => existsSync2(candidate)) ?? candidates[0];
 }
 
-var MISSION_DIRECTORY = /^mis_[A-Za-z0-9_-]{8,100}$/;
-var MAX_MISSION_LOGS = 1e4;
-var MAX_JOURNAL_BYTES = 64 * 1024 * 1024;
-function regularFile(path2) {
-  try {
-    const info = lstatSync(path2);
-    return info.isFile() && !info.isSymbolicLink();
-  } catch {
-    return false;
-  }
-}
-function missionEntries(runs) {
-  try {
-    const info = lstatSync(runs);
-    if (!info.isDirectory() || info.isSymbolicLink()) return [];
-    return readdirSync(runs, { withFileTypes: true }).filter((entry) => entry.isDirectory() && !entry.isSymbolicLink() && MISSION_DIRECTORY.test(entry.name)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, MAX_MISSION_LOGS);
-  } catch {
-    return [];
-  }
-}
-function journalFiles(root) {
-  const locations = [voidMachinePath(root, "runs"), legacyVoidPath(root, "runs")].filter((directory2, index, all) => all.indexOf(directory2) === index);
-  const files = [];
-  for (const runs of locations) {
-    for (const entry of missionEntries(runs)) {
-      const path2 = join7(runs, entry.name, "events.jsonl");
-      if (!regularFile(path2)) continue;
-      try {
-        const info = statSync4(path2);
-        files.push({ path: path2, modifiedMs: info.mtimeMs, bytes: info.size });
-      } catch {
-      }
-    }
-  }
-  return files;
-}
-function readMissionJournals(root, options = {}) {
-  const ceiling = options.maxBytes ?? MAX_JOURNAL_BYTES;
-  let files = journalFiles(root);
-  if (options.recentMissions !== void 0) {
-    files = [...files].sort((a, b) => b.modifiedMs - a.modifiedMs).slice(0, Math.max(0, options.recentMissions));
-  }
-  const parts = [];
-  let bytes = 0;
-  for (const file of [...files].sort((a, b) => a.modifiedMs - b.modifiedMs)) {
-    if (file.bytes > ceiling || bytes + file.bytes > ceiling) break;
-    try {
-      parts.push(readFileSync8(file.path, "utf8"));
-      bytes += file.bytes;
-    } catch {
-    }
-  }
-  return parts.join("\n");
-}
-function journalFingerprint(root) {
-  let bytes = 0;
-  let newest = 0;
-  for (const file of journalFiles(root)) {
-    bytes += file.bytes;
-    if (file.modifiedMs > newest) newest = file.modifiedMs;
-  }
-  return `${Math.round(newest)}:${bytes}`;
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-var RETIRED_SKILLS = {
-  "accessibility-first": "void-accessibility",
-  "adr-workflow": "void-decide",
-  "autonomous-backlog-loop": "void-autopilot",
-  "backlog-autopilot": "void-autopilot",
-  "backlog-batch": "void-autopilot",
-  brainstorming: "void-brainstorm",
-  "capture-rule": "void-learn",
-  "claude-md-authoring": "void-claude-md",
-  compounding: "void-learn",
-  "context-management": "void-context",
-  "harness-evolution": "void-learn",
-  "learning-capture": "void-learn",
-  "migrations-safety": "void-migrations",
-  refactoring: "void-refactor",
-  "session-handoff": "void-checkpoint",
-  "systematic-debugging": "void-debug",
-  "ticket-runner": "void-implement",
-  "ticket-writer": "void-ticket",
-  "verification-before-completion": "void-verify",
-  "void-backlog-loop": "void-autopilot",
-  "void-feedback": "void-learn",
-  "writing-plans": "void-plan",
-  // Every skill this harness ships gained the `void-` prefix. A project installed
-  // before that carries journals full of the bare names, and someone who learnt
-  // `/tdd` will type it again: both must land on an answer rather than on silence.
-  accessibility: "void-accessibility",
-  "accessibility-check": "void-accessibility-check",
-  "api-and-interface-design": "void-api-and-interface-design",
-  "async-safety": "void-async-safety",
-  autopilot: "void-autopilot",
-  "background-job-pattern": "void-background-job-pattern",
-  brainstorm: "void-brainstorm",
-  "cache-component-pattern": "void-cache-component-pattern",
-  checkpoint: "void-checkpoint",
-  "claude-md": "void-claude-md",
-  "client-vs-server-component": "void-client-vs-server-component",
-  "code-review": "void-code-review",
-  "commit-discipline": "void-commit-discipline",
-  context: "void-context",
-  debug: "void-debug",
-  decide: "void-decide",
-  "dependency-direction": "void-dependency-direction",
-  "devex-audit": "void-devex-audit",
-  "domain-driven-design": "void-domain-driven-design",
-  "drizzle-migration-safe": "void-drizzle-migration-safe",
-  "eas-build-profile": "void-eas-build-profile",
-  "env-validation": "void-env-validation",
-  "expo-config-plugins": "void-expo-config-plugins",
-  "expo-router-pattern": "void-expo-router-pattern",
-  "form-pattern": "void-form-pattern",
-  "frontend-design": "void-frontend-design",
-  functional: "void-functional",
-  "hexagonal-architecture": "void-hexagonal-architecture",
-  implement: "void-implement",
-  "install-prompt-ux": "void-install-prompt-ux",
-  "instrumentation-setup": "void-instrumentation-setup",
-  learn: "void-learn",
-  "llm-cost-discipline": "void-llm-cost-discipline",
-  "loading-error-boundaries": "void-loading-error-boundaries",
-  "make-pdf": "void-make-pdf",
-  "manifest-checklist": "void-manifest-checklist",
-  merge: "void-merge",
-  migrations: "void-migrations",
-  observability: "void-observability",
-  "offline-first-mutation": "void-offline-first-mutation",
-  "ota-update-strategy": "void-ota-update-strategy",
-  "package-extraction": "void-package-extraction",
-  "parallel-routes-slots": "void-parallel-routes-slots",
-  plan: "void-plan",
-  "plan-review": "void-plan-review",
-  qa: "void-qa",
-  "rate-limit-strategy": "void-rate-limit-strategy",
-  refactor: "void-refactor",
-  retrospective: "void-retrospective",
-  "route-group-decision": "void-route-group-decision",
-  "security-audit": "void-security-audit",
-  "security-guidance": "void-security-guidance",
-  "server-action": "void-server-action",
-  "service-package": "void-service-package",
-  "service-worker-strategy": "void-service-worker-strategy",
-  "source-driven-development": "void-source-driven-development",
-  "state-architecture": "void-state-architecture",
-  tdd: "void-tdd",
-  testing: "void-testing",
-  "testing-server-modules": "void-testing-server-modules",
-  ticket: "void-ticket",
-  "turbo-pipeline-tuning": "void-turbo-pipeline-tuning",
-  "typescript-strict": "void-typescript-strict",
-  "ui-review": "void-ui-review",
-  verify: "void-verify",
-  "webhook-handler-pattern": "void-webhook-handler-pattern"
-};
-function wasEverOurs(name) {
-  return Object.hasOwn(RETIRED_SKILLS, name);
-}
-
-var SKILL_RUNTIME_DIRS = [".claude", ".agents"];
-function bareName(raw) {
-  const colon = raw.lastIndexOf(":");
-  return colon >= 0 ? raw.slice(colon + 1) : raw;
-}
-function installedSkillNames(root) {
-  const names = /* @__PURE__ */ new Set();
-  for (const runtime3 of SKILL_RUNTIME_DIRS) {
-    const skills = join8(root, runtime3, "skills");
-    let entries;
-    try {
-      entries = readdirSync2(skills, { withFileTypes: true });
-    } catch {
-      continue;
-    }
-    for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
-      if (existsSync5(join8(skills, entry.name, "SKILL.md"))) names.add(entry.name);
-    }
-  }
-  return names;
-}
-function eachEvent(body, visit2) {
-  for (const line of body.split("\n")) {
-    if (line === "") continue;
-    let parsed;
-    try {
-      parsed = JSON.parse(line);
-    } catch {
-      continue;
-    }
-    if (typeof parsed !== "object" || parsed === null) continue;
-    const record9 = parsed;
-    const payload = record9["payload"];
-    const category = typeof payload === "object" && payload !== null ? payload["category"] : void 0;
-    visit2({
-      source: typeof record9["source"] === "string" ? record9["source"] : "",
-      kind: typeof record9["kind"] === "string" ? record9["kind"] : "",
-      missionId: typeof record9["missionId"] === "string" ? record9["missionId"] : "",
-      category: typeof category === "string" ? category : "",
-      subject: typeof record9["subject"] === "string" ? record9["subject"] : "",
-      ts: typeof record9["ts"] === "string" ? record9["ts"] : ""
-    });
-  }
-}
-var LIVE_WINDOW_MS = 30 * 24 * 60 * 60 * 1e3;
-function newestMission(body, nowMs) {
-  let latest = "";
-  let mission = "";
-  eachEvent(body, (event) => {
-    if (event.kind !== "runtime.tool.started") return;
-    if (nowMs !== void 0) {
-      const at = Date.parse(event.ts);
-      if (!Number.isNaN(at) && at < nowMs - LIVE_WINDOW_MS) return;
-    }
-    if (event.ts > latest) {
-      latest = event.ts;
-      mission = event.missionId;
-    }
-  });
-  return mission;
-}
-function recordedSkillNames(body, nowMs) {
-  const names = [];
-  const floor = nowMs === void 0 ? void 0 : nowMs - LIVE_WINDOW_MS;
-  eachEvent(body, (event) => {
-    if (event.kind !== "runtime.tool.started" || event.category !== "skill") return;
-    if (!event.subject.startsWith("skill:")) return;
-    if (floor !== void 0) {
-      const at = Date.parse(event.ts);
-      if (!Number.isNaN(at) && at < floor) return;
-    }
-    names.push({ name: bareName(event.subject.slice("skill:".length)), missionId: event.missionId });
-  });
-  return names;
-}
-function replacementFor(name) {
-  return RETIRED_SKILLS[name];
-}
-function resolutionVerdict(body, installed, options = {}) {
-  const recorded = recordedSkillNames(body, options.nowMs);
-  const ours = (entry) => !installed.has(entry.name) && wasEverOurs(entry.name);
-  const retired = [...new Set(recorded.filter(ours).map((entry) => entry.name))].sort();
-  const newest = newestMission(body, options.nowMs);
-  const unresolved2 = [
-    ...new Set(recorded.filter((entry) => ours(entry) && entry.missionId === newest).map((entry) => entry.name))
-  ].sort();
-  return { ok: unresolved2.length === 0, unresolved: unresolved2, retired };
-}
-function withSuccessor(name) {
-  const replacement = replacementFor(name);
-  return replacement === void 0 ? name : `${name} -> ${replacement}`;
-}
-var MAX_NAMED = 5;
-function invocationAlert(resolution, liveness) {
-  if (resolution.ok && liveness.ok && liveness.unobservable.length === 0) return void 0;
-  const lines = [`${PRODUCT_COMMAND}, invocation surface:`];
-  if (!resolution.ok) {
-    const named = resolution.unresolved.slice(0, MAX_NAMED).map(withSuccessor).join(", ");
-    const rest = resolution.unresolved.length - MAX_NAMED;
-    const tail = rest > 0 ? `, and ${rest} more` : "";
-    lines.push(
-      `  ${resolution.unresolved.length} skill invocation(s) in this run name a skill that no longer exists: ${named}${tail}`
-    );
-  }
-  if (!liveness.ok) {
-    lines.push(
-      `  no skill fired in the last ${liveness.missions} working missions (${liveness.toolCalls} tool calls); runtime:claude`
-    );
-  }
-  for (const { source: source2, toolCalls } of liveness.unobservable) {
-    lines.push(`  skill usage not observable for ${source2} (${toolCalls} tool calls); activation count unknown`);
-  }
-  lines.push(`  run \`${PRODUCT_COMMAND} doctor\` for the detail`);
-  return lines.join("\n");
-}
-var WORKING_MISSION_CALLS = 20;
-var LIVENESS_WINDOW = 3;
-function livenessVerdict(body) {
-  const tallies = /* @__PURE__ */ new Map();
-  const unobservable = /* @__PURE__ */ new Map();
-  eachEvent(body, (event) => {
-    if (event.kind !== "runtime.tool.started" || event.missionId === "") return;
-    if (event.source !== "runtime:claude") {
-      const source2 = event.source || "runtime:unknown";
-      unobservable.set(source2, (unobservable.get(source2) ?? 0) + 1);
-      return;
-    }
-    const tally = tallies.get(event.missionId) ?? { toolCalls: 0, skillCalls: 0, lastTs: "" };
-    tally.toolCalls += 1;
-    if (event.category === "skill") tally.skillCalls += 1;
-    if (event.ts > tally.lastTs) tally.lastTs = event.ts;
-    tallies.set(event.missionId, tally);
-  });
-  const judged = [...tallies.values()].filter((tally) => tally.toolCalls >= WORKING_MISSION_CALLS).sort((a, b) => a.lastTs < b.lastTs ? 1 : a.lastTs > b.lastTs ? -1 : 0).slice(0, LIVENESS_WINDOW);
-  const toolCalls = judged.reduce((total, tally) => total + tally.toolCalls, 0);
-  const skillCalls = judged.reduce((total, tally) => total + tally.skillCalls, 0);
-  const ok = judged.length < LIVENESS_WINDOW || judged.some((tally) => tally.skillCalls > 0);
-  return {
-    ok,
-    missions: judged.length,
-    toolCalls,
-    skillCalls,
-    unobservable: [...unobservable].sort(([a], [b]) => a.localeCompare(b)).map(([source2, calls]) => ({ source: source2, toolCalls: calls }))
-  };
-}
-var VERDICT_VERSION = 2;
-function cachePath(root) {
-  return voidMachinePath(root, "invocation.json");
-}
-function cachedInvocationAlert(root) {
-  try {
-    const parsed = JSON.parse(readFileSync9(cachePath(root), "utf8"));
-    if (typeof parsed !== "object" || parsed === null) return void 0;
-    if (parsed["version"] !== VERDICT_VERSION) return void 0;
-    const alert = parsed["alert"];
-    return typeof alert === "string" && alert !== "" ? alert : void 0;
-  } catch {
-    return void 0;
-  }
-}
-function refreshInvocationVerdict(root) {
-  try {
-    const fingerprint = journalFingerprint(root);
-    const path2 = cachePath(root);
-    try {
-      const previous = JSON.parse(readFileSync9(path2, "utf8"));
-      if (typeof previous === "object" && previous !== null && previous["version"] === VERDICT_VERSION && previous["fingerprint"] === fingerprint) return;
-    } catch {
-    }
-    const journals = readMissionJournals(root);
-    const alert = invocationAlert(
-      resolutionVerdict(journals, installedSkillNames(root), { nowMs: Date.now() }),
-      livenessVerdict(journals)
-    );
-    const entry = { version: VERDICT_VERSION, fingerprint, ...alert === void 0 ? {} : { alert } };
-    mkdirSync2(dirname4(path2), { recursive: true });
-    const temporary = `${path2}.${process.pid}.tmp`;
-    writeFileSync2(temporary, `${JSON.stringify(entry)}
-`);
-    renameSync2(temporary, path2);
-  } catch {
-  }
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-var DAY_MS = 864e5;
-var STALE_DAYS = 7;
-function auditCheckpoint(input) {
-  const reasons = [];
-  if (input.checkpoint === void 0) reasons.push("checkpoint-absent");
-  else if (input.checkpoint.isEmpty) reasons.push("checkpoint-empty");
-  if (input.checkpoint !== void 0 && input.checkpointWrittenAt !== void 0 && Math.max(0, input.now - input.checkpointWrittenAt) > STALE_DAYS * DAY_MS) {
-    reasons.push("checkpoint-stale");
-  }
-  if (input.checkpoint?.branch !== void 0 && input.git.branch !== void 0 && input.checkpoint.branch !== input.git.branch) {
-    reasons.push("checkpoint-branch-moved");
-  }
-  if (input.checkpoint?.head !== void 0 && input.git.head !== void 0 && input.checkpoint.head !== input.git.head) {
-    reasons.push("checkpoint-head-moved");
-  }
-  return reasons.length === 0 ? { status: "ok", reasons } : { status: "degraded", reasons };
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-function sessionStartOutput(version2, notice, invocationAlert2, resumeContext) {
-  const installed = version2.trim() === "" ? "unknown" : version2.trim();
-  const base = `${PRODUCT_COMMAND} ${installed} is active. Non-negotiable floor: external credential operations require explicit bounded user authorization and verified opaque or direct external transfer under void-security-guidance; never expose secret values to the model; local file/content guards and runtime restrictions remain binding; never hand-edit lockfiles; regenerate them via the package manager for requested dependency changes; never run destructive shell commands; tests and fresh evidence gate "done". Capture durable project rules explicitly. Run \`${PRODUCT_COMMAND} doctor\` if runtime health is uncertain.`;
-  const suffix = notice === void 0 || notice.trim() === "" ? "" : ` ${notice.trim()}`;
-  const alert = invocationAlert2 === void 0 || invocationAlert2.trim() === "" ? "" : `
-${invocationAlert2.trim()}`;
-  const resume = resumeContext === void 0 || resumeContext.trim() === "" ? "" : `
-${resumeContext.trimEnd()}`;
-  return {
-    hookSpecificOutput: {
-      hookEventName: "SessionStart",
-      additionalContext: `${base}${suffix}${alert}${resume}`
-    }
-  };
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { createHash as createHash3 } from "node:crypto";
-import {
-  closeSync as closeSync2,
-  constants as constants3,
-  fstatSync as fstatSync2,
-  lstatSync as lstatSync3,
-  mkdirSync as mkdirSync3,
-  openSync as openSync2,
-  readSync as readSync2,
-  realpathSync as realpathSync3,
-  renameSync as renameSync3,
-  statSync as statSync5,
-  unlinkSync,
-  writeSync
-} from "node:fs";
-import { homedir } from "node:os";
-import { basename as basename3, isAbsolute as isAbsolute4, join as join10, relative as relative4, resolve as resolve5 } from "node:path";
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { createHash as createHash2 } from "node:crypto";
-var PROSE_SECTIONS = {
-  objective: "objective",
-  position: "position",
-  state: "state",
-  "where you are": "state",
-  "next action": "nextAction",
-  next: "nextAction"
-};
-var LIST_SECTIONS = {
-  "open loops": "openLoops",
-  open: "openLoops",
-  "dead ends": "deadEnds",
-  assumptions: "assumptions",
-  "working set": "workingSet",
-  files: "workingSet"
-};
-var MAX_INPUT = 5e5;
-var MAX_LINE = 200;
-var MAX_ITEMS = 20;
-var MAX_PATH = 500;
-function hashCheckpointObjective(objective) {
-  return `sha256:${createHash2("sha256").update(objective?.trim() ?? "").digest("hex")}`;
-}
-function markerPositions(raw, marker) {
-  const positions = [];
-  let cursor = 0;
-  while (cursor <= raw.length) {
-    const found = raw.indexOf(marker, cursor);
-    if (found < 0)
-      break;
-    positions.push(found);
-    cursor = found + marker.length;
-  }
-  return positions;
-}
-function mechanicalBounds(raw, markers2) {
-  const begins = markers2.recognized.flatMap((pair) => markerPositions(raw, pair.begin).map((at) => ({ at, pair })));
-  const ends = markers2.recognized.flatMap((pair) => markerPositions(raw, pair.end).map((at) => ({ at, pair })));
-  if (begins.length === 0 && ends.length === 0)
-    return { status: "absent" };
-  const begin = begins[0];
-  const end = ends[0];
-  if (begins.length !== 1 || ends.length !== 1 || begin === void 0 || end === void 0) {
-    return { status: "invalid" };
-  }
-  if (begin.pair !== end.pair || end.at <= begin.at)
-    return { status: "invalid" };
-  return {
-    status: "valid",
-    begin: begin.at,
-    end: end.at + end.pair.end.length,
-    body: raw.slice(begin.at + begin.pair.begin.length, end.at)
-  };
-}
-function semanticMarkdown(raw, markers2) {
-  const bounds = mechanicalBounds(raw, markers2);
-  return bounds.status === "valid" ? `${raw.slice(0, bounds.begin)}${raw.slice(bounds.end)}` : raw;
-}
-function scalar(block2, key) {
-  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`^${escaped}:\\s*(.*?)\\s*$`, "m").exec(block2)?.[1];
-}
-function integerScalar(block2, key) {
-  const value = Number(scalar(block2, key));
-  return Number.isSafeInteger(value) && value >= 0 ? value : void 0;
-}
-function booleanScalar(block2, key) {
-  const value = scalar(block2, key);
-  if (value === "true")
-    return true;
-  if (value === "false")
-    return false;
-  return void 0;
-}
-function pathList2(block2, heading) {
-  const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const section = new RegExp(`^### ${escaped}\\s*$([\\s\\S]*?)(?=^### |(?![\\s\\S]))`, "m").exec(block2)?.[1];
-  if (section === void 0)
-    return void 0;
-  const paths = section.split(/\r?\n/).map((line) => /^- (.+)$/.exec(line)?.[1]).filter((path2) => path2 !== void 0);
-  if (paths.length > MAX_ITEMS)
-    return void 0;
-  if (paths.some((path2) => path2.length > MAX_PATH || [...path2].some((character) => character.charCodeAt(0) < 32)))
-    return void 0;
-  return paths;
-}
-function stateFromMechanicalBody(block2) {
-  const objectiveHash = scalar(block2, "objective_hash");
-  const transcriptFingerprint = scalar(block2, "transcript_fingerprint");
-  const workRevision = integerScalar(block2, "work_revision");
-  const semanticRevision = integerScalar(block2, "semantic_revision");
-  const sealedWorkRevision = integerScalar(block2, "sealed_work_revision");
-  const readFiles = pathList2(block2, "Read files");
-  const modifiedFiles = pathList2(block2, "Modified files");
-  if (scalar(block2, "schema_version") !== "1" || objectiveHash === void 0 || !/^sha256:[a-f0-9]{64}$/.test(objectiveHash) || transcriptFingerprint === void 0 || !/^sha256:[a-f0-9]{64}$/.test(transcriptFingerprint) || workRevision === void 0 || semanticRevision === void 0 || sealedWorkRevision === void 0 || semanticRevision > workRevision || sealedWorkRevision > workRevision || readFiles === void 0 || modifiedFiles === void 0)
-    return void 0;
-  return mechanicalScalars(block2, {
-    objectiveHash,
-    transcriptFingerprint,
-    workRevision,
-    semanticRevision,
-    sealedWorkRevision,
-    readFiles,
-    modifiedFiles
-  });
-}
-function mechanicalScalars(block2, required2) {
-  const nudgeEmitted = booleanScalar(block2, "nudge_emitted");
-  const unwatchableNotified = booleanScalar(block2, "unwatchable_notified") ?? false;
-  const clearPending = booleanScalar(block2, "clear_pending");
-  const transcriptCursorBytes = integerScalar(block2, "transcript_cursor_bytes");
-  const lastMeasurementAtMs = integerScalar(block2, "last_measurement_at_ms");
-  const lastUsedTokens = integerScalar(block2, "last_used_tokens");
-  const readFilesOverflow = integerScalar(block2, "read_files_overflow");
-  const modifiedFilesOverflow = integerScalar(block2, "modified_files_overflow");
-  const lastResumeSource = scalar(block2, "last_resume_source");
-  if (nudgeEmitted === void 0 || clearPending === void 0 || transcriptCursorBytes === void 0 || lastMeasurementAtMs === void 0 || lastUsedTokens === void 0 || readFilesOverflow === void 0 || modifiedFilesOverflow === void 0 || !isMechanicalResumeSource(lastResumeSource))
-    return void 0;
-  return {
-    schemaVersion: 1,
-    ...required2,
-    nudgeEmitted,
-    unwatchableNotified,
-    transcriptCursorBytes,
-    lastMeasurementAtMs,
-    lastUsedTokens,
-    readFilesOverflow,
-    modifiedFilesOverflow,
-    clearPending,
-    lastResumeSource
-  };
-}
-function isMechanicalResumeSource(value) {
-  return value === "none" || value === "startup" || value === "resume" || value === "clear" || value === "compact" || value === "fork";
-}
-function parseMechanicalContextBlock(raw, markers2) {
-  const bounds = mechanicalBounds(raw, markers2);
-  if (bounds.status === "absent")
-    return { status: "absent" };
-  if (bounds.status === "invalid")
-    return { status: "invalid", reason: "ambiguous" };
-  const state = stateFromMechanicalBody(bounds.body);
-  return state === void 0 ? { status: "invalid", reason: "malformed" } : { status: "valid", state };
-}
-function renderPaths(paths) {
-  return paths.map((path2) => `- ${path2}`).join("\n");
-}
-function renderMechanicalContextBlock(state, markers2) {
-  return [
-    markers2.current.begin,
-    "## Mechanical context",
-    "",
-    "```yaml",
-    "schema_version: 1",
-    `objective_hash: ${state.objectiveHash}`,
-    `work_revision: ${String(state.workRevision)}`,
-    `semantic_revision: ${String(state.semanticRevision)}`,
-    `sealed_work_revision: ${String(state.sealedWorkRevision)}`,
-    `nudge_emitted: ${String(state.nudgeEmitted)}`,
-    `unwatchable_notified: ${String(state.unwatchableNotified)}`,
-    `transcript_fingerprint: ${state.transcriptFingerprint}`,
-    `transcript_cursor_bytes: ${String(state.transcriptCursorBytes)}`,
-    `last_measurement_at_ms: ${String(state.lastMeasurementAtMs)}`,
-    `last_used_tokens: ${String(state.lastUsedTokens)}`,
-    `read_files_overflow: ${String(state.readFilesOverflow)}`,
-    `modified_files_overflow: ${String(state.modifiedFilesOverflow)}`,
-    `clear_pending: ${String(state.clearPending)}`,
-    `last_resume_source: ${state.lastResumeSource}`,
-    "```",
-    "",
-    "### Read files",
-    "",
-    renderPaths(state.readFiles),
-    "",
-    "### Modified files",
-    "",
-    renderPaths(state.modifiedFiles),
-    markers2.current.end
-  ].join("\n");
-}
-function mergeRecentPaths(current, overflow, observed) {
-  if (observed === void 0 || observed.length === 0) {
-    return { paths: current, overflow, changed: false };
-  }
-  const uniqueObserved = [...new Set(observed)];
-  const merged = [
-    ...current.filter((path2) => !uniqueObserved.includes(path2)),
-    ...uniqueObserved
-  ];
-  const displaced = Math.max(0, merged.length - MAX_ITEMS);
-  const paths = merged.slice(displaced);
-  const changed = displaced > 0 || paths.length !== current.length || paths.some((path2, index) => path2 !== current[index]);
-  return {
-    paths: changed ? paths : current,
-    overflow: overflow + displaced,
-    changed
-  };
-}
-function advanceMechanicalContext(state, observation) {
-  if (observation.objectiveHash !== void 0 && observation.objectiveHash !== state.objectiveHash) {
-    const revision = state.workRevision + 1;
-    return {
-      ...state,
-      objectiveHash: observation.objectiveHash,
-      workRevision: revision,
-      semanticRevision: revision,
-      sealedWorkRevision: 0,
-      nudgeEmitted: false,
-      unwatchableNotified: false,
-      readFiles: [],
-      modifiedFiles: [],
-      readFilesOverflow: 0,
-      modifiedFilesOverflow: 0,
-      clearPending: false
-    };
-  }
-  const reads = mergeRecentPaths(state.readFiles, state.readFilesOverflow, observation.readFiles);
-  const modifications = mergeRecentPaths(state.modifiedFiles, state.modifiedFilesOverflow, observation.modifiedFiles);
-  const tokensChanged = observation.usedTokens !== void 0 && observation.usedTokens !== state.lastUsedTokens;
-  const sourceChanged = observation.resumeSource !== void 0 && observation.resumeSource !== state.lastResumeSource;
-  const cycleChanged = observation.resumeSource === "compact" ? state.nudgeEmitted : observation.resumeSource === "clear" && !state.clearPending;
-  const workChanged = reads.changed || modifications.changed || tokensChanged || sourceChanged || cycleChanged;
-  const workRevision = state.workRevision + (workChanged ? 1 : 0);
-  const reconcile = observation.semanticCheckpointWritten === true;
-  const sealChanged = observation.compactionSealed === true && state.sealedWorkRevision !== workRevision;
-  if (!workChanged && !reconcile && !sealChanged)
-    return state;
-  return {
-    ...state,
-    workRevision,
-    semanticRevision: reconcile ? workRevision : state.semanticRevision,
-    sealedWorkRevision: observation.compactionSealed === true ? workRevision : reconcile ? 0 : state.sealedWorkRevision,
-    nudgeEmitted: observation.resumeSource === "clear" || observation.resumeSource === "compact" ? false : state.nudgeEmitted,
-    unwatchableNotified: observation.resumeSource === "clear" || observation.resumeSource === "compact" ? false : state.unwatchableNotified,
-    lastUsedTokens: observation.usedTokens ?? state.lastUsedTokens,
-    readFiles: reads.paths,
-    modifiedFiles: modifications.paths,
-    readFilesOverflow: reads.overflow,
-    modifiedFilesOverflow: modifications.overflow,
-    clearPending: reconcile ? false : observation.resumeSource === "clear" || state.clearPending,
-    lastResumeSource: observation.resumeSource ?? state.lastResumeSource
-  };
-}
-function evaluateContextMeasurement(state, measurement) {
-  const usedTokens = Number.isSafeInteger(measurement.usedTokens) && measurement.usedTokens >= 0 ? measurement.usedTokens : state.lastUsedTokens;
-  const tokensChanged = usedTokens !== state.lastUsedTokens;
-  const windowKnown = Number.isSafeInteger(measurement.windowTokens) && (measurement.windowTokens ?? 0) > 0;
-  const thresholdValid = Number.isSafeInteger(measurement.thresholdPercent) && measurement.thresholdPercent >= 40 && measurement.thresholdPercent <= 60;
-  const usagePercent = windowKnown ? usedTokens / (measurement.windowTokens ?? 1) * 100 : void 0;
-  const revisionAfterTokens = state.workRevision + (tokensChanged ? 1 : 0);
-  const unjudgeable = !windowKnown ? "window-unknown" : thresholdValid ? void 0 : "threshold-unusable";
-  const emitNudge = usagePercent !== void 0 && thresholdValid && usagePercent >= measurement.thresholdPercent && !state.nudgeEmitted && state.semanticRevision < revisionAfterTokens;
-  const workChanged = tokensChanged || emitNudge;
-  const measuredAtMs = Number.isSafeInteger(measurement.measuredAtMs) && measurement.measuredAtMs >= 0 ? measurement.measuredAtMs : state.lastMeasurementAtMs;
-  const changed = workChanged || measuredAtMs !== state.lastMeasurementAtMs;
-  const next = changed ? {
-    ...state,
-    workRevision: state.workRevision + (workChanged ? 1 : 0),
-    nudgeEmitted: state.nudgeEmitted || emitNudge,
-    lastMeasurementAtMs: measuredAtMs,
-    lastUsedTokens: usedTokens
-  } : state;
-  return {
-    state: next,
-    emitNudge,
-    ...usagePercent === void 0 ? {} : { usagePercent },
-    ...unjudgeable === void 0 ? {} : { unjudgeable }
-  };
-}
-function mergeMechanicalContextBlock(raw, state, markers2) {
-  const bounds = mechanicalBounds(raw, markers2);
-  if (bounds.status === "invalid")
-    return { ok: false, error: "ambiguous-mechanical-block" };
-  const block2 = renderMechanicalContextBlock(state, markers2);
-  if (bounds.status === "absent") {
-    const separator = raw === "" || raw.endsWith("\n\n") ? "" : raw.endsWith("\n") ? "\n" : "\n\n";
-    return { ok: true, value: `${raw}${separator}${block2}
-` };
-  }
-  return {
-    ok: true,
-    value: `${raw.slice(0, bounds.begin)}${block2}${raw.slice(bounds.end)}`
-  };
-}
-function clamp(text3) {
-  const flat = [...text3].filter((ch) => {
-    const point = ch.codePointAt(0) ?? 0;
-    return point >= 32 || ch === "\n" || ch === "	";
-  }).join("").trim();
-  return flat.length <= MAX_LINE ? flat : `${flat.slice(0, MAX_LINE - 1)}\u2026`;
-}
-function frontmatterField(raw, key) {
-  const block2 = /^---\r?\n([\s\S]*?)\r?\n---/.exec(raw)?.[1];
-  if (block2 === void 0)
-    return void 0;
-  for (const line of block2.split(/\r?\n/)) {
-    const separator = line.indexOf(":");
-    if (separator < 1)
-      continue;
-    if (line.slice(0, separator).trim().toLowerCase() !== key)
-      continue;
-    const value = line.slice(separator + 1).trim().replace(/^["']|["']$/g, "");
-    return value === "" ? void 0 : clamp(value);
-  }
-  return void 0;
-}
-function bodyOf(raw) {
-  return /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n([\s\S]*))?$/.exec(raw)?.[1] ?? raw;
-}
-function sectionsOf(body) {
-  const found = [];
-  for (const line of body.split(/\r?\n/)) {
-    const heading = /^#{1,6}\s+(.+?)\s*$/.exec(line) ?? void 0;
-    if (heading !== void 0) {
-      found.push({ title: (heading[1] ?? "").toLowerCase().replace(/\s+/g, " ").trim(), lines: [] });
-      continue;
-    }
-    found[found.length - 1]?.lines.push(line);
-  }
-  return found;
-}
-function prose(lines) {
-  const text3 = lines.join("\n").trim();
-  return text3 === "" ? void 0 : text3;
-}
-function bullets(lines) {
-  const items = [];
-  let open2 = false;
-  for (const line of lines) {
-    const bullet = /^\s*[-*]\s+(.*)$/.exec(line)?.[1];
-    if (bullet !== void 0) {
-      items.push(bullet);
-      open2 = true;
-      continue;
-    }
-    if (line.trim() === "") {
-      open2 = false;
-      continue;
-    }
-    if (open2 && items.length > 0) {
-      items[items.length - 1] = `${items[items.length - 1] ?? ""} ${line.trim()}`;
-    }
-  }
-  return items.map((item) => clamp(item)).filter((item) => item !== "").slice(0, MAX_ITEMS);
-}
-function parseCheckpoint(raw, markers2) {
-  const bounded = raw.length > MAX_INPUT ? raw.slice(0, MAX_INPUT) : raw;
-  const mechanical = parseMechanicalContextBlock(bounded, markers2);
-  const semantic = semanticMarkdown(bounded, markers2);
-  const proseFields = {};
-  const listFields = {
-    openLoops: [],
-    deadEnds: [],
-    assumptions: [],
-    workingSet: []
-  };
-  for (const section of sectionsOf(bodyOf(semantic))) {
-    const proseKey = PROSE_SECTIONS[section.title];
-    if (proseKey !== void 0) {
-      const text3 = prose(section.lines);
-      if (text3 !== void 0)
-        proseFields[proseKey] = text3;
-      continue;
-    }
-    const listKey = LIST_SECTIONS[section.title];
-    if (listKey !== void 0)
-      listFields[listKey] = bullets(section.lines);
-  }
-  const objective = proseFields["objective"];
-  const nextAction = proseFields["nextAction"];
-  const resumeSource = objective ?? nextAction;
-  const resumeLine = resumeSource === void 0 ? void 0 : clamp(resumeSource.split("\n")[0] ?? "");
-  const branch = frontmatterField(bounded, "branch");
-  const head = frontmatterField(bounded, "head");
-  const date3 = frontmatterField(bounded, "date");
-  const isEmpty = objective === void 0 && nextAction === void 0 && proseFields["state"] === void 0 && proseFields["position"] === void 0 && Object.values(listFields).every((items) => items.length === 0) && mechanical.status !== "valid";
-  return {
-    ...objective === void 0 ? {} : { objective },
-    ...proseFields["position"] === void 0 ? {} : { position: proseFields["position"] },
-    ...proseFields["state"] === void 0 ? {} : { state: proseFields["state"] },
-    ...nextAction === void 0 ? {} : { nextAction },
-    openLoops: listFields["openLoops"] ?? [],
-    deadEnds: listFields["deadEnds"] ?? [],
-    assumptions: listFields["assumptions"] ?? [],
-    workingSet: listFields["workingSet"] ?? [],
-    ...branch === void 0 ? {} : { branch },
-    ...head === void 0 ? {} : { head },
-    ...date3 === void 0 ? {} : { date: date3 },
-    ...resumeLine === void 0 || resumeLine === "" ? {} : { resumeLine },
-    ...mechanical.status === "valid" ? { mechanicalContext: mechanical.state } : {},
-    mechanicalBlockStatus: mechanical.status,
-    isEmpty
-  };
-}
-function checkpointCodec(markers2) {
-  const all = markers2.recognized.flatMap((pair) => [pair.begin, pair.end]);
-  return {
-    parseCheckpoint: (raw) => parseCheckpoint(raw, markers2),
-    parseMechanicalContextBlock: (raw) => parseMechanicalContextBlock(raw, markers2),
-    renderMechanicalContextBlock: (state) => renderMechanicalContextBlock(state, markers2),
-    mergeMechanicalContextBlock: (raw, state) => mergeMechanicalContextBlock(raw, state, markers2),
-    mentionsMarker: (text3) => all.some((marker) => text3.includes(marker))
-  };
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-var DAY_MS2 = 864e5;
-var STALE_DAYS2 = 7;
-var CONTEXT_CHARS_MAX = 4e3;
-function summarizeProgram(descriptor) {
-  return {
-    status: descriptor.status,
-    program: descriptor.program,
-    plan: descriptor.plan,
-    spec: descriptor.spec,
-    ...descriptor.progress === void 0 ? {} : {
-      progress: {
-        provider: descriptor.progress.provider,
-        scope: descriptor.progress.scope
-      }
-    }
-  };
-}
-function programGap(input) {
-  if (input.programError !== void 0) {
-    return { reason: "program-invalid", detail: input.programError };
-  }
-  if (input.program === void 0) {
-    return {
-      reason: "program-absent",
-      detail: "no .void/program.md; resume can still use a local checkpoint and Git"
-    };
-  }
-  return void 0;
-}
-function checkpointGap(input) {
-  if (input.checkpoint === void 0) {
-    return {
-      reason: "checkpoint-absent",
-      detail: "no .void/machine/checkpoint.md; invoke void-checkpoint before ending a session"
-    };
-  }
-  if (input.checkpoint.isEmpty) {
-    return {
-      reason: "checkpoint-empty",
-      detail: "the checkpoint exists but carries no recognised session residue"
-    };
-  }
-  if (input.checkpointWrittenAt === void 0)
-    return void 0;
-  const ageDays = Math.max(0, Math.floor((input.now - input.checkpointWrittenAt) / DAY_MS2));
-  return ageDays > STALE_DAYS2 ? {
-    reason: "checkpoint-stale",
-    detail: `the checkpoint is ${String(ageDays)} days old`
-  } : void 0;
-}
-function treeGaps(input) {
-  const gaps = [];
-  const checkpoint = input.checkpoint;
-  if (checkpoint?.branch !== void 0 && input.git.branch !== void 0 && checkpoint.branch !== input.git.branch) {
-    gaps.push({
-      reason: "checkpoint-branch-moved",
-      detail: `checkpoint branch ${checkpoint.branch}; current branch ${input.git.branch}`
-    });
-  }
-  if (checkpoint?.head !== void 0 && input.git.head !== void 0 && checkpoint.head !== input.git.head) {
-    gaps.push({
-      reason: "checkpoint-head-moved",
-      detail: `checkpoint HEAD ${checkpoint.head}; current HEAD ${input.git.head}`
-    });
-  }
-  return gaps;
-}
-function continuityFor(input) {
-  if (input.resumeSource === "clear") {
-    return { status: "degraded", reasons: ["clear-not-reconciled"] };
-  }
-  const checkpoint = input.checkpoint;
-  if (checkpoint?.mechanicalBlockStatus === "invalid") {
-    return { status: "degraded", reasons: ["mechanical-block-invalid"] };
-  }
-  const mechanical = checkpoint?.mechanicalContext;
-  if (mechanical === void 0) {
-    return { status: "degraded", reasons: ["mechanical-block-absent"] };
-  }
-  const reasons = [];
-  if (mechanical.semanticRevision < mechanical.workRevision) {
-    reasons.push("semantic-revision-behind");
-  }
-  if (input.resumeSource === "compact" && mechanical.sealedWorkRevision !== mechanical.workRevision) {
-    reasons.push("precompact-seal-unconfirmed");
-  }
-  if (mechanical.clearPending)
-    reasons.push("clear-not-reconciled");
-  return reasons.length === 0 ? { status: "complete", reasons } : { status: "degraded", reasons };
-}
-function continuityGaps(continuity) {
-  return continuity.reasons.map((reason) => {
-    switch (reason) {
-      case "mechanical-block-absent":
-        return { reason, detail: "the mechanical context block is absent" };
-      case "mechanical-block-invalid":
-        return { reason, detail: "the mechanical context block is ambiguous or malformed" };
-      case "semantic-revision-behind":
-        return {
-          reason: "checkpoint-semantic-stale",
-          detail: "the semantic revision is behind mechanical work"
-        };
-      case "precompact-seal-unconfirmed":
-        return {
-          reason,
-          detail: "the pre-compaction seal is not confirmed for the latest work revision"
-        };
-      case "clear-not-reconciled":
-        return { reason: "clear-unreconciled", detail: "the last clear is not reconciled" };
-      default: {
-        const exhaustive = reason;
-        return exhaustive;
-      }
-    }
-  });
-}
-function composeResumeBundle(input) {
-  const continuity = continuityFor(input);
-  const gaps = [
-    programGap(input),
-    checkpointGap(input),
-    ...treeGaps(input),
-    ...continuityGaps(continuity)
-  ].filter((gap) => gap !== void 0);
-  return {
-    schemaVersion: 1,
-    project: input.project,
-    ...input.program === void 0 ? {} : { program: summarizeProgram(input.program) },
-    ...input.checkpoint === void 0 ? {} : { checkpoint: input.checkpoint },
-    git: {
-      ...input.git.branch === void 0 ? {} : { branch: input.git.branch },
-      ...input.git.head === void 0 ? {} : { head: input.git.head },
-      dirtyFiles: input.git.dirtyFiles
-    },
-    gaps,
-    continuity
-  };
-}
-function checkpointContext(checkpoint) {
-  const mechanical = checkpoint.mechanicalContext;
-  const readOverflow = mechanical === void 0 || mechanical.readFilesOverflow === 0 ? "" : ` (+${String(mechanical.readFilesOverflow)} older)`;
-  const modifiedOverflow = mechanical === void 0 || mechanical.modifiedFilesOverflow === 0 ? "" : ` (+${String(mechanical.modifiedFilesOverflow)} older)`;
-  return [
-    checkpoint.date === void 0 ? void 0 : `Checkpoint date: ${checkpoint.date}`,
-    checkpoint.objective === void 0 ? void 0 : `Objective: ${checkpoint.objective}`,
-    checkpoint.position === void 0 ? void 0 : `Position: ${checkpoint.position}`,
-    checkpoint.state === void 0 ? void 0 : `State: ${checkpoint.state}`,
-    checkpoint.nextAction === void 0 ? void 0 : `Next action: ${checkpoint.nextAction}`,
-    checkpoint.openLoops.length === 0 ? void 0 : `Open loops: ${checkpoint.openLoops.join("; ")}`,
-    checkpoint.deadEnds.length === 0 ? void 0 : `Dead ends: ${checkpoint.deadEnds.join("; ")}`,
-    checkpoint.assumptions.length === 0 ? void 0 : `Unverified assumptions: ${checkpoint.assumptions.join("; ")}`,
-    mechanical === void 0 || mechanical.readFiles.length === 0 ? void 0 : `Read files: ${mechanical.readFiles.join(", ")}${readOverflow}`,
-    mechanical === void 0 || mechanical.modifiedFiles.length === 0 ? void 0 : `Modified files: ${mechanical.modifiedFiles.join(", ")}${modifiedOverflow}`
-  ].filter((line) => line !== void 0);
-}
-function boundedResumeLines(required2, optional2) {
-  const requiredText = required2.join("\n");
-  const remaining = CONTEXT_CHARS_MAX - requiredText.length - 1;
-  if (remaining <= 0 || optional2.length === 0) {
-    return `${requiredText.slice(0, CONTEXT_CHARS_MAX - 1)}
-`;
-  }
-  const optionalText = optional2.join("\n");
-  const boundedOptional = optionalText.length <= remaining ? optionalText : `${optionalText.slice(0, Math.max(0, remaining - 3))}...`;
-  return `${requiredText}
-${boundedOptional}
-`.slice(0, CONTEXT_CHARS_MAX);
-}
-function renderResumeContext(bundle) {
-  const usefulCheckpoint = bundle.checkpoint !== void 0 && !bundle.checkpoint.isEmpty;
-  if (bundle.program === void 0 && !usefulCheckpoint && bundle.continuity.status === "complete")
-    return "";
-  const continuityReasons = /* @__PURE__ */ new Set([
-    "mechanical-block-absent",
-    "mechanical-block-invalid",
-    "checkpoint-semantic-stale",
-    "precompact-seal-unconfirmed",
-    "clear-unreconciled"
-  ]);
-  const required2 = [
-    "[void-machine resume]",
-    `Project: ${bundle.project.name}`,
-    `Context continuity: ${bundle.continuity.status}`,
-    ...bundle.continuity.status === "degraded" ? ["Reconstruct context before any mutation."] : [],
-    ...bundle.gaps.filter((gap) => continuityReasons.has(gap.reason)).map((gap) => `Gap: ${gap.detail}`)
-  ];
-  const optional2 = [];
-  if (bundle.git.branch !== void 0)
-    optional2.push(`Branch: ${bundle.git.branch}`);
-  if (bundle.git.head !== void 0)
-    optional2.push(`HEAD: ${bundle.git.head}`);
-  if (bundle.git.dirtyFiles > 0)
-    optional2.push(`Dirty files: ${String(bundle.git.dirtyFiles)}`);
-  if (bundle.program !== void 0) {
-    optional2.push(`Program: ${bundle.program.program}`);
-    optional2.push(`Plan: ${bundle.program.plan}`);
-    optional2.push(`Spec: ${bundle.program.spec}`);
-    if (bundle.program.progress !== void 0) {
-      optional2.push(`Progress: ${bundle.program.progress.provider} at ${bundle.program.progress.scope}`);
-    }
-  }
-  if (usefulCheckpoint && bundle.checkpoint !== void 0) {
-    optional2.push(...checkpointContext(bundle.checkpoint));
-  }
-  optional2.push(...bundle.gaps.filter((gap) => !continuityReasons.has(gap.reason)).map((gap) => `Gap: ${gap.detail}`));
-  return boundedResumeLines(required2, optional2);
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-var {
-  parseCheckpoint: parseCheckpoint2,
-  parseMechanicalContextBlock: parseMechanicalContextBlock2,
-  renderMechanicalContextBlock: renderMechanicalContextBlock2,
-  mergeMechanicalContextBlock: mergeMechanicalContextBlock2,
-  mentionsMarker: mentionsCheckpointMarker
-} = checkpointCodec(PRODUCT_IDENTITY.markers.contextContinuity);
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import {
-  accessSync,
-  constants as constants2,
-  lstatSync as lstatSync2,
-  readFileSync as readFileSync10,
-  realpathSync as realpathSync2
-} from "node:fs";
-import { delimiter, isAbsolute as isAbsolute3, join as join9, relative as relative3 } from "node:path";
-function record3(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? value : void 0;
-}
-function boundedInteger(value, fallback, min, max) {
-  const parsed = Number(value);
-  return Number.isSafeInteger(parsed) && parsed >= min && parsed <= max ? parsed : fallback;
-}
-function within(root, target) {
-  const rel = relative3(root, target);
-  return rel === "" || !rel.startsWith("..") && !isAbsolute3(rel);
-}
-function executable(path2) {
-  try {
-    accessSync(path2, process.platform === "win32" ? constants2.F_OK : constants2.X_OK);
-    return true;
-  } catch {
-    return false;
-  }
-}
-function findExecutable(name, root, env) {
-  if ((isAbsolute3(name) || name.includes("/") || name.includes("\\")) && executable(name)) {
-    return name;
-  }
-  const suffixes = process.platform === "win32" ? ["", ".cmd", ".exe", ".bat"] : [""];
-  const local = join9(root, "node_modules", ".bin", name);
-  for (const suffix of suffixes) {
-    if (executable(`${local}${suffix}`)) return `${local}${suffix}`;
-  }
-  for (const directory2 of (env["PATH"] ?? "").split(delimiter)) {
-    if (directory2 === "") continue;
-    for (const suffix of suffixes) {
-      const candidate = join9(directory2, `${name}${suffix}`);
-      if (executable(candidate)) return candidate;
-    }
-  }
-  return void 0;
-}
-function safeExistingFiles(paths, root) {
-  const canonicalRoot = realpathSync2(root);
-  return paths.filter((path2) => {
-    try {
-      const info = lstatSync2(path2);
-      if (!info.isFile() || info.isSymbolicLink()) return false;
-      return within(canonicalRoot, realpathSync2(path2));
-    } catch {
-      return false;
-    }
-  });
-}
-function readJson(path2) {
-  try {
-    return JSON.parse(readFileSync10(path2, "utf8"));
-  } catch {
-    return void 0;
-  }
-}
-
-var CHECKPOINT = join10(".void", "machine", "checkpoint.md");
-var MAX_CHECKPOINT_BYTES = 5e5;
-var LOCK_STALE_MS = 1e3;
-var POST_TOOL_MEASUREMENT_COOLDOWN_MS = 5e3;
-var MAX_TRANSCRIPT_BYTES = 1048576;
-var MAX_CONFIG_BYTES = 65536;
-var EMPTY_TRANSCRIPT_HASH = `sha256:${createHash3("sha256").update("").digest("hex")}`;
-var MAX_RECOVERY_GENERATIONS = 16;
-function errorCode(error) {
-  return typeof error === "object" && error !== null && "code" in error && typeof error.code === "string" ? error.code : void 0;
-}
-function rawCheckpoint(path2) {
-  let descriptor;
-  try {
-    const info = lstatSync3(path2);
-    if (!info.isFile() || info.isSymbolicLink() || info.size > MAX_CHECKPOINT_BYTES) return void 0;
-    descriptor = openSync2(
-      path2,
-      constants3.O_RDONLY | constants3.O_NONBLOCK | (constants3.O_NOFOLLOW ?? 0)
-    );
-    const opened = fstatSync2(descriptor);
-    if (!opened.isFile() || opened.size > MAX_CHECKPOINT_BYTES) return void 0;
-    return readBoundedDescriptor(descriptor, MAX_CHECKPOINT_BYTES);
-  } catch (error) {
-    return errorCode(error) === "ENOENT" ? "" : void 0;
-  } finally {
-    if (descriptor !== void 0) closeSync2(descriptor);
-  }
-}
-function initialState(raw) {
-  const parsed = parseCheckpoint2(raw);
-  const hasSemantic = parsed.objective !== void 0 || parsed.nextAction !== void 0;
-  return {
-    schemaVersion: 1,
-    objectiveHash: hashCheckpointObjective(parsed.objective),
-    workRevision: 1,
-    semanticRevision: hasSemantic ? 1 : 0,
-    sealedWorkRevision: 0,
-    nudgeEmitted: false,
-    unwatchableNotified: false,
-    transcriptFingerprint: EMPTY_TRANSCRIPT_HASH,
-    transcriptCursorBytes: 0,
-    lastMeasurementAtMs: 0,
-    lastUsedTokens: 0,
-    readFiles: [],
-    modifiedFiles: [],
-    readFilesOverflow: 0,
-    modifiedFilesOverflow: 0,
-    clearPending: false,
-    lastResumeSource: "none"
-  };
-}
-function sameFile(left, right) {
-  return left.dev === right.dev && left.ino === right.ino;
-}
-function unlinkOwnedPath(path2, owner) {
-  try {
-    const current = lstatSync3(path2);
-    if (!sameFile(current, owner)) return false;
-    unlinkSync(path2);
-    return true;
-  } catch {
-    return false;
-  }
-}
-function staleFile(info, now) {
-  return now - Math.max(info.mtimeMs, info.ctimeMs) >= LOCK_STALE_MS;
-}
-function openExclusive(path2) {
-  try {
-    const descriptor = openSync2(
-      path2,
-      constants3.O_WRONLY | constants3.O_CREAT | constants3.O_EXCL | (constants3.O_NOFOLLOW ?? 0),
-      384
-    );
-    const info = fstatSync2(descriptor);
-    return { descriptor, dev: info.dev, ino: info.ino };
-  } catch {
-    return void 0;
-  }
-}
-function releaseLock(path2, lock) {
-  try {
-    closeSync2(lock.descriptor);
-  } finally {
-    unlinkOwnedPath(path2, lock);
-  }
-}
-function acquireLock(path2, now) {
-  const recovery = readRecoveryClaim(`${path2}.recovery`);
-  if (recovery.status === "unsafe") return void 0;
-  if (recovery.status === "present") {
-    try {
-      const observed2 = lstatSync3(path2);
-      if (!observed2.isFile() || observed2.isSymbolicLink() || !staleFile(observed2, now)) {
-        return void 0;
-      }
-      return claimStaleLock(path2, observed2, now);
-    } catch (error) {
-      return errorCode(error) === "ENOENT" ? claimStaleLock(path2, void 0, now) : void 0;
-    }
-  }
-  const direct = openExclusive(path2);
-  if (direct !== void 0) {
-    const afterOpen = readRecoveryClaim(`${path2}.recovery`);
-    if (afterOpen.status === "missing") return direct;
-    releaseLock(path2, direct);
-    return void 0;
-  }
-  let observed;
-  try {
-    observed = lstatSync3(path2);
-    if (!observed.isFile() || observed.isSymbolicLink() || !staleFile(observed, now)) {
-      return void 0;
-    }
-  } catch {
-    return void 0;
-  }
-  return claimStaleLock(path2, observed, now);
-}
-function readRecoveryClaim(path2) {
-  try {
-    const info = lstatSync3(path2);
-    return !info.isFile() || info.isSymbolicLink() ? { status: "unsafe" } : {
-      status: "present",
-      claim: {
-        path: path2,
-        dev: info.dev,
-        ino: info.ino,
-        mtimeMs: info.mtimeMs,
-        ctimeMs: info.ctimeMs
-      }
-    };
-  } catch (error) {
-    return { status: errorCode(error) === "ENOENT" ? "missing" : "unsafe" };
-  }
-}
-function acquireRecoveryFence(path2, now) {
-  const claims = [];
-  let claimPath = `${path2}.recovery`;
-  let generation = 0;
-  while (generation <= MAX_RECOVERY_GENERATIONS) {
-    const read = readRecoveryClaim(claimPath);
-    if (read.status === "unsafe") return void 0;
-    if (read.status === "missing") {
-      const created = openExclusive(claimPath);
-      if (created === void 0) return void 0;
-      return {
-        tip: created,
-        claims: [...claims, { ...created, path: claimPath, mtimeMs: now, ctimeMs: now }]
-      };
-    }
-    const claim2 = read.claim;
-    claims.push(claim2);
-    if (!staleFile(claim2, now)) return void 0;
-    generation += 1;
-    claimPath = `${path2}.recovery-${String(generation)}-${String(claim2.dev)}-${String(claim2.ino)}`;
-  }
-  return void 0;
-}
-function releaseRecoveryFence(fence) {
-  closeSync2(fence.tip.descriptor);
-  for (const claim2 of [...fence.claims].reverse()) unlinkOwnedPath(claim2.path, claim2);
-}
-function claimStaleLock(path2, observed, now) {
-  const fence = acquireRecoveryFence(path2, now);
-  if (fence === void 0) return void 0;
-  try {
-    try {
-      const current = lstatSync3(path2);
-      if (observed === void 0 || !sameFile(current, observed)) return void 0;
-      if (!staleFile(current, now)) return void 0;
-      if (!unlinkOwnedPath(path2, observed)) return void 0;
-    } catch (error) {
-      if (observed !== void 0 || errorCode(error) !== "ENOENT") return void 0;
-    }
-    return openExclusive(path2);
-  } finally {
-    releaseRecoveryFence(fence);
-  }
-}
-function safeMachineDirectory(root) {
-  try {
-    const canonicalRoot = realpathSync3(resolve5(root));
-    let cursor = canonicalRoot;
-    for (const segment2 of [".void", "machine"]) {
-      cursor = join10(cursor, segment2);
-      try {
-        const existing = lstatSync3(cursor);
-        if (!existing.isDirectory() || existing.isSymbolicLink()) return void 0;
-      } catch (error) {
-        if (errorCode(error) !== "ENOENT") return void 0;
-        try {
-          mkdirSync3(cursor, { mode: 448 });
-        } catch (mkdirError) {
-          if (errorCode(mkdirError) !== "EEXIST") return void 0;
-        }
-        const created = lstatSync3(cursor);
-        if (!created.isDirectory() || created.isSymbolicLink()) return void 0;
-      }
-      const canonical4 = realpathSync3(cursor);
-      if (!within(canonicalRoot, canonical4) || canonical4 !== cursor) return void 0;
-    }
-    return cursor;
-  } catch {
-    return void 0;
-  }
-}
-function anchorMachineDirectory(root) {
-  const directory2 = safeMachineDirectory(root);
-  if (directory2 === void 0) return void 0;
-  let descriptor;
-  const previousCwd = process.cwd();
-  let changedDirectory = false;
-  let anchorEstablished = false;
-  try {
-    descriptor = openSync2(
-      directory2,
-      constants3.O_RDONLY | (constants3.O_DIRECTORY ?? 0) | (constants3.O_NOFOLLOW ?? 0)
-    );
-    const opened = fstatSync2(descriptor);
-    if (!opened.isDirectory()) return void 0;
-    process.chdir(directory2);
-    changedDirectory = true;
-    const current = statSync5(".");
-    if (current.dev !== opened.dev || current.ino !== opened.ino || realpathSync3(".") !== directory2) return void 0;
-    anchorEstablished = true;
-    return { descriptor, previousCwd };
-  } catch {
-    return void 0;
-  } finally {
-    if (descriptor !== void 0 && !anchorEstablished) {
-      if (changedDirectory) process.chdir(previousCwd);
-      closeSync2(descriptor);
-    }
-  }
-}
-function releaseMachineDirectory(anchor2) {
-  try {
-    process.chdir(anchor2.previousCwd);
-  } finally {
-    closeSync2(anchor2.descriptor);
-  }
-}
-function atomicCheckpointWrite(content, now) {
-  const temporary = `.checkpoint-${String(process.pid)}-${String(now)}.tmp`;
-  let descriptor;
-  let owned;
-  let renamed = false;
-  try {
-    descriptor = openSync2(
-      temporary,
-      constants3.O_WRONLY | constants3.O_CREAT | constants3.O_EXCL | (constants3.O_NOFOLLOW ?? 0),
-      384
-    );
-    const opened = fstatSync2(descriptor);
-    owned = { dev: opened.dev, ino: opened.ino };
-    const bytes = Buffer.from(content, "utf8");
-    let offset = 0;
-    while (offset < bytes.length) {
-      const written = writeSync(descriptor, bytes, offset, bytes.length - offset);
-      if (written <= 0) return false;
-      offset += written;
-    }
-    closeSync2(descriptor);
-    descriptor = void 0;
-    renameSync3(temporary, "checkpoint.md");
-    renamed = true;
-    return true;
-  } catch {
-    return false;
-  } finally {
-    if (descriptor !== void 0) closeSync2(descriptor);
-    if (!renamed && owned !== void 0) {
-      try {
-        const current = lstatSync3(temporary);
-        if (!current.isSymbolicLink() && current.dev === owned.dev && current.ino === owned.ino) {
-          unlinkSync(temporary);
-        }
-      } catch {
-      }
-    }
-  }
-}
-function mutateCheckpoint(root, now, decide) {
-  const anchor2 = anchorMachineDirectory(root);
-  if (anchor2 === void 0) {
-    return { status: "degraded", details: { reason: "unsafe-checkpoint-path" } };
-  }
-  try {
-    const lockPath = "checkpoint.md.lock";
-    const lock = acquireLock(lockPath, now);
-    if (lock === void 0) {
-      return { status: "skipped", details: { reason: "checkpoint-lock-or-write-failed" } };
-    }
-    try {
-      const raw = rawCheckpoint("checkpoint.md");
-      if (raw === void 0) {
-        return { status: "degraded", details: { reason: "checkpoint-unreadable" } };
-      }
-      const mutation = decide(raw);
-      if (mutation.content === void 0) return mutation.execution;
-      if (!atomicCheckpointWrite(mutation.content, now)) {
-        return { status: "skipped", details: { reason: "checkpoint-lock-or-write-failed" } };
-      }
-      return mutation.execution;
-    } finally {
-      releaseLock(lockPath, lock);
-    }
-  } finally {
-    releaseMachineDirectory(anchor2);
-  }
-}
-function canonicalDirectory(path2) {
-  try {
-    const info = lstatSync3(path2);
-    if (!info.isDirectory() || info.isSymbolicLink()) return void 0;
-    const canonical4 = realpathSync3(path2);
-    return canonical4 === resolve5(path2) ? canonical4 : void 0;
-  } catch {
-    return void 0;
-  }
-}
-function encodedClaudeProject(root) {
-  return root.replace(/[^a-zA-Z0-9]/g, "-");
-}
-function transcriptRoots(root, runtime3) {
-  const canonicalRoot = realpathSync3(resolve5(root));
-  const candidates = [canonicalRoot];
-  if (runtime3 === "claude") {
-    candidates.push(
-      join10(homedir(), ".claude", "projects", encodedClaudeProject(canonicalRoot))
-    );
-  }
-  return candidates.map(canonicalDirectory).filter((path2) => path2 !== void 0);
-}
-function runtimeSessionId(input) {
-  const value = input["session_id"] ?? input["sessionId"] ?? input["thread_id"] ?? input["threadId"];
-  return typeof value === "string" && /^[A-Za-z0-9_-]{8,200}$/.test(value) ? value : void 0;
-}
-function isExternalTranscriptBound(path2, runtime3, sessionId) {
-  return runtime3 === "claude" && /^[A-Za-z0-9_-]{8,200}$/.test(sessionId) && basename3(path2) === `${sessionId}.jsonl`;
-}
-function openBoundedRegularFile(path2, maxBytes, allowedRoots) {
-  let descriptor;
-  try {
-    const before = lstatSync3(path2);
-    if (!before.isFile() || before.isSymbolicLink() || before.size > maxBytes) return void 0;
-    const canonicalPath = realpathSync3(path2);
-    if (!allowedRoots.some((root) => within(root, canonicalPath))) return void 0;
-    descriptor = openSync2(
-      path2,
-      constants3.O_RDONLY | constants3.O_NONBLOCK | (constants3.O_NOFOLLOW ?? 0)
-    );
-    const opened = fstatSync2(descriptor);
-    const currentPath = realpathSync3(path2);
-    const current = statSync5(currentPath);
-    if (!opened.isFile() || opened.size > maxBytes || currentPath !== canonicalPath || opened.dev !== current.dev || opened.ino !== current.ino || !allowedRoots.some((root) => within(root, currentPath))) {
-      closeSync2(descriptor);
-      return void 0;
-    }
-    return { descriptor, canonicalPath, size: opened.size };
-  } catch {
-    if (descriptor !== void 0) closeSync2(descriptor);
-    return void 0;
-  }
-}
-function readBoundedDescriptor(descriptor, maxBytes) {
-  const bytes = Buffer.alloc(maxBytes + 1);
-  let offset = 0;
-  while (offset < bytes.length) {
-    const count = readSync2(descriptor, bytes, offset, bytes.length - offset, offset);
-    if (count === 0) break;
-    offset += count;
-  }
-  return offset > maxBytes ? void 0 : bytes.subarray(0, offset).toString("utf8");
-}
-function finiteToken(value) {
-  if (value === void 0) return 0;
-  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : void 0;
-}
-function usageFromLine(line) {
-  try {
-    const parsed = record3(JSON.parse(line));
-    const usage = record3(record3(parsed?.["message"])?.["usage"]);
-    if (usage === void 0) return { status: "none" };
-    const input = finiteToken(usage["input_tokens"]);
-    const output = finiteToken(usage["output_tokens"]);
-    const cacheRead = finiteToken(usage["cache_read_input_tokens"]);
-    const cacheCreation = finiteToken(usage["cache_creation_input_tokens"]);
-    return input === void 0 || output === void 0 || cacheRead === void 0 || cacheCreation === void 0 ? { status: "invalid" } : { status: "usage", usedTokens: input + output + cacheRead + cacheCreation };
-  } catch {
-    return { status: "invalid" };
-  }
-}
-function observeTranscript(path2, state, input, root, runtime3) {
-  if (path2 === "" || path2.length > 4096 || path2.includes("\0") || !isAbsolute4(path2)) {
-    return void 0;
-  }
-  let descriptor;
-  try {
-    const roots = transcriptRoots(root, runtime3);
-    const opened = openBoundedRegularFile(path2, Number.MAX_SAFE_INTEGER, roots);
-    if (opened === void 0) return void 0;
-    descriptor = opened.descriptor;
-    const canonicalRoot = realpathSync3(resolve5(root));
-    if (!within(canonicalRoot, opened.canonicalPath)) {
-      const sessionId = runtimeSessionId(input);
-      if (sessionId === void 0 || !isExternalTranscriptBound(opened.canonicalPath, runtime3, sessionId)) {
-        return void 0;
-      }
-    }
-    const fingerprint = `sha256:${createHash3("sha256").update(opened.canonicalPath).digest("hex")}`;
-    const sameTranscript = fingerprint === state.transcriptFingerprint;
-    const previousCursor = sameTranscript && opened.size >= state.transcriptCursorBytes ? state.transcriptCursorBytes : 0;
-    const available = Math.max(0, opened.size - previousCursor);
-    if (available === 0) return void 0;
-    const readStart = available > MAX_TRANSCRIPT_BYTES ? opened.size - MAX_TRANSCRIPT_BYTES : previousCursor;
-    const requested = Math.min(MAX_TRANSCRIPT_BYTES, opened.size - readStart);
-    const bytes = Buffer.alloc(requested);
-    const bytesRead = readSync2(descriptor, bytes, 0, requested, readStart);
-    const bounded = bytes.subarray(0, bytesRead);
-    let contentStart = 0;
-    let skippedBytes = Math.max(0, readStart - previousCursor);
-    if (readStart > previousCursor) {
-      const firstNewline = bounded.indexOf(10);
-      if (firstNewline < 0) {
-        return {
-          fingerprint,
-          cursorBytes: readStart + bytesRead,
-          skippedBytes: skippedBytes + bytesRead,
-          skippedLines: 1
-        };
-      }
-      contentStart = firstNewline + 1;
-      skippedBytes += contentStart;
-    }
-    const lastNewline = bounded.lastIndexOf(10);
-    if (lastNewline < contentStart) {
-      return {
-        fingerprint,
-        cursorBytes: previousCursor,
-        skippedBytes,
-        skippedLines: 0
-      };
-    }
-    const complete = bounded.subarray(contentStart, lastNewline).toString("utf8");
-    let usedTokens;
-    let skippedLines = 0;
-    for (const line of complete.split("\n")) {
-      if (line.trim() === "") continue;
-      const usage = usageFromLine(line);
-      if (usage.status === "invalid") {
-        skippedLines += 1;
-      } else if (usage.status === "usage") {
-        usedTokens = usage.usedTokens;
-      }
-    }
-    return {
-      fingerprint,
-      cursorBytes: readStart + lastNewline + 1,
-      ...usedTokens === void 0 ? {} : { usedTokens },
-      skippedBytes,
-      skippedLines
-    };
-  } catch {
-    return void 0;
-  } finally {
-    if (descriptor !== void 0) closeSync2(descriptor);
-  }
-}
-function contextConfig(root) {
-  let descriptor;
-  try {
-    const canonicalRoot = realpathSync3(resolve5(root));
-    const opened = openBoundedRegularFile(
-      join10(canonicalRoot, ".void", "config.json"),
-      MAX_CONFIG_BYTES,
-      [canonicalRoot]
-    );
-    if (opened === void 0) return void 0;
-    descriptor = opened.descriptor;
-    const raw = readBoundedDescriptor(descriptor, MAX_CONFIG_BYTES);
-    return raw === void 0 ? void 0 : JSON.parse(raw);
-  } catch {
-    return void 0;
-  } finally {
-    if (descriptor !== void 0) closeSync2(descriptor);
-  }
-}
-function thresholdConfig(root) {
-  const config2 = record3(contextConfig(root));
-  const context = record3(config2?.["context"]);
-  const window = context?.["windowTokens"];
-  const threshold = context?.["checkpointThresholdPercent"];
-  const windowTokens = Number.isSafeInteger(window) && Number(window) > 0 ? Number(window) : void 0;
-  const thresholdPercent = threshold === void 0 ? 50 : Number.isSafeInteger(threshold) && Number(threshold) >= 40 && Number(threshold) <= 60 ? Number(threshold) : 0;
-  return {
-    ...windowTokens === void 0 ? {} : { windowTokens },
-    thresholdPercent
-  };
-}
-function measureContext(state, input, root, event, runtime3, now) {
-  if (event === "PostToolUse" && now - state.lastMeasurementAtMs < POST_TOOL_MEASUREMENT_COOLDOWN_MS) {
-    return { state, emitNudge: false, skippedBytes: 0, skippedLines: 0 };
-  }
-  const path2 = input["transcript_path"];
-  if (typeof path2 !== "string") {
-    return { state, emitNudge: false, skippedBytes: 0, skippedLines: 0 };
-  }
-  const observed = observeTranscript(path2, state, input, root, runtime3);
-  if (observed === void 0) {
-    return { state, emitNudge: false, skippedBytes: 0, skippedLines: 0 };
-  }
-  const cursorState = observed.fingerprint === state.transcriptFingerprint && observed.cursorBytes === state.transcriptCursorBytes ? state : {
-    ...state,
-    transcriptFingerprint: observed.fingerprint,
-    transcriptCursorBytes: observed.cursorBytes
-  };
-  if (observed.usedTokens === void 0) {
-    return {
-      state: cursorState,
-      emitNudge: false,
-      skippedBytes: observed.skippedBytes,
-      skippedLines: observed.skippedLines
-    };
-  }
-  const config2 = thresholdConfig(root);
-  const decision = evaluateContextMeasurement(cursorState, {
-    usedTokens: observed.usedTokens,
-    measuredAtMs: now,
-    thresholdPercent: config2.thresholdPercent,
-    ...config2.windowTokens === void 0 ? {} : { windowTokens: config2.windowTokens }
-  });
-  return {
-    state: decision.state,
-    emitNudge: decision.emitNudge,
-    ...decision.usagePercent === void 0 ? {} : { usagePercent: decision.usagePercent },
-    ...decision.unjudgeable === void 0 ? {} : { unjudgeable: decision.unjudgeable },
-    skippedBytes: observed.skippedBytes,
-    skippedLines: observed.skippedLines
-  };
-}
-function unwatchableOutput(event, reason) {
-  return {
-    hookSpecificOutput: {
-      hookEventName: event,
-      additionalContext: reason === "window-unknown" ? "Context usage is being recorded but cannot be watched: no `context.windowTokens` is configured in `.void/config.json`, so no percentage and no checkpoint threshold can be computed. Set it to the model context window to enable the reminder." : "Context usage is being recorded but the checkpoint threshold cannot be applied: `context.checkpointThresholdPercent` in `.void/config.json` is outside the accepted 40 to 60 range, which disarms the reminder entirely. Set it within that range, or remove it to take the default of 50."
-    }
-  };
-}
-function nudgeOutput(event, thresholdPercent) {
-  return {
-    hookSpecificOutput: {
-      hookEventName: event,
-      additionalContext: `Context usage reached the configured ${String(thresholdPercent)}% checkpoint threshold. Invoke \`void-checkpoint\` before continuing a long branch of work.`
-    }
-  };
-}
-function sealPreCompact(input, root, runtime3, now) {
-  return mutateCheckpoint(root, now, (raw) => {
-    const block2 = parseMechanicalContextBlock2(raw);
-    if (block2.status === "invalid") {
-      return {
-        execution: {
-          status: "degraded",
-          details: { reason: "mechanical-block-ambiguous" }
-        }
-      };
-    }
-    const current = block2.status === "valid" ? block2.state : initialState(raw);
-    const advanced = advanceMechanicalContext(current, {
-      objectiveHash: hashCheckpointObjective(parseCheckpoint2(raw).objective)
-    });
-    const measurement = measureContext(advanced, input, root, "PreCompact", runtime3, now);
-    const sealed = advanceMechanicalContext(measurement.state, { compactionSealed: true });
-    const merged = mergeMechanicalContextBlock2(raw, sealed);
-    if (!merged.ok) {
-      return {
-        execution: { status: "degraded", details: { reason: merged.error } }
-      };
-    }
-    return {
-      content: merged.value,
-      execution: {
-        status: "ok",
-        details: {
-          sealed: true,
-          transcriptSkippedBytes: measurement.skippedBytes,
-          transcriptSkippedLines: measurement.skippedLines
-        }
-      }
-    };
-  });
-}
-function successfulToolUse(input) {
-  const response = record3(input["tool_response"]) ?? record3(input["tool_result"]);
-  if (response?.["is_error"] === true || response?.["success"] === false) return false;
-  return input["error"] === void 0 && input["tool_error"] === void 0;
-}
-function boundedProjectPath(root, candidate) {
-  if (candidate === "" || candidate.length > 500 || mentionsCheckpointMarker(candidate) || [...candidate].some((character) => character.charCodeAt(0) < 32)) return void 0;
-  const target = isAbsolute4(candidate) ? resolve5(candidate) : resolve5(root, candidate);
-  const local = relative4(resolve5(root), target);
-  if (local === "" || local.startsWith("..") || isAbsolute4(local)) return void 0;
-  return local.split("\\").join("/");
-}
-function toolPaths(call, root) {
-  const isModification = call.tool === "Edit" || call.tool === "Write" || call.tool === "apply_patch";
-  const isRead = call.tool === "Read" || call.tool === "read_file" || call.tool === "view_image";
-  if (!isModification && !isRead) return { readFiles: [], modifiedFiles: [] };
-  const paths = call.edits.map((edit) => boundedProjectPath(root, edit.path)).filter((path2) => path2 !== void 0 && path2 !== CHECKPOINT);
-  return isRead ? { readFiles: paths, modifiedFiles: [] } : { readFiles: [], modifiedFiles: paths };
-}
-function evolveCheckpoint(root, now, runtime3, observation, input, event) {
-  return mutateCheckpoint(root, now, (raw) => {
-    const block2 = parseMechanicalContextBlock2(raw);
-    if (block2.status === "invalid") {
-      return {
-        execution: {
-          status: "degraded",
-          details: { reason: "mechanical-block-ambiguous" }
-        }
-      };
-    }
-    const current = block2.status === "valid" ? block2.state : initialState(raw);
-    const reconcile = observation.semanticCheckpointWritten === true;
-    const advanced = advanceMechanicalContext(current, {
-      ...observation,
-      ...reconcile ? { objectiveHash: hashCheckpointObjective(parseCheckpoint2(raw).objective) } : {},
-      semanticCheckpointWritten: false
-    });
-    const measurement = input === void 0 || event === void 0 ? { state: advanced, emitNudge: false, skippedBytes: 0, skippedLines: 0 } : measureContext(advanced, input, root, event, runtime3, now);
-    const measured = reconcile ? advanceMechanicalContext(measurement.state, { semanticCheckpointWritten: true }) : measurement.state;
-    const unjudgeable = measurement.unjudgeable ?? (thresholdConfig(root).windowTokens === void 0 ? "window-unknown" : void 0);
-    const unwatchable = unjudgeable !== void 0 && !measured.unwatchableNotified && event !== void 0;
-    const next = unwatchable ? { ...measured, unwatchableNotified: true } : measured;
-    if (next === current && block2.status === "valid") {
-      return {
-        execution: { status: "skipped", details: { reason: "duplicate-observation" } }
-      };
-    }
-    const merged = mergeMechanicalContextBlock2(raw, next);
-    if (!merged.ok) {
-      return { execution: { status: "degraded", details: { reason: merged.error } } };
-    }
-    return {
-      content: merged.value,
-      execution: {
-        status: "ok",
-        details: {
-          advanced: next.workRevision !== current.workRevision,
-          transcriptSkippedBytes: measurement.skippedBytes,
-          transcriptSkippedLines: measurement.skippedLines
-        },
-        ...measurement.emitNudge && event !== void 0 ? { output: nudgeOutput(event, thresholdConfig(root).thresholdPercent) } : unwatchable && event !== void 0 && unjudgeable !== void 0 ? { output: unwatchableOutput(event, unjudgeable) } : {}
-      }
-    };
-  });
-}
-function observePostToolUse(input, root, runtime3, now) {
-  if (!successfulToolUse(input)) {
-    return { status: "skipped", details: { reason: "tool-use-failed" } };
-  }
-  try {
-    const call = normalizeToolCall(input);
-    const paths = toolPaths(call, root);
-    const checkpointWrite = (call.tool === "Edit" || call.tool === "Write" || call.tool === "apply_patch") && call.edits.some(
-      (edit) => boundedProjectPath(root, edit.path) === CHECKPOINT
-    );
-    return evolveCheckpoint(root, now, runtime3, {
-      readFiles: paths.readFiles,
-      modifiedFiles: paths.modifiedFiles,
-      ...checkpointWrite ? { semanticCheckpointWritten: true } : {}
-    }, checkpointWrite ? void 0 : input, checkpointWrite ? void 0 : "PostToolUse");
-  } catch {
-    return { status: "degraded", details: { reason: "invalid-tool-input" } };
-  }
-}
-function measureHerdrContext(input, root, runtime3, now) {
-  if (runtime3 !== "claude" || input["source"] === "clear") return void 0;
-  return measureContext(initialState(""), input, root, "UserPromptSubmit", runtime3, now).usagePercent;
-}
-function executeContextContinuity(rawInput, root, runtime3, now) {
-  const projectRoot2 = resolve5(root);
-  const input = record3(rawInput);
-  if (input === void 0) {
-    return { status: "degraded", details: { reason: "invalid-hook-input" } };
-  }
-  const event = input["hook_event_name"];
-  if (event === "PreCompact") return sealPreCompact(input, projectRoot2, runtime3, now);
-  if (event === "PostToolUse") return observePostToolUse(input, projectRoot2, runtime3, now);
-  if (event === "UserPromptSubmit") {
-    return evolveCheckpoint(projectRoot2, now, runtime3, {}, input, "UserPromptSubmit");
-  }
-  if (event === "SessionStart") {
-    const source2 = input["source"];
-    if (source2 === "startup" || source2 === "resume" || source2 === "clear" || source2 === "compact" || source2 === "fork") {
-      return evolveCheckpoint(projectRoot2, now, runtime3, { resumeSource: source2 });
-    }
-  }
-  return { status: "skipped", details: { reason: "event-not-actionable" } };
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { join as join11 } from "node:path";
 var VERSION_SHAPE = /^[0-9A-Za-z.+-]{1,64}$/;
 function readVersion(path2) {
-  const version2 = record3(readJson(path2))?.["version"];
+  const version2 = record2(readJson(path2))?.["version"];
   return typeof version2 === "string" && VERSION_SHAPE.test(version2) ? version2 : void 0;
 }
 function resolveInstall(root, env) {
@@ -11105,35 +8814,33 @@ function resolveInstall(root, env) {
   }
   const pluginRoot = env["CLAUDE_PLUGIN_ROOT"];
   if (pluginRoot !== void 0) {
-    const version3 = readVersion(join11(pluginRoot, ".claude-plugin", "plugin.json"));
+    const version3 = readVersion(join6(pluginRoot, ".claude-plugin", "plugin.json"));
     if (version3 !== void 0) return { version: version3, source: "marketplace" };
   }
-  const receipt = record3(readJson(voidReadPath(root, "receipts", "install-v1.json")));
+  const receipt = record2(readJson(voidReadPath(root, "receipts", "install-v1.json")));
   const version2 = receipt?.["version"];
   if (typeof version2 === "string" && VERSION_SHAPE.test(version2)) {
     const declared = receipt?.["source"];
-    const source2 = declared === "local" || declared === "marketplace" ? declared : void 0;
-    return { version: version2, source: source2 };
+    const source = declared === "local" || declared === "marketplace" ? declared : void 0;
+    return { version: version2, source };
   }
   return { version: "unknown", source: void 0 };
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 import { randomUUID } from "node:crypto";
-import { lstatSync as lstatSync4, mkdirSync as mkdirSync4, readFileSync as readFileSync11, readdirSync as readdirSync3, realpathSync as realpathSync4, renameSync as renameSync4, writeFileSync as writeFileSync3 } from "node:fs";
-import { basename as basename5, dirname as dirname6, isAbsolute as isAbsolute5, join as join13 } from "node:path";
+import { lstatSync, mkdirSync as mkdirSync2, readFileSync as readFileSync5, readdirSync, realpathSync as realpathSync3, renameSync as renameSync2, writeFileSync as writeFileSync2 } from "node:fs";
+import { basename as basename7, dirname as dirname4, isAbsolute as isAbsolute3, join as join8 } from "node:path";
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { spawnSync as spawnSync2 } from "node:child_process";
-import { basename as basename4, dirname as dirname5, join as join12 } from "node:path";
+import { spawnSync } from "node:child_process";
+import { basename as basename6, dirname as dirname3, join as join7 } from "node:path";
 function machineRootOf(cwd) {
-  const result = spawnSync2(
+  const result = spawnSync(
     "git",
     ["rev-parse", "--path-format=absolute", "--git-common-dir"],
     { cwd, shell: false, encoding: "utf8", timeout: 5e3 }
   );
   const common = result.status === 0 ? result.stdout.replace(/\r?\n$/, "") : "";
-  return common !== "" && basename4(common) === ".git" ? join12(dirname5(common), ".void", "machine") : void 0;
+  return common !== "" && basename6(common) === ".git" ? join7(dirname3(common), ".void", "machine") : void 0;
 }
 
 var SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -11143,28 +8850,28 @@ var PARKING_WINDOW_MS = 6e5;
 var skipped = (reason) => ({ status: "skipped", details: { reason } });
 function claimedPath(root, sessionId) {
   try {
-    const claim2 = record3(JSON.parse(readFileSync11(join13(root, "agents", "sessions", `${sessionId}.json`), "utf8")));
+    const claim2 = record2(JSON.parse(readFileSync5(join8(root, "agents", "sessions", `${sessionId}.json`), "utf8")));
     const path2 = claim2?.["resultPath"];
-    if (claim2?.["schemaVersion"] !== 1 || typeof path2 !== "string" || !isAbsolute5(path2)) return void 0;
-    if (path2.length > MAX_CLAIM_BYTES || basename5(path2) !== "result.json") return void 0;
-    const runs = join13(root, "runs");
-    if (!within(runs, path2) || lstatSync4(dirname6(path2), { throwIfNoEntry: false })?.isDirectory() !== true) {
+    if (claim2?.["schemaVersion"] !== 1 || typeof path2 !== "string" || !isAbsolute3(path2)) return void 0;
+    if (path2.length > MAX_CLAIM_BYTES || basename7(path2) !== "result.json") return void 0;
+    const runs = join8(root, "runs");
+    if (!within(runs, path2) || lstatSync(dirname4(path2), { throwIfNoEntry: false })?.isDirectory() !== true) {
       return void 0;
     }
-    return within(realpathSync4(runs), realpathSync4(dirname6(path2))) ? path2 : void 0;
+    return within(realpathSync3(runs), realpathSync3(dirname4(path2))) ? path2 : void 0;
   } catch {
     return void 0;
   }
 }
 function waitingRun(root, cwd, now) {
   try {
-    const here = realpathSync4(cwd);
-    const directory2 = join13(root, "agents", "pending");
-    return readdirSync3(directory2).filter((name) => !name.startsWith(".")).slice(0, 64).some((name) => {
-      const marker = record3(JSON.parse(readFileSync11(join13(directory2, name), "utf8")));
+    const here = realpathSync3(cwd);
+    const directory = join8(root, "agents", "pending");
+    return readdirSync(directory).filter((name) => !name.startsWith(".")).slice(0, 64).some((name) => {
+      const marker = record2(JSON.parse(readFileSync5(join8(directory, name), "utf8")));
       const createdAt = marker?.["createdAt"];
       const runCwd = marker?.["cwd"];
-      return typeof createdAt === "number" && now - createdAt < PARKING_WINDOW_MS && typeof runCwd === "string" && realpathSync4(runCwd) === here;
+      return typeof createdAt === "number" && now - createdAt < PARKING_WINDOW_MS && typeof runCwd === "string" && realpathSync3(runCwd) === here;
     });
   } catch {
     return false;
@@ -11176,7 +8883,7 @@ function boundedMessage(message) {
   return { text: bytes.subarray(0, MAX_MESSAGE_BYTES).toString("utf8").replace(/�+$/, ""), truncated: true };
 }
 function executeDelegationResult(input, now) {
-  const fields = record3(input);
+  const fields = record2(input);
   const [sessionId, cwd] = [fields?.["session_id"], fields?.["cwd"]];
   if (typeof sessionId !== "string" || !SESSION_ID.test(sessionId) || typeof cwd !== "string") {
     return skipped("not-a-session");
@@ -11187,15 +8894,15 @@ function executeDelegationResult(input, now) {
   const parked = target === void 0;
   if (target === void 0) {
     if (!waitingRun(root, cwd, now)) return skipped("not-delegated");
-    target = join13(root, "agents", "parked", `${sessionId}.json`);
+    target = join8(root, "agents", "parked", `${sessionId}.json`);
   }
   const message = fields?.["last_assistant_message"];
   const { text: text3, truncated } = boundedMessage(typeof message === "string" ? message : "");
   try {
-    mkdirSync4(dirname6(target), { recursive: true, mode: 448 });
-    const temporary = join13(dirname6(target), `.tmp-${randomUUID()}`);
+    mkdirSync2(dirname4(target), { recursive: true, mode: 448 });
+    const temporary = join8(dirname4(target), `.tmp-${randomUUID()}`);
     const pendingWork = [fields?.["background_tasks"], fields?.["session_crons"]].reduce((sum, list) => sum + (Array.isArray(list) ? list.length : 0), 0);
-    writeFileSync3(temporary, JSON.stringify({
+    writeFileSync2(temporary, JSON.stringify({
       schemaVersion: 1,
       sessionId,
       recordedAt: now,
@@ -11203,97 +8910,18 @@ function executeDelegationResult(input, now) {
       truncated,
       pendingWork
     }), { mode: 384, flag: "wx" });
-    renameSync4(temporary, target);
+    renameSync2(temporary, target);
   } catch {
     return { status: "degraded", details: { reason: "result-not-written" } };
   }
   return { status: "ok", details: { recorded: true, parked, truncated } };
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { spawnSync as spawnSync3 } from "node:child_process";
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import {
-  isAbsolute as isAbsolute6,
-  relative as relative5,
-  resolve as resolve6
-} from "node:path";
-var FORMATTABLE = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|jsonc|css)$/;
-function within2(root, target) {
-  const rel = relative5(root, target);
-  return rel === "" || !rel.startsWith("..") && !isAbsolute6(rel);
-}
-function formatCandidates(touchedPaths, projectRoot2) {
-  const root = resolve6(projectRoot2);
-  const found = /* @__PURE__ */ new Set();
-  for (const touchedPath of touchedPaths) {
-    const target = resolve6(root, touchedPath);
-    if (touchedPath.trim() !== "" && FORMATTABLE.test(touchedPath.replaceAll("\\", "/")) && within2(root, target)) {
-      found.add(target);
-    }
-  }
-  return [...found];
-}
-
-function executeFormat(rawInput, root, env) {
-  const call = normalizeToolCall(rawInput);
-  if (call.tool !== "Edit" && call.tool !== "Write" && call.tool !== "apply_patch") {
-    return { status: "skipped", details: { reason: "tool-not-applicable" } };
-  }
-  const files = safeExistingFiles(
-    formatCandidates(call.edits.map((edit) => edit.path), root),
-    root
-  );
-  if (files.length === 0) {
-    return { status: "skipped", details: { reason: "no-formattable-touched-file" } };
-  }
-  const biome = findExecutable("biome", root, env);
-  if (biome === void 0) {
-    return { status: "skipped", details: { reason: "formatter-unavailable" } };
-  }
-  const timeout = boundedInteger(
-    productSetting(env, "FORMAT_TIMEOUT_MS"),
-    1e4,
-    100,
-    3e4
-  );
-  let formatted = 0;
-  for (const file of files) {
-    const result = spawnSync3(biome, ["format", "--write", file], {
-      cwd: root,
-      env: { ...process.env, ...env },
-      shell: false,
-      stdio: "ignore",
-      timeout
-    });
-    if (result.error !== void 0 || result.status !== 0) {
-      const timedOut = result.error?.message.includes("ETIMEDOUT") ?? false;
-      return {
-        status: "degraded",
-        details: {
-          reason: timedOut ? "timeout" : "formatter-error",
-          formatted,
-          timeoutMs: timeout
-        }
-      };
-    }
-    formatted += 1;
-  }
-  return { status: "ok", details: { formatted } };
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { spawnSync as spawnSync4 } from "node:child_process";
+import { spawnSync as spawnSync2 } from "node:child_process";
 import { realpathSync as realpathSync6 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
-import { join as join15 } from "node:path";
+import { join as join11 } from "node:path";
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 function getEnumValues(entries) {
   const numericValues = Object.values(entries).filter((v) => typeof v === "number");
   const values = Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
@@ -11324,10 +8952,10 @@ function cached(getter) {
 function nullish(input) {
   return input === null || input === void 0;
 }
-function cleanRegex(source2) {
-  const start = source2.startsWith("^") ? 1 : 0;
-  const end = source2.endsWith("$") ? source2.length - 1 : source2.length;
-  return source2.slice(start, end);
+function cleanRegex(source) {
+  const start = source.startsWith("^") ? 1 : 0;
+  const end = source.endsWith("$") ? source.length - 1 : source.length;
+  return source.slice(start, end);
 }
 function assignProp(target, prop, value) {
   Object.defineProperty(target, prop, {
@@ -11692,9 +9320,6 @@ function config(newConfig) {
   return globalConfig;
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 function _getMessage() {
   const internals = this._zod;
   internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -11809,15 +9434,10 @@ var _safeParseAsync = (_Err) => async (schema, value, _ctx) => {
 };
 var safeParseAsync = /* @__PURE__ */ _safeParseAsync($ZodRealError);
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 var duration = /^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/;
 var dateSource = `(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))`;
-function anchor(source2) {
-  return new RegExp(`^${source2}$`);
+function anchor(source) {
+  return new RegExp(`^${source}$`);
 }
 var date = /* @__PURE__ */ anchor(dateSource);
 function timeSource(args) {
@@ -11854,24 +9474,6 @@ var numericOriginMap = {
   bigint: "bigint",
   object: "date"
 };
-var $ZodCheckLessThan = /* @__PURE__ */ $constructor("$ZodCheckLessThan", (inst, def) => {
-  $ZodCheck.init(inst, def);
-  const origin = numericOriginMap[typeof def.value];
-  inst._zod.check = (payload) => {
-    if (def.inclusive ? payload.value <= def.value : payload.value < def.value) {
-      return;
-    }
-    payload.issues.push({
-      origin: numericOriginMap[typeof payload.value] ?? origin,
-      code: "too_big",
-      maximum: typeof def.value === "object" ? def.value.getTime() : def.value,
-      input: payload.value,
-      inclusive: def.inclusive,
-      inst,
-      continue: !def.abort
-    });
-  };
-});
 var $ZodCheckGreaterThan = /* @__PURE__ */ $constructor("$ZodCheckGreaterThan", (inst, def) => {
   $ZodCheck.init(inst, def);
   const origin = numericOriginMap[typeof def.value];
@@ -12045,7 +9647,6 @@ var $ZodCheckRegex = /* @__PURE__ */ $constructor("$ZodCheckRegex", (inst, def) 
   };
 });
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 var version = {
   major: 4,
   minor: 6,
@@ -12764,7 +10365,6 @@ function handleRefineResult(result, payload, input, inst) {
   }
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 function snapshotChecks(def) {
   if (def.checks)
     def.checks = [...def.checks];
@@ -12836,15 +10436,6 @@ function _never(Class, params) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _lte(value, params) {
-  return new $ZodCheckLessThan({
-    check: "less_than",
-    ...normalizeParams(params),
-    value,
-    inclusive: true
-  });
-}
-// @__NO_SIDE_EFFECTS__
 function _gte(value, params) {
   return new $ZodCheckGreaterThan({
     check: "greater_than",
@@ -12890,9 +10481,6 @@ function _refine(Class, fn, _params) {
   return schema;
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 var ZodMiniType = /* @__PURE__ */ $constructor("ZodMiniType", (inst, def) => {
   if (!inst._zod)
     throw new Error("Uninitialized schema in ZodMiniType.");
@@ -12996,7 +10584,7 @@ var ZodMiniObject = /* @__PURE__ */ $constructor("ZodMiniObject", (inst, def) =>
   installLazyProp(inst, "shape", (self) => self._zod.def.shape, false);
 });
 // @__NO_SIDE_EFFECTS__
-function object2(shape, params) {
+function object(shape, params) {
   const def = {
     type: "object",
     shape: shape ?? {},
@@ -13018,7 +10606,7 @@ var ZodMiniRecord = /* @__PURE__ */ $constructor("ZodMiniRecord", (inst, def) =>
   ZodMiniType.init(inst, def);
 });
 // @__NO_SIDE_EFFECTS__
-function record4(keyType, valueType, params) {
+function record3(keyType, valueType, params) {
   if (!valueType || !valueType._zod) {
     return new ZodMiniRecord({
       type: "record",
@@ -13095,8 +10683,6 @@ function refine(fn, _params = {}) {
   return _refine(ZodMiniCustom, fn, _params);
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
 var iso_exports = {};
 __export(iso_exports, {
   ZodMiniISODate: () => ZodMiniISODate,
@@ -13108,7 +10694,6 @@ __export(iso_exports, {
   duration: () => duration2,
   time: () => time2
 });
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 var ZodMiniISODateTime = /* @__PURE__ */ $constructor("ZodMiniISODateTime", (inst, def) => {
   $ZodISODateTime.init(inst, def);
   ZodMiniStringFormat.init(inst, def);
@@ -13142,7 +10727,170 @@ function duration2(params) {
   return _isoDuration(ZodMiniISODuration, params);
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
+import { closeSync, constants as constants2, fstatSync, lstatSync as lstatSync2, openSync, readSync, realpathSync as realpathSync4, statSync as statSync3 } from "node:fs";
+import { homedir } from "node:os";
+import { basename as basename8, isAbsolute as isAbsolute4, join as join9, resolve as resolve5 } from "node:path";
+var MAX_TRANSCRIPT_BYTES = 1048576;
+var MAX_CONFIG_BYTES = 65536;
+function canonicalDirectory(path2) {
+  try {
+    const info = lstatSync2(path2);
+    if (!info.isDirectory() || info.isSymbolicLink()) return void 0;
+    const canonical3 = realpathSync4(path2);
+    return canonical3 === resolve5(path2) ? canonical3 : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function encodedClaudeProject(root) {
+  return root.replace(/[^a-zA-Z0-9]/g, "-");
+}
+function transcriptRoots(root, runtime3) {
+  const canonicalRoot = realpathSync4(resolve5(root));
+  const candidates = [canonicalRoot];
+  if (runtime3 === "claude") {
+    candidates.push(
+      join9(homedir(), ".claude", "projects", encodedClaudeProject(canonicalRoot))
+    );
+  }
+  return candidates.map(canonicalDirectory).filter((path2) => path2 !== void 0);
+}
+function runtimeSessionId(input) {
+  const value = input["session_id"] ?? input["sessionId"] ?? input["thread_id"] ?? input["threadId"];
+  return typeof value === "string" && /^[A-Za-z0-9_-]{8,200}$/.test(value) ? value : void 0;
+}
+function isExternalTranscriptBound(path2, runtime3, sessionId) {
+  return runtime3 === "claude" && /^[A-Za-z0-9_-]{8,200}$/.test(sessionId) && basename8(path2) === `${sessionId}.jsonl`;
+}
+function openBoundedRegularFile(path2, maxBytes, allowedRoots) {
+  let descriptor;
+  try {
+    const before = lstatSync2(path2);
+    if (!before.isFile() || before.isSymbolicLink() || before.size > maxBytes) return void 0;
+    const canonicalPath = realpathSync4(path2);
+    if (!allowedRoots.some((root) => within(root, canonicalPath))) return void 0;
+    descriptor = openSync(
+      path2,
+      constants2.O_RDONLY | constants2.O_NONBLOCK | (constants2.O_NOFOLLOW ?? 0)
+    );
+    const opened = fstatSync(descriptor);
+    const currentPath = realpathSync4(path2);
+    const current = statSync3(currentPath);
+    if (!opened.isFile() || opened.size > maxBytes || currentPath !== canonicalPath || opened.dev !== current.dev || opened.ino !== current.ino || !allowedRoots.some((root) => within(root, currentPath))) {
+      closeSync(descriptor);
+      return void 0;
+    }
+    return { descriptor, canonicalPath, size: opened.size };
+  } catch {
+    if (descriptor !== void 0) closeSync(descriptor);
+    return void 0;
+  }
+}
+function readBoundedDescriptor(descriptor, maxBytes) {
+  const bytes = Buffer.alloc(maxBytes + 1);
+  let offset = 0;
+  while (offset < bytes.length) {
+    const count = readSync(descriptor, bytes, offset, bytes.length - offset, offset);
+    if (count === 0) break;
+    offset += count;
+  }
+  return offset > maxBytes ? void 0 : bytes.subarray(0, offset).toString("utf8");
+}
+function finiteToken(value) {
+  if (value === void 0) return 0;
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : void 0;
+}
+function usageFromLine(line) {
+  try {
+    const parsed = record2(JSON.parse(line));
+    const usage = record2(record2(parsed?.["message"])?.["usage"]);
+    if (usage === void 0) return { status: "none" };
+    const input = finiteToken(usage["input_tokens"]);
+    const output = finiteToken(usage["output_tokens"]);
+    const cacheRead = finiteToken(usage["cache_read_input_tokens"]);
+    const cacheCreation = finiteToken(usage["cache_creation_input_tokens"]);
+    return input === void 0 || output === void 0 || cacheRead === void 0 || cacheCreation === void 0 ? { status: "invalid" } : { status: "usage", usedTokens: input + output + cacheRead + cacheCreation };
+  } catch {
+    return { status: "invalid" };
+  }
+}
+function observeTranscript(path2, input, root, runtime3) {
+  if (path2 === "" || path2.length > 4096 || path2.includes("\0") || !isAbsolute4(path2)) {
+    return void 0;
+  }
+  let descriptor;
+  try {
+    const roots = transcriptRoots(root, runtime3);
+    const opened = openBoundedRegularFile(path2, Number.MAX_SAFE_INTEGER, roots);
+    if (opened === void 0) return void 0;
+    descriptor = opened.descriptor;
+    const canonicalRoot = realpathSync4(resolve5(root));
+    if (!within(canonicalRoot, opened.canonicalPath)) {
+      const sessionId = runtimeSessionId(input);
+      if (sessionId === void 0 || !isExternalTranscriptBound(opened.canonicalPath, runtime3, sessionId)) {
+        return void 0;
+      }
+    }
+    const available = opened.size;
+    if (available === 0) return void 0;
+    const readStart = available > MAX_TRANSCRIPT_BYTES ? opened.size - MAX_TRANSCRIPT_BYTES : 0;
+    const requested = Math.min(MAX_TRANSCRIPT_BYTES, opened.size - readStart);
+    const bytes = Buffer.alloc(requested);
+    const bytesRead = readSync(descriptor, bytes, 0, requested, readStart);
+    const bounded = bytes.subarray(0, bytesRead);
+    let contentStart = 0;
+    if (readStart > 0) {
+      const firstNewline = bounded.indexOf(10);
+      if (firstNewline < 0) return void 0;
+      contentStart = firstNewline + 1;
+    }
+    const lastNewline = bounded.lastIndexOf(10);
+    if (lastNewline < contentStart) return void 0;
+    const complete = bounded.subarray(contentStart, lastNewline).toString("utf8");
+    let usedTokens;
+    for (const line of complete.split("\n")) {
+      if (line.trim() === "") continue;
+      const usage = usageFromLine(line);
+      if (usage.status === "usage") {
+        usedTokens = usage.usedTokens;
+      }
+    }
+    return usedTokens;
+  } catch {
+    return void 0;
+  } finally {
+    if (descriptor !== void 0) closeSync(descriptor);
+  }
+}
+function contextConfig(root) {
+  let descriptor;
+  try {
+    const canonicalRoot = realpathSync4(resolve5(root));
+    const opened = openBoundedRegularFile(
+      join9(canonicalRoot, ".void", "config.json"),
+      MAX_CONFIG_BYTES,
+      [canonicalRoot]
+    );
+    if (opened === void 0) return void 0;
+    descriptor = opened.descriptor;
+    const raw = readBoundedDescriptor(descriptor, MAX_CONFIG_BYTES);
+    return raw === void 0 ? void 0 : JSON.parse(raw);
+  } catch {
+    return void 0;
+  } finally {
+    if (descriptor !== void 0) closeSync(descriptor);
+  }
+}
+function measureHerdrContext(input, root, runtime3) {
+  if (runtime3 !== "claude" || input["source"] === "clear") return void 0;
+  const path2 = input["transcript_path"];
+  if (typeof path2 !== "string") return void 0;
+  const usedTokens = observeTranscript(path2, input, root, runtime3);
+  const window = record2(record2(contextConfig(root))?.["context"])?.["windowTokens"];
+  if (usedTokens === void 0 || !Number.isSafeInteger(usedTokens) || usedTokens < 0 || typeof window !== "number" || !Number.isSafeInteger(window) || window <= 0) return void 0;
+  return usedTokens / window * 100;
+}
+
 var STATE_TTL = 864e5;
 var CONTEXT_TTL = 72e5;
 var PANE_KEYS = ["mission", "worker", "ticket", "wstatus", "ctx"];
@@ -13204,17 +10952,16 @@ function metadataCommands(snapshot, event, sequence, contextPercent, workspaceMi
   return commands;
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-var discoverySchema = object2({ result: object2({ process_info: object2({
+var discoverySchema = object({ result: object({ process_info: object({
   pane_id: string2(),
-  foreground_processes: array(object2({
+  foreground_processes: array(object({
     pid: number2().check(int(), _gte(2))
   })).check(_minLength(1), _maxLength(256))
 }) }) });
 function foreground(output, pane) {
   try {
     const value = JSON.parse(output.toString("utf8"));
-    if (record3(value)?.["error"] !== void 0) return void 0;
+    if (record2(value)?.["error"] !== void 0) return void 0;
     const result = discoverySchema.safeParse(value);
     if (!result.success || result.data.result.process_info.pane_id !== pane) return void 0;
     return result.data.result.process_info.foreground_processes.map((item) => item.pid);
@@ -13237,17 +10984,15 @@ function proveOwnership(pids, call) {
   return "parent-depth-exceeded";
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { createHash as createHash4 } from "node:crypto";
-import { closeSync as closeSync3, constants as constants4, fstatSync as fstatSync3, lstatSync as lstatSync5, opendirSync, openSync as openSync3, readSync as readSync3, realpathSync as realpathSync5 } from "node:fs";
-import { isAbsolute as isAbsolute8, join as join14, parse as parse2, relative as relative6, resolve as resolve7, sep } from "node:path";
+import { createHash } from "node:crypto";
+import { closeSync as closeSync2, constants as constants3, fstatSync as fstatSync2, lstatSync as lstatSync3, opendirSync, openSync as openSync2, readSync as readSync2, realpathSync as realpathSync5 } from "node:fs";
+import { isAbsolute as isAbsolute6, join as join10, parse as parse2, relative as relative3, resolve as resolve6, sep } from "node:path";
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 var import_yaml = __toESM(require_dist(), 1);
-import { isAbsolute as isAbsolute7 } from "node:path";
+import { isAbsolute as isAbsolute5 } from "node:path";
 var identifier = string2().check(_regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/));
 var text = string2().check(_minLength(1), _maxLength(4096), refine((value) => [...value].every((char) => char.charCodeAt(0) >= 32 && !(char.charCodeAt(0) >= 127 && char.charCodeAt(0) <= 159))));
-var path = text.check(refine((value) => isAbsolute7(value) && !value.split(/[\\/]/).includes("..")));
+var path = text.check(refine((value) => isAbsolute5(value) && !value.split(/[\\/]/).includes("..")));
 var selectionSchema = strictObject({
   schema: literal(1),
   project: string2().check(_regex(/^[a-f0-9]{64}$/)),
@@ -13331,8 +11076,8 @@ function matchReport(mission, label, report) {
   }
   return report;
 }
-function resolvePane(identity2, panes) {
-  const matching = panes.filter((pane2) => pane2.label === identity2.label && pane2.cwd === identity2.worktree);
+function resolvePane(identity, panes) {
+  const matching = panes.filter((pane2) => pane2.label === identity.label && pane2.cwd === identity.worktree);
   const pane = matching[0];
   if (matching.length !== 1 || pane === void 0) throw Error("absent or ambiguous orchestra pane identity");
   return pane;
@@ -13341,7 +11086,7 @@ function resolvePane(identity2, panes) {
 var MAX_MISSIONS = 64;
 var MAX_DISCOVERY_BYTES = 1048576;
 function projectIdentity(canonicalCommonDirectory) {
-  return createHash4("sha256").update(canonicalCommonDirectory).digest("hex");
+  return createHash("sha256").update(canonicalCommonDirectory).digest("hex");
 }
 function absent(error) {
   return error instanceof Error && "code" in error && error.code === "ENOENT";
@@ -13354,55 +11099,55 @@ function canonical(path2) {
     throw error;
   }
 }
-function missionEntries2(root) {
+function missionEntries(root) {
   safePath(root);
-  const directory2 = opendirSync(root);
+  const directory = opendirSync(root);
   const entries = [];
   try {
     for (let i = 0; i <= MAX_MISSIONS; i++) {
-      const entry = directory2.readSync();
+      const entry = directory.readSync();
       if (!entry) return entries;
       entries.push(entry.name);
     }
     throw Error("orchestra discovery incomplete: entry limit");
   } finally {
-    directory2.closeSync();
+    directory.closeSync();
   }
 }
 function safePath(path2) {
   let current = parse2(path2).root;
   for (const component of path2.slice(current.length).split(sep).filter(Boolean)) {
-    current = join14(current, component);
-    if (lstatSync5(current).isSymbolicLink()) throw Error("orchestra state symlink refused");
+    current = join10(current, component);
+    if (lstatSync3(current).isSymbolicLink()) throw Error("orchestra state symlink refused");
   }
 }
 function readDocument(root, relativePath, limit) {
-  if (isAbsolute8(relativePath) || relativePath.split(/[\\/]/).includes("..")) throw Error("orchestra traversal refused");
-  const target = resolve7(root, relativePath);
+  if (isAbsolute6(relativePath) || relativePath.split(/[\\/]/).includes("..")) throw Error("orchestra traversal refused");
+  const target = resolve6(root, relativePath);
   safePath(target);
   const canonicalRoot = realpathSync5(root);
-  const rel = relative6(canonicalRoot, realpathSync5(target));
-  if (rel.startsWith("..") || isAbsolute8(rel)) throw Error("orchestra path escapes mission");
-  const descriptor = openSync3(target, constants4.O_RDONLY | constants4.O_NONBLOCK | constants4.O_NOFOLLOW);
+  const rel = relative3(canonicalRoot, realpathSync5(target));
+  if (rel.startsWith("..") || isAbsolute6(rel)) throw Error("orchestra path escapes mission");
+  const descriptor = openSync2(target, constants3.O_RDONLY | constants3.O_NONBLOCK | constants3.O_NOFOLLOW);
   try {
-    const info = fstatSync3(descriptor);
+    const info = fstatSync2(descriptor);
     if (!info.isFile() || info.size > limit) throw Error("orchestra state is not a bounded regular file");
     const buffer = Buffer.alloc(limit + 1);
-    const count = readSync3(descriptor, buffer, 0, buffer.length, 0);
-    const after = fstatSync3(descriptor);
-    const current = lstatSync5(target);
+    const count = readSync2(descriptor, buffer, 0, buffer.length, 0);
+    const after = fstatSync2(descriptor);
+    const current = lstatSync3(target);
     if (count > limit || count !== info.size || info.size !== after.size || info.mtimeMs !== after.mtimeMs || current.dev !== info.dev || current.ino !== info.ino) throw Error("orchestra state changed during read");
     safePath(target);
     return new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, count));
   } finally {
-    closeSync3(descriptor);
+    closeSync2(descriptor);
   }
 }
-function effectiveWorkers(directory2, mission) {
+function effectiveWorkers(directory, mission) {
   return mission.workers.map((worker) => {
     let briefText;
     try {
-      briefText = readDocument(directory2, `workers/${worker.label}/brief.md`, 262144);
+      briefText = readDocument(directory, `workers/${worker.label}/brief.md`, 262144);
     } catch (error) {
       if (!absent(error)) throw error;
     }
@@ -13414,7 +11159,7 @@ function effectiveWorkers(directory2, mission) {
     }
     let raw;
     try {
-      raw = readDocument(directory2, `workers/${worker.label}/report.md`, 65536);
+      raw = readDocument(directory, `workers/${worker.label}/report.md`, 65536);
     } catch (error) {
       if (absent(error)) return worker;
       throw error;
@@ -13426,7 +11171,7 @@ function effectiveWorkers(directory2, mission) {
 function readSelection(cwd, project) {
   const relativePath = ".void/machine/orchestra-selection.json";
   try {
-    safePath(join14(cwd, relativePath));
+    safePath(join10(cwd, relativePath));
   } catch (error) {
     if (absent(error)) return void 0;
     throw error;
@@ -13454,10 +11199,10 @@ function readOrchestra(state, common, cwd, inventory) {
   const project = projectIdentity(repository);
   const canonicalCwd = realpathSync5(cwd);
   const binding = readSelection(canonicalCwd, project);
-  const root = join14(state, project);
+  const root = join10(state, project);
   let entries;
   try {
-    entries = missionEntries2(root);
+    entries = missionEntries(root);
   } catch (error) {
     if (!absent(error)) throw error;
     if (binding !== void 0) throw Error("orchestra selection target absent: central state missing");
@@ -13468,8 +11213,8 @@ function readOrchestra(state, common, cwd, inventory) {
   let bytes = 0;
   for (const entry of entries) {
     if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(entry)) throw Error("invalid orchestra mission directory");
-    const directory3 = join14(root, entry);
-    const raw = readDocument(directory3, "mission.md", 65536);
+    const directory2 = join10(root, entry);
+    const raw = readDocument(directory2, "mission.md", 65536);
     bytes += Buffer.byteLength(raw);
     if (bytes > MAX_DISCOVERY_BYTES) throw Error("orchestra discovery incomplete: byte limit");
     const mission2 = parseMission(raw);
@@ -13477,7 +11222,7 @@ function readOrchestra(state, common, cwd, inventory) {
       throw Error("foreign orchestra mission");
     }
     const participants = [mission2.coordinator, ...mission2.workers];
-    if (participants.some((person) => canonical(person.worktree) === canonicalCwd)) candidates.push({ directory: directory3, mission: mission2 });
+    if (participants.some((person) => canonical(person.worktree) === canonicalCwd)) candidates.push({ directory: directory2, mission: mission2 });
   }
   if (candidates.length === 0 && binding === void 0) return void 0;
   const inventoryPanes = inventory();
@@ -13488,54 +11233,53 @@ function readOrchestra(state, common, cwd, inventory) {
     const names = selected.map((item) => item.mission.mission).sort().join(", ").slice(0, 300);
     throw Error(`ambiguous orchestra missions: ${names}; ORCH must choose an explicit selection`);
   }
-  const { mission, directory: directory2 } = candidate;
+  const { mission, directory } = candidate;
   const identities = [mission.coordinator, ...mission.workers].filter((person) => canonical(person.worktree) === canonicalCwd);
   if (identities.length !== 1 || identities[0] === void 0) throw Error("ambiguous orchestra participant");
-  const identity2 = identities[0];
+  const identity = identities[0];
   const labels = new Set([mission.coordinator, ...mission.workers].map((person) => person.label));
   const panes = inventoryPanes.filter((pane2) => labels.has(pane2.label)).flatMap((pane2) => {
     const cwd2 = canonical(pane2.cwd);
     return cwd2 === void 0 ? [] : [{ ...pane2, cwd: cwd2 }];
   });
-  const pane = resolvePane({ label: identity2.label, worktree: canonicalCwd }, panes);
-  const workers = effectiveWorkers(directory2, mission);
+  const pane = resolvePane({ label: identity.label, worktree: canonicalCwd }, panes);
+  const workers = effectiveWorkers(directory, mission);
   const ownedPanes = [mission.coordinator, ...mission.workers].flatMap((person) => {
     const cwd2 = canonical(person.worktree);
-    const matches2 = panes.filter((pane2) => pane2.label === person.label && pane2.cwd === cwd2);
-    if (matches2.length > 1) throw Error("ambiguous orchestra pane identity");
-    return matches2;
+    const matches = panes.filter((pane2) => pane2.label === person.label && pane2.cwd === cwd2);
+    if (matches.length > 1) throw Error("ambiguous orchestra pane identity");
+    return matches;
   });
   return {
-    directory: directory2,
+    directory,
     mission,
     pane,
-    coordinator: identity2.label === mission.coordinator.label,
-    worker: workers.find((worker) => worker.label === identity2.label),
+    coordinator: identity.label === mission.coordinator.label,
+    worker: workers.find((worker) => worker.label === identity.label),
     workers,
     ownedPanes
   };
 }
 
 var runCommand = (command, args, options) => {
-  const result = spawnSync4(command, args, { ...options, encoding: "utf8" });
+  const result = spawnSync2(command, args, { ...options, encoding: "utf8" });
   if (result.error !== void 0 || result.status !== 0) {
     throw Error(`${command}: ${result.error?.message ?? result.stderr?.slice(0, 300) ?? "transport refused"}`);
   }
   return result.stdout;
 };
-var paneList = object2({ result: object2({ panes: array(object2({
+var paneList = object({ result: object({ panes: array(object({
   pane_id: string2(),
   workspace_id: string2(),
   cwd: nullish2(string2()),
   label: nullish2(string2()),
-  tokens: optional(record4(string2(), string2()))
+  tokens: optional(record3(string2(), string2()))
 })).check(_maxLength(256)) }) });
 function executeHerdrMetadata(raw, root, env, runtime3, run = runCommand) {
   if (env["HERDR_ENV"] !== "1") return { status: "skipped", details: { reason: "outside-herdr" } };
-  const now = Date.now();
   const seq = metadataSequence(performance.timeOrigin, performance.now());
   const deadline = performance.now() + 2e3;
-  const input = record3(raw);
+  const input = record2(raw);
   const event = input?.["hook_event_name"];
   if (input === void 0 || !["SessionStart", "Stop", "SessionEnd"].includes(String(event))) {
     return { status: "skipped", details: { reason: "event-not-actionable" } };
@@ -13548,7 +11292,7 @@ function executeHerdrMetadata(raw, root, env, runtime3, run = runCommand) {
   try {
     const common = call("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"]).trim();
     const inventory = () => paneList.parse(JSON.parse(call("herdr", ["pane", "list"]))).result.panes;
-    const snapshot = readOrchestra(join15(env["HOME"] ?? homedir2(), ".local/state/orchestra"), common, root, () => {
+    const snapshot = readOrchestra(join11(env["HOME"] ?? homedir2(), ".local/state/orchestra"), common, root, () => {
       return inventory().flatMap((pane) => typeof pane.label === "string" && typeof pane.cwd === "string" ? [{
         pane_id: pane.pane_id,
         workspace_id: pane.workspace_id,
@@ -13562,9 +11306,9 @@ function executeHerdrMetadata(raw, root, env, runtime3, run = runCommand) {
       const paneId = env["HERDR_PANE_ID"];
       if (!paneId || !env["HERDR_SOCKET_PATH"]) throw Error("missing-herdr-context");
       const panes = inventory();
-      const matches2 = panes.filter((pane2) => pane2.pane_id === paneId);
-      const pane = matches2[0];
-      if (matches2.length !== 1 || !pane || !pane.cwd || realpathSync6(pane.cwd) !== realpathSync6(root)) {
+      const matches = panes.filter((pane2) => pane2.pane_id === paneId);
+      const pane = matches[0];
+      if (matches.length !== 1 || !pane || !pane.cwd || realpathSync6(pane.cwd) !== realpathSync6(root)) {
         throw Error("Herdr caller pane missing or foreign worktree");
       }
       if (pane.label && panes.filter((other) => other.label === pane.label && typeof other.cwd === "string" && realpathSync6(other.cwd) === realpathSync6(root)).length !== 1) {
@@ -13580,9 +11324,9 @@ function executeHerdrMetadata(raw, root, env, runtime3, run = runCommand) {
 Herdr is optional. Use void-orchestrate for native delegation. Revalidate the target before Herdr operations; this hook never launches workers.`
       } } };
     }
-    const workspace = snapshot.coordinator ? record3(record3(JSON.parse(call("herdr", ["workspace", "get", snapshot.pane.workspace_id])))?.["result"]) : void 0;
-    const workspaceMission = record3(record3(workspace?.["workspace"])?.["tokens"])?.["mission"];
-    const percent = measureHerdrContext(input, root, runtime3, now);
+    const workspace = snapshot.coordinator ? record2(record2(JSON.parse(call("herdr", ["workspace", "get", snapshot.pane.workspace_id])))?.["result"]) : void 0;
+    const workspaceMission = record2(record2(workspace?.["workspace"])?.["tokens"])?.["mission"];
+    const percent = measureHerdrContext(input, root, runtime3);
     const commands = metadataCommands(
       snapshot,
       {
@@ -13596,8 +11340,8 @@ Herdr is optional. Use void-orchestrate for native delegation. Revalidate the ta
     for (const args of commands) {
       const output = call("herdr", args).trim();
       if (output === "") continue;
-      const response = record3(JSON.parse(output));
-      if (record3(response?.["result"]) === void 0 || response?.["error"] !== void 0) {
+      const response = record2(JSON.parse(output));
+      if (record2(response?.["result"]) === void 0 || response?.["error"] !== void 0) {
         throw Error("Herdr metadata publication refused");
       }
     }
@@ -13621,13 +11365,12 @@ Read mission.md and the current brief/report before resuming; Herdr IDs are hint
   }
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { spawnSync as spawnSync5 } from "node:child_process";
-import { statSync as statSync6 } from "node:fs";
+import { spawnSync as spawnSync3 } from "node:child_process";
+import { statSync as statSync4 } from "node:fs";
 import { homedir as homedir3 } from "node:os";
-import { join as join16 } from "node:path";
+import { join as join12 } from "node:path";
 var runCommand2 = (command, args, options) => {
-  const result = spawnSync5(command, args, options);
+  const result = spawnSync3(command, args, options);
   if (result.error !== void 0 || result.status !== 0) throw Error("process-failed");
   return result.stdout;
 };
@@ -13636,12 +11379,12 @@ function refused(reason) {
 ` };
 }
 function nativeHook(env) {
-  const path2 = join16(
-    env["CODEX_HOME"] || join16(env["HOME"] || homedir3(), ".codex"),
+  const path2 = join12(
+    env["CODEX_HOME"] || join12(env["HOME"] || homedir3(), ".codex"),
     "herdr-agent-state.sh"
   );
   try {
-    return statSync6(path2).isFile() ? path2 : void 0;
+    return statSync4(path2).isFile() ? path2 : void 0;
   } catch {
     return void 0;
   }
@@ -13651,7 +11394,7 @@ function executeHerdrSession(input, env, runtime3, run = runCommand2, clock = ()
     return { status: "skipped", details: { reason: "outside-codex-herdr" } };
   }
   try {
-    if (record3(parseHookPayload(input))?.["hook_event_name"] !== "SessionStart") {
+    if (record2(parseHookPayload(input))?.["hook_event_name"] !== "SessionStart") {
       return { status: "skipped", details: { reason: "event-not-actionable" } };
     }
   } catch {
@@ -13695,400 +11438,299 @@ function executeHerdrSession(input, env, runtime3, run = runCommand2, clock = ()
   }
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { spawnSync as spawnSync6 } from "node:child_process";
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-function parseAddedLines(numstat) {
-  return numstat.split(/\r?\n/).reduce((total, line) => {
-    const [added] = line.split("	", 1);
-    const count = Number(added);
-    if (!Number.isSafeInteger(count) || count < 0) return total;
-    return Math.min(Number.MAX_SAFE_INTEGER, total + count);
-  }, 0);
-}
-function hasLargeChangeJustification(text3) {
-  return /^\s*large-cl-justification\s*:\s*\S.*$/imu.test(text3);
-}
-function assessLargeChange(assessment) {
-  if (assessment.addedLines <= assessment.threshold || assessment.justified) {
-    return allow();
-  }
-  return {
-    allow: true,
-    code: "LARGE_CHANGE_WARNING",
-    message: `change adds ${assessment.addedLines} lines (threshold ${assessment.threshold}); split it or justify why it is atomic`,
-    evidence: ["large-cl-justification: <reason>"]
-  };
-}
-
-function runGit(git3, root, args, env) {
-  const result = spawnSync6(git3, args, {
-    cwd: root,
-    env: { ...process.env, ...env },
-    encoding: "utf8",
-    shell: false,
-    timeout: 5e3,
-    maxBuffer: 2 * 1024 * 1024
-  });
-  return {
-    ok: result.status === 0,
-    output: result.status === 0 ? result.stdout.trim() : ""
-  };
-}
-function verifiedRef(git3, root, ref, env) {
-  if (ref === "" || ref.includes("\r") || ref.includes("\n") || ref.includes("\0")) return false;
-  return runGit(
-    git3,
-    root,
-    ["rev-parse", "--verify", "--quiet", "--end-of-options", `${ref}^{commit}`],
-    env
-  ).ok;
-}
-function baseRef(git3, root, env) {
-  const configured = productSetting(env, "BASE_REF")?.trim();
-  if (configured !== void 0 && configured !== "") {
-    return verifiedRef(git3, root, configured, env) ? configured : void 0;
-  }
-  const upstream = runGit(
-    git3,
-    root,
-    ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"],
-    env
-  );
-  const candidates = [
-    upstream.ok ? upstream.output : "",
-    "origin/main",
-    "origin/master",
-    "main",
-    "master"
-  ];
-  return candidates.find((candidate) => verifiedRef(git3, root, candidate, env));
-}
-function executeLargeChange(root, env) {
-  const git3 = findExecutable("git", root, env);
-  if (git3 === void 0) {
-    return { status: "skipped", details: { reason: "git-unavailable" } };
-  }
-  const base = baseRef(git3, root, env);
-  if (base === void 0) {
-    const configuredBase = productSetting(env, "BASE_REF")?.trim();
-    return {
-      status: "skipped",
-      details: {
-        reason: configuredBase === void 0 || configuredBase === "" ? "base-ref-unavailable" : "configured-base-ref-invalid"
-      }
-    };
-  }
-  const mergeBase = runGit(git3, root, ["merge-base", "HEAD", base], env);
-  if (!mergeBase.ok) {
-    return { status: "degraded", details: { reason: "merge-base-failed" } };
-  }
-  const range = `${mergeBase.output}..HEAD`;
-  const diff = runGit(
-    git3,
-    root,
-    ["diff", "--numstat", "--no-renames", range, "--"],
-    env
-  );
-  const messages = runGit(git3, root, ["log", "--format=%B", range, "--"], env);
-  if (!diff.ok || !messages.ok) {
-    return { status: "degraded", details: { reason: "change-query-failed" } };
-  }
-  const threshold = boundedInteger(
-    productSetting(env, "LARGE_CHANGE_THRESHOLD") ?? env["VOIDCORP_LARGE_CL_THRESHOLD"],
-    400,
-    1,
-    1e6
-  );
-  const addedLines = parseAddedLines(diff.output);
-  const justified = hasLargeChangeJustification(messages.output);
-  const verdict = assessLargeChange({ addedLines, threshold, justified });
-  const details = {
-    baseRef: base,
-    addedLines,
-    threshold,
-    justified,
-    code: verdict.code
-  };
-  if (verdict.code === "ALLOW") return { status: "ok", details };
-  return {
-    status: "degraded",
-    details,
-    diagnostic: `${verdict.code}: ${verdict.message}
-- ${verdict.evidence.join("\n- ")}
-`
-  };
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { randomUUID as randomUUID2 } from "node:crypto";
-import {
-  closeSync as closeSync4,
-  constants as constants5,
-  fstatSync as fstatSync4,
-  lstatSync as lstatSync6,
-  mkdirSync as mkdirSync5,
-  openSync as openSync4,
-  readSync as readSync4,
-  realpathSync as realpathSync7,
-  renameSync as renameSync5,
-  statSync as statSync7,
-  unlinkSync as unlinkSync2,
-  writeFileSync as writeFileSync4
-} from "node:fs";
-import { join as join17 } from "node:path";
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { createHash as createHash5 } from "node:crypto";
-var digest = string2().check(_regex(/^[a-f0-9]{64}$/));
-var readLoopState = strictObject({ schemaVersion: literal(1), sessions: array(strictObject({
-  session: digest,
-  fingerprint: digest,
-  invocation: digest,
-  count: number2().check(int(), _gte(1), _lte(4)),
-  at: number2().check(int(), _gte(0))
-})).check(_maxLength(32)) });
-var hash = (value) => createHash5("sha256").update(value).digest("hex");
-var identity = (value) => typeof value === "string" && value.length > 0 && value.length <= 256 && [...value].every((char) => (char.codePointAt(0) ?? 0) >= 32 && char.codePointAt(0) !== 127);
-function canonical2(value) {
-  let remaining = 4096;
-  function visit2(item, depth) {
-    if (--remaining < 0 || depth > 32) throw new Error("bounded-json");
-    if (item === null || typeof item === "boolean" || typeof item === "string") return item;
-    if (typeof item === "number" && Number.isFinite(item)) return item;
-    if (Array.isArray(item)) return item.map((child) => visit2(child, depth + 1));
-    const object3 = record3(item);
-    if (object3 === void 0) throw new Error("invalid-json");
-    return Object.fromEntries(Object.keys(object3).sort().map((key) => [key, visit2(object3[key], depth + 1)]));
-  }
-  try {
-    const serialized = JSON.stringify(visit2(value, 0));
-    return serialized !== void 0 && Buffer.byteLength(serialized) <= 262144 ? serialized : void 0;
-  } catch {
-    return void 0;
-  }
-}
-function observeRead(rawInput, runtime3) {
-  const raw = record3(rawInput);
-  if (raw === void 0 || runtime3 === "unknown" || !identity(raw["session_id"])) return void 0;
-  const session = hash(`${runtime3}\0${raw["session_id"]}`);
-  const reset = { kind: "reset", session };
-  if (raw["hook_event_name"] !== "PostToolUse" || !["Read", "Grep", "Glob"].includes(String(raw["tool_name"]))) return reset;
-  const response = raw["tool_response"];
-  const result = record3(response);
-  if (response === void 0 || response === null || result !== void 0 && (Object.keys(result).length === 0 || result["is_error"] === true || result["isError"] === true || result["success"] === false || result["error"] !== void 0 || result["interrupted"] === true || typeof result["exit_code"] === "number" && result["exit_code"] !== 0)) return reset;
-  if (!identity(raw["tool_use_id"]) || record3(raw["tool_input"]) === void 0) return reset;
-  const args = canonical2(raw["tool_input"]);
-  const output = canonical2(response);
-  if (args === void 0 || output === void 0) return reset;
-  return {
-    kind: "read",
-    session,
-    invocation: hash(raw["tool_use_id"]),
-    fingerprint: hash(`${raw["tool_name"]}\0${args}\0${output}`)
-  };
-}
-function advanceReadLoop(state, observation, now) {
-  const fresh = state.sessions.filter((entry) => entry.at <= now && now - entry.at < 864e5);
-  const previous = fresh.find((entry) => entry.session === observation.session);
-  const others = fresh.filter((entry) => entry.session !== observation.session);
-  if (observation.kind === "reset") return { state: { schemaVersion: 1, sessions: others }, warn: false };
-  if (previous?.invocation === observation.invocation) return { state: { schemaVersion: 1, sessions: fresh }, warn: false };
-  const count = previous?.fingerprint === observation.fingerprint ? Math.min(previous.count + 1, 4) : 1;
-  return { state: { schemaVersion: 1, sessions: [...others.slice(-31), {
-    session: observation.session,
-    fingerprint: observation.fingerprint,
-    invocation: observation.invocation,
-    count,
-    at: now
-  }] }, warn: count === 4 && previous?.count === 3 };
-}
-
-var MAX_STATE_BYTES = 32 * 1024;
-var unavailable = () => ({
-  status: "degraded",
-  details: { reason: "read-loop-unavailable" },
-  diagnostic: "READ_LOOP_UNAVAILABLE: repetition advice unavailable; check session payload and local cache access. Tools remain allowed.\n"
-});
-function missing(error) {
-  return recordCode(error) === "ENOENT";
-}
-function recordCode(error) {
-  return typeof error === "object" && error !== null && "code" in error ? error.code : void 0;
-}
-function directory(root) {
-  let path2 = realpathSync7(root);
-  for (const segment2 of [".void", "machine", "read-loop"]) {
-    path2 = join17(path2, segment2);
-    try {
-      mkdirSync5(path2, { mode: 448 });
-    } catch (error) {
-      if (recordCode(error) !== "EEXIST") throw error;
-    }
-    const info = lstatSync6(path2);
-    if (!info.isDirectory() || info.isSymbolicLink() || realpathSync7(path2) !== path2) throw new Error("unsafe-directory");
-    if (segment2 === "read-loop" && process.platform !== "win32" && (info.mode & 63) !== 0) throw new Error("public-cache");
-  }
-  return path2;
-}
-function readState() {
-  let fd;
-  try {
-    const info = lstatSync6("state.json");
-    if (!info.isFile() || info.isSymbolicLink() || info.size > MAX_STATE_BYTES) throw new Error("unsafe-state");
-    fd = openSync4("state.json", constants5.O_RDONLY | constants5.O_NONBLOCK | (constants5.O_NOFOLLOW ?? 0));
-    const opened = fstatSync4(fd);
-    if (!opened.isFile() || opened.size > MAX_STATE_BYTES || opened.nlink !== 1) throw new Error("unsafe-state");
-    const buffer = Buffer.alloc(MAX_STATE_BYTES + 1);
-    const bytes = readSync4(fd, buffer, 0, buffer.length, 0);
-    if (bytes > MAX_STATE_BYTES) throw new Error("oversized-state");
-    return readLoopState.parse(JSON.parse(buffer.subarray(0, bytes).toString("utf8")));
-  } catch (error) {
-    if (missing(error)) return { schemaVersion: 1, sessions: [] };
-    throw error;
-  } finally {
-    if (fd !== void 0) closeSync4(fd);
-  }
-}
-function executeReadLoop(raw, root, runtime3) {
-  const observation = observeRead(raw, runtime3);
-  if (observation === void 0) return unavailable();
-  const previousCwd = process.cwd();
-  let anchor2;
-  let lock;
-  let temporary;
-  try {
-    const path2 = directory(root);
-    anchor2 = openSync4(path2, constants5.O_RDONLY | (constants5.O_DIRECTORY ?? 0) | (constants5.O_NOFOLLOW ?? 0));
-    const expected = fstatSync4(anchor2);
-    process.chdir(path2);
-    const actual = statSync7(".");
-    if (!expected.isDirectory() || actual.dev !== expected.dev || actual.ino !== expected.ino || realpathSync7(".") !== path2) throw new Error("directory-changed");
-    lock = openSync4("state.lock", constants5.O_WRONLY | constants5.O_CREAT | constants5.O_EXCL | (constants5.O_NOFOLLOW ?? 0), 384);
-    const next = advanceReadLoop(readState(), observation, Date.now());
-    const serialized = JSON.stringify(next.state);
-    if (Buffer.byteLength(serialized) > MAX_STATE_BYTES) throw new Error("oversized-state");
-    temporary = `.state-${randomUUID2()}.tmp`;
-    writeFileSync4(temporary, serialized, { flag: "wx", mode: 384 });
-    renameSync5(temporary, "state.json");
-    temporary = void 0;
-    return {
-      status: observation.kind === "read" ? "ok" : "skipped",
-      details: { warned: next.warn, reason: observation.kind === "read" ? "read-observed" : "stream-reset" },
-      ...next.warn ? { output: { hookSpecificOutput: {
-        hookEventName: "PostToolUse",
-        additionalContext: "READ_LOOP_WARNING: 4 consecutive identical read results. Reuse the existing result or change the question; repeat only when new information is expected. This is advice, not a tool block."
-      } } } : {}
-    };
-  } catch {
-    return unavailable();
-  } finally {
-    try {
-      if (temporary !== void 0) unlinkSync2(temporary);
-      if (lock !== void 0) {
-        const owner = fstatSync4(lock);
-        const current = lstatSync6("state.lock");
-        if (owner.dev === current.dev && owner.ino === current.ino) unlinkSync2("state.lock");
-      }
-    } catch {
-      process.stderr.write("READ_LOOP_UNAVAILABLE: local cache cleanup incomplete; tools remain allowed.\n");
-    }
-    if (lock !== void 0) closeSync4(lock);
-    process.chdir(previousCwd);
-    if (anchor2 !== void 0) closeSync4(anchor2);
-  }
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 import { execFileSync } from "node:child_process";
 import {
-  existsSync as existsSync6,
-  lstatSync as lstatSync7,
-  readFileSync as readFileSync12,
-  statSync as statSync8
+  lstatSync as lstatSync4,
+  readFileSync as readFileSync6,
+  statSync as statSync5
 } from "node:fs";
-import { basename as basename6, join as join18 } from "node:path";
-var PROGRAM_PATHS = [
-  join18(".void", "program.md"),
-  join18(".void", "active.md"),
-  join18("plans", "ACTIVE.md")
-];
+import { basename as basename9, join as join13 } from "node:path";
+
+var PROSE_SECTIONS = {
+  objective: "objective",
+  position: "position",
+  state: "state",
+  "engaged work": "engagedWork",
+  "planned work": "plannedWork",
+  "where you are": "state",
+  "next action": "nextAction",
+  next: "nextAction"
+};
+var LIST_SECTIONS = {
+  "open loops": "openLoops",
+  open: "openLoops",
+  "dead ends": "deadEnds",
+  assumptions: "assumptions",
+  "working set": "workingSet",
+  files: "workingSet"
+};
+var MAX_INPUT = 5e5;
+var MAX_LINE = 200;
+var MAX_ITEMS = 20;
+function semanticMarkdown(raw, markers2) {
+  const lines = [];
+  let inside = false;
+  for (const line of raw.split("\n")) {
+    if (markers2.recognized.some((pair) => line.includes(pair.begin))) {
+      inside = true;
+      continue;
+    }
+    if (markers2.recognized.some((pair) => line.includes(pair.end))) {
+      inside = false;
+      continue;
+    }
+    if (!inside)
+      lines.push(line);
+  }
+  return lines.join("\n");
+}
+function clamp(text3) {
+  const flat = [...text3].filter((ch) => {
+    const point = ch.codePointAt(0) ?? 0;
+    return point >= 32 || ch === "\n" || ch === "	";
+  }).join("").trim();
+  return flat.length <= MAX_LINE ? flat : `${flat.slice(0, MAX_LINE - 1)}\u2026`;
+}
+function frontmatterField(raw, key) {
+  const block2 = /^---\r?\n([\s\S]*?)\r?\n---/.exec(raw)?.[1];
+  if (block2 === void 0)
+    return void 0;
+  for (const line of block2.split(/\r?\n/)) {
+    const separator = line.indexOf(":");
+    if (separator < 1)
+      continue;
+    if (line.slice(0, separator).trim().toLowerCase() !== key)
+      continue;
+    const value = line.slice(separator + 1).trim().replace(/^["']|["']$/g, "");
+    return value === "" ? void 0 : clamp(value);
+  }
+  return void 0;
+}
+function bodyOf(raw) {
+  return /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n([\s\S]*))?$/.exec(raw)?.[1] ?? raw;
+}
+function sectionsOf(body) {
+  const found = [];
+  for (const line of body.split(/\r?\n/)) {
+    const heading = /^#{1,6}\s+(.+?)\s*$/.exec(line) ?? void 0;
+    if (heading !== void 0) {
+      found.push({ title: (heading[1] ?? "").toLowerCase().replace(/\s+/g, " ").trim(), lines: [] });
+      continue;
+    }
+    found[found.length - 1]?.lines.push(line);
+  }
+  return found;
+}
+function prose(lines) {
+  const text3 = lines.join("\n").trim();
+  return text3 === "" ? void 0 : text3;
+}
+function bullets(lines) {
+  const items = [];
+  let open2 = false;
+  for (const line of lines) {
+    const bullet = /^\s*[-*]\s+(.*)$/.exec(line)?.[1];
+    if (bullet !== void 0) {
+      items.push(bullet);
+      open2 = true;
+      continue;
+    }
+    if (line.trim() === "") {
+      open2 = false;
+      continue;
+    }
+    if (open2 && items.length > 0) {
+      items[items.length - 1] = `${items[items.length - 1] ?? ""} ${line.trim()}`;
+    }
+  }
+  return items.map((item) => clamp(item)).filter((item) => item !== "").slice(0, MAX_ITEMS);
+}
+function parseCheckpoint(raw, markers2) {
+  const bounded = raw.length > MAX_INPUT ? raw.slice(0, MAX_INPUT) : raw;
+  const semantic = semanticMarkdown(bounded, markers2);
+  const proseFields = {};
+  const listFields = {
+    openLoops: [],
+    deadEnds: [],
+    assumptions: [],
+    workingSet: []
+  };
+  for (const section of sectionsOf(bodyOf(semantic))) {
+    const proseKey = PROSE_SECTIONS[section.title];
+    if (proseKey !== void 0) {
+      const text3 = prose(section.lines);
+      if (text3 !== void 0)
+        proseFields[proseKey] = text3;
+      continue;
+    }
+    const listKey = LIST_SECTIONS[section.title];
+    if (listKey !== void 0)
+      listFields[listKey] = bullets(section.lines);
+  }
+  const objective = proseFields["objective"];
+  const nextAction = proseFields["nextAction"];
+  const resumeSource = objective ?? nextAction;
+  const resumeLine = resumeSource === void 0 ? void 0 : clamp(resumeSource.split("\n")[0] ?? "");
+  const branch = frontmatterField(bounded, "branch");
+  const head = frontmatterField(bounded, "head");
+  const date3 = frontmatterField(bounded, "date");
+  const isEmpty = objective === void 0 && nextAction === void 0 && proseFields["state"] === void 0 && proseFields["position"] === void 0 && proseFields["engagedWork"] === void 0 && proseFields["plannedWork"] === void 0 && Object.values(listFields).every((items) => items.length === 0);
+  return {
+    ...objective === void 0 ? {} : { objective },
+    ...proseFields["position"] === void 0 ? {} : { position: proseFields["position"] },
+    ...proseFields["state"] === void 0 ? {} : { state: proseFields["state"] },
+    ...proseFields["engagedWork"] === void 0 ? {} : { engagedWork: proseFields["engagedWork"] },
+    ...proseFields["plannedWork"] === void 0 ? {} : { plannedWork: proseFields["plannedWork"] },
+    ...nextAction === void 0 ? {} : { nextAction },
+    openLoops: listFields["openLoops"] ?? [],
+    deadEnds: listFields["deadEnds"] ?? [],
+    assumptions: listFields["assumptions"] ?? [],
+    workingSet: listFields["workingSet"] ?? [],
+    ...branch === void 0 ? {} : { branch },
+    ...head === void 0 ? {} : { head },
+    ...date3 === void 0 ? {} : { date: date3 },
+    ...resumeLine === void 0 || resumeLine === "" ? {} : { resumeLine },
+    isEmpty
+  };
+}
+function checkpointCodec(markers2) {
+  return { parseCheckpoint: (raw) => parseCheckpoint(raw, markers2) };
+}
+
+var DAY_MS = 864e5;
+var STALE_DAYS = 7;
+var CONTEXT_CHARS_MAX = 4e3;
+var CHECKPOINT_NOTICE = "Observations and intentions to verify; no authorization.";
+function checkpointGap(input) {
+  if (input.checkpoint === void 0) {
+    return {
+      reason: "checkpoint-absent",
+      detail: "no .void/machine/checkpoint.md; invoke void-checkpoint before ending a session"
+    };
+  }
+  if (input.checkpoint.isEmpty) {
+    return {
+      reason: "checkpoint-empty",
+      detail: "the checkpoint exists but carries no recognised session residue"
+    };
+  }
+  if (input.checkpointWrittenAt === void 0)
+    return void 0;
+  const ageDays = Math.max(0, Math.floor((input.now - input.checkpointWrittenAt) / DAY_MS));
+  return ageDays > STALE_DAYS ? {
+    reason: "checkpoint-stale",
+    detail: `the checkpoint is ${String(ageDays)} days old`
+  } : void 0;
+}
+function treeGaps(input) {
+  const gaps = [];
+  const checkpoint = input.checkpoint;
+  if (checkpoint?.branch !== void 0 && input.git.branch !== void 0 && checkpoint.branch !== input.git.branch) {
+    gaps.push({
+      reason: "checkpoint-branch-moved",
+      detail: `checkpoint branch ${checkpoint.branch}; current branch ${input.git.branch}`
+    });
+  }
+  if (checkpoint?.head !== void 0 && input.git.head !== void 0 && checkpoint.head !== input.git.head) {
+    gaps.push({
+      reason: "checkpoint-head-moved",
+      detail: `checkpoint HEAD ${checkpoint.head}; current HEAD ${input.git.head}`
+    });
+  }
+  return gaps;
+}
+function composeResumeBundle(input) {
+  const gaps = [
+    checkpointGap(input),
+    ...treeGaps(input)
+  ].filter((gap) => gap !== void 0);
+  return {
+    schemaVersion: 2,
+    project: input.project,
+    ...input.checkpoint === void 0 ? {} : {
+      checkpoint: input.checkpoint,
+      checkpointPath: input.checkpointPath ?? ".void/machine/checkpoint.md",
+      checkpointNotice: CHECKPOINT_NOTICE
+    },
+    git: {
+      ...input.git.branch === void 0 ? {} : { branch: input.git.branch },
+      ...input.git.head === void 0 ? {} : { head: input.git.head },
+      dirtyFiles: input.git.dirtyFiles
+    },
+    gaps
+  };
+}
+function checkpointContext(checkpoint) {
+  return [
+    checkpoint.date === void 0 ? void 0 : `Checkpoint date: ${checkpoint.date}`,
+    checkpoint.objective === void 0 ? void 0 : `Objective: ${checkpoint.objective}`,
+    checkpoint.position === void 0 ? void 0 : `Position: ${checkpoint.position}`,
+    checkpoint.state === void 0 ? void 0 : `State: ${checkpoint.state}`,
+    checkpoint.engagedWork === void 0 ? void 0 : `Engaged work: ${checkpoint.engagedWork}`,
+    checkpoint.plannedWork === void 0 ? void 0 : `Planned work: ${checkpoint.plannedWork}`,
+    checkpoint.nextAction === void 0 ? void 0 : `Next action: ${checkpoint.nextAction}`,
+    checkpoint.openLoops.length === 0 ? void 0 : `Open loops: ${checkpoint.openLoops.join("; ")}`,
+    checkpoint.deadEnds.length === 0 ? void 0 : `Dead ends: ${checkpoint.deadEnds.join("; ")}`,
+    checkpoint.assumptions.length === 0 ? void 0 : `Unverified assumptions: ${checkpoint.assumptions.join("; ")}`
+  ].filter((line) => line !== void 0);
+}
+function boundedResumeLines(required2, optional2) {
+  const requiredText = required2.join("\n");
+  const optionalText = optional2.join("\n");
+  const complete = `${requiredText}
+${optionalText}
+`;
+  if (complete.length <= CONTEXT_CHARS_MAX)
+    return complete;
+  const notice = "Summary truncated; read the full checkpoint before resuming work.";
+  const prefix = `${requiredText}
+${notice}
+`;
+  return `${prefix}${optionalText.slice(0, CONTEXT_CHARS_MAX - prefix.length - 4)}...
+`;
+}
+function renderResumeContext(bundle) {
+  const usefulCheckpoint = bundle.checkpoint !== void 0 && !bundle.checkpoint.isEmpty;
+  if (!usefulCheckpoint)
+    return "";
+  const required2 = ["[void-machine resume]"];
+  if (usefulCheckpoint) {
+    required2.push(`Full checkpoint: ${bundle.checkpointPath ?? ".void/machine/checkpoint.md"} (project-relative)`);
+    required2.push(CHECKPOINT_NOTICE);
+  }
+  const optional2 = [`Project: ${bundle.project.name}`];
+  if (bundle.git.branch !== void 0)
+    optional2.push(`Branch: ${bundle.git.branch}`);
+  if (bundle.git.head !== void 0)
+    optional2.push(`HEAD: ${bundle.git.head}`);
+  if (bundle.git.dirtyFiles > 0)
+    optional2.push(`Dirty files: ${String(bundle.git.dirtyFiles)}`);
+  if (usefulCheckpoint && bundle.checkpoint !== void 0) {
+    optional2.push(...checkpointContext(bundle.checkpoint));
+  }
+  optional2.push(...bundle.gaps.map((gap) => `Gap: ${gap.detail}`));
+  return boundedResumeLines(required2, optional2);
+}
+
+var {
+  parseCheckpoint: parseCheckpoint2
+} = checkpointCodec(PRODUCT_IDENTITY.markers.contextContinuity);
+
 var CHECKPOINT_PATHS = [
-  join18(".void", "machine", "checkpoint.md"),
-  join18(".void", "local", "checkpoint.md"),
-  join18(".void", "session", "current.md")
+  ".void/machine/checkpoint.md",
+  ".void/local/checkpoint.md",
+  ".void/session/current.md"
 ];
 var MAX_READ_BYTES = 5e5;
 var GIT_TIMEOUT_MS = 200;
 function readBounded(path2) {
   try {
-    const info = lstatSync7(path2);
+    const info = lstatSync4(path2);
     if (!info.isFile() || info.isSymbolicLink() || info.size > MAX_READ_BYTES) return void 0;
-    return readFileSync12(path2, "utf8");
+    return readFileSync6(path2, "utf8");
   } catch {
     return void 0;
   }
-}
-function frontmatter2(raw) {
-  return /^---\r?\n([\s\S]*?)\r?\n---/.exec(raw)?.[1];
-}
-function cleanScalar(value) {
-  if (value === void 0) return void 0;
-  const clean2 = value.trim().replace(/^['"]|['"]$/g, "");
-  return clean2 === "" ? void 0 : clean2;
-}
-function rootScalar(block2, key) {
-  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return cleanScalar(new RegExp(`^${escaped}:\\s*(.+?)\\s*$`, "m").exec(block2)?.[1]);
-}
-function nestedBlock(block2, key) {
-  const lines = block2.split(/\r?\n/);
-  const start = lines.findIndex((line) => line.trim() === `${key}:` && /^\S/.test(line));
-  if (start < 0) return void 0;
-  const nested = [];
-  for (const line of lines.slice(start + 1)) {
-    if (/^\S/.test(line)) break;
-    nested.push(line.replace(/^ {2}/, ""));
-  }
-  return nested.join("\n");
-}
-function programFrom(raw, legacy) {
-  const block2 = frontmatter2(raw);
-  if (block2 === void 0) return void 0;
-  if (!legacy && rootScalar(block2, "schemaVersion") !== "1") return void 0;
-  const status2 = rootScalar(block2, "status");
-  const program = rootScalar(block2, "program");
-  const plan = rootScalar(block2, "plan");
-  const spec = rootScalar(block2, "spec");
-  if (status2 !== "executing" && status2 !== "completed" || program === void 0 || plan === void 0 || spec === void 0) {
-    return void 0;
-  }
-  const progressBlock = nestedBlock(block2, legacy ? "tracker" : "progress");
-  const provider = progressBlock === void 0 ? void 0 : rootScalar(progressBlock, "provider");
-  const scope = progressBlock === void 0 ? void 0 : rootScalar(progressBlock, "scope");
-  return {
-    status: status2,
-    program,
-    plan,
-    spec,
-    ...provider === void 0 || scope === void 0 ? {} : { progress: { provider, scope } }
-  };
-}
-function observeProgram(root) {
-  const present = PROGRAM_PATHS.filter((relative12) => existsSync6(join18(root, relative12)));
-  if (present.length === 0) return { program: void 0 };
-  if (present.length > 1) {
-    return {
-      program: void 0,
-      programError: `multiple program descriptors: ${present.join(", ")}`
-    };
-  }
-  const relative11 = present[0];
-  if (relative11 === void 0) return { program: void 0 };
-  const raw = readBounded(join18(root, relative11));
-  const program = raw === void 0 ? void 0 : programFrom(raw, relative11 !== PROGRAM_PATHS[0]);
-  return program === void 0 ? { program: void 0, programError: `invalid program descriptor: ${relative11}` } : { program };
 }
 function git(root, args) {
   try {
@@ -14113,28 +11755,27 @@ function gitObservation(root) {
   };
 }
 function checkpointObservation(root) {
-  for (const relative11 of CHECKPOINT_PATHS) {
-    const path2 = join18(root, relative11);
+  for (const relative6 of CHECKPOINT_PATHS) {
+    const path2 = join13(root, relative6);
     const raw = readBounded(path2);
     if (raw === void 0) continue;
     try {
-      return { checkpoint: parseCheckpoint2(raw), checkpointWrittenAt: statSync8(path2).mtimeMs };
+      return { checkpoint: parseCheckpoint2(raw), checkpointPath: relative6, checkpointWrittenAt: statSync5(path2).mtimeMs };
     } catch {
-      return { checkpoint: parseCheckpoint2(raw) };
+      return { checkpoint: parseCheckpoint2(raw), checkpointPath: relative6 };
     }
   }
   return {};
 }
-function observeResume(root, now, options = {}) {
+function observeResume(root, now) {
   const checkpoint = checkpointObservation(root);
   const bundle = composeResumeBundle({
-    project: { name: basename6(root), path: root },
+    project: { name: basename9(root), path: root },
     now,
     git: gitObservation(root),
-    ...observeProgram(root),
     checkpoint: checkpoint.checkpoint,
-    ...checkpoint.checkpointWrittenAt === void 0 ? {} : { checkpointWrittenAt: checkpoint.checkpointWrittenAt },
-    ...options.source === void 0 ? {} : { resumeSource: options.source }
+    ...checkpoint.checkpointPath === void 0 ? {} : { checkpointPath: checkpoint.checkpointPath },
+    ...checkpoint.checkpointWrittenAt === void 0 ? {} : { checkpointWrittenAt: checkpoint.checkpointWrittenAt }
   });
   return {
     bundle,
@@ -14143,459 +11784,22 @@ function observeResume(root, now, options = {}) {
   };
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-var MAX_PROMPT_CHARS = 8e3;
-function searchablePrompt(prompt) {
-  return prompt.slice(0, MAX_PROMPT_CHARS).normalize("NFD").replace(new RegExp("\\p{Diacritic}", "gu"), "").toLowerCase().replace(/[’'_-]/g, " ").replace(/\s+/g, " ").trim();
-}
-var NEGATED_CLOSE = [
-  /\b(?:do not|don t|dont|never) stop here\b/,
-  /\bne (?:nous )?arretons? pas ici\b/
-];
-var EXPLICIT_CLOSE = [
-  /\bon s arrete ici\b/,
-  /\bon reprend (?:demain|plus tard)\b/,
-  /\bje reprends? demain\b/,
-  /\bfin de journee\b/,
-  /\bstop here(?: for today)?\b/,
-  /\b(?:let us |we will )?resume tomorrow\b/,
-  /\b(?:fais|faire|make|create|write) (?:un |a )?checkpoint\b/,
-  /\bcheckpoint\b.*\b(?:end|close|finish|finir|termine?r?)\b.*\b(?:session|journee|today)\b/,
-  /\b(?:end|close) the session\b/
-];
-function detectsSessionCloseIntent(prompt) {
-  const searchable = searchablePrompt(prompt);
-  if (NEGATED_CLOSE.some((pattern2) => pattern2.test(searchable))) return false;
-  return EXPLICIT_CLOSE.some((pattern2) => pattern2.test(searchable));
-}
-function checkpointReminderOutput(prompt) {
-  if (!detectsSessionCloseIntent(prompt)) return void 0;
-  return {
-    hookSpecificOutput: {
-      hookEventName: "UserPromptSubmit",
-      additionalContext: "Explicit session-close intent detected. Invoke `void-checkpoint` before the closing response. Route durable facts to their owner, show any shared write before applying it, and do not mark the current work unit complete merely because the session ends."
-    }
-  };
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { createHash as createHash6 } from "node:crypto";
-import {
-  lstatSync as lstatSync8,
-  mkdirSync as mkdirSync6,
-  realpathSync as realpathSync8,
-  writeFileSync as writeFileSync5
-} from "node:fs";
-import { join as join19, relative as relative7 } from "node:path";
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-function record5(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? value : void 0;
-}
-function contentText(value) {
-  if (typeof value === "string") return value;
-  if (!Array.isArray(value)) return "";
-  return value.map((item) => {
-    if (typeof item === "string") return item;
-    const block2 = record5(item);
-    return typeof block2?.["text"] === "string" ? block2["text"] : "";
-  }).filter((item) => item !== "").join("\n");
-}
-function responseText(value) {
-  if (typeof value === "string") return value;
-  if (Array.isArray(value)) return contentText(value);
-  const response = record5(value);
-  if (response === void 0) return "";
-  return [
-    response["stdout"],
-    response["stderr"],
-    response["output"],
-    response["result"],
-    contentText(response["content"])
-  ].filter((item) => typeof item === "string" && item !== "").join("\n");
-}
-function extractToolOutput(value) {
-  const raw = record5(value);
-  if (raw === void 0) return void 0;
-  const tool = raw["tool_name"];
-  if (typeof tool !== "string" || tool !== "Bash" && tool !== "shell" && !tool.startsWith("mcp__")) {
-    return void 0;
-  }
-  const text3 = responseText(raw["tool_response"]);
-  return text3 === "" ? void 0 : { tool, text: text3 };
-}
-function errorEvidence(text3) {
-  return text3.split(/\r?\n/).filter(
-    (line) => /error|fail|exception|traceback|fatal|panic|not ok|assert/i.test(line)
-  ).join("\n").slice(0, 1500);
-}
-function planOutputTrim(text3, options) {
-  const originalBytes = Buffer.byteLength(text3, "utf8");
-  if (originalBytes <= options.thresholdBytes) return void 0;
-  const head = text3.slice(0, 3e3);
-  const tail = text3.slice(-3e3);
-  const errors = errorEvidence(text3);
-  const updatedToolOutput = `${head}
-
-[trimmed ${originalBytes} bytes. Full output: ${options.spillPath}]
-
-${tail}
-
-[error-like lines]
-${errors}
-`;
-  return {
-    fullOutput: text3,
-    originalBytes,
-    updatedToolOutput,
-    note: `trim-large-output: ${options.tool} result ${originalBytes}B trimmed; full output at ${options.spillPath}`
-  };
-}
-
-function safeOutputDirectory(root) {
-  try {
-    const canonicalRoot = realpathSync8(root);
-    const directory2 = voidMachinePath(root, "outputs");
-    mkdirSync6(directory2, { recursive: true, mode: 448 });
-    const info = lstatSync8(directory2);
-    const canonicalDirectory2 = realpathSync8(directory2);
-    if (!info.isDirectory() || info.isSymbolicLink() || !within(canonicalRoot, canonicalDirectory2)) {
-      return void 0;
-    }
-    return canonicalDirectory2;
-  } catch {
-    return void 0;
-  }
-}
-function executeTrim(rawInput, root, env) {
-  if (productSetting(env, "NO_TRIM") === "1") {
-    return { status: "skipped", details: { reason: "disabled" } };
-  }
-  const extracted = extractToolOutput(rawInput);
-  if (extracted === void 0) {
-    return { status: "skipped", details: { reason: "output-not-applicable" } };
-  }
-  const thresholdBytes = boundedInteger(
-    productSetting(env, "TRIM_BYTES"),
-    12e3,
-    1,
-    10 * 1024 * 1024
-  );
-  if (Buffer.byteLength(extracted.text, "utf8") <= thresholdBytes) {
-    return { status: "skipped", details: { reason: "below-threshold" } };
-  }
-  const directory2 = safeOutputDirectory(root);
-  if (directory2 === void 0) {
-    return {
-      status: "degraded",
-      details: { reason: "unsafe-output-directory" }
-    };
-  }
-  const hash2 = createHash6("sha256").update(extracted.text).digest("hex").slice(0, 12);
-  const tool = extracted.tool.replaceAll(/[^A-Za-z0-9_]/g, "_").slice(0, 80);
-  const file = join19(directory2, `${tool}-${process.pid}-${Date.now()}-${hash2}.log`);
-  const spillPath = relative7(realpathSync8(root), file).replaceAll("\\", "/");
-  const plan = planOutputTrim(extracted.text, {
-    tool: extracted.tool,
-    thresholdBytes,
-    spillPath
-  });
-  if (plan === void 0) {
-    return { status: "skipped", details: { reason: "below-threshold" } };
-  }
-  try {
-    writeFileSync5(file, plan.fullOutput, {
-      encoding: "utf8",
-      flag: "wx",
-      mode: 384
-    });
-  } catch {
-    return { status: "degraded", details: { reason: "spill-write-failed" } };
-  }
-  return {
-    status: "ok",
-    details: {
-      originalBytes: plan.originalBytes,
-      spillPath
-    },
-    output: {
-      hookSpecificOutput: {
-        hookEventName: "PostToolUse",
-        updatedToolOutput: plan.updatedToolOutput,
-        additionalContext: plan.note
-      }
-    }
-  };
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { existsSync as existsSync7 } from "node:fs";
-import { join as join21 } from "node:path";
-import { spawnSync as spawnSync7 } from "node:child_process";
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import {
-  dirname as dirname7,
-  isAbsolute as isAbsolute9,
-  join as join20,
-  relative as relative8,
-  resolve as resolve8
-} from "node:path";
-function record6(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? value : void 0;
-}
-var AMBIENT_KEPT = /* @__PURE__ */ new Set([
-  "PATH",
-  "Path",
-  "PATHEXT",
-  "HOME",
-  "USERPROFILE",
-  "SystemRoot",
-  "windir",
-  "COMSPEC",
-  "TMPDIR",
-  "TEMP",
-  "TMP",
-  "LANG",
-  "LC_ALL",
-  "TZ",
-  "SHELL",
-  "USER",
-  "LOGNAME"
-]);
-function minimalEnvironment(ambient, passed) {
-  const kept = {};
-  for (const [name, value] of Object.entries(ambient)) {
-    if (value !== void 0 && AMBIENT_KEPT.has(name)) kept[name] = value;
-  }
-  for (const [name, value] of Object.entries(passed)) {
-    if (value !== void 0) kept[name] = value;
-  }
-  return kept;
-}
-var LAUNCHERS = {
-  pnpm: ["exec", "dlx"],
-  npm: ["exec"],
-  yarn: ["exec", "dlx"],
-  bun: ["x"],
-  // Runners that take the binary directly, with no subcommand.
-  npx: [],
-  bunx: [],
-  pnpx: []
-};
-var CHECKERS = /* @__PURE__ */ new Set(["tsc", "vue-tsc", "svelte-check", "astro", "tsgo"]);
-function argumentIsSafe(argument) {
-  if (argument.startsWith("-")) return /^-{1,2}[A-Za-z][\w-]*$/.test(argument);
-  return /^[\w./-]+$/.test(argument) && !argument.startsWith("/") && !argument.includes("..");
-}
-function acceptableTypecheck(argv) {
-  const [head, ...rest] = argv;
-  if (head === void 0) return "empty command";
-  if (head.includes("/") || head.includes("\\")) return `path-qualified executable ${head}`;
-  let checkerIndex = 0;
-  if (Object.hasOwn(LAUNCHERS, head)) {
-    const subcommands = LAUNCHERS[head] ?? [];
-    if (subcommands.length > 0) {
-      const subcommand = rest[0];
-      if (subcommand === void 0 || !subcommands.includes(subcommand)) {
-        return `${head} must be followed by ${subcommands.join(" or ")}, not ${String(subcommand)}`;
-      }
-      checkerIndex = 1;
-    }
-  } else if (CHECKERS.has(head)) {
-    return rest.every(argumentIsSafe) ? void 0 : "argument that is not a flag or a path";
-  } else {
-    return `unknown executable ${head}`;
-  }
-  const checker = rest[checkerIndex];
-  if (checker === void 0 || !CHECKERS.has(checker)) return `unknown type checker ${String(checker)}`;
-  return rest.slice(checkerIndex + 1).every(argumentIsSafe) ? void 0 : "argument that is not a flag or a path";
-}
-function configuredTypecheck(value) {
-  const root = record6(value);
-  const commands = record6(root?.["commands"]);
-  const configured = commands?.["typecheck"];
-  if (Array.isArray(configured) && configured.length > 0 && configured.every((argument) => typeof argument === "string")) {
-    const refusal = acceptableTypecheck(configured);
-    return refusal === void 0 ? { argv: configured } : { warning: `commands.typecheck refused (${refusal}); falling back to the resolved type checker` };
-  }
-  if (typeof configured === "string") {
-    return {
-      warning: "legacy commands.typecheck string ignored; migrate it to argv"
-    };
-  }
-  return {};
-}
-function within3(root, target) {
-  const rel = relative8(root, target);
-  return rel === "" || !rel.startsWith("..") && !isAbsolute9(rel);
-}
-function nearestTsconfigs(changedPaths, projectRoot2, hasFile) {
-  const root = resolve8(projectRoot2);
-  const found = /* @__PURE__ */ new Set();
-  for (const changedPath of changedPaths) {
-    if (!/\.(?:ts|tsx)$/.test(changedPath) || changedPath.endsWith(".d.ts")) continue;
-    const target = resolve8(root, changedPath);
-    if (!within3(root, target)) continue;
-    let current = dirname7(target);
-    while (within3(root, current)) {
-      const config2 = join20(current, "tsconfig.json");
-      if (hasFile(config2)) {
-        found.add(config2);
-        break;
-      }
-      if (current === root) break;
-      current = dirname7(current);
-    }
-  }
-  return [...found];
-}
-
-function runGit2(root, args, env) {
-  const git3 = findExecutable("git", root, env);
-  if (git3 === void 0) return { ok: false, output: "" };
-  const result = spawnSync7(git3, args, {
-    cwd: root,
-    env: { ...process.env, ...env },
-    encoding: "utf8",
-    shell: false,
-    timeout: 5e3,
-    maxBuffer: 1024 * 1024
-  });
-  return {
-    ok: result.status === 0,
-    output: result.status === 0 ? result.stdout : ""
-  };
-}
-function changedTypeScript(root, env) {
-  const head = runGit2(root, ["rev-parse", "--verify", "HEAD"], env);
-  const tracked = head.ok ? runGit2(
-    root,
-    ["diff", "--name-only", "--diff-filter=ACM", "HEAD"],
-    env
-  ) : { ok: true, output: "" };
-  const untracked = runGit2(
-    root,
-    ["ls-files", "--others", "--exclude-standard"],
-    env
-  );
-  if (!tracked.ok || !untracked.ok) return void 0;
-  return [...new Set(`${tracked.output}
-${untracked.output}`.split(/\r?\n/))].filter((path2) => /\.(?:ts|tsx)$/.test(path2) && !path2.endsWith(".d.ts"));
-}
-function typeErrors(output) {
-  return output.split(/\r?\n/).filter((line) => /error TS\d+|error:/i.test(line)).slice(0, 20).join("\n").slice(0, 12e3);
-}
-function executeTypecheck(root, env) {
-  const changed = changedTypeScript(root, env);
-  if (changed === void 0) {
-    return { status: "skipped", details: { reason: "non-git-or-git-unavailable" } };
-  }
-  if (changed.length === 0) {
-    return { status: "skipped", details: { reason: "no-touched-typescript" } };
-  }
-  const configs = nearestTsconfigs(changed, root, existsSync7);
-  const configured = configuredTypecheck(readJson(join21(root, ".void", "config.json")));
-  const configuredArgv = "argv" in configured ? configured.argv : void 0;
-  const warning = "warning" in configured ? configured.warning : void 0;
-  const fallback = findExecutable("tsc", root, env);
-  const argv = configuredArgv ?? (fallback === void 0 ? void 0 : [fallback, "--noEmit"]);
-  if (argv === void 0) {
-    return {
-      status: "skipped",
-      details: {
-        reason: "typechecker-unavailable",
-        ...warning === void 0 ? {} : { warning }
-      },
-      ...warning === void 0 ? {} : { diagnostic: `stop-typecheck: ${warning}
-` }
-    };
-  }
-  const executablePath = findExecutable(argv[0] ?? "", root, env);
-  if (executablePath === void 0) {
-    return {
-      status: "degraded",
-      details: { reason: "configured-executable-unavailable" }
-    };
-  }
-  const timeout = boundedInteger(
-    productSetting(env, "TYPECHECK_TIMEOUT_MS"),
-    45e3,
-    100,
-    12e4
-  );
-  const args = argv.slice(1);
-  const isTsc = argv.some(
-    (argument) => /(?:^|[\\/])tsc(?:\.cmd|\.exe)?$/.test(argument)
-  );
-  const invocations = isTsc && configs.length > 0 ? configs.map((config2) => [...args, "-p", config2]) : [args];
-  let errors = "";
-  for (const invocation of invocations) {
-    const result = spawnSync7(executablePath, invocation, {
-      cwd: root,
-      env: minimalEnvironment(process.env, env),
-      encoding: "utf8",
-      shell: false,
-      timeout,
-      maxBuffer: 1024 * 1024
-    });
-    if (result.error !== void 0) {
-      const timedOut = result.error.message.includes("ETIMEDOUT");
-      return {
-        status: "degraded",
-        details: {
-          reason: timedOut ? "timeout" : "execution-error",
-          timeoutMs: timeout
-        },
-        diagnostic: timedOut ? `stop-typecheck: typecheck exceeded ${timeout}ms; advisory result degraded.
-` : "stop-typecheck: typecheck could not execute; advisory result degraded.\n"
-      };
-    }
-    if (result.status !== 0) {
-      errors += `${typeErrors(`${result.stdout}
-${result.stderr}`)}
-`;
-    }
-  }
-  const bounded = errors.trim().slice(0, 12e3);
-  if (bounded !== "") {
-    return {
-      status: "degraded",
-      details: { reason: "type-errors", configs: invocations.length },
-      diagnostic: `stop-typecheck (advisory): type errors in the touched TypeScript surface:
-${bounded}
-Resolve before claiming done. This never blocks.
-`
-    };
-  }
-  return {
-    status: "ok",
-    details: {
-      checkedConfigs: invocations.length,
-      ...warning === void 0 ? {} : { warning }
-    },
-    ...warning === void 0 ? {} : { diagnostic: `stop-typecheck: ${warning}
-` }
-  };
-}
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { spawnSync as spawnSync8 } from "node:child_process";
-import { closeSync as closeSync5, existsSync as existsSync8, lstatSync as lstatSync9, openSync as openSync5, readSync as readSync5, realpathSync as realpathSync9 } from "node:fs";
-import { dirname as dirname8, isAbsolute as isAbsolute10, join as join22, resolve as resolve9 } from "node:path";
+import { spawnSync as spawnSync4 } from "node:child_process";
+import { closeSync as closeSync3, existsSync as existsSync3, lstatSync as lstatSync5, openSync as openSync3, readSync as readSync3, realpathSync as realpathSync7 } from "node:fs";
+import { dirname as dirname5, isAbsolute as isAbsolute7, join as join14, resolve as resolve7 } from "node:path";
 var GIT_TIMEOUT_MS2 = 5e3;
 var GIT_MAX_OUTPUT_BYTES = 1e6;
-function canonical3(path2) {
+function canonical2(path2) {
   try {
-    return realpathSync9(resolve9(path2));
+    return realpathSync7(resolve7(path2));
   } catch {
-    return resolve9(path2);
+    return resolve7(path2);
   }
 }
 function git2(cwd, args, deadline) {
   const remaining = deadline === void 0 ? GIT_TIMEOUT_MS2 : Math.ceil(deadline - performance.now());
   if (remaining <= 0) return void 0;
-  const result = spawnSync8("git", args, {
+  const result = spawnSync4("git", args, {
     cwd,
     ...deadline === void 0 ? {} : {
       env: Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^GIT_(DIR|WORK_TREE|COMMON_DIR|CONFIG|INDEX_FILE)/.test(name)))
@@ -14620,18 +11824,18 @@ function mainWorkingTree(cwd, deadline, expectedCommon, query = git2) {
   const args = ["rev-parse", "--show-toplevel", ...expectedCommon === void 0 ? [] : ["--git-common-dir"]];
   const [toplevel, common] = query(listed, args, deadline)?.trim().split(/\r?\n/) ?? [];
   if (toplevel === void 0 || toplevel === "") return void 0;
-  if (expectedCommon !== void 0 && (common === void 0 || canonical3(resolve9(listed, common)) !== expectedCommon)) return void 0;
-  return canonical3(toplevel);
+  if (expectedCommon !== void 0 && (common === void 0 || canonical2(resolve7(listed, common)) !== expectedCommon)) return void 0;
+  return canonical2(toplevel);
 }
 function holdsInstallReceipt(root) {
-  return existsSync8(voidReadPath(root, "receipts", "install-v1.json"));
+  return existsSync3(voidReadPath(root, "receipts", "install-v1.json"));
 }
 function gitPointer(path2) {
-  if (!lstatSync9(path2).isFile()) throw new Error("INVALID_GIT_POINTER");
-  const file = openSync5(path2, "r");
+  if (!lstatSync5(path2).isFile()) throw new Error("INVALID_GIT_POINTER");
+  const file = openSync3(path2, "r");
   try {
     const bytes = Buffer.alloc(4097);
-    const size = readSync5(file, bytes, 0, bytes.length, 0);
+    const size = readSync3(file, bytes, 0, bytes.length, 0);
     if (size > 4096) throw new Error("INVALID_GIT_POINTER");
     const content = bytes.subarray(0, size);
     const value = content.toString("utf8").replace(/\r?\n$/, "");
@@ -14640,38 +11844,38 @@ function gitPointer(path2) {
     }
     return value;
   } finally {
-    closeSync5(file);
+    closeSync3(file);
   }
 }
 function ordinaryLinkedMain(tree) {
-  const marker = join22(tree, ".git");
+  const marker = join14(tree, ".git");
   const pointer = gitPointer(marker);
   if (!pointer.startsWith("gitdir: ")) throw new Error("INVALID_GIT_POINTER");
-  const directory2 = canonical3(resolve9(tree, pointer.slice(8)));
-  if (!existsSync8(join22(directory2, "commondir"))) return void 0;
-  const common = canonical3(resolve9(directory2, gitPointer(join22(directory2, "commondir"))));
-  const backlink = gitPointer(join22(directory2, "gitdir"));
-  if (!isAbsolute10(backlink) || canonical3(backlink) !== canonical3(marker) || canonical3(dirname8(directory2)) !== canonical3(join22(common, "worktrees"))) {
+  const directory = canonical2(resolve7(tree, pointer.slice(8)));
+  if (!existsSync3(join14(directory, "commondir"))) return void 0;
+  const common = canonical2(resolve7(directory, gitPointer(join14(directory, "commondir"))));
+  const backlink = gitPointer(join14(directory, "gitdir"));
+  if (!isAbsolute7(backlink) || canonical2(backlink) !== canonical2(marker) || canonical2(dirname5(directory)) !== canonical2(join14(common, "worktrees"))) {
     throw new Error("INVALID_GIT_POINTER");
   }
-  const candidate = dirname8(common);
-  const candidateMarker = join22(candidate, ".git");
-  if (!lstatSync9(candidateMarker, { throwIfNoEntry: false })?.isDirectory() || canonical3(candidateMarker) !== common) return void 0;
+  const candidate = dirname5(common);
+  const candidateMarker = join14(candidate, ".git");
+  if (!lstatSync5(candidateMarker, { throwIfNoEntry: false })?.isDirectory() || canonical2(candidateMarker) !== common) return void 0;
   return candidate;
 }
 function resolveTelemetryRoot(cwd, query = git2) {
   const refused2 = { kind: "unavailable", code: "TELEMETRY_ROOT_UNRESOLVED" };
   try {
-    let tree = canonical3(cwd);
-    while (lstatSync9(join22(tree, ".git"), { throwIfNoEntry: false }) === void 0 && !holdsInstallReceipt(tree)) {
-      const parent = dirname8(tree);
+    let tree = canonical2(cwd);
+    while (lstatSync5(join14(tree, ".git"), { throwIfNoEntry: false }) === void 0 && !holdsInstallReceipt(tree)) {
+      const parent = dirname5(tree);
       if (parent === tree) {
-        return { kind: "resolved", root: canonical3(discoverProjectRoot(cwd)) };
+        return { kind: "resolved", root: canonical2(discoverProjectRoot(cwd)) };
       }
       tree = parent;
     }
-    const marker = join22(tree, ".git");
-    const markerStat = lstatSync9(marker, { throwIfNoEntry: false });
+    const marker = join14(tree, ".git");
+    const markerStat = lstatSync5(marker, { throwIfNoEntry: false });
     if (markerStat?.isSymbolicLink()) return refused2;
     if (markerStat === void 0 || markerStat.isDirectory() || holdsInstallReceipt(tree)) {
       return { kind: "resolved", root: tree };
@@ -14679,16 +11883,16 @@ function resolveTelemetryRoot(cwd, query = git2) {
     const ordinary = ordinaryLinkedMain(tree);
     if (ordinary !== void 0) return { kind: "resolved", root: ordinary };
     const deadline = performance.now() + 100;
-    const [toplevel, directory2, common] = query(tree, [
+    const [toplevel, directory, common] = query(tree, [
       "rev-parse",
       "--show-toplevel",
       "--absolute-git-dir",
       "--git-common-dir"
     ], deadline)?.trim().split(/\r?\n/) ?? [];
-    if (toplevel === void 0 || canonical3(toplevel) !== tree) return refused2;
-    if (directory2 === void 0 || common === void 0) return refused2;
-    const commonDirectory = canonical3(resolve9(tree, common));
-    if (canonical3(directory2) === commonDirectory) return { kind: "resolved", root: tree };
+    if (toplevel === void 0 || canonical2(toplevel) !== tree) return refused2;
+    if (directory === void 0 || common === void 0) return refused2;
+    const commonDirectory = canonical2(resolve7(tree, common));
+    if (canonical2(directory) === commonDirectory) return { kind: "resolved", root: tree };
     const main2 = mainWorkingTree(tree, deadline, commonDirectory, query);
     if (main2 === void 0) return refused2;
     return { kind: "resolved", root: main2 };
@@ -14697,19 +11901,16 @@ function resolveTelemetryRoot(cwd, query = git2) {
   }
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-import { createHash as createHash7 } from "node:crypto";
+import { createHash as createHash2 } from "node:crypto";
 import {
-  basename as basename7,
+  basename as basename10,
   extname,
-  isAbsolute as isAbsolute11,
-  relative as relative9,
-  resolve as resolve10
+  isAbsolute as isAbsolute8,
+  relative as relative4,
+  resolve as resolve8
 } from "node:path";
 var MISSION_ID = /^mis_[A-Za-z0-9_-]{8,100}$/;
-function record7(value) {
+function record4(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? value : void 0;
 }
 function text2(value, fallback = "") {
@@ -14747,12 +11948,12 @@ function nameFor(tool, category, input) {
     const explicit = text2(input["name"]);
     if (explicit !== "") return explicit;
     const script = text2(input["scriptPath"]);
-    return script === "" || script.endsWith("/") ? "inline" : basename7(script).replace(/(?:\.workflow)?\.js$/, "") || "inline";
+    return script === "" || script.endsWith("/") ? "inline" : basename10(script).replace(/(?:\.workflow)?\.js$/, "") || "inline";
   }
   return tool || "unknown";
 }
 function safePaths(input, root) {
-  const absoluteRoot = resolve10(root);
+  const absoluteRoot = resolve8(root);
   const candidates = [
     input["file_path"],
     input["path"],
@@ -14761,19 +11962,19 @@ function safePaths(input, root) {
   const paths = [];
   for (const candidate of candidates) {
     if (typeof candidate !== "string" || candidate.length > 2e3) continue;
-    if (!isAbsolute11(candidate)) {
+    if (!isAbsolute8(candidate)) {
       if (!candidate.startsWith("..")) paths.push(candidate.slice(0, 500));
       continue;
     }
-    const rel = relative9(absoluteRoot, resolve10(candidate));
-    if (rel !== "" && !rel.startsWith("..") && !isAbsolute11(rel)) {
+    const rel = relative4(absoluteRoot, resolve8(candidate));
+    if (rel !== "" && !rel.startsWith("..") && !isAbsolute8(rel)) {
       paths.push(rel.slice(0, 500));
     }
   }
   return paths;
 }
 function outcomeStatus(raw) {
-  const response = record7(raw["tool_response"]);
+  const response = record4(raw["tool_response"]);
   if (response === void 0) return "unknown";
   if (response["success"] === false || response["is_error"] === true || response["error"] !== void 0) {
     return "error";
@@ -14781,7 +11982,7 @@ function outcomeStatus(raw) {
   return "ok";
 }
 function adaptRuntimeInput(value, options) {
-  const raw = record7(value);
+  const raw = record4(value);
   if (raw === void 0) return void 0;
   const runtimeSessionId2 = runtimeSession(raw);
   if (options.phase === "stop" || text2(raw["hook_event_name"]) === "Stop") {
@@ -14794,7 +11995,7 @@ function adaptRuntimeInput(value, options) {
     };
   }
   const tool = text2(raw["tool_name"], "unknown");
-  const input = record7(raw["tool_input"]) ?? {};
+  const input = record4(raw["tool_input"]) ?? {};
   const category = categoryFor(tool);
   const name = nameFor(tool, category, input);
   const fileGlobs = safePaths(input, options.root);
@@ -14820,14 +12021,13 @@ function deriveMissionId(explicit, runtime3, runtimeSessionId2, root) {
     }
     return explicit;
   }
-  const opaque = createHash7("sha256").update(`${runtime3}\0${runtimeSessionId2 || "unknown"}\0${resolve10(root)}`).digest("hex").slice(0, 32);
+  const opaque = createHash2("sha256").update(`${runtime3}\0${runtimeSessionId2 || "unknown"}\0${resolve8(root)}`).digest("hex").slice(0, 32);
   return `mis_${opaque}`;
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 import { randomUUID as nodeRandomUUID } from "node:crypto";
 import {
-  constants as constants6
+  constants as constants4
 } from "node:fs";
 import {
   lstat,
@@ -14840,18 +12040,13 @@ import {
   unlink
 } from "node:fs/promises";
 import {
-  dirname as dirname9,
-  isAbsolute as isAbsolute12,
-  join as join23,
-  relative as relative10,
-  resolve as resolve11
+  dirname as dirname6,
+  isAbsolute as isAbsolute9,
+  join as join15,
+  relative as relative5,
+  resolve as resolve9
 } from "node:path";
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 var MAX_EVENT_PAYLOAD_BYTES = 16 * 1024;
 var MAX_EVENT_LINE_BYTES = 32 * 1024;
 var MAX_EVENT_PAYLOAD_DEPTH = 8;
@@ -14888,7 +12083,7 @@ function isPrintable(value) {
   }
   return true;
 }
-function record8(value) {
+function record5(value) {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return void 0;
   }
@@ -14909,9 +12104,9 @@ function isJsonValue(value, depth, budget) {
       (entry) => isJsonValue(entry, depth + 1, budget)
     );
   }
-  const object3 = record8(value);
-  if (object3 === void 0) return false;
-  return Object.entries(object3).every(
+  const object2 = record5(value);
+  if (object2 === void 0) return false;
+  return Object.entries(object2).every(
     ([key, entry]) => key.length <= 100 && isPrintable(key) && isJsonValue(entry, depth + 1, budget)
   );
 }
@@ -14925,7 +12120,7 @@ function contractError(message) {
   };
 }
 function parseEvent(value) {
-  const raw = record8(value);
+  const raw = record5(value);
   if (raw === void 0) return contractError("event must be a plain object");
   const unknownKeys = Object.keys(raw).filter((key) => !EVENT_KEYS.has(key));
   if (unknownKeys.length > 0) {
@@ -15019,7 +12214,6 @@ function serializeEvent(event) {
   return line;
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
 function replayEventLog(text3) {
   const events = [];
   const eventIds = /* @__PURE__ */ new Set();
@@ -15088,10 +12282,6 @@ function replayEventLog(text3) {
   };
 }
 
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
-init_define_VOID_SYNTAX_WORKER_IDENTITY();
-
 var MAX_EVENT_LOG_BYTES = 8 * 1024 * 1024;
 var MISSION_ID3 = /^mis_[A-Za-z0-9_-]{8,100}$/;
 var EVENT_ID2 = /^evt_[A-Za-z0-9_-]{8,100}$/;
@@ -15101,9 +12291,9 @@ var LOCK_RETRY_MS = 2;
 function code(error) {
   return typeof error === "object" && error !== null && "code" in error && typeof error.code === "string" ? error.code : void 0;
 }
-function within4(root, target) {
-  const rel = relative10(root, target);
-  return rel === "" || !rel.startsWith("..") && !isAbsolute12(rel);
+function within2(root, target) {
+  const rel = relative5(root, target);
+  return rel === "" || !rel.startsWith("..") && !isAbsolute9(rel);
 }
 async function exists(path2) {
   try {
@@ -15118,22 +12308,22 @@ async function safeRunDirectory(root, missionId) {
   if (!MISSION_ID3.test(missionId)) {
     throw new Error("HOOK_INVALID_MISSION_ID: expected mis_<opaque-id>");
   }
-  const absoluteRoot = resolve11(root);
+  const absoluteRoot = resolve9(root);
   const canonicalRoot = await realpath(absoluteRoot);
   const run = voidReadPath(absoluteRoot, "runs", missionId);
   let ancestor = run;
   while (!await exists(ancestor)) {
-    const parent = dirname9(ancestor);
+    const parent = dirname6(ancestor);
     if (parent === ancestor) break;
     ancestor = parent;
   }
   const canonicalAncestor = await realpath(ancestor);
-  if (!within4(canonicalRoot, canonicalAncestor)) {
+  if (!within2(canonicalRoot, canonicalAncestor)) {
     throw new Error("HOOK_PATH_ESCAPE: run directory resolves outside project");
   }
   await mkdir(run, { recursive: true, mode: 448 });
   const canonicalRun = await realpath(run);
-  if (!within4(canonicalRoot, canonicalRun)) {
+  if (!within2(canonicalRoot, canonicalRun)) {
     throw new Error("HOOK_PATH_ESCAPE: run directory resolves outside project");
   }
   return run;
@@ -15153,7 +12343,7 @@ async function wait(ms) {
     setTimeout(resolveWait, ms);
   });
 }
-async function acquireLock2(path2, staleMs, attempts) {
+async function acquireLock(path2, staleMs, attempts) {
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     const token = nodeRandomUUID();
     try {
@@ -15188,7 +12378,7 @@ async function acquireLock2(path2, staleMs, attempts) {
   }
   throw new Error("HOOK_LOCK_TIMEOUT: event sequencer remained busy");
 }
-async function releaseLock2(lock) {
+async function releaseLock(lock) {
   try {
     const raw = await readFile(lock.path, "utf8");
     const parsed = JSON.parse(raw);
@@ -15220,7 +12410,7 @@ async function ensureLineBoundary(logPath, logBytes) {
   }
   const append = await open(
     logPath,
-    constants6.O_APPEND | constants6.O_WRONLY | (constants6.O_NOFOLLOW ?? 0)
+    constants4.O_APPEND | constants4.O_WRONLY | (constants4.O_NOFOLLOW ?? 0)
   );
   try {
     await append.writeFile("\n", "utf8");
@@ -15230,7 +12420,7 @@ async function ensureLineBoundary(logPath, logBytes) {
   return logBytes + 1;
 }
 async function appendLine(logPath, line) {
-  const flags = constants6.O_APPEND | constants6.O_CREAT | constants6.O_WRONLY | (constants6.O_NOFOLLOW ?? 0);
+  const flags = constants4.O_APPEND | constants4.O_CREAT | constants4.O_WRONLY | (constants4.O_NOFOLLOW ?? 0);
   const handle = await open(logPath, flags, 384);
   try {
     await handle.writeFile(`${line}
@@ -15240,8 +12430,8 @@ async function appendLine(logPath, line) {
     await handle.close();
   }
 }
-async function writeSequenceState(statePath, state, randomUUID3) {
-  const temporary = `${statePath}.${randomUUID3()}.tmp`;
+async function writeSequenceState(statePath, state, randomUUID2) {
+  const temporary = `${statePath}.${randomUUID2()}.tmp`;
   const handle = await open(temporary, "wx", 384);
   try {
     await handle.writeFile(JSON.stringify(state), "utf8");
@@ -15278,20 +12468,20 @@ async function writeSequencedEventInternal(options) {
     throw new Error("HOOK_INVALID_EVENT_ID: expected evt_<opaque-id>");
   }
   const run = await safeRunDirectory(options.root, options.missionId);
-  const logPath = join23(run, "events.jsonl");
-  const statePath = join23(run, ".seq.state");
-  const lockPath = join23(run, ".seq.lock");
+  const logPath = join15(run, "events.jsonl");
+  const statePath = join15(run, ".seq.state");
+  const lockPath = join15(run, ".seq.lock");
   await Promise.all([
     rejectSymlink(logPath),
     rejectSymlink(statePath),
     rejectSymlink(lockPath)
   ]);
-  const lock = await acquireLock2(
+  const lock = await acquireLock(
     lockPath,
     options.lockStaleMs ?? DEFAULT_LOCK_STALE_MS,
     options.lockAttempts ?? DEFAULT_LOCK_ATTEMPTS
   );
-  const randomUUID3 = options.randomUUID ?? nodeRandomUUID;
+  const randomUUID2 = options.randomUUID ?? nodeRandomUUID;
   try {
     await rejectSymlink(logPath);
     const currentBytes = await stat(logPath).then((value) => value.size).catch((error) => {
@@ -15324,7 +12514,7 @@ async function writeSequencedEventInternal(options) {
     const event = {
       schemaVersion: 1,
       seq: previousSeq + 1,
-      eventId: options.eventId ?? `evt_${randomUUID3()}`,
+      eventId: options.eventId ?? `evt_${randomUUID2()}`,
       missionId: options.missionId,
       ts: (options.now ?? /* @__PURE__ */ new Date()).toISOString(),
       ...options.draft
@@ -15337,11 +12527,11 @@ async function writeSequencedEventInternal(options) {
     await writeSequenceState(
       statePath,
       { seq: event.seq, logBytes },
-      randomUUID3
+      randomUUID2
     );
     return Object.freeze({ event, appended: true });
   } finally {
-    await releaseLock2(lock);
+    await releaseLock(lock);
   }
 }
 async function writeSequencedEvent(options) {
@@ -15496,10 +12686,11 @@ async function refreshFreshnessInBackground(installed) {
 }
 var telemetryDestination;
 function reportTelemetryFailure(error) {
-  const unresolved2 = error instanceof Error && error.message === "TELEMETRY_ROOT_UNRESOLVED";
-  process.stderr.write(unresolved2 ? "TELEMETRY_ROOT_UNRESOLVED: cannot verify journal destination; check Git worktree metadata and Git availability.\n" : "TELEMETRY_WRITE_FAILED: journal was not recorded; check journal access and storage.\n");
+  const unresolved = error instanceof Error && error.message === "TELEMETRY_ROOT_UNRESOLVED";
+  process.stderr.write(unresolved ? "TELEMETRY_ROOT_UNRESOLVED: cannot verify journal destination; check Git worktree metadata and Git availability.\n" : "TELEMETRY_WRITE_FAILED: journal was not recorded; check journal access and storage.\n");
 }
 async function observeHook(hook, execution, rawInput, agentRuntime, root) {
+  if (execution.status === "ok" || execution.status === "skipped") return;
   try {
     const explicitRoot = process.env["VOID_PROJECT_ROOT"] ?? process.env["CLAUDE_PROJECT_DIR"];
     telemetryDestination ??= explicitRoot === void 0 ? resolveTelemetryRoot(root) : { kind: "resolved", root: explicitRoot };
@@ -15528,36 +12719,16 @@ async function runLifecycle(input) {
   }
   const root = projectRoot();
   const rawInput = optionalPayload(input);
-  if (hook === "context" || hook === "context-continuity") {
-    const inputRecord = record3(rawInput);
-    const event = inputRecord?.["hook_event_name"];
-    if (hook === "context-continuity" && event !== "SessionStart") {
-      const execution3 = executeContextContinuity(rawInput ?? {}, root, agentRuntime, Date.now());
-      if (execution3.output !== void 0) {
-        process.stdout.write(`${JSON.stringify(execution3.output)}
-`);
-      }
-      await observeHook(hook, execution3, rawInput ?? {}, agentRuntime, root);
-      return;
-    }
+  if (hook === "context") {
     const install = resolveInstall(root, process.env);
     const cached2 = readFreshnessCache(process.env, Date.now());
     const notice = cached2 === void 0 ? void 0 : freshnessRelay(compareFreshness(install.version, cached2.latest), install.source);
-    const alert = cachedInvocationAlert(root);
-    if (event === "SessionStart" || hook === "context") {
-      const source2 = inputRecord?.["source"];
-      const resume = observeResume(root, Date.now(), {
-        ...source2 === "startup" || source2 === "resume" || source2 === "clear" || source2 === "compact" || source2 === "fork" ? { source: source2 } : {}
-      });
-      process.stdout.write(
-        `${JSON.stringify(sessionStartOutput(install.version, notice, alert, resume.context))}
+    const resume = observeResume(root, Date.now());
+    process.stdout.write(
+      `${JSON.stringify(sessionStartOutput(install.version, notice, resume.context))}
 `
-      );
-    }
-    const execution2 = hook === "context-continuity" ? executeContextContinuity(rawInput ?? {}, root, agentRuntime, Date.now()) : { status: "ok", details: {} };
+    );
     await refreshFreshnessInBackground(install.version);
-    refreshInvocationVerdict(root);
-    await observeHook(hook, execution2, rawInput ?? {}, agentRuntime, root);
     return;
   }
   if (rawInput === void 0) {
@@ -15570,40 +12741,7 @@ async function runLifecycle(input) {
     );
     return;
   }
-  if (hook === "checkpoint-reminder") {
-    const prompt = record3(rawInput)?.["prompt"];
-    const output = typeof prompt === "string" ? checkpointReminderOutput(prompt) : void 0;
-    const execution2 = {
-      status: output === void 0 ? "skipped" : "ok",
-      details: { reminded: output !== void 0 }
-    };
-    if (output !== void 0) process.stdout.write(`${JSON.stringify(output)}
-`);
-    await observeHook(hook, execution2, rawInput, agentRuntime, root);
-    return;
-  }
-  if (hook === "checkpoint-audit") {
-    const now = Date.now();
-    const observed = observeResume(root, now);
-    const audit = auditCheckpoint({
-      now,
-      checkpoint: observed.bundle.checkpoint,
-      ...observed.checkpointWrittenAt === void 0 ? {} : { checkpointWrittenAt: observed.checkpointWrittenAt },
-      git: observed.bundle.git
-    });
-    const execution2 = {
-      status: audit.status,
-      details: { reasons: [...audit.reasons] },
-      ...audit.reasons.length === 0 ? {} : {
-        diagnostic: `${PRODUCT_COMMAND} SessionEnd audit: ${audit.reasons.join(", ")}
-`
-      }
-    };
-    if (execution2.diagnostic !== void 0) process.stderr.write(execution2.diagnostic);
-    await observeHook(hook, execution2, rawInput, agentRuntime, root);
-    return;
-  }
-  const execution = hook === "format" ? executeFormat(rawInput, root, process.env) : hook === "trim" ? executeTrim(rawInput, root, process.env) : hook === "typecheck" ? executeTypecheck(root, process.env) : hook === "large-change" ? executeLargeChange(root, process.env) : hook === "delegation-result" ? executeDelegationResult(rawInput, Date.now()) : hook === "herdr-metadata" ? executeHerdrMetadata(rawInput, root, process.env, agentRuntime) : void 0;
+  const execution = hook === "delegation-result" ? executeDelegationResult(rawInput, Date.now()) : hook === "herdr-metadata" ? executeHerdrMetadata(rawInput, root, process.env, agentRuntime) : void 0;
   if (execution === void 0) return;
   if (execution.diagnostic !== void 0) process.stderr.write(execution.diagnostic);
   if ("output" in execution && execution.output !== void 0) {
@@ -15621,17 +12759,8 @@ async function main() {
   if (process.argv[2] !== "enforce" && process.argv[2] !== "enforce-ci") {
     try {
       const rawInput = parseHookPayload(input);
-      const event = record3(rawInput)?.["hook_event_name"];
-      if (process.argv[2] === "outcome" && (event === "PostToolUse" || event === "PostToolUseFailure")) {
-        const agentRuntime = runtime2(process.argv[3] ?? process.env["VOID_AGENT_RUNTIME"]);
-        const root = projectRoot();
-        const advice = executeReadLoop(rawInput, root, agentRuntime);
-        if (advice.diagnostic !== void 0) process.stderr.write(advice.diagnostic);
-        if (advice.output !== void 0) process.stdout.write(`${JSON.stringify(advice.output)}
-`);
-        await observeHook("outcome-meter", advice, rawInput, agentRuntime, root);
-        if (event === "PostToolUseFailure") return;
-      }
+      const event = record2(rawInput)?.["hook_event_name"];
+      if (process.argv[2] === "outcome" && event === "PostToolUseFailure") return;
       await recordRuntimeEventFromCli(rawInput, process.argv, process.env);
     } catch (error) {
       reportTelemetryFailure(error);

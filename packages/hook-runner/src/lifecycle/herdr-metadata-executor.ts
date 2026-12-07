@@ -104,10 +104,7 @@ export function executeHerdrMetadata(
       } } } : {}) };
   } catch (error) {
     const reason = (error instanceof Error ? error.message : String(error)).slice(0, 500);
-    return { status: 'degraded', details: { reason }, diagnostic: `herdr-metadata: ${reason}\n`,
-      ...(event === 'SessionStart' ? { output: { hookSpecificOutput: {
-        hookEventName: 'SessionStart', additionalContext: `Herdr discovery refused: ${reason}.\n`
-          + 'Do not act on this host until resolved. Native delegation independent of that action may continue.',
-      } } } : {}) };
+    // Optional presentation failures do not grant or revoke permission for repository work.
+    return { status: 'degraded', details: { reason }, diagnostic: `herdr-metadata: ${reason}\n` };
   }
 }

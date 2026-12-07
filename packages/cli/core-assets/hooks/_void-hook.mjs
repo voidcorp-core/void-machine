@@ -13875,17 +13875,8 @@ Read mission.md and the current brief/report before resuming; Herdr IDs are hint
     };
   } catch (error) {
     const reason = (error instanceof Error ? error.message : String(error)).slice(0, 500);
-    return {
-      status: "degraded",
-      details: { reason },
-      diagnostic: `herdr-metadata: ${reason}
-`,
-      ...event === "SessionStart" ? { output: { hookSpecificOutput: {
-        hookEventName: "SessionStart",
-        additionalContext: `Herdr discovery refused: ${reason}.
-Do not act on this host until resolved. Native delegation independent of that action may continue.`
-      } } } : {}
-    };
+    return { status: "degraded", details: { reason }, diagnostic: `herdr-metadata: ${reason}
+` };
   }
 }
 

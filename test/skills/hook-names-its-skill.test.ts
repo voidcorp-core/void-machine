@@ -1,5 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { governingSkill, RULE_NAMES } from '../../packages/hook-runner/src/enforcement/governing-skill.js';
@@ -42,7 +44,7 @@ describe('every enforcement rule names the doctrine it enforces', () => {
       ).toBeUndefined();
       return;
     }
-    const root = fileURLToPath(ROOT).replace(/\/$/, '');
+    const root = mkdtempSync(join(tmpdir(), 'hook-doctrine-'));
     const payload = JSON.stringify({
       tool_name: 'Write',
       tool_input: { file_path: `${root}/packages/cli/src/probe.ts`, content: `const token = 'ghp_${'a'.repeat(36)}';` },
@@ -54,5 +56,6 @@ describe('every enforcement rule names the doctrine it enforces', () => {
     });
     expect(run.status).toBe(2);
     expect(run.stderr).toContain('security-guidance');
+    expect(existsSync(join(root, '.void', 'machine', 'runs'))).toBe(true);
   });
 });

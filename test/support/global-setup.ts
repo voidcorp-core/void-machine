@@ -19,7 +19,7 @@ const GIT_CONFIG = '[maintenance]\n\tauto = false\n[gc]\n\tauto = 0\n';
 export default async function globalSetup(project: TestProject): Promise<() => Promise<void>> {
   const root = await mkdtemp(join(tmpdir(), 'void-harness-test-run-'));
   await Promise.all(
-    ['home', 'tmp', 'void-global', 'cache', 'config'].map((name) =>
+    ['home', 'tmp', 'void-global', 'cache', 'config', 'project'].map((name) =>
       mkdir(join(root, name), { recursive: true }),
     ),
   );

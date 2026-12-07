@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.3](https://github.com/voidcorp-core/void-machine/compare/v7.0.2...v7.0.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* **herdr:** keep optional discovery failures scoped to Herdr ([#593](https://github.com/voidcorp-core/void-machine/issues/593)) ([303b980](https://github.com/voidcorp-core/void-machine/commit/303b980e2786cf4520ac839c5979725dc0d9671a))
+
 ## [7.0.2](https://github.com/voidcorp-core/void-machine/compare/v7.0.1...v7.0.2) (2026-11-13)
 
 

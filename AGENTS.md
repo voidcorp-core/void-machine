@@ -33,7 +33,7 @@ Run `void-machine doctor` to verify the install.
 
 > **Published source-checkout floor**: the explicit philosophy read above works before and after a separately authorized installed migration without importing both copies. Consumer instructions directly reference `.void/PHILOSOPHY.md`; changing source documentation never activates working doctrine.
 
-> **Common instructions**: this file is the shared source. `CLAUDE.md` imports it with native `@AGENTS.md`; runtime-specific invocation syntax is stated explicitly here. Edit the owner rather than maintaining a second copy.
+> **Common instructions**: this file is the shared source. `CLAUDE.md` loads it through a managed block containing the native `@AGENTS.md` import; runtime-specific invocation syntax is stated explicitly here. Edit the owner rather than maintaining a second copy.
 
 You are working inside the **void-machine** repo itself — the meta-repo that produces the harness (Codex + Claude Code) for every VoidCorp project. This file governs work **on the harness**, not work on projects that consume it.
 

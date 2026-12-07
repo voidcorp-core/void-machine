@@ -87,10 +87,12 @@ describe('checks_boundary_imports — @repo/* direction (path + content)', () =>
 });
 
 describe('checks_secret_content — high-confidence secrets (path + content)', () => {
+  // Assemble synthetic credentials so committed test source passes the same CI scanner.
+  const awsTestKey = ['AKIA', 'IOSFODNN7EXAMPLE1'].join('');
   it.each([
-    ['AKIAIOSFODNN7EXAMPLE1'],
-    ['sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGH'],
-    ['-----BEGIN RSA PRIVATE KEY-----'],
+    [awsTestKey],
+    [['sk-ant-api03-', 'abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGH'].join('')],
+    [['-----BEGIN', 'RSA PRIVATE KEY-----'].join(' ')],
   ])('flags a vendor token: %s', (token) => {
     const { code, stdout } = runCheck('checks_secret_content', ['src/config.ts'], `const k = "${token}";\n`);
     expect(code).toBe(1);
@@ -105,14 +107,14 @@ describe('checks_secret_content — high-confidence secrets (path + content)', (
   it.each([
     ['const k = process.env.API_KEY;\n', 'env reference'],
     ['const id = "550e8400-e29b-41d4-a716-446655440000";\n', 'uuid value'],
-    ['const k = "AKIAIOSFODNN7EXAMPLE1"; // allow-secret-pattern: fixture\n', 'tagged override'],
+    [`const k = "${awsTestKey}"; // allow-secret-pattern: fixture\n`, 'tagged override'],
     ['export function run() { return 42; }\n', 'plain code'],
   ])('allows %s (%s)', (content) => {
     expect(runCheck('checks_secret_content', ['src/config.ts'], content).code).toBe(0);
   });
 
   it('exempts test-fixture paths (fake secrets are legitimate there)', () => {
-    const secret = 'const k = "AKIAIOSFODNN7EXAMPLE1";\n';
+    const secret = `const k = "${awsTestKey}";\n`;
     expect(runCheck('checks_secret_content', ['src/auth.test.ts'], secret).code).toBe(0);
     expect(runCheck('checks_secret_content', ['src/__fixtures__/keys.ts'], secret).code).toBe(0);
   });

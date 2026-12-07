@@ -1,5 +1,31 @@
 # Changelog
 
+## [8.0.1](https://github.com/voidcorp-core/void-machine/compare/v8.0.0...v8.0.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **test:** isolate hook journals from the release checkout ([8ee8728](https://github.com/voidcorp-core/void-machine/commit/8ee87284119632524e761e5a46892e9f0f3c0764))
+* **test:** isolate hook journals from the release checkout ([5794246](https://github.com/voidcorp-core/void-machine/commit/579424696b61f83e142abc0695f0770e4dfa1d79))
+
+## [8.0.0](https://github.com/voidcorp-core/void-machine/compare/v7.0.3...v8.0.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* **release:** Node.js 26.12.1 is required; graph, why and audit commands and aggregate status scores are retired; delivered doctrine moves to .void/PHILOSOPHY.md and obsolete doctor/self-host flags are removed.
+
+### Miscellaneous Chores
+
+* **release:** declare complete harness release ([c3af1b2](https://github.com/voidcorp-core/void-machine/commit/c3af1b29848d32ed412ff86e81e341d457c9562d))
+
+## [7.0.3](https://github.com/voidcorp-core/void-machine/compare/v7.0.2...v7.0.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* **herdr:** keep optional discovery failures scoped to Herdr ([#593](https://github.com/voidcorp-core/void-machine/issues/593)) ([303b980](https://github.com/voidcorp-core/void-machine/commit/303b980e2786cf4520ac839c5979725dc0d9671a))
+
 ## [7.0.2](https://github.com/voidcorp-core/void-machine/compare/v7.0.1...v7.0.2) (2026-11-13)
 
 

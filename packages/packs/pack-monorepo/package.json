@@ -1,7 +1,7 @@
 {
   "name": "@voidcorp/pack-monorepo",
-  "version": "7.0.2",
-  "description": "Turborepo monorepo conventions for Void Machine \u2014 shared tsconfig.strict, @repo/core helpers (Result, Option, pipe), package boundary discipline.",
+  "version": "8.0.1",
+  "description": "Turborepo monorepo conventions for Void Machine — shared tsconfig.strict, @repo/core helpers (Result, Option, pipe), package boundary discipline.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",

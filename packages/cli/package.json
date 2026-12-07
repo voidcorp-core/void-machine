@@ -1,7 +1,7 @@
 {
   "name": "voidmachine",
-  "version": "7.0.2",
-  "description": "void-machine CLI \u2014 install an opinionated engineering doctrine on any project; report factual installation status. Run via `npx voidmachine`; command: void-machine (alias vm).",
+  "version": "8.0.1",
+  "description": "void-machine CLI — install an opinionated engineering doctrine on any project; report factual installation status. Run via `npx voidmachine`; command: void-machine (alias vm).",
   "license": "MIT",
   "author": "Folpe @ VoidCorp",
   "homepage": "https://github.com/voidcorp-core/void-machine#readme",

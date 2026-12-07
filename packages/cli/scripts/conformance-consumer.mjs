@@ -86,7 +86,7 @@ async function main() {
       ? await packConformanceArtifact(join(temporary, 'artifact'))
       : await verifyConformanceArtifactForCheckout(options.tarball);
     const bin = await installPackage(temporary, artifact.tarball);
-    await execByPackageName(temporary, artifact.tarball);
+    await execByPackageName(temporary, artifact.tarball, artifact.manifest.packageVersion);
     const selected = await exerciseConsumerSuites(options.suite, artifact.tarball, temporary, runConformanceProcess, bin);
     process.stdout.write(
       `consumer conformance passed for ${artifact.manifest.sourceSha}: ${selected.join(', ')}\n`,

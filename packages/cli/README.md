@@ -1,94 +1,184 @@
 # `voidmachine`
 
-CLI for the [void-machine](https://github.com/voidcorp-core/void-machine): register the marketplace, enable the `harness` core plugin plus the stack packs a project needs, and health-check the setup.
+Install the [Void Machine](https://github.com/voidcorp-core/void-machine) development
+harness for Claude Code and Codex. The npm package includes the CLI, core skills,
+stack packs, native agents and portable Node hooks. **Bundled project-local
+installation is the default**; the Claude marketplace is optional. The shipped
+core assumes TypeScript and web development, with packs for more specific stacks.
 
 ## Quick start
 
-```bash
-# In any project: register the marketplace, enable core + the packs you pick,
-# scaffold .void/config.json, and patch CLAUDE.md / AGENTS.md.
-cd my-project
-npx voidmachine init                          # core only
-npx voidmachine init --pack pack-nextjs --pack pack-monorepo
+Requires **Node.js 26.12.1 or later** and npm/npx. Install and configure Claude Code
+or Codex independently. Git is needed for repository-aware workflows and checks.
+The harness needs no VoidCorp account; your runtime service has its own requirements.
 
-# Verify the setup (offline-friendly)
+```sh
+cd my-project
+npx voidmachine init --runtime both --no-interactive
 npx voidmachine doctor
 ```
 
-Pack names accept any form: `pack-nextjs`, `harness-nextjs`, or `nextjs`.
+Use `--runtime claude` or `--runtime codex` for one runtime. If omitted, `init`
+selects existing project footprints, or both when none exist. Remove
+`--no-interactive` for setup prompts.
 
-## Commands
+The default `--source local` installs assets from the running CLI. npm may need
+network access to acquire the package, but materializing bundled assets requires
+no marketplace fetch or GitHub authentication.
 
-The generated `cheatsheet` command and its HTML, Markdown and JSON exports
-have been removed. See the [essential workflow guide](https://github.com/voidcorp-core/void-machine/blob/develop/docs/CHEATSHEET.md),
-use native skill discovery in your runtime, or run `void-machine --help`.
-Invoking the former command follows the unknown-command contract (exit 2).
-Previously exported files are left untouched.
+Restart or reload the runtime and follow its project trust requirements, including
+Codex's `.codex/` layer. Invoke local skills as
+`/void-implement`, `/void-debug` or `/void-verify` in Claude Code; use
+`$void-implement`, `$void-debug` or `$void-verify` in Codex. Discovery and automatic
+selection depend on the runtime. These are conversation commands, not shell commands.
 
-### `init`
+## Installed files and ownership
 
-Sets up the current project:
+| Files | Purpose |
+|---|---|
+| `AGENTS.md` | Common instructions for both runtimes |
+| `CLAUDE.md` | Claude's native `@AGENTS.md` import |
+| `.claude/skills/`, `.claude/agents/` | Claude's local skills and native agents |
+| `.agents/skills/`, `.codex/agents/` | Codex's local skills and native agents |
+| `.claude/settings.json`, `.codex/hooks.json` | Selected runtimes' hook wiring |
+| `.void/hooks/`, `.void/PHILOSOPHY.md` | Packaged hooks and universal doctrine |
+| `.void/PROJECT-DOCTRINE.md` | Your project-specific rules |
+| `.void/config.json` | Packs, project commands, paths and testing modes |
+| `.void/install-manifest.json` | Committed version and file hashes for restoration |
+| `.void/machine/receipts/install-v1.json` | Local installation ownership receipt |
 
-- Creates `.void/config.json` (pinned plugin versions, stack, paths, TDD modes)
-- Registers the marketplace in `.claude/settings.json` and enables `harness` plus the chosen packs
-- Patches common `AGENTS.md`; Claude receives a native `@AGENTS.md` import in `CLAUDE.md`
+Runtime-specific files are installed for the selected runtimes. Claude-only
+projects still receive common `AGENTS.md`; Codex-only projects need no `CLAUDE.md`.
+Native agents include scoped reviewers such as `doctrine-critic` and
+`security-engineer` on both runtimes.
 
+Commit the manifest and project configuration. Generated runtime assets use
+local Git excludes and can be restored from the manifest. Existing project text
+outside managed instruction blocks, custom doctrine, private skills under distinct
+names and unrelated settings remain project-owned. Shared configuration is merged.
+Previously owned generated assets can be replaced during update or repair, even
+if edited locally. Unowned collisions can be withheld or refused; inspect the
+reported paths before deciding how to resolve them. `--force` is not a routine
+update requirement. See [ownership and installation architecture](https://github.com/voidcorp-core/void-machine/blob/main/docs/ARCHITECTURE.md).
+
+## Commands for a bundled project
+
+### Packs
+
+```sh
+npx voidmachine init --runtime both --pack nextjs --pack monorepo --no-interactive
+npx voidmachine list
+npx voidmachine add react
+npx voidmachine remove react
 ```
-npx voidmachine init [--pack <name>...] [--all-packs] [--force]
+
+Available packs: `nextjs`, `monorepo`, `react`, `server`, `pwa`, `mobile`.
+Names also accept the `pack-` and `harness-` prefixes. `init` detects stack
+candidates; `--all-packs` selects every pack. `add` and `remove` reconcile a local
+installation's selected pack assets and configuration.
+
+### Update with a newer CLI
+
+```sh
+npx --yes voidmachine@latest update
+npx --yes voidmachine@latest doctor
 ```
 
-After `init`, restart Claude Code; skills appear as `/harness:<name>` and `/void-<pack>:<name>`.
+`update` uses the assets in the CLI that runs; it does not upgrade that executable.
+For a controlled rollout, replace `latest` with the same exact released version
+in both commands. Review the [8.0.1 migration note](https://github.com/voidcorp-core/void-machine/blob/main/docs/releases/8.0.1.md)
+when moving from earlier releases.
 
-### `add` / `remove`
+### Restore or repair
 
-Enable or disable a pack on an already-initialized project (updates `.claude/settings.json` and `.void/config.json`).
+For a fresh clone, use the exact `version` in `.void/install-manifest.json`:
 
-```
-npx voidmachine add pack-nextjs
-npx voidmachine remove pack-nextjs
-```
-
-### `doctor`
-
-Health-check the published installation at `installRoot`: configuration, doctrine, file integrity, runtime wiring and CLI/layout compatibility. This is local in every repository, including the source checkout; `--no-remote` is a compatible no-op. Use `check` for remote version comparisons. Exit `0` without blockers, `1` on installation failures. The retired `--fix` and `--dry-run` flags exit `2` with a diagnostic.
-
-```
-npx voidmachine doctor [--no-remote]
+```sh
+npx --yes voidmachine@<manifest-version> hydrate
 ```
 
-### `list` / `check` / `update`
+Replace the placeholder before running. `hydrate` refuses a different CLI version,
+materializes assets and verifies hashes. It is a writing operation, including
+when passed the legacy `--verify-only` flag. Shared file edits are preserved and
+re-recorded, rather than treated as generated-file drift.
 
-`list` shows packs and their detection status; `check` reports version drift; `update` refreshes pinned versions.
+For an initialized consumer, add or refresh runtime wiring with its installed CLI
+version (replace `<installed-version>` below):
+
+```sh
+npx voidmachine runtime list
+npx --yes voidmachine@<installed-version> runtime add codex
+npx --yes voidmachine@<installed-version> doctor
+```
+
+Use `runtime add claude` for Claude Code. The command refreshes an already detected
+runtime and restores missing owned runtime assets; it also refreshes common
+instructions. It has no `--force` option. Resolve reported conflicts explicitly.
+
+In the harness source repository, use the guarded `update` path to retain canonical
+documents. Explicit `hydrate` there requires `--preserve-doctrine`. Source validation
+uses the separate [self-host workflow](https://github.com/voidcorp-core/void-machine/blob/main/docs/CONTRIBUTING.md).
+
+### Status, health and freshness
+
+```sh
+npx voidmachine status
+npx voidmachine doctor
+npx voidmachine check
+```
+
+- `status` reports installation version and `installed`, `wired`, `fired`,
+  `observed` runtime facts. Missing evidence is `unknown`. It writes a current
+  `.void/machine/status.json` snapshot (schema 2), not a usage score. npm freshness
+  is advisory and may be unknown when the registry is unreachable.
+- `doctor` checks the local published installation: configuration, doctrine,
+  file integrity, wiring and CLI/layout compatibility. It probes the installed
+  hook runner in isolation, not a whole native agent session. Exit `0` means no
+  installation blockers; `1` reports installation failures. Optional runtime
+  capabilities can remain degraded. `--no-remote` is a compatible no-op.
+- `check` compares remote versions for the installed channel. Bundled version
+  authority comes from the receipt, or the committed manifest on a fresh clone.
+  `check --doctrine` explicitly compares marketplace doctrine.
+
+Doctor does not repair files. Its retired `--fix` and `--dry-run` flags exit `2`.
+Doctor and local install/update also advise on owned files exposed to Biome or
+Knip without editing analyzer configuration. Local hook coverage depends on the
+runtime invoking its hooks; retain project tests, CI and runtime permissions.
+
+### Optional channels and further workflows
+
+`init --source marketplace --runtime claude` explicitly selects Claude's plugin
+channel and checks GitHub CLI authentication and marketplace access. Plugin skills
+use namespaced invocation such as `/harness:void-implement`. It is not required
+for the local installation above.
+
+`install --global` is a separate Claude plugin escape hatch under
+`~/.claude/plugins/harness/`; it does not perform project initialization. Prefer
+`init` for project configuration. A global npm CLI installation, if desired, is a
+separate operation from this plugin command.
+
+Run `npx voidmachine --help` for the command inventory. The
+[workflow guide](https://github.com/voidcorp-core/void-machine/blob/main/docs/CHEATSHEET.md),
+[mission policies](https://github.com/voidcorp-core/void-machine/blob/main/docs/POLICIES.md)
+and [autopilot authority](https://github.com/voidcorp-core/void-machine/blob/main/docs/AUTOPILOT-AUTHORITY.md)
+cover session workflows, delegation and explicitly authorized autonomy. Installation
+alone grants no autonomous merge or deployment permission.
+
+## Migration notes
+
+The complete release's [compatibility note](https://github.com/voidcorp-core/void-machine/blob/main/docs/releases/8.0.1.md)
+covers the Node requirement, doctrine-path migration and command removals.
+Generated `cheatsheet` exports are removed; use the workflow guide and native
+skill discovery. Existing exported files remain yours.
 
 ### Decision records: breaking command removal
 
-`decisions new`, `decisions check` and `decisions render` have been removed.
-Remove calls to them from scripts and CI. Write Markdown files with light YAML
-frontmatter directly, following `void-decide`: a stable unique `id`, `title`,
-`createdAt` or `date`, `status`, and optional `supersedes` references.
-No replacement CLI, schema gate or generated index is required.
-
-Keep existing records, IDs, metadata and links. Ordinary wording and link corrections
-use normal Git commits; a material change creates a new record linking its
-predecessor. Established directories remain valid; new projects may use
-`docs/decisions/`. The projects view and separate
-conformance capability remain available with their existing parsing limits.
-
-### `install --global`
-
-Escape hatch (rare): installs the `harness` plugin at the user-global level (`~/.claude-plugin/plugins/harness/`) instead of per-project. The recommended flow is `init`.
-
-```
-npx voidmachine install --global [--dry-run]
-```
-
-### `help`
-
-Print the command reference.
-
-## License
-
-MIT.
+`decisions new`, `decisions check` and `decisions render` are removed. Remove calls
+from scripts and CI. Write Markdown with light frontmatter through `void-decide`:
+a stable unique identity, title, date, status and optional supersedes references.
+Keep historical records, IDs, metadata and links. Material changes create a new
+record linked to its predecessor; wording and link corrections use normal Git commits.
+The projects view and separate conformance capability retain their parsing limits.
 
 ## Evaluation and usage retirement (breaking removal)
 
@@ -96,7 +186,7 @@ The `mission usage-bind`, `mission usage-unbind`, `mission advisory-start` comma
 and `mission inspect --usage` option are removed. Use ordinary `mission inspect`
 for mission verdicts and `agents status` for observed workers. The eval workspace
 and root `pnpm eval` script no longer exist; optional scenarios and historical
-reports remain in `apps/eval-harness/README.md`.
+reports remain in the [historical evaluation harness](https://github.com/voidcorp-core/void-machine/blob/main/apps/eval-harness/README.md).
 
 The `@voidcorp/hook-runner` invocation-health exports are removed:
 `cachedInvocationAlert`, `refreshInvocationVerdict`, `invocationAlert`, `journalFingerprint`,
@@ -134,4 +224,9 @@ No command removes historical graph caches, custom knowledge files, score
 history, usage logs, reports or local backlog exports as part of this retirement.
 Old files are historical inputs owned by the user, not a reason to recreate the
 removed engine. Installation/update retains the existing ownership/conflict
-rules for shipped assets; customized assets are not silently overwritten.
+rules for shipped assets. Previously owned generated assets can be restored from
+the package; keep custom content in project-owned files rather than editing them.
+
+## License
+
+MIT.

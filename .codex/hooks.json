@@ -12,7 +12,7 @@
         ]
       },
       {
-        "matcher": "apply_patch|Edit|Write|Bash|shell",
+        "matcher": "apply_patch|Edit|Write|Read|read_file|Grep|Bash|shell|shell_command|exec_command",
         "hooks": [
           {
             "type": "command",
@@ -34,88 +34,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" enforce tdd-order codex"
-          }
-        ]
-      },
-      {
-        "matcher": "apply_patch|Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" enforce no-any codex"
-          }
-        ]
-      },
-      {
-        "matcher": "apply_patch|Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" enforce no-as-cast codex"
-          }
-        ]
-      },
-      {
-        "matcher": "apply_patch|Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" enforce no-console codex"
-          }
-        ]
-      },
-      {
-        "matcher": "apply_patch|Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" enforce no-null codex"
-          }
-        ]
-      },
-      {
-        "matcher": "apply_patch|Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
             "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" enforce control-character codex"
-          }
-        ]
-      },
-      {
-        "matcher": "apply_patch|Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" enforce no-focused-test codex"
-          }
-        ]
-      },
-      {
-        "matcher": "apply_patch|Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" enforce boundary-direction codex"
-          }
-        ]
-      },
-      {
-        "matcher": "apply_patch|Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" enforce test-name codex"
-          }
-        ]
-      },
-      {
-        "matcher": "apply_patch|Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" enforce design-slop codex"
           }
         ]
       },
@@ -135,35 +54,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" lifecycle context-continuity codex"
-          }
-        ]
-      },
-      {
-        "matcher": "apply_patch|Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" lifecycle format codex"
-          }
-        ]
-      },
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
             "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" outcome codex"
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" lifecycle context-continuity codex"
           }
         ]
       }
@@ -174,7 +65,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" lifecycle context-continuity codex"
+            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" lifecycle context codex"
           }
         ]
       },
@@ -187,33 +78,7 @@
         ]
       }
     ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" lifecycle context-continuity codex"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" lifecycle checkpoint-reminder codex"
-          }
-        ]
-      }
-    ],
     "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" lifecycle checkpoint-audit codex"
-          }
-        ]
-      },
       {
         "hooks": [
           {
@@ -229,14 +94,6 @@
           {
             "type": "command",
             "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" stop codex"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),m=process.argv[1],l=String.fromCharCode(10),x=function(r,t){process.stderr.write(r+t+l);if(m==='enforce')process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:r}})+l)};let d=process.cwd(),h='',i=64;while(i--){const c=p.join(d,'.void','hooks','_void-hook.mjs');if(f.existsSync(c)){h=c;break}const n=p.dirname(d);if(n===d)break;d=n}if(h){process.argv.splice(1,0,h);import(u.pathToFileURL(h).href).catch(function(e){x('HOOK_RUNNER_FAILED: cannot load .void/hooks/_void-hook.mjs',': '+String(e))})}else{x('HOOK_RUNNER_MISSING: .void/hooks/_void-hook.mjs not found above the session directory',' '+process.cwd())}\" lifecycle typecheck codex"
           }
         ]
       },

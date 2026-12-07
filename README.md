@@ -257,8 +257,8 @@ makes no claim about a consumer's invoice savings.
 The npm release workflow uses Trusted Publishing and provenance attestations.
 See [release verification](docs/RELEASING.md) for the artifact and registry checks.
 The Claude marketplace remains an explicit secondary channel through
-`init --source marketplace`; it requires marketplace access and uses plugin
-namespaced skills such as `/harness:void-implement`.
+`init --source marketplace`; it requires marketplace access. Use Claude Code's
+native plugin discovery to find the installed plugin's skill invocation names.
 
 ## Contributing and philosophy
 

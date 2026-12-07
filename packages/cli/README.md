@@ -148,9 +148,9 @@ runtime invoking its hooks; retain project tests, CI and runtime permissions.
 ### Optional channels and further workflows
 
 `init --source marketplace --runtime claude` explicitly selects Claude's plugin
-channel and checks GitHub CLI authentication and marketplace access. Plugin skills
-use namespaced invocation such as `/harness:void-implement`. It is not required
-for the local installation above.
+channel and checks GitHub CLI authentication and marketplace access. Use Claude
+Code's native plugin discovery to find the installed plugin's skill invocation
+names. This channel is not required for the local installation above.
 
 `install --global` is a separate Claude plugin escape hatch under
 `~/.claude/plugins/harness/`; it does not perform project initialization. Prefer

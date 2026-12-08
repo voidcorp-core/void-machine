@@ -235,7 +235,7 @@ These are escape hatches. Default discipline (two-phase + batched backfill + CON
 - **With `void-observability`**: structured logs at backfill progress; capture `pg_stat_activity` for long migrations.
 - **With `void-security-guidance`**: migration logs MUST NOT include PII.
 - **With `void-code-review`**: dimension `correctness` includes "lock analysis present, banned patterns absent, two-phase where required."
-- **With `void-commit-discipline`**: migration commits' "why" mentions the linked plan + the two-phase decomposition if applicable.
+- **Commit rationale**: migration commits' "why" mentions the linked plan + the two-phase decomposition if applicable.
 - **With `void-plan`**: multi-migration schema changes flow through brainstorm + plans.
 - **With `void-domain-driven-design`**: schema changes are downstream of aggregate / value object decisions.
 

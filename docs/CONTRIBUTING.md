@@ -157,7 +157,14 @@ mark done only after merge and final verification. Human gates remain human.
 
 ## Commits
 
-Conventional Commits, and every message ends with **why**, not just what (see `void-commit-discipline`). Any new convention added in a commit must be reflected in `docs/*.md` in the same commit. Write lasting structural decisions as short Markdown records with light frontmatter through `void-decide`. Keep stable unique names and IDs, historical metadata and replacement links. Ordinary corrections use normal Git commits; material changes create a linked new decision. `void-learn` still requires human agreement for doctrine changes.
+Conventional Commits, and every message ends with **why**, not just what (see the ship pass of `void-implement`). Any new convention added in a commit must be reflected in `docs/*.md` in the same commit. Write lasting structural decisions as short Markdown records with light frontmatter through `void-decide`. Keep stable unique names and IDs, historical metadata and replacement links. Ordinary corrections use normal Git commits; material changes create a linked new decision. `void-learn` still requires human agreement for doctrine changes.
+
+The source catalogue retires `void-commit-discipline`. Its useful commit judgment lives in
+`void-implement`'s ship pass; a standalone commit does not require the whole delivery workflow.
+Both historical names, `commit-discipline` and `void-commit-discipline`, point directly to
+`void-implement` in the retired-name register. This is diagnostic metadata, not a native alias.
+Unchanged receipt-owned copies are removed on update; modified copies remain for the user to
+resolve. This source change neither migrates consumers nor installs commitlint there.
 
 ## Filing a gap
 

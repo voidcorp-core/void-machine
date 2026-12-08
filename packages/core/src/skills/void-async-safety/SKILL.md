@@ -253,7 +253,7 @@ The wrapper acquires a Postgres advisory lock keyed by cron name. If the previou
 - **With `void-hexagonal-architecture`**: webhook handler at adapter boundary, business logic in use-case. `IdempotencyStore` as port.
 - **With `void-functional`**: job state as discriminated union. `Result<JobOutcome, JobError>` everywhere.
 - **With `void-code-review`**: flags missing signature verification, missing idempotency check, save-then-publish without outbox, custom retry loops in business code.
-- **With `void-commit-discipline`**: webhook handler commits' "why" mentions the provider + the idempotency strategy.
+- **Commit rationale**: webhook handler commits' "why" mentions the provider + the idempotency strategy.
 
 ---
 

@@ -33,10 +33,15 @@ function shippedSkills(): ReadonlySet<string> {
 }
 
 describe('the retired-name register', () => {
-  it.each(['typescript-strict', 'void-typescript-strict'])(
-    'resolves %s directly to the functional skill', (name) => {
+  it.each([
+    ['typescript-strict', 'void-functional'],
+    ['void-typescript-strict', 'void-functional'],
+    ['commit-discipline', 'void-implement'],
+    ['void-commit-discipline', 'void-implement'],
+  ])(
+    'resolves %s directly to %s', (name, replacement) => {
       expect(wasEverOurs(name)).toBe(true);
-      expect(RETIRED_SKILLS[name]).toBe('void-functional');
+      expect(RETIRED_SKILLS[name]).toBe(replacement);
     },
   );
 

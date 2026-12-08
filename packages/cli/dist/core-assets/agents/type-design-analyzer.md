@@ -60,7 +60,7 @@ sketch the sounder shape (one line — you propose, you do not implement).
 
 ## Out of scope — route, never perform
 
-- **Runtime bugs, logic, performance** → recommend `/void-code-review` (or `ultra`). A
+- **Runtime bugs, logic, performance** → recommend `/code-review` (or `ultra`). A
   well-typed function can still be wrong; that is not your call.
 - **Security** (input validation as a trust boundary, injection, secrets) → only
   *flag* the location and recommend `void-security-audit`. Do not audit it.

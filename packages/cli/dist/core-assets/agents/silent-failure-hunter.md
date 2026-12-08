@@ -60,7 +60,7 @@ For each finding, say what error is lost and what the caller can no longer obser
 
 ## Out of scope — route, never perform
 
-- **General correctness, logic bugs, performance** → recommend `/void-code-review` (or its
+- **General correctness, logic bugs, performance** → recommend `/code-review` (or its
   `ultra` mode). You only hunt *silenced* failures, not wrong-but-loud ones.
 - **Security** (auth, secrets, SQL, LLM I/O, trust boundaries) → only *flag* the
   location and recommend `void-security-audit`. Do not audit it.

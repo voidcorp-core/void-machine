@@ -1,71 +1,77 @@
 ---
 name: void-retrospective
-description: "Periodic engineering retro over a window: read git log / PRs / .void, surface signals (hotspots, test ratio, commit types, regressions), turn them into improvement decisions feeding learn."
+description: "Use when asked for a retro or a look back over a window (\"weekly retro\", \"since the last release\"). Turns git, PR and run-log signals into decisions for void-learn."
 ---
 
 # retrospective — voidcorp craftsman edition
 
-`void-learn` catches ONE lesson the moment it appears. This skill is the opposite cadence: a deliberate look back over a **window** (a week, a cycle, a sprint) to find the patterns no single moment surfaces — what the codebase's own history is telling you. It reads signals, turns them into concrete improvement decisions, and routes each durable pattern into `void-learn`.
+`void-learn` captures one lesson the moment it appears. This skill looks back over a **window**
+(a week, a cycle, since a release) to find the patterns no single moment shows. It reads and
+reports; it changes no code and writes nothing into doctrine.
 
-Invoke it on a cadence ("weekly retro", "retro since the last release"). It reads and reports; it does not change code.
+**Attribution**: see `.source`.
 
-**Attribution**: see `.source`. Distilled from gstack `/retro` — the git-history signal methodology, with the quantified-self gamification (focus score, ship-of-the-week, streaks) deliberately dropped as out of craftsman scope.
+## Goal
 
----
+A short report that ends in concrete improvement decisions, each backed by evidence from the
+window. Observations, never scores: no focus score, streak or ranking of people.
 
-## Data sources — agnostic and durable
+The window comes from the request ("since v8.0.0", "last sprint"). Without one, use the last
+14 days and say so in the report. Under Claude Code this skill can run in a forked subagent
+that cannot ask questions or see the conversation: everything it needs is in the request and
+the repository, and the report is the only thing that returns.
 
-Read only sources that survive any tool teardown. **Never** `~/.gstack/` or gstack telemetry.
+## Signals
 
-- **git log** over the window: commits with author, timestamp, subject, files changed, insertions/deletions. The spine of the retro.
-- **Conventional-commit types** parsed from subjects: `feat` / `fix` / `void-refactor` / `test` / `chore` / `docs`.
-- **PRs** via `gh pr list --state merged --search "merged:>=<date>"` when a GitHub remote exists.
-- **`.void/runs/*/events.jsonl`** (plus legacy logs when present): which skills actually fired.
-- **Test vs production files**: classify changed paths (`test/`, `spec/`, `__tests__/`, `*.test.*`) to compute the test-to-prod ratio.
+Compute them with the script in this skill's directory, run from the repository root, then
+read the evidence behind the numbers:
 
-If a source is absent (no remote, no `.void/`), note it and proceed with what exists.
-
-## Signals to compute (not scores)
-
-Report each as an observation with the evidence, not a leaderboard number:
-
-- **Commit-type mix** — the `feat`/`fix`/`void-refactor`/`test` ratio. A fix-heavy window points at a quality or root-cause gap; a zero-refactor window at accreting debt; a zero-test window at a discipline slip.
-- **Hotspots** — the files changed most often. A file touched in many commits/PRs is either the active surface or a design pressure point.
-- **Recurring-fix files** — files that received multiple `fix:` commits. Composes with `void-debug`: a file fixed three times is an architectural smell, not three coincidences.
-- **Test-to-prod ratio** — production LOC changed vs test LOC changed. A ratio trending toward zero is the signal that matters most.
-- **PR size distribution** — small vs large PRs. A window of large PRs points at insufficient vertical slicing (composes with `void-plan`).
-- **Regressions** — `fix:` commits that reference a prior feature, or reverts. Each is a candidate for a "prevention" decision.
-
-## Output — a report that ends in decisions
-
-1. **Window summary** — dates, commit count, PR count, the signals above with their evidence (file:count, ratio, examples). Plain observations, no gamified ranking.
-2. **Improvement decisions** — the point of the retro. For each signal that warrants action, state a concrete change: a test to add, a file to refactor, a hook to propose, a convention to adopt. Not a vague "do better."
-3. **Route each durable pattern to `void-learn`** — a decision that generalizes ("this class of bug keeps recurring in the adapter layer") is captured as a lesson, HITL. The retro surfaces the pattern; `void-learn` decides where it belongs and writes it (with confirmation). The retro itself writes nothing into doctrine.
-
-## Rejected — gstack gamification (documented)
-
-Deliberately NOT vendored: the **focus score**, **ship-of-the-week**, **personal/team streaks**, and the week-over-week trend leaderboard. These are quantified-self productivity gamification, not craftsman doctrine — they optimize a number, not the code. The signal methodology (what the git history reveals) is kept; the scoring/ranking apparatus is dropped.
-
-## Composition & boundaries
-
-- **Feeds `void-learn`** — the retro is a *discovery* pass over a window; `void-learn` is the *capture* of one lesson. Different subject, different cadence (window vs point). The retro routes patterns to it, never duplicates its HITL write.
-- **With `void-debug`** — the recurring-fix-file signal is that skill's "recurring bug = architectural smell" seen at the window scale.
-- **With `void-plan`** — a large-PR window is a slicing signal; the fix is smaller vertical slices.
-- **Live/visual dashboards** — deferred; this skill produces a text report. Any richer visualization is out of scope.
-
-## Anti-rules
-
-- MUST NOT depend on `~/.gstack/` or any gstack telemetry (it disappears at teardown).
-- MUST NOT reintroduce the gamification (focus score, ship-of-the-week, streaks).
-- MUST NOT write into doctrine — it proposes decisions and routes durable patterns to `void-learn` (HITL).
-- MUST NOT change code — it reads history and reports.
-- MUST NOT duplicate `void-learn`'s point-capture — this is the window-review cadence.
-
-## Final rule
-
-```
-Window → git log / PRs / .void → signals (types, hotspots, test ratio, regressions) → improvement decisions → route durable patterns to learn.
-Otherwise → it is not voidcorp retrospective.
+```bash
+node <skill-directory>/scripts/signals.mjs --since "<date or ref>" [--until "<date or ref>"] [--exclude "<regex>"]...
 ```
 
-The history is already telling you where the debt and the recurring pain are. The retro is the discipline of listening to it on a cadence.
+It prints JSON from `git log` (merges excluded): commit-type mix, hotspots and recurring-fix
+files with their changed lines, the files with the most changed lines (`largest`), test vs
+production changed lines, reverts.
+
+Add what the script cannot see when the source exists:
+
+- **PR sizes**: `gh pr list --state merged --search "merged:<since>..<until>" --limit 500 --json number,additions,deletions,title`,
+  with both bounds as dates.
+- **Skill activations**: `.void/machine/runs/*/events.jsonl`, events `runtime.tool.started` with
+  `subject: "skill:<name>"`.
+
+What each signal suggests: a fix-heavy mix points at a root-cause gap (`void-debug`); a file
+fixed several times is a design smell, not coincidence; a falling test share is the signal that
+matters most; large PRs point at slicing (`void-plan`); each revert is a candidate prevention.
+
+## Output
+
+1. **Window**: dates, commit and PR counts, signals with their evidence (path:count, ratios, examples).
+2. **Decisions**: for each signal worth acting on, one concrete change (a test, a refactor, a
+   hook, a convention). Not "do better".
+3. **To route**: list the decisions that generalize, for the main session to take to `void-learn`,
+   which owns the HITL write. Do not write them yourself.
+
+## Gotchas
+
+- **Generated files swamp hotspots and line counts.** Committed bundles, catalogs and mirrors
+  (`dist/`, `.void/knowledge.json`, bundled hooks) once outweighed real work by 600 000 changed lines in the harness repository.
+  They lead `largest` on a first run: rerun with one `--exclude` for each.
+- **Merge commits distort the type mix.** In the harness repository, about 40 % of subjects over one month
+  were "Merge pull request". The script excludes merges; a manual `git log` does not.
+- **The type list is open.** `build`, `perf`, `ci` and `wip` appear in real history. Report them;
+  do not fold them into `other`.
+- **`gh pr list` stops at 30 results by default.** Always pass `--limit`, or the PR signal
+  covers part of the window without saying so. An open-ended `merged:>=<date>` also counts PRs
+  merged after a past window.
+- **Codex sessions log no skill activation.** Zero activations in `events.jsonl` under Codex
+  means "not observable", not "unused".
+- **Old telemetry paths are dead.** `.void/runs/`, `usage.log`, `activations.jsonl` and
+  `outcomes.jsonl` are no longer written. Old files may still exist on disk; do not read them as
+  current.
+
+## Boundaries
+
+- Reads only durable sources: git, the forge, `.void/machine/`. Never third-party tool telemetry.
+- Proposes decisions; `void-learn` decides where a lesson belongs and writes it with confirmation.

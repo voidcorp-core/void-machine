@@ -16,16 +16,22 @@ reports; it changes no code and writes nothing into doctrine.
 A short report that ends in concrete improvement decisions, each backed by evidence from the
 window. Observations, never scores: no focus score, streak or ranking of people.
 
+The window comes from the request ("since v8.0.0", "last sprint"). Without one, use the last
+14 days and say so in the report. Under Claude Code this skill can run in a forked subagent
+that cannot ask questions or see the conversation: everything it needs is in the request and
+the repository, and the report is the only thing that returns.
+
 ## Signals
 
-Compute them with the script beside this file, then read the evidence behind the numbers:
+Compute them with the script in this skill's directory, run from the repository root, then
+read the evidence behind the numbers:
 
 ```bash
-node scripts/signals.mjs --since "<date or ref>" [--until "<date or ref>"] [--exclude "<regex>"]...
+node <skill-directory>/scripts/signals.mjs --since "<date or ref>" [--until "<date or ref>"] [--exclude "<regex>"]...
 ```
 
 It prints JSON from `git log` (merges excluded): commit-type mix, hotspots, recurring-fix files,
-test vs production changed lines, reverts. Run it from the repository root.
+test vs production changed lines, reverts.
 
 Add what the script cannot see when the source exists:
 
@@ -42,7 +48,8 @@ matters most; large PRs point at slicing (`void-plan`); each revert is a candida
 1. **Window**: dates, commit and PR counts, signals with their evidence (path:count, ratios, examples).
 2. **Decisions**: for each signal worth acting on, one concrete change (a test, a refactor, a
    hook, a convention). Not "do better".
-3. **Route** each decision that generalizes to `void-learn`, which owns the HITL write.
+3. **To route**: list the decisions that generalize, for the main session to take to `void-learn`,
+   which owns the HITL write. Do not write them yourself.
 
 ## Gotchas
 

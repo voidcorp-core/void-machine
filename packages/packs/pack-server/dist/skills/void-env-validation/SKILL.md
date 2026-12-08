@@ -7,7 +7,7 @@ description: Validate environment variables at boot via Zod in @repo/core/env. S
 
 Use when adding any new environment variable, or when working in a project that doesn't yet have `@repo/core/env`. Env vars are an invisible trust boundary — they're inputs from outside the process, and "the database URL is undefined" should explode at boot, not at the first query.
 
-This skill is the void-machine operational form. Composes with `void-security-guidance` (env doctrine) and enforced by the `no-process-env-in-app` hook.
+This skill is the void-machine operational form. Composes with `void-security` (env doctrine) and enforced by the `no-process-env-in-app` hook.
 
 ## The principle
 
@@ -92,12 +92,12 @@ Keep public configuration and non-sensitive manager references there; do not req
 
 ## Onboard with the project's adopted secret manager
 
-Apply the runtime-secret policy in `void-security-guidance`. When a manager is already adopted,
+Apply the runtime-secret policy in `void-security`. When a manager is already adopted,
 use its established runtime injection into the process validated by `@repo/core/env`, in local
 development as well as staging and production. Do not copy an example to `.env` and fill secrets,
 or export plaintext values to files, prompts, command arguments/history, logs or temporary files.
 Use the project's documented secure authentication flow; provisioning and rotation follow the
-separate scoped-authorization rules in `void-security-guidance`.
+separate scoped-authorization rules in `void-security`.
 
 If the manager is unavailable or a required secure flow is missing, pause only the operations
 that depend on those secrets. Continue independent work; do not create a plaintext fallback or
@@ -128,7 +128,7 @@ If app starts and crashes later, your schema isn't comprehensive — find the mi
 
 ## Composition
 
-- `void-security-guidance` — env-as-trust-boundary doctrine.
+- `void-security` — env-as-trust-boundary doctrine.
 - `void-server-action` — actions import `env`, never `process.env`.
 - `void-webhook-handler-pattern` — webhook secrets pulled from `env`.
 - `void-instrumentation-setup` — Sentry/OTel DSN from `env`.

@@ -1,6 +1,6 @@
 ---
 name: void-server-action
-description: "Create a Next.js 16 Server Action with the void trust-boundary checklist: Zod ingress, auth, rate limit, observability, structured errors. Composes with security-guidance, async-safety."
+description: "Create a Next.js 16 Server Action with the void trust-boundary checklist: Zod ingress, auth, rate limit, observability, structured errors. Composes with void-security, async-safety."
 ---
 
 # server-action
@@ -173,7 +173,7 @@ const input = schema.parse({
 
 ## Composition (informational)
 
-- `void-security-guidance` — Zod at every ingress; sensitive data redacted from logs; no PII in error messages returned to client.
+- `void-security` — Zod at every ingress; sensitive data redacted from logs; no PII in error messages returned to client.
 - `void-webhook-handler-pattern` — webhooks share the 5-layer pattern; same Zod discipline, different transport.
 - `void-rate-limit-strategy` — preset windows/max per action class.
 - `void-observability` — trace ID + Sentry user scope (hashed); same pattern across actions, webhooks, jobs.

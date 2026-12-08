@@ -178,7 +178,7 @@ Set `high_risk: true` when the plan touches:
 - Authentication / authorization changes
 - Production data migration (composes with `void-migrations`)
 - Security-sensitive code (secrets, auth tokens, PII)
-- LLM call sites with user-controlled input (composes with `void-security-guidance` LLM section)
+- LLM call sites with user-controlled input (composes with `void-security` LLM section)
 
 ---
 

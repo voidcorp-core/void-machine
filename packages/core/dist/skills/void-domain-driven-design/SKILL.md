@@ -250,7 +250,7 @@ No domain hook is installed. (Review checks domain boundaries with `void-code-re
 - **`void-tdd`**: aggregate invariants are test-driven — each invariant is a test.
 - **`void-code-review`**: structure dimension flags anemic models, generic repositories, raw primitives, public setters.
 - **`void-refactor`**: refactors that touch aggregate boundaries (Extract Aggregate, Move Field across contexts) compose for the boundary decision.
-- **`void-security-guidance`**: anti-corruption layer at the context boundary is also a trust boundary.
+- **`void-security`**: anti-corruption layer at the context boundary is also a trust boundary.
 
 ---
 

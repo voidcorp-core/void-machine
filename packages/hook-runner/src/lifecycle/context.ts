@@ -20,7 +20,7 @@ export function sessionStartOutput(
   const base =
     `${PRODUCT_COMMAND} ${installed} is active. Non-negotiable floor: ` +
     'external credential operations require explicit bounded user authorization and ' +
-    'verified opaque or direct external transfer under void-security-guidance; ' +
+    'verified opaque or direct external transfer under void-security; ' +
     'never expose secret values to the model; ' +
     'local file/content guards and runtime restrictions remain binding; ' +
     'never hand-edit lockfiles; regenerate them via the package manager for requested dependency changes; ' +

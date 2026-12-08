@@ -5,7 +5,7 @@ description: Choose rate limit window, max, and key strategy per action class. P
 
 # rate-limit-strategy
 
-Use when applying a rate limit to a Server Action, route handler, or webhook. Rate limits are mandatory at every trust boundary (per `void-security-guidance`); this skill says HOW to choose the right window/max/key per use case.
+Use when applying a rate limit to a Server Action, route handler, or webhook. Rate limits are mandatory at every trust boundary (per `void-security`); this skill says HOW to choose the right window/max/key per use case.
 
 If you're tempted to skip rate limit "because it's internal" — wrong. The trust boundary is the URL. Anything reachable from a browser is rate-limited.
 
@@ -142,7 +142,7 @@ Surface 429 responses in your dashboard. Sudden spikes = either an attack OR a U
 
 ## Composition (informational)
 
-- `void-security-guidance` — rate limit is a security control; Zod is the schema control; both at every boundary.
+- `void-security` — rate limit is a security control; Zod is the schema control; both at every boundary.
 - `void-async-safety` — webhook + background-job retry semantics interact with rate limits.
 - `void-server-action` — actions apply rate limit before service call (layer 3 of 5).
 - `void-webhook-handler-pattern` — webhook rate limits use a per-source key.

@@ -38,6 +38,10 @@ describe('the retired-name register', () => {
     ['void-typescript-strict', 'void-functional'],
     ['commit-discipline', 'void-implement'],
     ['void-commit-discipline', 'void-implement'],
+    ['security-guidance', 'void-security'],
+    ['security-audit', 'void-security'],
+    ['void-security-guidance', 'void-security'],
+    ['void-security-audit', 'void-security'],
   ])(
     'resolves %s directly to %s', (name, replacement) => {
       expect(wasEverOurs(name)).toBe(true);

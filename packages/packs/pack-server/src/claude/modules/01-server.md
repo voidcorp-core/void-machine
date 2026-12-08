@@ -61,5 +61,5 @@ No wrapper required — the pattern is short enough to inline. If your project r
 - `harness-react` — components call Server Actions, not the DB.
 - `harness-nextjs` — Server Actions in `app/(actions)/`, webhooks in `app/api/webhooks/`.
 - `void-async-safety` — generic retry/idempotency/dead-letter doctrine.
-- `void-security-guidance` — Zod at ingress, no PII in returned errors.
+- `void-security` — Zod at ingress, no PII in returned errors.
 - `void-observability` — trace + Sentry on every handler.

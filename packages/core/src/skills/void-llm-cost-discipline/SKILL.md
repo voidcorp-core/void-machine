@@ -85,7 +85,7 @@ The cache hit reduces per-call cost by ~90% for cached blocks. Default TTL is 5 
 ### What NOT to cache
 
 - User-specific content unless the cache key is also user-specific
-- Content containing user PII without explicit per-user scoping (composes with `void-security-guidance`)
+- Content containing user PII without explicit per-user scoping (composes with `void-security`)
 
 No installed hook checks this; check it in review.
 
@@ -236,18 +236,18 @@ logger.info({
 }, 'llm_call');
 ```
 
-NEVER log the full prompt content (PII / secret risk, composes with `void-security-guidance`).
+NEVER log the full prompt content (PII / secret risk, composes with `void-security`).
 
 The Sentry / Vercel Analytics integration in `pack-nextjs` aggregates cache hit rate, model mix, cost-per-endpoint into a cost dashboard.
 
 ---
 
-## LLM I/O is untrusted (composes with void-security-guidance)
+## LLM I/O is untrusted (composes with void-security)
 
 - Prompt injection: user-controlled text is data, not instructions. Separate system from user clearly. Defense in depth: tool invocations re-validate at the tool boundary.
 - Output hallucination: validate with Zod if parsing structured. Never `eval()`, never `innerHTML`, never SQL / shell with LLM output.
 
-See `void-security-guidance` skill for full LLM trust-boundary patterns.
+See `void-security` skill for full LLM trust-boundary patterns.
 
 ---
 
@@ -255,7 +255,7 @@ See `void-security-guidance` skill for full LLM trust-boundary patterns.
 
 - **With the `claude-api` skill**: SDK mechanics live there; this skill = the discipline.
 - **With `void-observability`**: cost-per-call structured logs feed the dashboard.
-- **With `void-security-guidance`**: prompt content NEVER in plain logs. LLM I/O untrusted.
+- **With `void-security`**: prompt content NEVER in plain logs. LLM I/O untrusted.
 - **With `void-async-safety`**: retries with backoff + jitter. LLM call failures handled with idempotency discipline.
 - **With `void-hexagonal-architecture`**: LLM SDK at an adapter behind `LlmPort`. In-memory adapter for tests.
 - **With `void-code-review`**: dimension `performance` includes LLM cost surface.

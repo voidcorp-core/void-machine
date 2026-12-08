@@ -7298,9 +7298,9 @@ var GOVERNING_SKILL = {
   // The remedy the refusal teaches -- build the byte rather than type it -- is a
   // fixture practice, and void-testing is the only skill that already carries it.
   "control-character": "void-testing",
-  "dangerous-command": "void-security-guidance",
-  "protected-file": "void-security-guidance",
-  "secret-content": "void-security-guidance"
+  "dangerous-command": "void-security",
+  "protected-file": "void-security",
+  "secret-content": "void-security"
 };
 var RULE_NAMES = [
   "control-character",
@@ -8635,7 +8635,7 @@ function freshnessRelay(freshness, source) {
 
 function sessionStartOutput(version2, notice, resumeContext) {
   const installed = version2.trim() === "" ? "unknown" : version2.trim();
-  const base = `${PRODUCT_COMMAND} ${installed} is active. Non-negotiable floor: external credential operations require explicit bounded user authorization and verified opaque or direct external transfer under void-security-guidance; never expose secret values to the model; local file/content guards and runtime restrictions remain binding; never hand-edit lockfiles; regenerate them via the package manager for requested dependency changes; never run destructive shell commands; tests and fresh evidence gate "done". Capture durable project rules explicitly. Run \`${PRODUCT_COMMAND} doctor\` if runtime health is uncertain.`;
+  const base = `${PRODUCT_COMMAND} ${installed} is active. Non-negotiable floor: external credential operations require explicit bounded user authorization and verified opaque or direct external transfer under void-security; never expose secret values to the model; local file/content guards and runtime restrictions remain binding; never hand-edit lockfiles; regenerate them via the package manager for requested dependency changes; never run destructive shell commands; tests and fresh evidence gate "done". Capture durable project rules explicitly. Run \`${PRODUCT_COMMAND} doctor\` if runtime health is uncertain.`;
   const suffix = notice === void 0 || notice.trim() === "" ? "" : ` ${notice.trim()}`;
   const resume = resumeContext === void 0 || resumeContext.trim() === "" ? "" : `
 ${resumeContext.trimEnd()}`;

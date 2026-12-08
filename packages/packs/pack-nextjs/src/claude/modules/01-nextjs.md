@@ -28,7 +28,7 @@ apps/<app>/src/
 ## Cache Components (Next 16)
 
 - Cache by default; opt out with `'use no cache'` per fetch / per component for dynamic data.
-- Cache keys include user / org scope where appropriate. Never cache user-specific content under a shared key (composes with `void-security-guidance` PII).
+- Cache keys include user / org scope where appropriate. Never cache user-specific content under a shared key (composes with `void-security` PII).
 - Use `revalidatePath('/specific-path')` after mutations — never broad `revalidatePath('/')` which kills cache hit rate.
 
 ## E2E artifact proof

@@ -10,9 +10,9 @@ Sources for `void-implement` skill (see `docs/plans/skill-audits/void-implement.
   never point at a skill that no longer exists.
 - Composes (does not reimplement): tdd, testing,
   hexagonal-architecture, domain-driven-design,
-  frontend-design, accessibility, security-guidance,
+  frontend-design, accessibility, void-security,
   code-review, verify,
-  security-audit, ui-review; agents
+  ui-review; agents
   type-design-analyzer, doctrine-critic, silent-failure-hunter; gstack /qa
   (browser QA until Vague 4). The impeccable audit methodology is now vendored as
   ui-review (DEV-389), not an external dependency.

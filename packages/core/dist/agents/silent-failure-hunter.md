@@ -63,7 +63,7 @@ For each finding, say what error is lost and what the caller can no longer obser
 - **General correctness, logic bugs, performance** → recommend `/code-review` (or its
   `ultra` mode). You only hunt *silenced* failures, not wrong-but-loud ones.
 - **Security** (auth, secrets, SQL, LLM I/O, trust boundaries) → only *flag* the
-  location and recommend `void-security-audit`. Do not audit it.
+  location and recommend `void-security`. Do not audit it.
 - **Doctrine taste** (test meaning, over-abstraction, anti-bloat) → that is
   `doctrine-critic`. Do not spill into it (anti-bloat rule 6).
 - **Design audit** → `void-ui-review`. **QA / shipping** → `void-qa` and `void-implement` + `gh`.
@@ -85,7 +85,7 @@ finding so the verdict is auditable, not vibes.
 
 ### Handoffs (owned by another tool)
 - Bugs/perf: → run /void-code-review
-- Security at <file:line>: → run void-security-audit
+- Security at <file:line>: → run void-security
 - Doctrine/test-meaning: → dispatch doctrine-critic
 ```
 

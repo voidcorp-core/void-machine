@@ -146,7 +146,7 @@ while IFS= read -r -d '' status; do
       [[ "$hit" =~ ^-\ .+:([0-9]+)$ ]] || continue
       FOUND=1
       rel="${BASH_REMATCH[1]}"
-      annotate error "$path" "${LNOS[rel - 1]:-1}" "leaked secret (see harness:security-guidance)"
+      annotate error "$path" "${LNOS[rel - 1]:-1}" "leaked secret (see void-security)"
     done <<<"$hits"
     [[ "$FOUND" -eq 1 ]] || annotate error "$path" 1 "secret scan failed closed: ${hits//$'\n'/ }"
   fi

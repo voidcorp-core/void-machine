@@ -156,6 +156,6 @@ After setup, in dev:
 ## Composition
 
 - `void-observability` — pino + Sentry doctrine (this skill is the Next wiring).
-- `void-security-guidance` — Sentry user scope MUST be hashed; no PII in event payloads.
+- `void-security` — Sentry user scope MUST be hashed; no PII in event payloads.
 - `void-env-validation` — `SENTRY_DSN`, `OTEL_EXPORTER_OTLP_ENDPOINT` validated via Zod in `@repo/core/env`.
 - `void-loading-error-boundaries` — `error.tsx` uses Sentry.captureException; this skill ensures Sentry is initialized when that fires.

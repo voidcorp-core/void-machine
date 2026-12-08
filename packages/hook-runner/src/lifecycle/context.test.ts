@@ -8,7 +8,7 @@ describe('sessionStartOutput', () => {
     expect(context).toContain('explicit bounded user authorization');
     expect(context).toContain('verified opaque or direct external transfer');
     expect(context).toContain('never expose secret values to the model');
-    expect(context).toContain('void-security-guidance');
+    expect(context).toContain('under void-security;');
     expect(context).toContain('local file/content guards and runtime restrictions remain binding');
   });
 

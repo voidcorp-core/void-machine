@@ -61,7 +61,7 @@ depends on who reads and writes the old shape.
   `void-tdd` and `void-plan`. You output the plan; they execute it.
 - **Bugs / correctness / perf in existing code** → `/void-code-review`.
 - **Security** (data exposure, PII in backfill, access during migration) → flag the
-  step and recommend `void-security-audit`; do not audit it.
+  step and recommend `void-security`; do not audit it.
 - **Doctrine / type design / silent failures** → `doctrine-critic`,
   `type-design-analyzer`, `silent-failure-hunter`. Do not spill into them.
 - **QA / design / shipping** → `void-qa`, `void-ui-review`, and `void-implement` + `gh`.
@@ -89,7 +89,7 @@ further questions — numbered, ordered steps, each with its rollback and gate.
 
 ### Handoffs
 - Execution: → implement under tdd + plan
-- Security review of <step>: → run void-security-audit
+- Security review of <step>: → run void-security
 ```
 
 If the change is genuinely trivial and safe in one step (e.g. a pure additive nullable

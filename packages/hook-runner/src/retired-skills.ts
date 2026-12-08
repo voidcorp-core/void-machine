@@ -1,6 +1,7 @@
 // Historical skill names used by the source reference checker.
 // Replacements resolve to shipped skills; undefined records a removal without
-// a replacement. The register does not infer invocation or usage health.
+// a replacement. The register does not infer invocation, usage health or file
+// ownership. An external provider may legitimately reuse a historical bare name.
 
 /** Retired skill name -> the skill that carries its work now, if any. */
 export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
@@ -83,8 +84,11 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   refactor: 'void-refactor',
   retrospective: 'void-retrospective',
   'route-group-decision': 'void-route-group-decision',
-  'security-audit': 'void-security-audit',
-  'security-guidance': 'void-security-guidance',
+  // Historical Void alias only; external Cloudflare security-audit is not ours.
+  'security-audit': 'void-security',
+  'void-security-audit': 'void-security',
+  'security-guidance': 'void-security',
+  'void-security-guidance': 'void-security',
   'server-action': 'void-server-action',
   'service-package': 'void-service-package',
   'service-worker-strategy': 'void-service-worker-strategy',
@@ -103,7 +107,7 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
 };
 
 /**
- * Whether this name was ever a skill of ours.
+ * Whether this name appears in Void history, not who owns a current installation.
  *
  * `Object.hasOwn` rather than a truthiness check: an entry whose replacement is
  * `undefined` still says the name was ours, and losing that would put a skill we

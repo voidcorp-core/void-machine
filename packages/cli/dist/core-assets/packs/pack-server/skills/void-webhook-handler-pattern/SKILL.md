@@ -102,4 +102,4 @@ its separate acceptance contract must mean durable responsibility for eventual p
 - `void-drizzle-migration-safe` — inbox table migration follows the safe pattern.
 - `void-env-validation` — webhook secrets validated in `@repo/core/env`.
 - `void-observability` — trace context per receive; Sentry breadcrumb.
-- `void-security-guidance` — Zod re-validation IS the trust boundary; HMAC compare with constant-time.
+- `void-security` — Zod re-validation IS the trust boundary; HMAC compare with constant-time.

@@ -12,7 +12,7 @@ Turborepo monorepo conventions for the [void-machine](https://github.com/voidcor
 
 ### Shared configs
 
-- **`tsconfig.strict.json`** — the strict TypeScript baseline mandated by the `void-typescript-strict` skill (strict + noUncheckedIndexedAccess + exactOptionalPropertyTypes + verbatimModuleSyntax). Extend it in your consumer `tsconfig.json`.
+- **`tsconfig.strict.json`** — the strict TypeScript baseline mandated by the `void-typescript-strict` skill (strict + noUncheckedIndexedAccess + exactOptionalPropertyTypes + verbatimModuleSyntax + erasableSyntaxOnly). Extend it in your consumer `tsconfig.json`.
 
 No shared Biome configuration is shipped by this pack. Configure and verify the
 required rules in the consumer's existing linter; the root repository config does
@@ -56,14 +56,19 @@ In TS configs:
 }
 ```
 
-This example compiles and emits under TypeScript 5.0 through 7.0, and
-`src/tsconfig-strict.test.ts` proves it against each of them. Two lines are the consumer's to
-keep, because the shared file cannot carry them:
+This baseline requires TypeScript 5.8 or later. The example compiles and emits under
+TypeScript 5.8.3, 5.9.3, 6.0.3 and 7.0.2; `src/tsconfig-strict.test.ts` tests those versions.
+Two lines are the consumer's to keep, because the shared file cannot carry them:
 
 - `rootDir`: since TypeScript 6 an `outDir` without it is an error (TS5011). A `rootDir` in the
   shared file would resolve against the pack, not against your project.
 - `types`: since TypeScript 6 a project no longer loads every installed `@types/*` package. Keep
   `"node"` for a Node project; a project without Node globals drops the line.
+
+`erasableSyntaxOnly` rejects syntax that needs TypeScript-specific runtime generation,
+including enums and constructor parameter properties. Use `as const` objects and
+explicit property assignments instead. The compiler tests reject both constructs
+and accept those alternatives on every tested version.
 
 ## Status
 

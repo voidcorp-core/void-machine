@@ -50,6 +50,20 @@ After publication, update the consumer through the normal `void-machine update`
 path and start a new mission. Frozen old mission hashes cannot be overwritten.
 A merge to develop alone neither publishes a release nor updates a consumer.
 
+## Shared strict compiler baseline
+
+The pack-monorepo `tsconfig.strict.json` enables `erasableSyntaxOnly`. Consumers
+extending that file now need TypeScript 5.8 or later, where Microsoft introduced
+[the option](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-8.html#the---erasablesyntaxonly-option).
+This is a breaking change for older compilers and code using enums or constructor
+parameter properties. Use `as const` objects and explicit assignments instead.
+
+The existing consumer compilation tests exercise the README example with
+TypeScript 5.8.3, 5.9.3, 6.0.3 and 7.0.2. They check successful emitted JavaScript,
+strict indexed access, rejection of both runtime-generating constructs and their
+valid alternatives. This proves the exported configuration when a consumer extends
+it; it does not claim that `init` activates the compiler option in every project.
+
 ## Repository lint and consumer configuration
 
 The repository activates Biome 2.4.16 `noEnum` and `useExhaustiveSwitchCases` as errors.

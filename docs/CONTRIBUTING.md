@@ -107,7 +107,7 @@ accepts the same two options while retaining its fixed worker and timeout bounds
   Vitest 5's default static list is not evidence that modules loaded successfully.
   No source scanner, proof-tier taxonomy, import regex or per-file registry chooses tests.
 - `pnpm lint` and `pnpm typecheck` — zero errors.
-- `pnpm anti-bloat:check` — discovery contracts (description target ≤250 chars and hard cap 500, technical skill names, `.source` provenance), agent tool isolation and hook syntax. Skills and hooks stay concise without editorial line caps.
+- `pnpm anti-bloat:check` — discovery contracts (description hard cap 250 chars, technical skill names, `.source` provenance), agent tool isolation and hook syntax. Skills and hooks stay concise without editorial line caps.
 - `pnpm conformance:consumer` — pack the local CLI once, then prove account-free install,
   installed-hook execution and the Autopilot public surface for Claude, Codex, and both. The
   narrower `conformance:install`, `conformance:hooks` and `conformance:autopilot` commands select

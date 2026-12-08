@@ -1,7 +1,7 @@
 {
   "name": "harness-react",
   "version": "8.0.1",
-  "description": "React 19 conventions for Void Machine: component layer purity, shadcn/Radix primitives, mobile-first dual-quality tokens, Tappable touch targets, accessibility defaults.",
+  "description": "React conventions for Void Machine: component boundaries, form recovery, state ownership and project design-system composition with core accessibility guidance.",
   "author": {
     "name": "VoidCorp",
     "email": "florent.pellegrin@voidcorp.io"

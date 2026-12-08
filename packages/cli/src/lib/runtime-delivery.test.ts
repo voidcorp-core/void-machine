@@ -1,9 +1,9 @@
-import { chmodSync, statSync, cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, statSync, cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { adapterFor } from './runtime-adapters.js';
-import { PACKS } from './packs.js';
+import { PACKS, packDirForName } from './packs.js';
 import { prepareInstallCommit } from './local-install.js';
 import { buildInstallReceipt, encodeReceipt, INSTALL_RECEIPT_PATH } from './receipts.js';
 import { commitFileTransaction } from './transaction.js';
@@ -60,12 +60,13 @@ describe.each(['claude', 'codex'] as const)('%s obsolete worker migration', runt
 
 
 describe.each([
-  [['void-context'], 'void-checkpoint', undefined],
-  [['void-typescript-strict'], 'void-functional', undefined],
-  [['void-commit-discipline'], 'void-implement', undefined],
-  [['void-security-guidance', 'void-security-audit'], 'void-security', undefined],
-  [['void-service-package'], 'void-package-extraction', 'pack-monorepo'],
-] as const)('%s retirement to %s', (retired, replacement, pack) => {
+  [['void-context'], 'void-checkpoint', undefined, 'core'],
+  [['void-typescript-strict'], 'void-functional', undefined, 'core'],
+  [['void-commit-discipline'], 'void-implement', undefined, 'core'],
+  [['void-security-guidance', 'void-security-audit'], 'void-security', undefined, 'core'],
+  [['void-service-package'], 'void-package-extraction', 'pack-monorepo', 'packs/pack-monorepo'],
+  [['void-accessibility-check'], 'void-accessibility', 'pack-react', 'core'],
+] as const)('%s retirement to %s', (retired, replacement, pack, replacementSource) => {
   describe.each(['claude', 'codex'] as const)('%s runtime', runtime => {
     const changes = pack && process.platform !== 'win32'
       ? ['unchanged', 'content', 'mode'] : ['unchanged', 'content'];
@@ -97,11 +98,16 @@ describe.each([
         })));
         await adapterFor(runtime).wire({ stageRoot: stage, installRoot: root,
           sourceRoot: resolve('packages/cli/dist/core-assets'), enabledPlugins: ['harness'],
-          enabledPacks: pack ? PACKS.filter(item => item.name === 'harness-monorepo') : [],
+          enabledPacks: pack ? PACKS.filter(item => packDirForName(item.name) === pack) : [],
           source: 'local', marketplaceRepo: 'test/harness', pinVersion: '0.0.0' });
+        // Prove the selected pack is active, even when its replacement comes from core.
+        const survivingPackSkills = pack ? readdirSync(resolve('packages/packs', pack, 'src/skills')) : [];
+        for (const name of survivingPackSkills) {
+          expect(existsSync(join(stage, skills, name, 'SKILL.md'))).toBe(true);
+        }
         for (const path of paths) expect(existsSync(join(stage, path))).toBe(false);
         expect(readFileSync(join(stage, skills, replacement, 'SKILL.md'), 'utf8')).toBe(
-          readFileSync(resolve(pack ? `packages/packs/${pack}/src/skills` : 'packages/core/src/skills', replacement, 'SKILL.md'), 'utf8'),
+          readFileSync(resolve(`packages/${replacementSource}/src/skills`, replacement, 'SKILL.md'), 'utf8'),
         );
         const prepared = await prepareInstallCommit({ projectRoot: root, stageRoot: stage,
           version: '8.0.1', source: 'local', runtimes: [runtime], force: false });
@@ -125,6 +131,7 @@ describe.each([
         for (const path of paths) {
           expect(existsSync(join(root, path))).toBe(edited);
           if (edited) expect(readFileSync(join(root, path), 'utf8')).toBe(change === 'content' ? 'user modification\n' : original);
+          if (change === 'mode') expect(statSync(join(root, path)).mode & 0o777).toBe(0o600);
           expect(repeated.receipt.files.some(file => file.path === path)).toBe(false);
         }
         expect(repeated.preserved).toEqual([]);

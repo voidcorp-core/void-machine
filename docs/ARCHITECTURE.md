@@ -892,6 +892,24 @@ without an execution/scoring/reporting engine or campaign. Manual checks do not
 provide the removed repeated A/B comparison. Product mission/review/worker tests
 remain the behavioral authority for those retained contracts.
 
+## React guidance and accessibility ownership
+
+The React pack has three skills: RSC import boundaries, form interaction and state ownership.
+Core `void-accessibility` owns semantics, labels, keyboard, focus, contrast, targets, movement
+and rendered accessibility evidence. It replaces the pack's duplicate accessibility checklist.
+Form-error focus remains in `void-form-pattern`; navigation orientation belongs to the actual router journey.
+
+Both historical accessibility-check names resolve directly to `void-accessibility`.
+The existing receipt-backed installer removes an intact owned retired copy even with React enabled.
+Changed bytes or permissions are preserved and reported; unowned neighboring skills remain untouched.
+The surviving skill is delivered from core on Claude and Codex. The retirement register neither
+proves ownership nor performs migration itself.
+
+The pack's two hooks retain their limited lexical behavior. Framework builds own transitive
+server/client isolation; configured JSX lint, rendered axe and interaction checks provide distinct evidence.
+No React application, runtime dependency or consumer build is supplied by these prose skills.
+See the [retirement audit](plans/skill-audits/void-accessibility-check.md) for coverage and limits.
+
 ## Security skill dependency and retirement
 
 `void-security` owns everyday boundary defaults, confidential credential operations

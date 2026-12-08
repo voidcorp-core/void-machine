@@ -45,6 +45,8 @@ describe('the retired-name register', () => {
     ['security-audit', 'void-security'],
     ['void-security-guidance', 'void-security'],
     ['void-security-audit', 'void-security'],
+    ['accessibility-check', 'void-accessibility'],
+    ['void-accessibility-check', 'void-accessibility'],
     ['service-package', 'void-package-extraction'],
     ['void-service-package', 'void-package-extraction'],
   ])(

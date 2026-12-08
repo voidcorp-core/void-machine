@@ -7,7 +7,7 @@ import { z } from 'zod';
 export type { SpecialistCompletion } from '@voidcorp/mission-engine';
 
 export const MAX_SPECIALIST_OUTPUT_BYTES = 64 * 1024;
-export const DISCOVERY_DESCRIPTION_CAP = 500;
+export const DISCOVERY_DESCRIPTION_CAP = 250;
 
 const slug = z.string().min(1).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const boundedText = (maximum: number) => z.string().trim().min(1).max(maximum);

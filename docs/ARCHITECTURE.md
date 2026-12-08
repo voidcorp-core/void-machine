@@ -832,7 +832,7 @@ cli  →  core  ←  packs
 
 ### Standard package-boundary check
 
-`pnpm boundaries:check` invokes dependency-cruiser 18.9.1 directly with
+`pnpm boundaries:check` invokes dependency-cruiser 18.9.0 directly with
 `dependency-cruiser.config.json` and its `err-long` reporter. A violation returns
 nonzero with its rule, importer and target. `pnpm verify` and the existing CI
 `validate` job run it immediately after `pnpm build`: the Next.js `/result`
@@ -860,6 +860,26 @@ The analyzer uses the existing root TypeScript 6 wrapper and its classic API;
 it does not certify TypeScript 7 syntax support. Package compilers are unchanged.
 Installation lifecycle integration tests live with CLI installation code, keeping
 core independent without exempting tests from the boundary check.
+
+### Monorepo guidance ownership
+
+The monorepo pack ships three skills. `void-package-extraction` owns the decision
+to create, extend, extract or fold back a workspace package. It absorbs the former
+`void-service-package` boundary judgment; core standards own API design, domain
+ports, pure logic and testing. Neither the skills nor the injected module impose
+a directory topology or a five-file service scaffold.
+
+`void-dependency-direction` owns workspace import judgment and names the limits
+of the repository controls above. `void-turbo-pipeline-tuning` applies only to
+projects already using Turbo. Consumers retain their own manifests, compiler,
+linter and build graph; installing the pack does not install these checks.
+
+Both `service-package` and `void-service-package` resolve directly to
+`void-package-extraction` in the historical-name register, without native aliases.
+The existing receipt transaction removes only obsolete files whose SHA and mode
+still match. Modified retired copies stay present and are reported, then leave
+the new receipt. A still-delivered owned file follows the separate restoration
+contract. No installed consumer is changed by editing this source catalogue.
 
 ## apps/ (surfaces)
 

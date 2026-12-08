@@ -45,6 +45,8 @@ describe('the retired-name register', () => {
     ['security-audit', 'void-security'],
     ['void-security-guidance', 'void-security'],
     ['void-security-audit', 'void-security'],
+    ['service-package', 'void-package-extraction'],
+    ['void-service-package', 'void-package-extraction'],
   ])(
     'resolves %s directly to %s', (name, replacement) => {
       expect(wasEverOurs(name)).toBe(true);

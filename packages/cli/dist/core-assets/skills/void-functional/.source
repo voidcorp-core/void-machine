@@ -9,6 +9,6 @@ Sources for `void-functional` skill (see `docs/plans/skill-audits/void-functiona
 - Effect-TS — https://effect.website — referenced as future opt-in pack, NOT default
 - Eric Normand "Grokking Simplicity" — calculations vs actions framing
 
-Strategy: distill. Reject Effect-TS / fp-ts / point-free / monad transformers as defaults. Standardize Result<T, E> + Option<T> + pipe helpers in @voidcorp/core (≤ 50 LOC total).
+Strategy: distill. Reject Effect-TS / fp-ts / point-free / monad transformers as defaults. Standardize Result<T, E> + Option<T> + pipe helpers in @voidcorp/pack-monorepo (≤ 50 LOC total).
 
 Absence handling is checked through types, behavior tests and review; no literal-null write gate.

@@ -10,4 +10,4 @@ Sources for `void-llm-cost-discipline` skill (see `docs/plans/skill-audits/void-
 
 Strategy: original + adapt. Discipline layer on top of claude-api SDK mechanics.
 
-Companion hook: llm-cost-precommit.
+Companion hook: none installed. The cost script in core sources is wired by no manifest.

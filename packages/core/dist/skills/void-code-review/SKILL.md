@@ -59,6 +59,7 @@ defects cost the most: an upstream contract flaw outweighs a local nit. The bar 
 - **`PRAISE:`** rare, explicit.
 
 A bare "LGTM" is not a review: state the dimensions checked and the findings.
+No hook counts review comments; report counts from the review itself when needed.
 
 ## Independent reviewer
 

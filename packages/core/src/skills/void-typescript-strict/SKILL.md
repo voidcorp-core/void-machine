@@ -135,7 +135,7 @@ const Status = {
 type Status = (typeof Status)[keyof typeof Status];
 ```
 
-No shipped configuration blocks `enum`, and `pack-monorepo` ships no lint configuration. Enable a rule in the project's own tooling, such as Biome `noEnum` or the TypeScript option `erasableSyntaxOnly`, and confirm it before claiming enforcement.
+The shared strict baseline enables `erasableSyntaxOnly`, which rejects enums and constructor parameter properties on TypeScript 5.8 or later. This applies only when the consumer extends that configuration. `pack-monorepo` ships no lint configuration; verify the consumer's effective compiler and lint checks before claiming enforcement.
 
 ---
 

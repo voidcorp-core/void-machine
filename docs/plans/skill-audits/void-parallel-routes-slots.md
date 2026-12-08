@@ -3,18 +3,35 @@ skill: parallel-routes-slots
 pack: harness-nextjs
 status: shipped
 strategy: distill
-target_loc: 250
-audit_date: 2026-06-01
+audit_date: 2026-12-09
 ---
 
-# Audit: harness-nextjs:parallel-routes-slots
+# Audit: void-parallel-routes-slots
 
-**Need.** `@slot` and `(.)foo` are Next features that solve real problems (independent navigation, deep-linkable modals) but are easy to over-apply. Dev sees the feature, tries to use it for transient modals → architecture grows complex for no UX gain.
+Independent route state and direct navigation remains the subject. P3.3 replaces copied framework recipes with
+bounded decisions and the standard owners that can actually check them.
+No removal is inferred from absence of use.
 
-**Wins.** Clear "WIN vs LOSE" sections. Distinction between route groups (group folder `(name)`) and parallel routes (slot folder `@name`) and intercepting routes (`(.)foo`). Default-page-per-slot trap surfaced.
+## Classification of the previous guidance
 
-**Loses to.** Transient modals (useState + Radix Dialog). Mobile-first apps where slots collapse to stack. Non-route modals (delete confirm).
+| Previous group | Decision | Replacement owner and retained judgment |
+|---|---|---|
+| Complete slot/layout trees and fabricated concatenated URL | Remove recipes and correct | Next routing owns URL matching; slots are layout props, not URL segments. |
+| page.tsx as unmatched-slot fallback | Correct | default.tsx owns hard-navigation fallback, including implicit children when needed. |
+| Interception marker catalog and complete gallery tree | Remove catalog; retain arrival distinction | Installed Next examples own syntax. Keep direct/full-page and soft-navigation/modal requirements. |
+| Role/modal exclusions, mobile rejection and automatic per-slot cache | Remove blanket claims | Data owners authorize access; route slots alone isolate neither security nor cache. Choose from actual navigation needs. |
+| Independent navigation, modal closing, refresh and history | Retain judgment and proof boundary | Actual Router transitions own correctness; void-accessibility owns focus behavior. |
 
-**Composes with.** `harness-nextjs:route-group-decision` (slots live inside groups). `harness-nextjs:cache-component-pattern` (each slot has cache scope). `harness-nextjs:loading-error-boundaries` (per-slot loading.tsx). `harness-react:state-architecture` (when to use state vs route for modals).
+## Evidence and limits
 
-**Why not in core.** Next-specific routing primitives.
+No Router simulation, Next build or browser experiment ran. Types and a build alone cannot prove state preserved across Link navigation, direct load, refresh, back or forward.
+
+The 2026-12-08 research and type-probe reports were reused, not rerun.
+The skill retains no code example. Existing skill checks prove structure and references;
+withWebhookSafety tests cover the webhook wrapper, not this subject.
+Official references and adaptation rationale live in the skill's `.source`.
+No new prose test, demonstration app, general review gate or chained standard load is introduced.
+
+## Historical rationale
+
+The 2026-06-01 audit correctly questioned unnecessary routing complexity, but endorsed the wrong default-page fallback and automatic cache scopes. Those claims are corrected.

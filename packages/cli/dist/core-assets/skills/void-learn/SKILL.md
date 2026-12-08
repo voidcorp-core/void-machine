@@ -182,7 +182,7 @@ A clean doctrine is the asset. Every entry earns its place by changing what happ
 
 - Nothing is written to `PROJECT-DOCTRINE.md` or filed as an issue without an explicit human yes.
 - This skill OPENS issues/PRs; it never merges them.
-- Usage telemetry is LOCAL only (`.void/runs/*/events.jsonl`); no network call sends it anywhere.
+- Usage telemetry is LOCAL only (`.void/machine/runs/*/events.jsonl`); no network call sends it anywhere.
 
 ---
 

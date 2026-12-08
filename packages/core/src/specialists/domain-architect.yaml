@@ -19,7 +19,7 @@ inputs:
 outputs: [verdict, findings, evidenceRequests, limitations]
 budgets:
   contextTokens: 12000
-  maxTurns: 2
+  maxTurns: 10
 failurePolicy: block-on-critical
 instructions: >-
   Own ubiquitous language, bounded-context ownership, aggregate consistency boundaries, invariants,

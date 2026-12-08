@@ -5,7 +5,7 @@ description: Zero-downtime Postgres migrations. Two-phase changes, batched backf
 
 # migrations — voidcorp craftsman edition
 
-A "simple" `ALTER TABLE ADD COLUMN NOT NULL DEFAULT 'x'` on a 10M-row Postgres table locks writes for minutes. A "harmless" `RENAME COLUMN` breaks active requests. This skill encodes the lessons so the first migration in a new project gets them too.
+A "simple" `ALTER COLUMN ... SET NOT NULL` on a 10M-row Postgres table scans every row under an ACCESS EXCLUSIVE lock and blocks reads and writes until it finishes. A "harmless" `RENAME COLUMN` breaks active requests. This skill encodes the lessons so the first migration in a new project gets them too.
 
 **Attribution**: see `.source`. Foundation: GoCardless "Zero-Downtime Postgres Migrations" + Strong Migrations (Ruby) + Drizzle docs + Neon branching.
 
@@ -46,28 +46,42 @@ Every migration PR includes:
 - **Tested on dev branch**: <Neon branch SHA / "pglite — table tiny" / N/A>
 ```
 
-If any section is missing, the PR is incomplete. The companion hook `migration-pr-template` warns; `void-code-review` blocks.
+If any section is missing, the PR is incomplete. No installed hook checks the PR body; `void-code-review` blocks.
 
 ---
 
 ## Banned DDL patterns
 
-### `NOT NULL` direct add — banned
+### Every migration sets a lock timeout
+
+Even a fast DDL statement waits for its lock behind long transactions, and every new query on the table queues behind it. Start each migration with a short timeout and retry when it expires:
 
 ```sql
--- banned
+SET lock_timeout = '5s';
+```
+
+### `NOT NULL` on a large table — two-phase
+
+Since Postgres 11, adding a column with a constant (non-volatile) default stores the default in the catalog and rewrites no row, even with `NOT NULL`:
+
+```sql
+-- allowed on Postgres 11+
 ALTER TABLE orders ADD COLUMN status TEXT NOT NULL DEFAULT 'pending';
 ```
 
-Two-phase:
+A volatile default such as `now()` or `gen_random_uuid()` rewrites the table. `SET NOT NULL` on an existing column scans the whole table under an ACCESS EXCLUSIVE lock. Prove the constraint first with a CHECK; Postgres 12+ then skips that scan. Keep each step in its own migration, so no transaction holds the strong lock during the scan:
 
 ```sql
 -- migration A
 ALTER TABLE orders ADD COLUMN status TEXT;
--- backfill (batched)
-UPDATE orders SET status = 'pending' WHERE status IS NULL AND id BETWEEN $1 AND $2;
--- migration B
+-- backfill (batched, see below)
+-- migration B: brief lock, no scan
+ALTER TABLE orders ADD CONSTRAINT orders_status_not_null CHECK (status IS NOT NULL) NOT VALID;
+-- migration C: scans under SHARE UPDATE EXCLUSIVE, writes continue
+ALTER TABLE orders VALIDATE CONSTRAINT orders_status_not_null;
+-- migration D: no scan, the valid CHECK proves it
 ALTER TABLE orders ALTER COLUMN status SET NOT NULL;
+ALTER TABLE orders DROP CONSTRAINT orders_status_not_null;
 ```
 
 ### `RENAME COLUMN` direct — banned
@@ -113,7 +127,7 @@ CREATE INDEX CONCURRENTLY orders_status_idx ON orders (status);
 
 Fix forward via a new migration. Existing environments have already applied the original; mutating it would diverge state.
 
-The companion hook `migration-lint` blocks edits to migration files whose SHA is in the merged history.
+No installed hook detects an edit to a merged migration; check the diff in review.
 
 ---
 
@@ -125,16 +139,20 @@ async function backfillOrderStatus(db: Database) {
   const batchSize = 10_000;
   let lastId = 0;
   while (true) {
+    // Postgres UPDATE takes no ORDER BY or LIMIT: select the batch in a subquery.
     const rows = await db.execute(sql`
       UPDATE orders
       SET status = 'pending'
-      WHERE status IS NULL AND id > ${lastId}
-      ORDER BY id ASC
-      LIMIT ${batchSize}
+      WHERE id IN (
+        SELECT id FROM orders
+        WHERE status IS NULL AND id > ${lastId}
+        ORDER BY id ASC
+        LIMIT ${batchSize}
+      )
       RETURNING id
     `);
     if (rows.length === 0) break;
-    lastId = rows[rows.length - 1].id;
+    lastId = Math.max(...rows.map((row) => row.id)); // RETURNING order is not guaranteed
     logger.info({ lastId, batchCount: rows.length }, 'backfill_progress');
   }
 }
@@ -223,10 +241,9 @@ These are escape hatches. Default discipline (two-phase + batched backfill + CON
 
 ---
 
-## Companion hooks
+## Enforcement
 
-- `migration-lint` (pre-commit on `<config.paths.migrations>`) — greps SQL for banned patterns; tags `// migration-allow: <reason>` for surgical exceptions. See `../../hooks/`.
-- `migration-pr-template` (pre-push when touching migrations) — warns if PR body lacks required sections.
+No migration hook is installed. To enforce the banned patterns, run a migration linter such as squawk on the SQL in CI.
 
 ---
 

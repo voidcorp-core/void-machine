@@ -11,7 +11,7 @@ For French-language signed deliverables (DECLIK Audit Pulse), it keeps diacritic
 
 The engine lives in `apps/make-pdf/` (`@voidcorp/make-pdf`). This skill tells the agent how to drive it.
 
-**Attribution**: see `.source`. Distilled from gstack `/void-make-pdf` (its `marked` pipeline + print-CSS intent + HTML sanitizer), rebuilt on `puppeteer-core` + the system Chrome instead of the browse daemon — the standard `marked` + Puppeteer approach.
+**Attribution**: see `.source`. Distilled from gstack `/make-pdf` (its `marked` pipeline + print-CSS intent + HTML sanitizer), rebuilt on `puppeteer-core` + the system Chrome instead of the browse daemon — the standard `marked` + Puppeteer approach.
 
 ---
 

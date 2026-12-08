@@ -55,7 +55,7 @@ stats.
 
 ## Out of scope — route, never perform
 
-- **Line-level bugs, correctness, performance** → recommend `/void-code-review` (or its
+- **Line-level bugs, correctness, performance** → recommend `/code-review` (or its
   `ultra` mode for a deep multi-agent pass).
 - **Security** (OWASP / STRIDE / secrets / supply-chain) → only *detect*
   trust-boundary code (new input, auth, SQL, LLM I/O, env reads) and recommend

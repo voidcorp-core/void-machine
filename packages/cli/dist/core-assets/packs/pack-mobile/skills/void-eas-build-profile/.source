@@ -22,3 +22,11 @@ Adaptation: no fixed profile count or global credentials recipe. Keep variant,
 environment, distribution and verification decisions. Correct Router, app-bundle,
 env visibility and local/cloud claims. Dependency adoption remains explicit;
 a shipped script and repository test do not activate a consumer gate.
+
+Fresh-install policy, verified 2026-12-08:
+- https://raw.githubusercontent.com/pnpm/pnpm/v12.23.0/pnpm/docs/settings/build.md
+  allowBuilds false denies execution and cached builds; strictDepBuilds remains active.
+- Installed bunyan@1.8.15/package.json: dtrace-provider is optional.
+- Installed dtrace-provider@0.8.8/dtrace-provider.js: absent native binding uses
+  its own stub unless NODE_DTRACE_PROVIDER_REQUIRE requests hard failure.
+The workspace denies this optional tracer build instead of authorizing native code.

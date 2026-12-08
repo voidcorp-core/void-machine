@@ -84,3 +84,22 @@ The linked build/environment/local-build docs reported revision 2026-11-02.
 Router's mutable latest page reported SDK 58 and version ~58.0.34.
 Those doc versions are reference context, not a consumer SDK upgrade or test.
 Sources are distilled; no upstream implementation is vendored.
+
+
+## Fresh-install correction
+
+A dependent worktree's ordinary `pnpm install --frozen-lockfile` exposed
+`ERR_PNPM_IGNORED_BUILDS` for `dtrace-provider@0.8.8`. The initial dependency
+addition used `--ignore-scripts`, so its success did not prove a normal install.
+
+`pnpm-workspace.yaml` now explicitly denies this optional native build with
+`allowBuilds.dtrace-provider: false`. Existing `esbuild: true` stays unchanged;
+strict dependency-build enforcement is not disabled. pnpm **12.23.0** documents
+that a denied package build is not executed or restored from build cache:
+[official build settings](https://raw.githubusercontent.com/pnpm/pnpm/v12.23.0/pnpm/docs/settings/build.md).
+
+The installed `bunyan@1.8.15/package.json` declares this dependency optional.
+The installed `dtrace-provider@0.8.8/dtrace-provider.js` supplies a no-op provider
+when the native binding is absent, unless its upstream hard-require environment
+option is explicitly set. Schema validation does not need native DTrace probes.
+These are inspected upstream implementations, not copied replacement code.

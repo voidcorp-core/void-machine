@@ -122,6 +122,11 @@ Preserve the complete result; incomplete results go back to the same agent.
 With `panel.provider: orchestrator`, only ORCH launches and collects this panel.
 Missing required native capability is reported with cause and next action.
 
+A read-only reviewer or specialist cannot run `git diff`. Without a context pack, give it
+the change as data: the exact `base...head` diff with both commit SHAs, inline when short,
+otherwise written to a file outside the worktree and named by absolute path. A specialist
+without either returns `degraded` with `diff not supplied`; it does not search for the change.
+
 ## Publish worker observations
 
 For each mission worker or reviewer, keep one `run_<opaque-id>` for its assignment.

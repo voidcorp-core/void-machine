@@ -127,6 +127,7 @@ and consequence-based findings; it is not proof of correctness by itself.
 
 1. Bind the task, acceptance criteria, exact commit and base before reading. Prefer a dedicated
    worktree pinned to the commit, with native read-only permissions. The reviewer never edits.
+   Hand an independent reviewer the `base...head` diff as data (see `void-orchestrate`).
 2. Check accepted scope first as described above, then review the six quality dimensions. Report only demonstrated
    consequences in scope. Every blocker names its violated criterion, concrete consequence,
    evidence and resolution condition. Style and optional refactoring remain advisory.

@@ -10,4 +10,4 @@ Strategy: fuse + distill. Three doors to one action ("capture a lesson") separat
 
 What we reject:
 - A Stop nudge hook to auto-remind at cycle close — evaluated and rejected: a Stop payload carries no session-start reference or merge signal, so "cycle closed" cannot be detected reliably, and a false-firing nudge erodes trust more than it helps. Auto-discovery via the broad description + triggers is the primary mechanism. See the audit note.
-- The obsolescence-audit machinery as prose — it lives in the CLI (`void-machine audit`, #70/#72); the skill interprets the report, it does not reimplement it.
+- The obsolescence-audit machinery as prose. The `void-machine audit` command it pointed to (#70/#72) no longer exists; the skill now inspects concrete evidence on request (see "Requested evaluation" in SKILL.md) instead of interpreting a report.

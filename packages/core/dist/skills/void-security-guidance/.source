@@ -10,4 +10,4 @@ Sources for `void-security-guidance` skill (see `docs/plans/skill-audits/void-se
 
 Strategy: distill. Daily-mode defaults distilled into skill content; full audit work delegated to security-audit.
 
-Companion hooks (in pack-monorepo, not core): gitleaks-precommit, no-process-env-grep, no-eval-fn-grep.
+Installed guards: the floor `secret-content` rule and the `pack-server` `no-process-env-in-app` hook. The gitleaks and eval hooks this note once listed were never shipped.

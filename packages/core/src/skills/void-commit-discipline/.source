@@ -6,4 +6,4 @@ Sources for `void-commit-discipline` skill (see `docs/plans/skill-audits/void-co
 
 Strategy: original. Slim skill. Conventional Commits + Folpe "why" + scope guidance.
 
-Companion hooks: commitlint-precommit (pack-monorepo), tidying-commit-prefix (core, already shipped), refactor-named-grep (core, already shipped), no-emdash-no-emoji-in-commit-msg (pack-monorepo).
+Companion hooks: none shipped. The commitlint, tidying, refactor-naming and commit-message style hooks this note once listed never existed in core or in a pack.

@@ -5,10 +5,10 @@ Orientation architecturale autorisée par Folpe le 29 octobre 2026.
 Ce document porte la doctrine cible ; le diagnostic ci-dessous distingue les
 capacités présentes des adaptations encore nécessaires. Il ne crée pas d'API.
 
-## Transition vers void-harness 9.0
+## Transition vers la version 9.0
 
-La [décision du 8 décembre 2026](decisions-log/2026-12-08-skills-first-void-harness-9--748f9f23-42ad-4b6f-9f62-21a92af30712.md)
-amende cette cible : skills et scripts locaux remplacent progressivement le produit CLI.
+Le [plan du 8 décembre 2026](plans/2026-12-08-void-harness-9-plan.md)
+porte la décision qui amende cette cible : skills et scripts locaux remplacent progressivement le produit CLI.
 Cortex garde intention, mémoire, priorités, autorisations et acceptation finale.
 L'agent et son runtime natif exécutent le mandat avec le harnais ; aucun second orchestrateur global n'est créé.
 Les sections suivantes décrivent le contrat et le diagnostic antérieurs à cette migration.

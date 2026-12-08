@@ -32,7 +32,7 @@ outputs:
   - limitations
 budgets:
   contextTokens: 12000
-  maxTurns: 2
+  maxTurns: 10
 failurePolicy: block-on-critical
 instructions: >-
   Own threat boundaries, authorization, input validation, secret and sensitive-data handling,

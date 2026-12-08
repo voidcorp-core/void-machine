@@ -58,7 +58,7 @@ No invented types (`improve:`, `tweak:`, `cleanup:`). Reach for one of the above
 
 - `BREAKING CHANGE: <description>` for breaking changes (forces a major version bump under SemVer)
 - `Closes #<issue>` / `Refs #<issue>` for issue references
-- `Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>` for AI pair commits
+- `Co-Authored-By: <the trailer your runtime supplies>` for AI pair commits. Copy the runtime's exact trailer; do not hand-write a model name.
 
 ---
 
@@ -76,7 +76,7 @@ Money value object for precision.
 
 Closes #142
 
-Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
+Co-Authored-By: <the trailer your runtime supplies>
 ```
 
 ### fix with root cause
@@ -164,9 +164,9 @@ prove that chronology. Retain the actual test commands/results and explain the r
 
 ---
 
-## Companion hooks
+## Enforcement
 
-- `commitlint-precommit` (commit-msg, in `pack-monorepo`) — already in void-starter. Enforces conventional commits.
+No commit-message hook ships with the harness, and no pack provides one. To enforce the format, add commitlint to the project's commit-msg hook and check pull request titles in CI.
 
 ---
 

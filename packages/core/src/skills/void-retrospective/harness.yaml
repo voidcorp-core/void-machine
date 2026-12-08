@@ -13,3 +13,5 @@ enforcement:
     codex: active
     hermes: ci-only
 eval_targets: [claude/anthropic/opus]
+claude:
+  context: fork

@@ -39,7 +39,7 @@ Example:
 
 These are three distinct types in three distinct packages. They share an ID (`OrderId`) and are translated at the boundary by an **anti-corruption layer** (an adapter that maps from one context's model to another's).
 
-The companion advisory hook `ubiquitous-language-lint` flags terms appearing in code but not in `docs/DOMAIN.md` (the per-context glossary).
+No installed hook compares code terms with `docs/DOMAIN.md` (the per-context glossary); check new terms against it in review.
 
 ### Banned
 
@@ -237,11 +237,9 @@ The anti-corruption layer (adapter) is mandatory. No direct import.
 
 ---
 
-## Companion hooks
+## Enforcement
 
-- **`ubiquitous-language-lint`** (advisory) — flags code terms not in `docs/DOMAIN.md` (per-context glossary), and glossary terms not present in code. Informational; HITL decides. See `../../hooks/`.
-
-(Review checks domain boundaries with `void-code-review` and `void-hexagonal-architecture`; package dependency linting alone does not prove them.)
+No domain hook is installed. (Review checks domain boundaries with `void-code-review` and `void-hexagonal-architecture`; package dependency linting alone does not prove them.)
 
 ---
 

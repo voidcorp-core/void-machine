@@ -7,6 +7,6 @@ Sources for `void-observability` skill (see `docs/plans/skill-audits/void-observ
 - Cindy Sridharan "Distributed Systems Observability" — https://www.oreilly.com/library/view/distributed-systems-observability/9781492033431/ — three pillars composed not siloed
 - citypaul/.dotfiles observability notes — logger-only discipline, no console.log
 
-Strategy: distill. Stack-specific integration code in pack-nextjs-pwa (Sentry + pino + Vercel Analytics defaults). Skill mandates the discipline.
+Strategy: distill. No pack ships integration code; `void-instrumentation-setup` (pack-nextjs) documents the Next.js wiring. Skill mandates the discipline.
 
 Console validation belongs to the existing project linter; the application uses its own logger.

@@ -5,7 +5,7 @@ description: Sonnet default (Opus needs comment), prompt caching for >1024-token
 
 # llm-cost-discipline — voidcorp craftsman edition
 
-LLM costs scale with usage. A 1k-token system prompt re-billed on every call is 90% waste with caching. Opus everywhere is 5× Sonnet for marginal gains. Unbounded retries on a refusal burn tokens. This skill makes cost a first-class design concern at every LLM call site.
+LLM costs scale with usage. A 1k-token system prompt re-billed on every call is 90% waste with caching. Opus everywhere costs more for marginal gains. Unbounded retries on a refusal burn tokens. This skill makes cost a first-class design concern at every LLM call site.
 
 This skill governs application LLM API call sites, not coding-agent runtime selection;
 `void-orchestrate` owns native agent model choices.
@@ -16,11 +16,13 @@ This skill governs application LLM API call sites, not coding-agent runtime sele
 
 ## Model selection — Sonnet default
 
+Model IDs, prices and cache minimums change with each release. The IDs below are examples; read current values in the `claude-api` skill or the official pricing page before choosing.
+
 | Model | When |
 |---|---|
 | **Sonnet 4.6** | DEFAULT. Everyday agentic work, code generation, chat, multi-step reasoning. Cost-effective and capable. |
-| **Haiku 4.5** | High-volume classification, extraction, retrieval-grade Q&A. ~3× cheaper than Sonnet. |
-| **Opus 4.7** | Only when justified at the call site with a comment. High-stakes reasoning, hard QA, complex code generation where Sonnet is insufficient. ~5× Sonnet cost. |
+| **Haiku 4.5** | High-volume classification, extraction, retrieval-grade Q&A. Cheapest tier. |
+| **Opus 4.7** | Only when justified at the call site with a comment. High-stakes reasoning, hard QA, complex code generation where Sonnet is insufficient. Most expensive tier. |
 
 ```typescript
 // allowed
@@ -46,7 +48,7 @@ await anthropic.messages.create({
 });
 ```
 
-The companion hook `llm-cost-precommit` warns on `model: 'opus'` without `// using Opus because` in the diff.
+No installed hook checks this; check it in review.
 
 ### When to escalate
 
@@ -85,7 +87,7 @@ The cache hit reduces per-call cost by ~90% for cached blocks. Default TTL is 5 
 - User-specific content unless the cache key is also user-specific
 - Content containing user PII without explicit per-user scoping (composes with `void-security-guidance`)
 
-The companion hook `llm-cost-precommit` warns on `system` / `tools` arrays > 1024 tokens without `cache_control`.
+No installed hook checks this; check it in review.
 
 Composes with the `claude-api` skill for cache mechanics.
 
@@ -168,7 +170,7 @@ await withRetry(
     maxAttempts: 3,
     backoff: 'exponential-with-jitter',
     // do NOT retry on these:
-    skipRetryOn: (err) => err.type === 'invalid_request_error' || err.type === 'prompt_injection_refusal',
+    skipRetryOn: (err) => err.type === 'invalid_request_error' || err.type === 'authentication_error',
   },
 );
 ```
@@ -261,9 +263,9 @@ See `void-security-guidance` skill for full LLM trust-boundary patterns.
 
 ---
 
-## Companion hooks
+## Enforcement
 
-- `llm-cost-precommit` (pre-commit on files matching `<config.paths.ai>` or importing `@anthropic-ai/sdk`) — warns on Opus without justifying comment, missing `max_tokens`, missing `cache_control` on qualifying prompts. See `../../hooks/`.
+No LLM cost hook is installed. Review the call sites against the rules above.
 
 ---
 

@@ -58,13 +58,6 @@ describe('proportional delivery preserves quality without improvement loops', ()
     expect(implement).toMatch(/final.*security.*does not replace/i);
   });
 
-  it('does not reintroduce mandatory phase commits through the shipping skill', () => {
-    const commits = skill('void-commit-discipline');
-    expect(commits).not.toMatch(/bug fix is TWO commits|Combined into one commit = rejected/);
-    expect(commits).not.toContain('MUST NOT combine bug-fix');
-    expect(commits).toMatch(/observed RED.*before.*GREEN/i);
-  });
-
   it('keeps diff-aware browser QA inside the affected contract through every composed pass', () => {
     const qa = skill('void-qa');
     expect(qa).toMatch(/Diff-aware.*affected.*states.*viewports/i);

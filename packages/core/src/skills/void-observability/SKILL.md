@@ -203,7 +203,7 @@ Defense in depth. The discipline says "don't log it." The config says "even if y
 - **With `void-hexagonal-architecture`**: error boundaries live at adapter boundaries; structured logging at use-case entry/exit.
 - **With `void-llm-cost-discipline`**: token counts logged at every LLM call site. Cache hit rate logged.
 - **With `void-code-review`**: flags missing observability (no log at use-case entry, no breadcrumb at business event, error swallowing).
-- **With `void-commit-discipline`**: `feat:` commits adding business logic mention the observability surface added.
+- **Commit rationale**: `feat:` commits adding business logic mention the observability surface added.
 
 ---
 

@@ -12,7 +12,7 @@ Sources for `void-implement` skill (see `docs/plans/skill-audits/void-implement.
   hexagonal-architecture, domain-driven-design,
   frontend-design, accessibility, security-guidance,
   code-review, verify,
-  commit-discipline, security-audit, ui-review; agents
+  security-audit, ui-review; agents
   type-design-analyzer, doctrine-critic, silent-failure-hunter; gstack /qa
   (browser QA until Vague 4). The impeccable audit methodology is now vendored as
   ui-review (DEV-389), not an external dependency.
@@ -37,3 +37,11 @@ Strategy: author. The load-bearing idea is the predicate-keyed triage: speed
 comes from skipping passes whose trigger is false, never from skipping an
 ALWAYS pass. This is the "an expert team would cover all of it" guarantee made
 operational, and the anti-loophole against "go fast" pressure.
+
+Commit judgment absorbed from the retired commit-discipline skill (P2.6):
+- Conventional Commits — https://www.conventionalcommits.org — breaking-change and issue references.
+- Folpe “always say why” — substantive changes retain rationale.
+- citypaul/.dotfiles — https://github.com/citypaul/.dotfiles — commit guidance.
+Only coherent, valid, reversible intent and accurate attribution remain here. Syntax belongs to
+the project's configured validator; the source repository uses commitlint, but init does not
+install it into consumers. Format tables and examples were removed, not copied into implement.

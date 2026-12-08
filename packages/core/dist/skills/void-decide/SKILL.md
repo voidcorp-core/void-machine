@@ -105,6 +105,6 @@ ledger, snapshot generator or CI gate is needed.
 
 - `void-plan`: plans cover work; ADRs cover durable decisions.
 - `void-source-driven-development`: alternatives cite primary documentation.
-- `void-commit-discipline`: a long commit rationale can expose ADR-worthy work.
+- Commit rationale: a long explanation can expose ADR-worthy work.
 - `void-learn`: recurring lessons become doctrine with human agreement; structural
   choices become decision records.

@@ -41,7 +41,7 @@ One commit has one coherent, reviewable and revertible intent. Separate substant
 useful preparatory restructuring when mixing it would obscure behavioral review or rollback.
 A small directly necessary extraction or rename may accompany its feature/fix and regression test,
 under the correct `feat`/`fix` type. No universal one-transformation-one-commit rule or Fowler-name
-gate applies. `void-commit-discipline` owns Conventional Commits and meaningful rationale.
+gate applies. Explain the rationale and use the project’s configured commit validation.
 
 ## Legacy code
 

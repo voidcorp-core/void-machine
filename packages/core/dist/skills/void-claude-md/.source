@@ -4,7 +4,9 @@ Sources for `void-claude-md` skill (see `docs/plans/skill-audits/void-claude-md.
 
 - HumanLayer — "Advanced Context Engineering" — context is the scarce resource; an always-on prompt spends from the same budget as every task. Push certainties to hooks (deterministic, fires 100% of the time) rather than instructions (probabilistic), use narrowly-scoped conditional guidance, and keep the file runnable. https://www.humanlayer.dev/blog/advanced-context-engineering
 
-- Anthropic Claude Code best practices — CLAUDE.md is appended to the system prompt as context the model weighs, not a hard contract; keep it concise, use it for run/build/test commands and repo conventions, and prefer settings.json for deterministic config (permissions, tool attribution). https://www.anthropic.com/engineering/claude-code-best-practices
+- Anthropic Claude Code memory documentation — CLAUDE.md is delivered as a user message after the system prompt, as context the model weighs rather than enforced configuration; target under 200 lines per file; path-scoped rules in `.claude/rules/` load only for matching files. https://code.claude.com/docs/en/memory
+
+- Anthropic Claude Code best practices — keep it concise, use it for run/build/test commands and repo conventions, and prefer settings.json for deterministic config (permissions, tool attribution). https://www.anthropic.com/engineering/claude-code-best-practices
 
 - Field reports / issues on CLAUDE.md being ignored — observed failure mode where a long CLAUDE.md's rules are dropped silently; the cure is fewer, sharper, runnable lines plus mechanical enforcement (hooks/linters/settings) rather than more prose. (community reports / GitHub issues, no single canonical URL)
 

@@ -135,7 +135,7 @@ const Status = {
 type Status = (typeof Status)[keyof typeof Status];
 ```
 
-ESLint rule `@typescript-eslint/no-enum` (configured in `pack-monorepo`) blocks `enum` usage.
+No shipped configuration blocks `enum`, and `pack-monorepo` ships no lint configuration. Enable a rule in the project's own tooling, such as Biome `noEnum` or the TypeScript option `erasableSyntaxOnly`, and confirm it before claiming enforcement.
 
 ---
 
@@ -160,7 +160,7 @@ function render(state: FetchState<User>): JSX.Element {
 
 If you later add `{ kind: 'cancelled' }`, the compiler flags the switch — no production drift.
 
-ESLint rule `@typescript-eslint/switch-exhaustiveness-check` (configured in `pack-monorepo`) enforces this.
+The `never` assignment is the guarantee. A lint rule such as typescript-eslint `switch-exhaustiveness-check` or Biome `useExhaustiveSwitchCases` adds a second check where the project enables it; `pack-monorepo` configures neither.
 
 ---
 
@@ -169,7 +169,7 @@ ESLint rule `@typescript-eslint/switch-exhaustiveness-check` (configured in `pac
 Brand a primitive when accidental substitution or invalid construction violates a real domain contract. Preserve existing meaningful brands; avoid wrappers for local values with no distinct invariant.
 
 ```typescript
-// in @voidcorp/core/branded
+// in a shared module of your project
 export type Brand<T, B extends string> = T & { readonly __brand: B };
 
 // in your domain

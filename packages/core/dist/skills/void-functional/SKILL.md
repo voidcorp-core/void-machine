@@ -75,7 +75,7 @@ This boundary IS the `void-hexagonal-architecture` boundary. Same line, differen
 
 Expected failures (validation error, business rule violation, expected external failure) are values.
 
-The standardized shape, published in `@voidcorp/core/result`:
+The standardized shape, published in `@voidcorp/pack-monorepo/result`:
 
 ```typescript
 type Result<T, E> =
@@ -197,16 +197,12 @@ annotation required to use a legitimate nullable contract.
 Build behavior by composing functions.
 
 ```typescript
-// composition
-const sendWelcomeEmail = pipe(
-  buildEmailPayload,
-  withWelcomeTemplate,
-  withSignature,
-  send,
-);
+// composition: `pipe` takes the value first, then each stage
+const sendWelcomeEmail = (user: User) =>
+  pipe(user, buildEmailPayload, withWelcomeTemplate, withSignature, send);
 ```
 
-A `pipe` helper is in `@voidcorp/core`:
+A `pipe` helper is in `@voidcorp/pack-monorepo/pipe`:
 
 ```typescript
 export function pipe<A>(value: A): A;

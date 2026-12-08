@@ -22,7 +22,6 @@ not become consumer enforcement through `init`.
 
 - **`modules/`** — CLAUDE.md / AGENTS.md fragments that explain the harness-monorepo conventions to the agent (Turbo task graph, workspace layout, `@repo/*` package boundaries, ADR workflow, 5+5 service layout).
 - **`skills/`** — pack-specific skills that EXTEND core skills with monorepo conventions (e.g., declared workspace dependencies and domain-owned ports).
-- **`hooks/`** — pack-installed hooks (commitlint, gitleaks, etc.) that the consumer's lefthook.yml composes.
 
 ## Install
 

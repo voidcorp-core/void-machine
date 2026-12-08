@@ -1,7 +1,24 @@
-Sources for `void-expo-config-plugins` skill (see `docs/plans/skill-audits/void-expo-config-plugins.md` for the full audit):
+Sources for void-expo-config-plugins, reviewed 2026-12-08.
 
-- Expo config plugins / Expo Modules official documentation — no URL recorded in the audit — distilled the "Expo way" (config plugin OR Expo Module covers ~95% of native needs) into a decision tree (Expo module → community plugin → custom config plugin → Expo Module → eject) plus the common-modules table and a concrete custom-plugin example.
+Official owners:
+- https://docs.expo.dev/workflow/configuration/ — revision 2026-12-07; static/dynamic composition, synchronous final config and expo/config types.
+- https://docs.expo.dev/workflow/continuous-native-generation/ — revision 2026-11-02; optional Prebuild, native-directory ownership and destructive --clean.
+- https://docs.expo.dev/config-plugins/development-and-debugging/ — revision 2026-11-12; SDK reexports, plugin composition and limited static-mod introspection.
 
-No external skill ships this verbatim; authored by distilling the official Expo docs into the void-machine "never eject by default" doctrine.
+Versioned package evidence from the existing P3.1b preparation:
+- https://registry.npmjs.org/expo/58.1.1 — metadata only, not installed.
+- https://registry.npmjs.org/@expo%2fconfig/58.0.13 — public getConfig and config types.
+- https://registry.npmjs.org/@expo%2fconfig-types/58.0.3 — public ExpoConfig.
+- https://registry.npmjs.org/@expo%2fconfig-plugins/58.0.14 — resolved transitive plugin library.
+- https://raw.githubusercontent.com/expo/expo/sdk-58/packages/@expo/cli/src/config/configAsync.ts — CLI 58.1.23 source inspected; sdk-58 is mutable, not an immutable pin.
 
-Strategy: distill. Frame ejecting as a one-way door and keep projects on Expo tooling via plugins, rather than restating the docs option-by-option.
+The preparation checked the three config archives against npm integrity and installed bytes.
+Its real probes rejected invalid typed orientation, absent slug, Promise config and an absent plugin.
+They confirmed static/dynamic composition, but accepted invalid JSON orientation and arbitrary plugin options in types.
+No introspection or native build was run. No consumer SDK version is imposed by these reference versions.
+
+Adaptation: retain native ownership, compatible capability choice and expected effects.
+Remove package catalogues, full app configs, custom-plugin tutorials and the false exclusive app.json rule.
+Replace prose copies of deterministic rules with their SDK owners and explicit proof limits.
+No upstream code is vendored; no package, validator or consumer gate is added.
+Historical audit and claim classification: docs/plans/skill-audits/void-expo-config-plugins.md.

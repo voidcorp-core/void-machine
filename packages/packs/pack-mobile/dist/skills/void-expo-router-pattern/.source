@@ -1,8 +1,20 @@
-Sources for `void-expo-router-pattern` skill (see `docs/plans/skill-audits/void-expo-router-pattern.md` for the full audit):
+Sources for void-expo-router-pattern, reviewed 2026-12-08.
 
-- expo-router official documentation — no URL recorded in the audit — distilled the file-based routing conventions (`(tabs)/`, `(modal)/`, `(auth)/`, per-group `_layout.tsx`, typed routes via `experiments.typedRoutes`, deep-link auto-config).
-- Next.js App Router conventions — no URL recorded in the audit — used as the shared mental model expo-router mirrors by design, so a monorepo keeps one routing model across web and mobile.
+Official owners:
+- https://docs.expo.dev/router/reference/typed-routes/ — revision 2026-02-28; Expo CLI generation and typed destinations, documented as beta.
+- https://docs.expo.dev/router/advanced/authentication/ — revision 2026-09-14; SDK 53+ protected-route flow and a separate guide for older SDKs.
+- https://docs.expo.dev/router/advanced/protected/ — revision 2026-12-08; client navigation protection is not server authorization.
+- https://docs.expo.dev/versions/latest/sdk/router/ — observed SDK 58, recommended Router ~58.0.34 and Expo Go support.
+- https://raw.githubusercontent.com/expo/expo/sdk-58/packages/expo-router/package.json — Router 58.0.34 observed during preparation.
+- https://raw.githubusercontent.com/expo/expo/sdk-58/packages/@expo/cli/package.json — CLI 58.1.23 observed during preparation.
 
-No external skill ships this verbatim; authored by distilling the expo-router docs and aligning them to the Next.js App Router convention.
+The latest pages and sdk-58 branch are mutable. These versions describe research, not a resolved consumer installation.
+No Router package was installed, no route types generated and no navigation or authentication test executed for this reduction.
+The old root redirect defect was found by reading its control flow: the sign-in navigator could not mount while signed out.
+No browser reproduction is claimed. Configuration probes do not cover Router.
 
-Strategy: distill. Lean on the deliberate Next.js parity so devs do not reinvent React Navigation patterns.
+Adaptation: retain route versus state, layout boundaries, public access, session restoration and incoming-link behavior.
+Remove the imposed app tree, demo screens, authentication implementation and Next.js equivalence claim.
+Official generated types own path syntax; application tests own journeys; the data boundary owns authorization.
+No upstream code is vendored; no router, auth library, dependency or consumer gate is added.
+Historical audit and claim classification: docs/plans/skill-audits/void-expo-router-pattern.md.

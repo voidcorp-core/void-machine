@@ -41,6 +41,8 @@ and commit the result.
 
 Read `CLAUDE.md` ("Anti-bloat discipline" and "Sourcing discipline") before writing one. In short: one skill, one subject; no more than 30% responsibility overlap with an existing skill; distilled and adapted from its sources, never vendored verbatim; a `.source` sidecar with useful adaptation rationale. Historical audit notes remain available; no second document is required for every skill.
 
+Shape the folder as `docs/CONTRIBUTING.md` ("Skill shape") describes: a trigger description, evidenced gotchas, `references/` for situational material and tested `scripts/` for deterministic work.
+
 Name it `void-<what someone would type looking for it without knowing it exists>`,
 and declare which grammar applies to the part after the prefix in the frontmatter.
 `kind: action` is a thing you run and takes the bare verb (`void-plan`,

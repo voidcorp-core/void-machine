@@ -1,6 +1,6 @@
 # Contributing to void-machine
 
-The working rules for this repo live in `CLAUDE.md` (mirrored as `AGENTS.md` for Codex) and the docs it points to. This file is the short index; those are the source of truth.
+The working rules live in `AGENTS.md` and the documents it references. `CLAUDE.md` imports `AGENTS.md`; edit that common source. This file is the contributor index.
 
 ## Install the workspace
 
@@ -16,7 +16,7 @@ installation can hide missing build approvals. See the [pnpm migration guide](ht
 
 ## Before you write code
 
-1. Read `CLAUDE.md` — the anti-bloat discipline (eight hard rules), sourcing discipline, and hard rules for any added code. A PR that violates the anti-bloat rules is blocked.
+1. Read `AGENTS.md` — the anti-bloat discipline (eight hard rules), sourcing discipline, and hard rules for any added code. A PR that violates the anti-bloat rules is blocked.
 2. Read `packages/core/src/PHILOSOPHY.md` — the three pillars (safety / performance / DX) and why they win.
 3. Read `docs/ARCHITECTURE.md` — package boundaries and dependency direction.
 4. Read the relevant Markdown records in `docs/decisions-log/`; `docs/DECISIONS.md` preserves the older history. Link a new record to its predecessor when materially changing a settled choice.
@@ -84,7 +84,7 @@ those runs. For an explicitly requested ordering investigation, use native Vites
 accepts the same two options while retaining its fixed worker and timeout bounds.
 
 - `pnpm verify --artifacts` — only the generated-artefact gates, in seconds.
-  Adding a skill changes the `core-assets` mirror; verify it alongside hook bundle freshness.
+  Adding a skill changes assembled core delivery and CLI `core-assets`; verify both alongside hook bundle freshness.
 - `pnpm verify --fix` — regenerate those artefacts instead of being told they
   are stale, then verify them. Never implicit: regenerating a committed file is
   a change, and a change happens because someone asked for it.
@@ -107,7 +107,7 @@ accepts the same two options while retaining its fixed worker and timeout bounds
   Vitest 5's default static list is not evidence that modules loaded successfully.
   No source scanner, proof-tier taxonomy, import regex or per-file registry chooses tests.
 - `pnpm lint` and `pnpm typecheck` — zero errors.
-- `pnpm anti-bloat:check` — discovery contracts (description target ≤250 chars and hard cap 500, technical skill names, `.source` provenance), agent tool isolation and hook syntax. Skills and hooks stay concise without editorial line caps.
+- `pnpm anti-bloat:check` — discovery contracts (description hard cap 250 chars, technical skill names, `.source` provenance), agent tool isolation and hook syntax. Skills and hooks stay concise without editorial line caps.
 - `pnpm conformance:consumer` — pack the local CLI once, then prove account-free install,
   installed-hook execution and the Autopilot public surface for Claude, Codex, and both. The
   narrower `conformance:install`, `conformance:hooks` and `conformance:autopilot` commands select

@@ -100,7 +100,7 @@ into. Deciding which side a file belongs to is the ignore block's whole job, and
 it uses whichever of two regimes is cheaper for that root.
 
 - **By prefix**, for `.claude/skills` and `.agents/skills`. Every shipped skill is
-  `void-`prefixed (rule 8), so two pattern lines cover 82 owned directories. A
+  `void-`prefixed (rule 8), so two pattern lines cover the owned skill directories. A
   pattern also has no stale window: it stays right about a skill the project adds
   long after the last install, which no list can do. This is only sound because
   the prefix is checked — `scripts/anti-bloat-check.sh` fails the build on a
@@ -147,8 +147,9 @@ are one directory. In a linked worktree they are not, because `git worktree add`
 files only. The CLI used to have one root and look for both there, which is how an autopilot
 worker was told no specialist was installed while twenty-one were (DEV-732).
 
-`resolveProjectRoots` (`packages/cli/src/lib/project-roots.ts`) is computed once per command and
-gives `workRoot` and `installRoot`. It asks git for the trees: `rev-parse --show-toplevel` for
+`resolveProjectRoots` is implemented in `packages/hook-runner/src/project-roots.ts`
+and re-exported by `packages/cli/src/lib/project-roots.ts`. It is computed once per command
+and gives `workRoot` and `installRoot`. It asks git for the trees: `rev-parse --show-toplevel` for
 the tree at hand, `worktree list --porcelain` for the main working tree, listed first by
 contract. That first path is built by git from the common directory, so under a submodule or
 `--separate-git-dir` it is the git directory itself; it is resolved back to a tree by asking
@@ -167,7 +168,7 @@ judges that root and names both when they differ. Every reader of `installRoot` 
 in what it prints about it when the two roots differ, and nothing otherwise: a remedy runs where
 it is typed, so `doctor`, `check` and `status` (its freshness notice) put `remedyPrefix` in front
 of each command; a printed path is read where it is typed, so `status` names its snapshot through
-`installedPath`. Both helpers live in `project-roots.ts`; a new reader uses them rather than
+`installedPath`. Both helpers live in the CLI `project-roots.ts`; a new reader uses them rather than
 restating the rule. `.void/machine/` is per-repository state, so the mission journal, controller
 plan, evidence and the status snapshot are written there, while the ticket, the diff and the
 verified command stay in `workRoot`. The session checkpoint stays with its tree.
@@ -632,9 +633,9 @@ runtime compiler embeds the same instructions and structured result schema. Clau
 `.claude/agents/*.md`; Codex receives `.codex/agents/*.toml`. The five older Markdown critics also
 compile to native Codex TOML, so no agent is represented as an inline skill.
 
-The Claude marketplace needs discoverable `agents/*.md` in the source tree. Those 16 files are
-generated artifacts, not a second doctrine source: tests compare them byte-for-byte with the YAML
-compiler. Runtime health derives the expected identities from that same catalog rather than a
+The Claude marketplace reads discoverable `packages/core/dist/agents/*.md`. The 16
+specialist Markdown files are generated artifacts, not a second doctrine source:
+tests compare them byte-for-byte with the YAML compiler. Runtime health derives the expected identities from that same catalog rather than a
 parallel role list. Installed files are receipt-owned and updated transactionally.
 
 The lightweight dispatch health probe checks native specialist assets without rerunning the hook
@@ -655,7 +656,7 @@ Its stack rules must not automatically govern unrelated business missions.
 |---|---|
 | TypeScript + web craftsman discipline (universal within that stack) | `core/` |
 | Process skills (brainstorm, planning, debugging) | `core/` |
-| Hooks that enforce universals | `core/hooks/` |
+| Hook sources and assembled adapters | `packages/core/src/hooks/` → `packages/core/dist/hooks/` |
 | Framework-specific patterns (Next.js, React Native, etc.) | `packs/<pack>/` |
 | Framework-specific extensions of core skills | `packs/<pack>/` (can extend, not override blindly) |
 | Package-manager / monorepo-tool specifics (Bun, Turbo, pnpm) | `packs/pack-monorepo/` |
@@ -673,7 +674,8 @@ verdicts to exit 0/2.
 
 Native Claude and Codex manifests invoke that bundle directly. A local install
 stages exactly one runtime asset, regardless of platform. The short shell files
-under `core/hooks/` are compatibility adapters for older installs; v3 manifests,
+under `packages/core/src/hooks/`, assembled into `packages/core/dist/hooks/`,
+are compatibility adapters for older installs; v3 manifests,
 receipts and health checks do not depend on them. `_hooklib.sh` and `_checks.sh`
 remain characterization inputs only and are not part of the active runtime.
 The local runtime therefore requires Node only, not `jq` or a POSIX shell.

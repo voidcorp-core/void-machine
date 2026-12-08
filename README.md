@@ -100,16 +100,20 @@ Skills guide reasoning and work. Hooks enforce the specific rules they implement
 when the runtime invokes them, such as protected-file, secret-content and dangerous
 shell-command checks. They do not prove that the implementation is correct.
 
-The shipped catalogue contains the following definitions. These are source totals,
-not a promise that every item runs or is installed for every runtime and pack:
+The catalogue in this checkout contains the following definitions. These are source
+totals, not the inventory of an installed release or a promise that every item runs:
 
 | | Count | Role |
 |---|---|---|
 | Core skills | 36 | Workflows and engineering standards |
 | Stack pack skills | 28 | Guidance across all available packs |
-| Hooks | 7 | Core public shell entrypoints, excluding private libraries and bundles |
+| Hooks | 7 | Core public shell entrypoints; not seven wired runtime hooks |
 | Agents | 21 | Compiled agent definitions |
 | Specialists | 16 | Structured specialist contracts, not additional agent counts |
+
+Counts come from `packages/core/src/skills`, pack `src/skills`, public core
+`src/hooks/*.sh`, core `dist/agents` and `src/specialists`. Private libraries and
+bundles are excluded from the shell count. Runtime manifests define active wiring.
 
 Native agents include `doctrine-critic`, `solution-architect`, `security-engineer`
 and `test-qa-engineer`. Their scopes and runtime capabilities differ; an installed
@@ -188,8 +192,10 @@ sandboxes, project tests and CI checks in place.
 reads checkpoint and Git observations. There is no continuous context tracker,
 automatic checkpoint writer or end-of-session usage audit.
 
-Missions and native worker journals retain execution and review evidence;
-[mission policies](docs/POLICIES.md) describe their scope. The in-session
+Missions and native worker journals retain execution and review evidence under
+`installRoot/.void/machine/`. The checkpoint stays under `workRoot/.void/machine/`;
+see [installation and work roots](docs/ARCHITECTURE.md#two-roots-the-work-tree-and-the-installation).
+[Mission policies](docs/POLICIES.md) describe their scope. The in-session
 `void-autopilot` workflow requires an explicit config declaration and native
 progress scope; installing the harness grants no autonomous merge or deployment
 permission. See [autopilot authority](docs/AUTOPILOT-AUTHORITY.md).

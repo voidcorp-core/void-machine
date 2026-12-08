@@ -146,4 +146,4 @@ Surface 429 responses in your dashboard. Sudden spikes = either an attack OR a U
 - `void-async-safety` — webhook + background-job retry semantics interact with rate limits.
 - `void-server-action` — actions apply rate limit before service call (layer 3 of 5).
 - `void-webhook-handler-pattern` — webhook rate limits use a per-source key.
-- `void-llm-cost-discipline` — LLM call rate limits are cost-control, more conservative than CPU-control limits.
+- `void-llm-cost-discipline` — size LLM request limits from measured usage, provider quotas and application budgets.

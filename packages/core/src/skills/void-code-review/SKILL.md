@@ -1,6 +1,6 @@
 ---
 name: void-code-review
-description: Use when a diff, branch or PR needs review before merge, or a change must be checked against its ticket. Not for plans (void-plan-review) or full security audits (void-security-audit).
+description: Use when a diff, branch or PR needs review before merge, or a change must be checked against its ticket. Not for plans (void-plan-review) or full security audits (void-security).
 ---
 
 # code-review — voidcorp craftsman edition
@@ -39,7 +39,7 @@ in a linear walk.
 
 1. **Correctness**: claims, edge cases, error paths. With `void-tdd` and `void-debug`.
 2. **Tests**: a failing test before the code, real code over mocks, behavior names. With `void-testing`.
-3. **Security**: trust-boundary validation, secrets, SQL, untrusted LLM input. With `void-security-guidance`.
+3. **Security**: trust-boundary validation, secrets, SQL, untrusted LLM input. With `void-security`.
 4. **Structure**: boundaries, layering. With `void-hexagonal-architecture`, `void-domain-driven-design`, `void-refactor`, the `doctrine-critic` agent.
 5. **Readability**: names, exhaustive switches, `any`, `as`. With `void-functional`.
 6. **Performance**: obvious smells only; measured claims come from the project's perf tooling.

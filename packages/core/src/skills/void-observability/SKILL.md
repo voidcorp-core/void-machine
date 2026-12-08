@@ -160,7 +160,7 @@ A project that chooses another vendor records that choice through `void-decide`.
 
 ---
 
-## No PII, no secrets, ever (composes with `void-security-guidance`)
+## No PII, no secrets, ever (composes with `void-security`)
 
 ```typescript
 // banned
@@ -187,7 +187,7 @@ Defense in depth. The discipline says "don't log it." The config says "even if y
 ## What NOT to log
 
 - Full request bodies (PII / secrets / massive payloads). Log specific fields with explicit allowlist.
-- Passwords, tokens, API keys, authentication session IDs/cookies, JWTs (composes with `void-security-guidance`)
+- Passwords, tokens, API keys, authentication session IDs/cookies, JWTs (composes with `void-security`)
 - Email addresses unredacted in production logs (consider hashing or partial redaction depending on compliance)
 - Full database rows (PII risk)
 - LLM full prompts / responses (PII + cost) — log token counts and structural metadata, not content
@@ -197,7 +197,7 @@ Defense in depth. The discipline says "don't log it." The config says "even if y
 
 ## Composition with other skills
 
-- **With `void-security-guidance`**: PII / secret redaction at log time. Logger config layer is defense in depth.
+- **With `void-security`**: PII / secret redaction at log time. Logger config layer is defense in depth.
 - **With `void-debug`**: if visibility is the gap, FIX IT FIRST — add the missing logs / traces — then debug with real signal.
 - **With `void-async-safety`**: trace propagation across job / webhook / queue boundaries.
 - **With `void-hexagonal-architecture`**: error boundaries live at adapter boundaries; structured logging at use-case entry/exit.

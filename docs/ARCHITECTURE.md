@@ -417,7 +417,7 @@ retain their existing semantics.
 The marker cannot authorize an uninspectable shell write. Allowing source authoring
 does not authorize running it: external credential operations still require precise
 user consent, verified opaque/direct transfer outside model context and metadata-only
-verification under `void-security-guidance`. Installed instructions in an active
+verification under `void-security`. Installed instructions in an active
 session do not change retroactively when a project updates its harness.
 
 Checked-out CI evidence retains its existing exemption from pre-write ownership
@@ -428,7 +428,7 @@ See the [co-owned protection decision](decisions-log/2026-10-11-co-owned-tool-wr
 ### Scoped external credential operations
 
 `packages/hook-runner/src/lifecycle/context.ts` emits the short session-start condition;
-`void-security-guidance` owns the detailed operational policy. Explicit consent may authorize
+`void-security` owns the detailed operational policy. Explicit consent may authorize
 external creation, storage or rotation for named resources and an approved destination, with
 least privilege and a bounded lifetime. Values stay outside model context through verified
 confidential tools; success is checked with non-sensitive metadata. Broad delivery or autopilot
@@ -817,6 +817,30 @@ The former `apps/eval-harness` workspace has been retired. Its directory now hol
 without an execution/scoring/reporting engine or campaign. Manual checks do not
 provide the removed repeated A/B comparison. Product mission/review/worker tests
 remain the behavioral authority for those retained contracts.
+
+## Security skill dependency and retirement
+
+`void-security` owns everyday boundary defaults, confidential credential operations
+and the Void constraints around requested audits. Its full-audit method depends on
+Cloudflare's external `security-audit` skill and companion files, declared through
+portable `compatibility` and `metadata` frontmatter. `.source` records provenance.
+Neither declaration installs that dependency nor proves its current availability.
+The skill requires checking actual provider and files before a full audit; automated
+external setup and presence checks belong to the approved phase 6 setup work.
+The strict `harness.yaml` schema and runtime installation engine remain unchanged.
+
+Both former prefixed Void security skills resolve directly to `void-security` in
+the source-reference replacement register. This register is historical vocabulary,
+not native command redirection or ownership authority. The historical bare
+`security-audit` alias does not identify a current external installation as Void.
+Receipts govern cleanup: unchanged owned copies retire, modified copies and
+unowned neighbors remain. The runtime delivery test covers both predecessors,
+repeat installation, and an external `security-audit` neighbor on Claude and Codex.
+Phase 6 must preserve provider identity when checking that external dependency.
+
+The existing `void-machine security scan` command still owns scanner execution,
+authorization and incomplete-result handling. This skill fusion removes no scanner
+or enforcement control. The historical coverage matrix is reconciled in phase 2.13.
 
 ## Retired graph and audit surfaces
 

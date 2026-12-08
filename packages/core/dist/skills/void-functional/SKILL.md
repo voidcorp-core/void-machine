@@ -193,7 +193,7 @@ with strict typechecking. Use `unknown` and narrow before use.
 
 Assertions change compiler acceptance; they do not validate values. Prefer
 inference, generics, narrowing and `satisfies`. Validate external input at runtime
-before treating it as trusted; `void-security-guidance` owns that boundary.
+before treating it as trusted; `void-security` owns that boundary.
 
 - `as const` preserves literal information.
 - Other assertions stay local, backed by verified interoperability guarantees or
@@ -307,7 +307,7 @@ scan cannot establish those properties.
 - **`void-tdd`**: pure functions are trivially testable. RED writes a property-style or example-based test; GREEN implements pure.
 - **`void-testing`**: pure functions need no mocks. Sociable tests by default.
 - **`void-refactor`**: common moves — Replace Loop with Pipeline, Replace Conditional with Polymorphism (via discriminated-union dispatch), Replace Throw with Result, Extract Pure Function.
-- **`void-security-guidance`**: pure validation at trust boundaries returning `Result<Validated, ValidationError>`.
+- **`void-security`**: pure validation at trust boundaries returning `Result<Validated, ValidationError>`.
 
 ---
 

@@ -151,7 +151,7 @@ Never duplicate the schema in the client and server. Always import from one loca
 ## Composition
 
 - `void-server-action` — the submit target; shares the Zod schema.
-- `void-security-guidance` — Zod schema is the trust boundary; server-side re-validates identically.
+- `void-security` — Zod schema is the trust boundary; server-side re-validates identically.
 - `void-state-architecture` — form state IS local state; lives in the form component, never lifted.
 - `void-accessibility-check` — labels, role="alert", focus management on error.
 - `void-tdd` — form components get `@testing-library/user-event` tests asserting validation + submit + error display.

@@ -105,7 +105,7 @@ not a promise that every item runs or is installed for every runtime and pack:
 
 | | Count | Role |
 |---|---|---|
-| Core skills | 38 | Workflows and engineering standards |
+| Core skills | 37 | Workflows and engineering standards |
 | Stack pack skills | 28 | Guidance across all available packs |
 | Hooks | 15 | Public shell entrypoints, excluding private libraries and bundles |
 | Agents | 21 | Compiled agent definitions |

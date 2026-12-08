@@ -104,4 +104,4 @@ A route group is `(name)` (parentheses around a folder). Don't confuse them.
 - `void-cache-component-pattern` — `(marketing)` is cache-by-default; `(app)` mostly `'use no cache'`.
 - `void-server-action` — `(actions)/` is where Server Actions live.
 - `void-decide` — adding/renaming groups is ADR-worthy.
-- `void-security-guidance` — `(app)/layout.tsx` is the auth boundary; redirects centralized here.
+- `void-security` — `(app)/layout.tsx` is the auth boundary; redirects centralized here.

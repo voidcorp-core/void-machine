@@ -25,7 +25,7 @@ describe('governingSkill', () => {
 describe('withGoverningSkill', () => {
   it('appends the doctrine as one clause, keeping the refusal readable at a blocked keystroke', () => {
     expect(withGoverningSkill('secret-content', 'secret rejected')).toBe(
-      'secret rejected (doctrine: the void-security-guidance skill)',
+      'secret rejected (doctrine: the void-security skill)',
     );
   });
 

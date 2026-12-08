@@ -1,0 +1,25 @@
+Sources for void-security:
+
+- Cloudflare security-audit-skill, MIT: https://github.com/cloudflare/security-audit-skill
+  Primary skill read on 2026-12-08: https://github.com/cloudflare/security-audit-skill/blob/main/skills/security-audit/SKILL.md
+  External dependency, not vendored. Cloudflare owns audit coverage, hunting, independent
+  validation and structured reporting. The portable frontmatter declares the dependency;
+  it is not an installation receipt or an automatic presence check.
+- Former Void security-guidance: citypaul/.dotfiles security stance and OWASP cheat sheets,
+  https://cheatsheetseries.owasp.org/ ; retained stack defaults and boundary discipline.
+- OWASP Secrets Management Cheat Sheet:
+  https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+  Least privilege, bounded lifetime and metadata auditing adapted for model-invisible
+  external credential operations (DEV-1020), preserved without broader authorization.
+- OWASP LLM guidance: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+- Better-Auth: https://www.better-auth.com/ ; starter authentication choice.
+
+Adaptation: combine daily security defaults and a thin audit boundary in one Void owner.
+Remove the former thirteen-phase audit and taxonomies instead of maintaining a second
+method. Scanner authorization and finding-class floors remain with void-machine security;
+the skill consumes scanner evidence but does not execute scans or grant authority.
+Historical adaptation audits remain in docs/plans/skill-audits/void-security-guidance.md
+and docs/plans/skill-audits/void-security-audit.md; they describe the retired skills.
+
+Existing guards: secret-content and the server pack's no-process-env-in-app.
+No gitleaks or eval hook is claimed. No external skill was installed by this change.

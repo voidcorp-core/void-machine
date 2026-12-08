@@ -247,7 +247,7 @@ The wrapper acquires a Postgres advisory lock keyed by cron name. If the previou
 ## Composition with other skills
 
 - **With `void-observability`**: trace propagates across job / webhook / queue boundaries via the message envelope. Job lifecycle events (queued / in-flight / completed / failed / dead-lettered) are structured logs.
-- **With `void-security-guidance`**: signature verification + replay window + signed message envelopes.
+- **With `void-security`**: signature verification + replay window + signed message envelopes.
 - **With `void-migrations`**: `domain_events` outbox table schema goes through the migrations discipline.
 - **With `void-tdd`**: idempotency is testable. Test: same event delivered twice → same final state. Test: signature missing → reject.
 - **With `void-hexagonal-architecture`**: webhook handler at adapter boundary, business logic in use-case. `IdempotencyStore` as port.

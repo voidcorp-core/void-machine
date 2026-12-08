@@ -19,5 +19,5 @@ Historical provenance: the prior policy cited gstack /claude-api and
 provider or an installed dependency. Historical audit notes remain in
 docs/plans/skill-audits/void-llm-cost-discipline.md.
 
-Companion hook: none installed. The retained cost script is unwired and pending
-the separate P2.11 removal; it is not evidence of cost-policy enforcement.
+Companion hook: none. The unwired cost script was retired in P2.11.
+Model choice, output bounds and caching remain application policy and review concerns.

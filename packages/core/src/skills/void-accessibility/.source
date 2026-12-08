@@ -10,6 +10,6 @@ Sources for `void-accessibility` skill (see `docs/plans/skill-audits/void-access
 
 Strategy: distill. Compose with frontend-design (separate skill, distilled from Anthropic's frontend-design plugin).
 
-Companion hooks: none installed. The axe and viewport scripts in core sources are wired by no manifest, and the axe script's default command names `axe-static`, which is not on npm.
+Companion hooks: none. Rendered axe, keyboard checks and actual capture review remain required by the skill; the unwired scripts were retired in P2.11. The former axe-static dependency was unavailable on npm.
 
 Tappable and the Radix-wrapped @repo/ui are project-owned; no pack ships them.

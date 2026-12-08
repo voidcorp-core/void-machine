@@ -171,6 +171,13 @@ covers the Node requirement, doctrine-path migration and command removals.
 Generated `cheatsheet` exports are removed; use the workflow guide and native
 skill discovery. Existing exported files remain yours.
 
+### Unwired hook removal
+
+Eight optional shell scripts are removed from the core and CLI packages. Native
+manifest hooks remain active. Manual Git hooks or scripts may still call the removed
+files; inspect those calls and preserve custom copies before upgrading. No consumer
+or global cleanup is supplied here. See the [retirement evidence and migration limits](https://github.com/voidcorp-core/void-machine/blob/main/docs/UNWIRED-HOOK-RETIREMENT.md).
+
 ### Security skill consolidation
 
 `void-security-guidance` and `void-security-audit` are replaced by `void-security`.

@@ -49,3 +49,19 @@ compiler or claim a complete graph. No native API adapter is added by this chang
 After publication, update the consumer through the normal `void-machine update`
 path and start a new mission. Frozen old mission hashes cannot be overwritten.
 A merge to develop alone neither publishes a release nor updates a consumer.
+
+## Repository lint and consumer configuration
+
+The repository activates Biome 2.4.16 `noEnum` and `useExhaustiveSwitchCases` as errors.
+`test/verify/lint-validation.test.ts` invokes the installed linter against invalid and valid source fixtures.
+These checks complement TypeScript; they do not prove every switch exhaustive.
+In this version, `noEnum` excludes const and ambient enums, and the switch rule accepts a `default` clause.
+A typed `never` check remains useful when every union member must have its own branch.
+
+This configuration guards this repository through `pnpm lint` and CI.
+It is not a consumer configuration installed by `init`; consumer setup must activate and verify its own tooling.
+The 9.0 transition therefore keeps the skill until the replacement controls and remaining judgment are accounted for.
+
+Sources: [Biome noEnum](https://biomejs.dev/linter/rules/no-enum/),
+[Biome useExhaustiveSwitchCases](https://biomejs.dev/linter/rules/use-exhaustive-switch-cases/),
+and the installed rule documentation (`biome explain <rule>`).

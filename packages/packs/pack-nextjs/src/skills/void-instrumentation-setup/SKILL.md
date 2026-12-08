@@ -102,7 +102,7 @@ Edge can't `fs.write`, can't load native modules, can't use Node `Buffer` outsid
 | Sentry init | `instrumentation-node.ts` AND `instrumentation-edge.ts` |
 | OpenTelemetry | `instrumentation-node.ts` only |
 | pino logger | `@repo/core/logger` (auto-initialized on import) |
-| Sentry user scope per-request | Server Action / Route handler wrapper (`withTraceContext`) |
+| Sentry user scope per-request | A project-owned Server Action / Route handler wrapper (for example `withTraceContext`) |
 | Request-level traces | OTel auto-instrumentation (Node) |
 | Client-side errors | `app/global-error.tsx` + `Sentry.init` in a `'use client'` provider |
 

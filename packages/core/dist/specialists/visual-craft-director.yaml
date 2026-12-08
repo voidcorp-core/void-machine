@@ -29,7 +29,7 @@ outputs:
   - limitations
 budgets:
   contextTokens: 16000
-  maxTurns: 3
+  maxTurns: 10
 failurePolicy: block-on-critical
 instructions: >-
   Own the post-implementation visual-craft verdict in a context distinct from the builder and

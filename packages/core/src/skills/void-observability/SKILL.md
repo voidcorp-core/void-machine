@@ -58,7 +58,7 @@ logger.error({ err, orderId }, 'payment_failed');
 A user request crosses HTTP → service → DB → external API → response. The trace ID follows.
 
 ```typescript
-// in pack-nextjs Server Action wrapper
+// a wrapper your project owns; no pack ships `withTraceContext`
 import { withTraceContext } from '@repo/observability';
 
 export const checkoutAction = withTraceContext(async (input: CheckoutInput) => {
@@ -142,13 +142,13 @@ The cost is small. The benefit during investigation is "I can filter to the exac
 | Queue depth / lag (jobs, webhooks) | Backlog detection |
 | Cost per business event (LLM tokens, third-party calls) | Composes with `void-llm-cost-discipline` |
 
-The skill mandates WHAT. The pack (`pack-nextjs`) provides HOW (Vercel Analytics + Sentry + custom emitters).
+The skill mandates WHAT. The project chooses HOW (for example Vercel Analytics, Sentry or custom emitters); no pack installs one.
 
 ---
 
 ## Sentry integration (default)
 
-Provided by `pack-nextjs`. Defaults:
+No pack installs or configures Sentry. When a project uses it, configure these defaults (`void-instrumentation-setup` in `pack-nextjs` shows the Next.js wiring):
 
 - `Sentry.setUser({ id: hash(userId) })` — anonymized scope
 - `Sentry.addBreadcrumb` at every business event
@@ -156,7 +156,7 @@ Provided by `pack-nextjs`. Defaults:
 - Fingerprinting by error class + message hash (deduplicates noise)
 - Performance monitoring at 10% sampling (head-based) in prod, 100% in dev
 
-Switch via `voidcorp.config.json` if a project chooses Highlight / OpenObserve / vendor X.
+A project that chooses another vendor records that choice through `void-decide`.
 
 ---
 
@@ -172,7 +172,7 @@ logger.info({ userId: user.id, event: 'sign_in_success' });
 
 ### Logger config redacts at serialization
 
-`pack-monorepo` provides:
+Configure the project logger to redact at serialization. No pack ships this configuration; with pino:
 
 ```typescript
 const logger = pino({

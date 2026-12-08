@@ -36,6 +36,12 @@
       },
       "correctness": {
         "noUndeclaredDependencies": "error"
+      },
+      "style": {
+        "noEnum": "error"
+      },
+      "nursery": {
+        "useExhaustiveSwitchCases": "error"
       }
     }
   },

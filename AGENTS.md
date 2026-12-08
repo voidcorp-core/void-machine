@@ -89,19 +89,14 @@ Eight hard rules. **Any PR violating these is blocked.**
 7. **Skill tests pass in CI.** A broken skill blocks the release.
 8. **Every skill this harness ships is named `void-<what someone would type>`**, and its frontmatter declares which grammar applies to the part after the prefix. `kind: action` takes the bare verb (`void-plan`, `void-verify`, `void-implement`); `kind: standard` takes the subject it governs (`void-tdd`, `void-observability`, `void-accessibility`). The prefix is not decoration: a runtime resolves skills from several providers, a bare name is a claim on a common word, and the level this harness installs into loses every collision it enters — silently. See the decision on prefixing every shipped skill. Agents, which live apart, take a person you could hire (`solution-architect`, `doctrine-critic`). Prefer bare action verbs and meaningful subjects; review unclear names in context. Technical names, prefix, kind and directory identity are enforced by `scripts/anti-bloat-check.sh`, and every reference is proven to resolve by `pnpm skills:check-references`. Use repository search when renaming a skill. The existing reference checker validates names and `skills/<name>/SKILL.md` paths in code, with explicit allowances for retired names, internal identifiers and consumer-owned skills; no generated register is maintained. A probe naming the `tdd` directory survived the prefix pass and made `init` report sixteen missing native specialists, which is nowhere near the cause; that class of failure is now a red build. That name has exactly one owner: a runtime answers `/<name>` from `skills/<name>/SKILL.md` and from `commands/<name>.md` alike, so a name defined in both is offered twice with two descriptions that drift apart — a command that only restates a skill is deleted, not renamed.
 
-## Sourcing discipline (no verbatim vendoring)
+## Sourcing discipline
 
-Core skills are **distilled and adapted** from external sources (superpowers, citypaul, TigerStyle, etc.) — never copied verbatim. Verbatim vendoring was rejected: it freezes upstream bugs and creates a fork burden.
-
-For each skill:
-
-- Read the source, extract the load-bearing principles ("why it works")
-- Rewrite for void-machine, removing what doesn't fit, adding what's missing
-- Add a `.source` file next to the skill listing inspirations + URLs
-- Keep important adaptation rationale with `.source`; retain useful historical audit notes without requiring a second document per skill
-- **Never reinvent without justified improvement.** YAGNI applies hardest here.
-
-A skill that ends up 95% the same as its source remains valuable as "voidcorp's deliberately authored version" — but it was rewritten, not pasted.
+Follow **Dépendre, ne pas copier** in `packages/core/src/PHILOSOPHY.md` when maintaining skills.
+Declare an external dependency when it covers the need better; retain only Void-specific adaptations.
+Keep their provenance and important adaptation rationale in `.source`. Do not copy upstream content.
+Folpe approved this amendment through `void-learn` on 2026-12-08; see
+[the sourcing decision](docs/decisions-log/2026-12-08-depend-on-external-skills--e253f763-7e78-42d7-908d-93379bcb1102.md).
+This source change does not activate a new installed harness.
 
 ## Hard rules for any code added to this repo
 

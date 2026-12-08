@@ -23,9 +23,9 @@ Composes with the `void-async-safety` skill — the canonical verify, dedup, han
 - **`withJobSafety`** _(Phase E follow-up)_ — same shape for background jobs (BullMQ / Inngest / Trigger.dev / Vercel Cron).
 - **`withCronSafety`** _(Phase E follow-up)_ — Postgres advisory-lock-based overlap protection.
 
-### UI primitives (`@voidcorp/pack-nextjs/ui`) — npm
+### UI primitives — not shipped
 
-_(Phase E follow-up)_ — shadcn/Radix-based `@repo/ui` components composing with the `void-accessibility` and `void-frontend-design` skills (mobile-first dual-quality tokens, Tappable helper, Sentry breadcrumbs, axe-core integration, palette tokens with documented WCAG AA contrast).
+This pack exports no UI subpath. The shadcn/Radix-based `@repo/ui` components, the `Tappable` helper and the palette tokens that `void-accessibility` and `void-frontend-design` describe are project-owned.
 
 ### CLAUDE.md / Codex modules (`@voidcorp/pack-nextjs/claude/modules`) — npm
 
@@ -33,7 +33,7 @@ CLAUDE.md / AGENTS.md fragments for Next 16 / RSC / Server Actions / Cache Compo
 
 ### Skills and hooks — marketplace plugin only
 
-Pack-specific skills (extending core skills with Next.js context) and hooks (e.g. axe-precommit) ship with the `harness-nextjs` plugin from the marketplace. They are not in the npm tarball.
+Pack-specific skills (extending core skills with Next.js context) ship with the `harness-nextjs` plugin from the marketplace. This pack ships no hook. They are not in the npm tarball.
 
 ## Install
 

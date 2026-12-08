@@ -193,6 +193,11 @@ Concrete invariants enforced by `void-frontend-design` + `void-accessibility` sk
 
 Source: Folpe operating principle. Translated into mechanical checks via `void-accessibility`, `void-frontend-design`, and the `pack-react` / `pack-pwa` design-review hooks.
 
+## Dépendre, ne pas copier
+
+Lorsqu'un skill externe couvre mieux un besoin, déclarer cette dépendance et vérifier sa présence.
+Ne pas recopier son contenu. Réécrire seulement les adaptations propres à Void, avec leur provenance.
+
 ## Harness self-evolution — feedback and requested evaluation (HITL strict)
 
 The harness must evolve from real usage in real projects, like citypaul's dotfiles evolves from his daily work. Two complementary mechanisms, both **strict Human-In-The-Loop** (no automatic write into doctrine, ever):

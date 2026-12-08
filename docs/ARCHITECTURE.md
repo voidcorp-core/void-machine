@@ -832,7 +832,7 @@ cli  →  core  ←  packs
 
 ### Standard package-boundary check
 
-`pnpm boundaries:check` invokes dependency-cruiser 18.9.1 directly with
+`pnpm boundaries:check` invokes dependency-cruiser 18.9.0 directly with
 `dependency-cruiser.config.json` and its `err-long` reporter. A violation returns
 nonzero with its rule, importer and target. `pnpm verify` and the existing CI
 `validate` job run it immediately after `pnpm build`: the Next.js `/result`

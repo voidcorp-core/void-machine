@@ -63,3 +63,19 @@ TypeScript 5.8.3, 5.9.3, 6.0.3 and 7.0.2. They check successful emitted JavaScri
 strict indexed access, rejection of both runtime-generating constructs and their
 valid alternatives. This proves the exported configuration when a consumer extends
 it; it does not claim that `init` activates the compiler option in every project.
+
+## Repository lint and consumer configuration
+
+The repository activates Biome 2.4.16 `noEnum` and `useExhaustiveSwitchCases` as errors.
+`test/verify/lint-validation.test.ts` invokes the installed linter against invalid and valid source fixtures.
+These checks complement TypeScript; they do not prove every switch exhaustive.
+In this version, `noEnum` excludes const and ambient enums, and the switch rule accepts a `default` clause.
+A typed `never` check remains useful when every union member must have its own branch.
+
+This configuration guards this repository through `pnpm lint` and CI.
+It is not a consumer configuration installed by `init`; consumer setup must activate and verify its own tooling.
+The 9.0 transition therefore keeps the skill until the replacement controls and remaining judgment are accounted for.
+
+Sources: [Biome noEnum](https://biomejs.dev/linter/rules/no-enum/),
+[Biome useExhaustiveSwitchCases](https://biomejs.dev/linter/rules/use-exhaustive-switch-cases/),
+and the installed rule documentation (`biome explain <rule>`).

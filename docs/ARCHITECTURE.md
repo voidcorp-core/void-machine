@@ -514,7 +514,15 @@ cached detection and background refresh keep their existing behavior and startup
 
 ### Manual checkpoint and semantic resume
 
-`void-checkpoint` owns semantic residue. `mission-engine` parses it and composes checkpoint,
+`void-checkpoint` owns semantic residue and the judgment to start a fresh session for a
+separate subject or condense coherent work. It absorbs the retired `void-context`;
+`void-orchestrate` retains fresh investigation and referenced synthesis. Historical
+`context-management`, `context` and `void-context` names point directly to
+`void-checkpoint` in the reference register, not a native invocation redirect.
+Only intact receipt-owned retired copies are removed; divergent copies and local
+semantic checkpoints are preserved. No new recovery mechanism is introduced.
+
+`void-checkpoint` remains the explicit save action. `mission-engine` parses it and composes checkpoint,
 Git and freshness diagnostics; `hook-runner` observes and injects the bounded result
 at `SessionStart` in both runtimes. No mechanical revision or seal is required. Legacy mechanical
 blocks are ignored, and hooks never rewrite checkpoint files or acquire checkpoint locks.

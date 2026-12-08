@@ -119,3 +119,14 @@ options. It verified **449/449 entries in 1.3 seconds**, downloaded all **345**
 packages, ran the permitted esbuild lifecycle and returned zero in 3.06 seconds.
 The old lock failed the same independent check. Workspace policy stayed identical.
 A real 18.9.0 graph pass took 0.73 seconds locally; this is not a CI budget.
+
+## P3.2b guidance, 2026-12-09
+
+The skill retains workspace import judgment and distinguishes manifest checks
+from resolved graph checks. P3.2a's configuration, command and CI ownership remain
+unchanged. The reduced text names source/dist and condition limits, and explicitly
+states that neither control is installed in consumers by this pack.
+The former service-package reference now routes to void-package-extraction.
+Core retains port design; project architecture retains allowed directions.
+The historical hook and universal-layout claims above are superseded, not copied
+into another module. No graph probe is rerun to justify this editorial reduction.

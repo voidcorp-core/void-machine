@@ -178,4 +178,4 @@ const input = schema.parse({
 - `void-rate-limit-strategy` — preset windows/max per action class.
 - `void-observability` — trace ID + Sentry user scope (hashed); same pattern across actions, webhooks, jobs.
 - `void-tdd` — souple mode on the action (boundary), strict on the underlying service.
-- `void-service-package` — when the service grows enough to deserve its own package, extract it (rare, but the path is there).
+- `void-package-extraction` — judge whether a service needs a shared package boundary from its consumers, ownership and cost.

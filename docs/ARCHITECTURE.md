@@ -602,6 +602,19 @@ effective identity; absent runtime reporting stays unknown. Detailed model/versi
 belongs to DEV-863, not a second registry. Application API budgets remain `void-llm-cost-discipline`'s
 separate concern. See the [native model choice decision](decisions-log/2026-10-23-native-model-choice--37476618-9e72-4199-ab31-853fde5548ff.md) for the retired workflow's supersession.
 
+## Application LLM cost policy
+
+`void-llm-cost-discipline` governs application API quality, latency and cost choices.
+Native agent selection stays with `void-orchestrate`. The policy declares Anthropic's
+external `claude-api` skill through portable compatibility/metadata fields; its
+absence blocks only dependent Anthropic work. Other providers keep their own contracts.
+The declaration neither installs that dependency nor checks its presence automatically;
+setup verification remains planned in phase 6 of the approved harness v9 plan.
+No provider switch or Managed Agents migration follows from that dependency.
+Review applies the policy; no installed hook enforces LLM cost budgets. The retained
+unwired `llm-cost-precommit.sh` is reserved for P2.11 removal, not a protection claim.
+Model IDs, prices, cache limits and SDK recipes remain in applicable official sources.
+
 ## Native specialist contracts
 
 The 16 canonical product, architecture, engineering, review, and conditional PDF roles live under

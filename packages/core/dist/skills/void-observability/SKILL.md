@@ -201,7 +201,7 @@ Defense in depth. The discipline says "don't log it." The config says "even if y
 - **With `void-debug`**: if visibility is the gap, FIX IT FIRST — add the missing logs / traces — then debug with real signal.
 - **With `void-async-safety`**: trace propagation across job / webhook / queue boundaries.
 - **With `void-hexagonal-architecture`**: error boundaries live at adapter boundaries; structured logging at use-case entry/exit.
-- **With `void-llm-cost-discipline`**: token counts logged at every LLM call site. Cache hit rate logged.
+- **With `void-llm-cost-discipline`**: record available token, latency, model and cache signals without prompt or response content.
 - **With `void-code-review`**: flags missing observability (no log at use-case entry, no breadcrumb at business event, error swallowing).
 - **Commit rationale**: `feat:` commits adding business logic mention the observability surface added.
 

@@ -48,7 +48,7 @@ export async function checkoutAction(formData: FormData) {
 - `req.body as MyType` type assertions
 - "Validation happens later in the service" — by the time the service runs, the boundary was crossed
 
-### Composes with `void-typescript-strict`
+### Composes with `void-functional`
 
 The validated output is a typed value (often a branded type). No `as` cast required after `safeParse`.
 
@@ -256,7 +256,7 @@ The `doctrine-critic` agent (in void-machine) flags trust-boundary code in a dif
 ## Composition with other skills
 
 - **With `void-hexagonal-architecture`**: trust boundary = adapter ingress. Zod validation happens at the adapter.
-- **With `void-typescript-strict`**: validated input is a typed value (branded type for primitives). No `as` cast.
+- **With `void-functional`**: validate input before narrowing; assertions require a verified guarantee. DDD owns meaningful domain brands.
 - **With `void-observability`**: structured logs, no PII / secrets, breadcrumbs scoped with anonymized user ID.
 - **With `void-async-safety`**: webhook signature verification, replay protection.
 - **With `void-llm-cost-discipline`**: cost rules and security rules co-evolve at LLM call sites.

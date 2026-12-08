@@ -56,3 +56,39 @@ describe.each(['claude', 'codex'] as const)('%s obsolete worker migration', runt
     }
   });
 });
+
+
+describe.each(['claude', 'codex'] as const)('%s TypeScript skill retirement', runtime => {
+  it.each([false, true])('removes only the unchanged owned skill, edited=%s', async edited => {
+    const root = mkdtempSync(join(tmpdir(), 'retired-typescript-'));
+    const stage = mkdtempSync(join(tmpdir(), 'retired-typescript-stage-'));
+    const skills = runtime === 'claude' ? '.claude/skills' : '.agents/skills';
+    const path = `${skills}/void-typescript-strict/SKILL.md`;
+    const original = 'previous released TypeScript skill\n';
+    try {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), edited ? 'user modification\n' : original, { mode: 0o644 });
+      mkdirSync(dirname(join(root, INSTALL_RECEIPT_PATH)), { recursive: true });
+      writeFileSync(join(root, INSTALL_RECEIPT_PATH), encodeReceipt(buildInstallReceipt({
+        version: '8.0.1', source: 'local', runtimes: [runtime],
+        files: [{ path, content: Buffer.from(original), mode: 0o644 }],
+      })));
+      await adapterFor(runtime).wire({ stageRoot: stage, installRoot: root,
+        sourceRoot: resolve('packages/cli/dist/core-assets'), enabledPlugins: ['harness'], enabledPacks: [],
+        source: 'local', marketplaceRepo: 'test/harness', pinVersion: '0.0.0' });
+      expect(existsSync(join(stage, path))).toBe(false);
+      expect(existsSync(join(stage, skills, 'void-functional/SKILL.md'))).toBe(true);
+      const prepared = await prepareInstallCommit({ projectRoot: root, stageRoot: stage,
+        version: '8.0.1', source: 'local', runtimes: [runtime], force: false });
+      await commitFileTransaction(root, prepared.mutations);
+      expect(prepared.preserved).toEqual(edited ? [path] : []);
+      expect(existsSync(join(root, path))).toBe(edited);
+      if (edited) expect(readFileSync(join(root, path), 'utf8')).toBe('user modification\n');
+      expect(prepared.receipt.files.some(file => file.path === path)).toBe(false);
+      expect(prepared.receipt.files.some(file => file.path === `${skills}/void-functional/SKILL.md`)).toBe(true);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+      rmSync(stage, { recursive: true, force: true });
+    }
+  });
+});

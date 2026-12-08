@@ -116,4 +116,4 @@ forbids every dependency except `@repo/core`.
 - `void-domain-driven-design` — name the package per aggregate or capability, not per technical concern.
 - `void-functional` — `helper.ts` is pure; pass time, randomness, and side effects as parameters.
 - `void-tdd` — strict on `service.ts` and `helper.ts`; souple on `repository.ts` if it only forwards.
-- `void-typescript-strict` — `tsconfig.strict.json` is mandatory; no `any`, no `as` casts in committed code.
+- `void-functional` — extend `tsconfig.strict.json`; reject `any` with effective compiler/lint checks and verify local assertion guarantees.

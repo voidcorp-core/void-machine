@@ -1369,6 +1369,22 @@ both layouts are wanted; review the associated paths at the same time. No
 consumer file is automatically migrated. These defaults change TDD scope, not
 TypeScript compiler settings or the separate static guards.
 
+## TypeScript guidance ownership
+
+`void-functional` owns state unions, typed errors, absence, assertion guarantees
+and exhaustiveness judgment. `void-domain-driven-design` owns meaningful domain
+brands. The strict preset in `pack-monorepo` owns compiler options; the project's
+configured linter owns syntax checks. A consumer must actually extend the preset
+and invoke its checks. The repository's Biome configuration is not installed there.
+
+The source catalogue retires `void-typescript-strict`. Both historical names,
+`typescript-strict` and `void-typescript-strict`, point directly to `void-functional`
+in the retired-name register. This supports diagnostics and reference validation;
+it does not create native runtime aliases. Invoke the replacement by its own name.
+An update removes receipt-owned obsolete files only when unchanged, and preserves
+modified copies. Those copies can still be discovered until the user resolves them.
+No installed consumer is migrated by this source change.
+
 ## Versioning
 
 Lockstep: one number governs the CLI, the runtime npm packages, and the

@@ -198,12 +198,11 @@ No mocking framework. The shape of in-memory matches the shape of production. Co
 
 ## Composition with other skills
 
-- **`void-domain-driven-design`**: decides bounded contexts, aggregates, ubiquitous language. This skill decides where the boundaries sit physically. Repository ports per aggregate.
+- **`void-domain-driven-design`**: decides bounded contexts, aggregates, ubiquitous language. This skill decides where the boundaries sit physically. Repository ports per aggregate; preserve meaningful domain brands in their interfaces.
 - **`void-functional`**: ports return `Result<T, E>`. Use-cases are pure functions. Functional core / imperative shell IS the hex boundary, viewed through a different lens.
 - **`void-tdd`**: hex makes the domain testable in isolation; RED writes a use-case test with in-memory adapters; GREEN implements.
 - **`void-testing`**: nullable infrastructure pattern (Shore) IS the in-memory-adapter pattern at the port level. Co-evolved.
 - **`void-security-guidance`**: trust boundary = adapter ingress. Zod validation of external input happens at the adapter.
-- **`void-typescript-strict`**: port interfaces use branded types for domain primitives. Types travel across boundaries via Zod schemas.
 - **`void-refactor`**: cross-boundary moves (Move from `services/` to `adapters/`, or vice versa) — this skill decides target placement; refactor executes the move.
 
 ---

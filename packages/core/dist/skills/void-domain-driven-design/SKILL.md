@@ -117,7 +117,7 @@ type Booking =
   | { kind: 'cancelled'; id: BookingId; reason: string; cancelledAt: IsoDate };
 ```
 
-Transitions are functions: `submit(b: Booking & { kind: 'draft' }): Booking & { kind: 'submitted' }`. The compiler refuses to call `submit` on a `confirmed` booking. Composes with `void-typescript-strict` exhaustive switches and `void-functional` ADTs.
+Transitions are functions: `submit(b: Booking & { kind: 'draft' }): Booking & { kind: 'submitted' }`. The compiler refuses to call `submit` on a `confirmed` booking. Composes with `void-functional` for exhaustive switches and ADTs.
 
 ### Heuristic: class vs discriminated union
 
@@ -142,7 +142,7 @@ export function createEmail(raw: string): Result<Email, ValidationError> {
 
 Use a branded type when it prevents a concrete mix-up or enforces an invariant: for example distinct `UserId`/`OrgId`, validated `Email`, or monetary units. Preserve existing meaningful brands. A local primitive with no distinct invariant needs no wrapper merely to satisfy a pattern.
 
-Composes with `void-typescript-strict` (branded type mechanics) and `void-functional` (smart constructors return `Result`).
+Composes with `void-functional` for verified assertions and smart constructors returning `Result`.
 
 ### Banned: raw primitives for things with semantics
 
@@ -247,7 +247,6 @@ No domain hook is installed. (Review checks domain boundaries with `void-code-re
 
 - **`void-hexagonal-architecture`**: this skill decides what an aggregate IS; hex decides where it sits physically. Repositories are ports.
 - **`void-functional`**: aggregates as discriminated unions for stateful flows. Value objects as branded types + smart constructors returning `Result`. Always-valid domain.
-- **`void-typescript-strict`**: value objects ARE branded types. State machines ARE discriminated unions.
 - **`void-tdd`**: aggregate invariants are test-driven — each invariant is a test.
 - **`void-code-review`**: structure dimension flags anemic models, generic repositories, raw primitives, public setters.
 - **`void-refactor`**: refactors that touch aggregate boundaries (Extract Aggregate, Move Field across contexts) compose for the boundary decision.

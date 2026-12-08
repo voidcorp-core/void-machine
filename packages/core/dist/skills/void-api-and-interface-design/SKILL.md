@@ -55,7 +55,7 @@ Bloch's rule: *when in doubt, leave it out.* You can always add; you can rarely 
 
 ## Make it hard to misuse
 
-The best contract makes the invalid call fail to compile, not fail at runtime. Composes with `void-typescript-strict`.
+The best contract makes the invalid call fail to compile, not fail at runtime. Composes with `void-functional`.
 
 ### Illegal states unrepresentable
 
@@ -188,8 +188,7 @@ Before a public interface is considered designed:
 
 - **`void-hexagonal-architecture`**: the domain owns ports (interfaces). Hex says the port exists and who owns it; this skill says how to draw that port well as seen from outside — minimal, misuse-resistant, versioned. Boundary types map to internal types in the adapter.
 - **`void-domain-driven-design`**: contract names come from the ubiquitous language. Input/output types reuse value objects (branded types) and aggregate identities. DDD names; this skill shapes the public face.
-- **`void-typescript-strict`**: branded types at the boundary, discriminated unions for inputs and error sets, `satisfies` for response shapes, exhaustive handling of the error union.
-- **`void-functional`**: `Result<T, E>` is the boundary return; the error set is a closed ADT.
+- **`void-functional`**: `Result<T, E>` returns a closed error union; discriminate inputs and handle errors exhaustively. Use `satisfies` for response shapes.
 - **`void-security-guidance`**: external input parsed/validated at the boundary (Zod); errors carry no sensitive payload.
 - **`void-async-safety`**: idempotency keys and retry semantics for network mutations; pagination for growable reads.
 - **`void-devex-audit`**: this skill is the build-time floor (design a minimal, misuse-resistant, versioned contract); `void-devex-audit` is the audit-time ceiling that measures the shipped contract's developer experience (TTHW, error paths, docs, upgrade) after it deploys.

@@ -41,7 +41,7 @@ in a linear walk.
 2. **Tests**: a failing test before the code, real code over mocks, behavior names. With `void-testing`.
 3. **Security**: trust-boundary validation, secrets, SQL, untrusted LLM input. With `void-security-guidance`.
 4. **Structure**: boundaries, layering. With `void-hexagonal-architecture`, `void-domain-driven-design`, `void-refactor`, the `doctrine-critic` agent.
-5. **Readability**: names, exhaustive switches, `any`, `as`. With `void-typescript-strict`.
+5. **Readability**: names, exhaustive switches, `any`, `as`. With `void-functional`.
 6. **Performance**: obvious smells only; measured claims come from the project's perf tooling.
 
 Accessibility, observability and LLM cost ride inside these dimensions. Spend attention where
@@ -53,7 +53,7 @@ defects cost the most: an upstream contract flaw outweighs a local nit. The bar 
 - **`BLOCKER:`** must be fixed before merge: a demonstrated defect, or a missing proof of a
   concrete risk. It names the violated criterion, consequence, evidence and resolution condition.
   A missing test blocks when a demonstrated behavior or regression risk lacks an adequate proof.
-- **`NIT:`** optional. Style and naming are at most a nit (Biome and `void-typescript-strict` own them).
+- **`NIT:`** optional. Style and naming are at most a nit (the project formatter and linter own them).
 - **`QUESTION:`** may become a blocker if the answer reveals a defect. A structural problem larger
   than the diff is a question plus a follow-up issue, never a blocker on this PR.
 - **`PRAISE:`** rare, explicit.

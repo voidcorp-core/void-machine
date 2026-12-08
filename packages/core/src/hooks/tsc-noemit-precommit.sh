@@ -2,7 +2,7 @@
 # tsc-noemit-precommit — pre-commit hook
 #
 # Runs `tsc --noEmit` (or pack-configured equivalent) and blocks the commit on
-# any type error. Composed with the `typescript-strict` skill.
+# any type error. Composed with the `void-functional` skill.
 #
 # Reads command from .void/config.json -> commands.typecheck, defaults to
 # the local tsconfig via npx tsc --noEmit.

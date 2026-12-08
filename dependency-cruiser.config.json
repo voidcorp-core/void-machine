@@ -1,0 +1,73 @@
+{
+  "forbidden": [
+    {
+      "name": "packages-do-not-import-apps",
+      "severity": "error",
+      "from": {
+        "path": "^packages/"
+      },
+      "to": {
+        "path": "^apps/"
+      }
+    },
+    {
+      "name": "core-does-not-import-internal-packages",
+      "severity": "error",
+      "from": {
+        "path": "^packages/core/"
+      },
+      "to": {
+        "path": "^(packages/|apps/)",
+        "pathNot": "^packages/core/"
+      }
+    },
+    {
+      "name": "no-private-package-imports",
+      "comment": "Use the exported entrypoints of the explicitly covered packages. Same-package imports remain internal.",
+      "severity": "error",
+      "from": {
+        "path": "^((?:packages/packs|packages|apps)/[^/]+)/"
+      },
+      "to": {
+        "path": "^packages/(?:hook-runner|mission-engine|void-machine|packs/pack-monorepo|packs/pack-nextjs)/(?:src|dist)/",
+        "pathNot": [
+          "^$1/",
+          "^packages/hook-runner/src/index\\.ts$",
+          "^packages/mission-engine/dist/(?:index|events/index|session/index)\\.js$",
+          "^packages/void-machine/dist/application/(?:doctor|agents)\\.js$",
+          "^packages/packs/pack-monorepo/dist/(?:index|result|option|pipe)\\.js$",
+          "^packages/packs/pack-monorepo/dist/(?:tsconfig\\.strict\\.json$|claude/)",
+          "^packages/packs/pack-nextjs/dist/(?:index|async/index)\\.js$",
+          "^packages/packs/pack-nextjs/dist/claude/"
+        ]
+      }
+    },
+    {
+      "name": "no-unresolved",
+      "severity": "error",
+      "from": {},
+      "to": {
+        "couldNotResolve": true
+      }
+    }
+  ],
+  "options": {
+    "tsConfig": {
+      "fileName": "packages/cli/tsconfig.json"
+    },
+    "tsPreCompilationDeps": true,
+    "doNotFollow": {
+      "path": "(^|/)node_modules/"
+    },
+    "enhancedResolveOptions": {
+      "exportsFields": [
+        "exports"
+      ],
+      "conditionNames": [
+        "import",
+        "node",
+        "default"
+      ]
+    }
+  }
+}

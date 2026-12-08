@@ -830,6 +830,37 @@ cli  →  core  ←  packs
 - `packs` depend on `core` (for shared modules / skills they extend)
 - `core` depends on nothing inside the repo
 
+### Standard package-boundary check
+
+`pnpm boundaries:check` invokes dependency-cruiser 18.9.1 directly with
+`dependency-cruiser.config.json` and its `err-long` reporter. A violation returns
+nonzero with its rule, importer and target. `pnpm verify` and the existing CI
+`validate` job run it immediately after `pnpm build`: the Next.js `/result`
+import must resolve through the monorepo pack's compiled public export.
+
+The command starts at `packages/*/src`, `packages/packs/*/src` and `apps/*/src`,
+including tests. It checks core independence, packages not importing apps, and
+unresolved imports. Private source and compiled paths are forbidden across the
+explicit API boundaries of hook-runner, mission-engine, void-machine,
+pack-monorepo and pack-nextjs. Their exported roots and subpaths remain public;
+hook-runner's exported `src/index.ts` is deliberately accepted. Imports within
+the same package remain internal. These entrypoint allowlists follow those
+packages' `exports`; update them with a changed public contract.
+
+Resolution uses the CLI tsconfig compiler options and ESM `import`, `node` and
+`default` export conditions. Type-only dependencies are included. External
+`node_modules` implementations are not followed. Compiled export resolution
+and source traversal are distinct: this is not a full runtime graph, a typecheck,
+a check of calculated imports, or proof for other export conditions. Root tests,
+scripts and Markdown are not entry roots. It does not enforce package-name
+syntax for an otherwise public relative import, or a global cycle policy.
+Biome continues to own declared dependency checks.
+
+The analyzer uses the existing root TypeScript 6 wrapper and its classic API;
+it does not certify TypeScript 7 syntax support. Package compilers are unchanged.
+Installation lifecycle integration tests live with CLI installation code, keeping
+core independent without exempting tests from the boundary check.
+
 ## apps/ (surfaces)
 
 `apps/*` contains private, unpublished applications that may depend on packages,

@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
-import { adapterFor } from '../../../cli/src/lib/runtime-adapters.js';
+import { adapterFor } from './runtime-adapters.js';
 import { describe, expect, it } from 'vitest';
 
 interface CommandHook {

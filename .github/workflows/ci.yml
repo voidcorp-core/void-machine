@@ -130,6 +130,9 @@ jobs:
       - name: Build before dependent checks
         if: ${{ needs.consumer-artifact.outputs.docs != 'true' }}
         run: pnpm build
+      - name: Package boundaries
+        if: ${{ needs.consumer-artifact.outputs.docs != 'true' }}
+        run: pnpm boundaries:check
       - name: Compile and inspect the isolated self-host
         if: ${{ needs.consumer-artifact.outputs.docs != 'true' }}
         run: |

@@ -59,6 +59,7 @@ describe.each(['claude', 'codex'] as const)('%s obsolete worker migration', runt
 
 
 describe.each([
+  [['void-context'], 'void-checkpoint'],
   [['void-typescript-strict'], 'void-functional'],
   [['void-commit-discipline'], 'void-implement'],
   [['void-security-guidance', 'void-security-audit'], 'void-security'],
@@ -70,9 +71,13 @@ describe.each([
       const skills = runtime === 'claude' ? '.claude/skills' : '.agents/skills';
       const paths = retired.map(name => `${skills}/${name}/SKILL.md`);
       const original = 'previous released skill\n';
-      // Cloudflare owns this bare name; a historical alias grants no ownership.
-      const neighbor = `${skills}/security-audit/SKILL.md`;
+      // An alias does not grant ownership of another provider's bare skill name.
+      const neighbor = `${skills}/${retired[0] === 'void-context' ? 'context' : 'security-audit'}/SKILL.md`;
+      const checkpointPath = '.void/machine/checkpoint.md';
+      const checkpoint = '## Open loops\n\n- Keep the manual correction and its unresolved question.\n';
       try {
+        mkdirSync(dirname(join(root, checkpointPath)), { recursive: true });
+        writeFileSync(join(root, checkpointPath), checkpoint);
         mkdirSync(dirname(join(root, neighbor)), { recursive: true });
         writeFileSync(join(root, neighbor), 'project skill\n');
         for (const path of paths) {
@@ -102,6 +107,8 @@ describe.each([
         }
         expect(prepared.receipt.files.some(file => file.path === `${skills}/${replacement}/SKILL.md`)).toBe(true);
         expect(readFileSync(join(root, neighbor), 'utf8')).toBe('project skill\n');
+        expect(readFileSync(join(root, checkpointPath), 'utf8')).toBe(checkpoint);
+        expect(prepared.receipt.files.some(file => file.path === checkpointPath)).toBe(false);
         const repeated = await prepareInstallCommit({ projectRoot: root, stageRoot: stage,
           version: '8.0.1', source: 'local', runtimes: [runtime], force: false });
         await commitFileTransaction(root, repeated.mutations);
@@ -110,6 +117,8 @@ describe.each([
           expect(repeated.receipt.files.some(file => file.path === path)).toBe(false);
         }
         expect(readFileSync(join(root, neighbor), 'utf8')).toBe('project skill\n');
+        expect(readFileSync(join(root, checkpointPath), 'utf8')).toBe(checkpoint);
+        expect(repeated.receipt.files.some(file => file.path === checkpointPath)).toBe(false);
         expect(repeated.receipt.files.some(file => file.path === neighbor)).toBe(false);
       } finally {
         rmSync(root, { recursive: true, force: true });

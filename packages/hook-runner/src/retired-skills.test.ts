@@ -34,6 +34,9 @@ function shippedSkills(): ReadonlySet<string> {
 
 describe('the retired-name register', () => {
   it.each([
+    ['context-management', 'void-checkpoint'],
+    ['context', 'void-checkpoint'],
+    ['void-context', 'void-checkpoint'],
     ['typescript-strict', 'void-functional'],
     ['void-typescript-strict', 'void-functional'],
     ['commit-discipline', 'void-implement'],

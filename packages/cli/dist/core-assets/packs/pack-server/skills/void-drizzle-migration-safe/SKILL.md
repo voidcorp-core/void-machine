@@ -27,6 +27,8 @@ If you are working on a fresh schema before any prod deployment, this skill does
 
 ## Pattern: adding a NOT NULL column
 
+When every existing row can take a constant value, one statement is enough on Postgres 11+: `ALTER TABLE users ADD COLUMN locale text NOT NULL DEFAULT 'fr';` stores the default in the catalog and rewrites no row. Otherwise:
+
 ```ts
 // Step 1 — migration 0042_add_users_locale.sql (deploy A)
 ALTER TABLE users ADD COLUMN locale text;        -- nullable, no default
@@ -38,11 +40,19 @@ UPDATE users SET locale = 'fr' WHERE locale IS NULL;
 ```
 
 ```ts
-// Step 3 — migration 0043_users_locale_not_null.sql (deploy B)
-ALTER TABLE users ALTER COLUMN locale SET NOT NULL;
+// Step 3 — migration 0043_users_locale_check.sql (deploy B): brief lock, no scan
+ALTER TABLE users ADD CONSTRAINT users_locale_not_null CHECK (locale IS NOT NULL) NOT VALID;
 ```
 
-Three migrations, two deploys minimum. The drizzle schema file:
+```ts
+// Step 4 — migration 0044_users_locale_not_null.sql: VALIDATE scans while writes continue,
+// then SET NOT NULL skips its own full-table scan (Postgres 12+)
+ALTER TABLE users VALIDATE CONSTRAINT users_locale_not_null;
+ALTER TABLE users ALTER COLUMN locale SET NOT NULL;
+ALTER TABLE users DROP CONSTRAINT users_locale_not_null;
+```
+
+A bare `SET NOT NULL` scans the whole table under an ACCESS EXCLUSIVE lock. Four steps, two deploys minimum. The drizzle schema file:
 
 ```ts
 // schema.ts (eventually consistent — reflects the END state)

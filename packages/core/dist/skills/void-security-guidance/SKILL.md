@@ -99,12 +99,9 @@ This narrows the rule; it does not weaken it. The app's own secrets still go in 
 ### Composes with
 
 - `void-observability` — secrets MUST NOT appear in logs. The logger config redacts known-secret keys.
-- `pack-monorepo` — provides the `env` module + `gitleaks` pre-commit hook.
+- `void-env-validation` (`pack-server`) — the validated `env` module pattern.
 
-Companion hooks (in `pack-monorepo`):
-
-- `gitleaks-precommit` — already in void-starter
-- `no-process-env-grep` — fails if `process.env.` appears outside `env.mjs`
+See [Installed guards](#installed-guards) for what a hook actually refuses.
 
 ---
 
@@ -223,7 +220,7 @@ LLM responses are untrusted output. Validate with Zod if you parse structured da
 - `fs.readFileSync(userPath)` without path validation
 - `fetch(userUrl)` from server-side without URL allowlist (SSRF)
 
-The companion hook `no-eval-fn-grep` blocks `eval(`, `new Function(` in staged code.
+No installed hook refuses these constructs. Reject them in review, or enable a lint rule such as Biome `noGlobalEval`.
 
 ---
 
@@ -268,13 +265,12 @@ The `doctrine-critic` agent (in void-machine) flags trust-boundary code in a dif
 
 ---
 
-## Companion hooks (in `pack-monorepo` per-stack)
+## Installed guards
 
-- `gitleaks-precommit` — secrets in staged diff
-- `no-process-env-grep` — `process.env.*` outside `env.mjs`
-- `no-eval-fn-grep` — `eval(`, `new Function(` in staged code
+- The floor's `secret-content` rule, in every install, refuses an edit that writes a detected secret.
+- `no-process-env-in-app`, from `pack-server`, refuses `process.env.` in `apps/*/src/**` outside env modules.
 
-(These live in `pack-monorepo` rather than `core/claude/hooks/` because they depend on the consumer having gitleaks installed and a specific `env.mjs` convention.)
+No gitleaks or eval hook ships with the harness. To scan staged diffs for secrets, add gitleaks to the project's own pre-commit tool and CI.
 
 ---
 

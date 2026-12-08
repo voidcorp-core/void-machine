@@ -19,7 +19,7 @@ When you configure or call a third-party tool (framework, library, CLI, API, bui
 
 1. **Find the installed version.** Read the lockfile (`pnpm-lock.yaml`, `package-lock.json`, `Cargo.lock`) or the resolved entry, not just the `^x` range in `package.json`. Options change between majors; the range lies about what is actually resolved.
 2. **Read the docs for that version.** Pin the docs to the resolved major/minor. Latest-docs for an older installed version is a silent mismatch.
-3. **Prefer a clean read.** Use the `defuddle` skill (or WebFetch) on the official docs. Strip nav and ads to the load-bearing prose. Distrust third-party tutorials, blog posts, and Stack Overflow answers: they are dated by construction and rarely say which version they target.
+3. **Prefer a clean read.** Use the runtime's web fetch tool on the official docs (this harness ships no reader skill). Strip nav and ads to the load-bearing prose. Distrust third-party tutorials, blog posts, and Stack Overflow answers: they are dated by construction and rarely say which version they target.
 4. **Cite when it helps.** For a non-obvious choice, put the URL + section (or doc path) in the commit body, the PR, or a comment next to the config, so the next reader can re-derive it. A missing citation never blocks on its own.
 
 Memory proposes; docs dispose.
@@ -120,7 +120,7 @@ This widens egress by **zero** (decision A3): offline work defers the verificati
 The work is not done until the source check is done. Before marking any third-party config or usage complete:
 
 - [ ] Installed version identified from the lockfile (not the `package.json` range).
-- [ ] Official docs for **that** version read (via `/defuddle` / WebFetch, not memory or a tutorial).
+- [ ] Official docs for **that** version read (via the runtime's web fetch tool, not memory or a tutorial).
 - [ ] Every non-obvious option checked against that doc; cited briefly where it helps the next reader (never blocking on its own).
 - [ ] Any memory-vs-docs conflict resolved in favor of the docs, or surfaced as an open question if irresolvable.
 

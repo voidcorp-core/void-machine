@@ -58,7 +58,7 @@ Every comment is explicitly prefixed:
 
 Style, naming and optional refactoring are advisory. Correctness, security or a broken boundary blocks only with a concrete consequence. A missing test blocks when a demonstrated behavior or regression risk lacks an adequate proof, not because a checklist asks for another test.
 
-Use these prefixes to make decisions legible; formatting alone never creates a blocking defect. The companion hook `blocker-prefix-grep` produces the BLOCKER/NIT count for the evidence block.
+Use these prefixes to make decisions legible; formatting alone never creates a blocking defect. Count BLOCKER and NIT comments yourself for the evidence block; no hook counts them.
 
 ---
 
@@ -188,14 +188,6 @@ Disagreements are surfaced. Not averaged. The user decides.
 - **Upstream**: `void-verify` (the author claims the code is ready before review starts).
 - **Downstream**: `void-commit-discipline` (the merge commit follows conventional commit + always-say-why), then the ship step (`void-implement` pass 11 + `gh` lands the PR; release-please owns versions).
 - **Side-by-side**: the `doctrine-critic` agent (doctrine conformance, read-only).
-
----
-
-## Companion hooks
-
-- **`blocker-prefix-grep`** (post-review) — informational: count BLOCKER vs NIT comments for the evidence block
-
-See `../../hooks/`.
 
 ---
 

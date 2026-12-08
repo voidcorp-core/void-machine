@@ -30,12 +30,14 @@ read the evidence behind the numbers:
 node <skill-directory>/scripts/signals.mjs --since "<date or ref>" [--until "<date or ref>"] [--exclude "<regex>"]...
 ```
 
-It prints JSON from `git log` (merges excluded): commit-type mix, hotspots, recurring-fix files,
-test vs production changed lines, reverts.
+It prints JSON from `git log` (merges excluded): commit-type mix, hotspots and recurring-fix
+files with their changed lines, the files with the most changed lines (`largest`), test vs
+production changed lines, reverts.
 
 Add what the script cannot see when the source exists:
 
-- **PR sizes**: `gh pr list --state merged --search "merged:>=<date>" --limit 500 --json number,additions,deletions,title`.
+- **PR sizes**: `gh pr list --state merged --search "merged:<since>..<until>" --limit 500 --json number,additions,deletions,title`,
+  with both bounds as dates.
 - **Skill activations**: `.void/machine/runs/*/events.jsonl`, events `runtime.tool.started` with
   `subject: "skill:<name>"`.
 
@@ -55,13 +57,14 @@ matters most; large PRs point at slicing (`void-plan`); each revert is a candida
 
 - **Generated files swamp hotspots and line counts.** Committed bundles, catalogs and mirrors
   (`dist/`, `.void/knowledge.json`, bundled hooks) once outweighed real work by 600 000 changed lines in the harness repository.
-  Find them with a first run, then rerun with `--exclude` for each.
+  They lead `largest` on a first run: rerun with one `--exclude` for each.
 - **Merge commits distort the type mix.** In the harness repository, about 40 % of subjects over one month
   were "Merge pull request". The script excludes merges; a manual `git log` does not.
 - **The type list is open.** `build`, `perf`, `ci` and `wip` appear in real history. Report them;
   do not fold them into `other`.
 - **`gh pr list` stops at 30 results by default.** Always pass `--limit`, or the PR signal
-  covers part of the window without saying so.
+  covers part of the window without saying so. An open-ended `merged:>=<date>` also counts PRs
+  merged after a past window.
 - **Codex sessions log no skill activation.** Zero activations in `events.jsonl` under Codex
   means "not observable", not "unused".
 - **Old telemetry paths are dead.** `.void/runs/`, `usage.log`, `activations.jsonl` and

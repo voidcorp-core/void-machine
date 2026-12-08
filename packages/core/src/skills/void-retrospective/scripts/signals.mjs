@@ -45,12 +45,30 @@ function countBy(items) {
   return counts;
 }
 
-function ranked(counts, top, minimum = 1) {
-  return [...counts]
-    .filter(([, count]) => count >= minimum)
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, top)
-    .map(([path, count]) => ({ path, count }));
+/** Per path: the commits that touch it and the lines they change. */
+function fileStats(commits) {
+  const stats = new Map();
+  for (const file of commits.flatMap((commit) => commit.files)) {
+    const entry = stats.get(file.path) ?? { path: file.path, count: 0, lines: 0 };
+    entry.count += 1;
+    entry.lines += file.added + file.deleted;
+    stats.set(file.path, entry);
+  }
+  return [...stats.values()];
+}
+
+function byCount(stats, top) {
+  return stats
+    .filter((entry) => entry.count >= 2)
+    .sort((a, b) => b.count - a.count || a.path.localeCompare(b.path))
+    .slice(0, top);
+}
+
+function byLines(stats, top) {
+  return stats
+    .filter((entry) => entry.lines > 0)
+    .sort((a, b) => b.lines - a.lines || a.path.localeCompare(b.path))
+    .slice(0, top);
 }
 
 /** Window signals from parsed commits. Observations only: no score, no ranking of people. */
@@ -63,8 +81,9 @@ export function summarize(commits, top = 10) {
   return {
     commits: commits.length,
     types: Object.fromEntries(countBy(commits.map((commit) => commit.type))),
-    hotspots: ranked(countBy(commits.flatMap((commit) => commit.files.map((file) => file.path))), top, 2),
-    recurringFixFiles: ranked(countBy(fixes.flatMap((commit) => commit.files.map((file) => file.path))), top, 2),
+    hotspots: byCount(fileStats(commits), top),
+    recurringFixFiles: byCount(fileStats(fixes), top),
+    largest: byLines(fileStats(commits), top),
     changedLines: lines,
     testShare: lines.test + lines.production === 0 ? null : lines.test / (lines.test + lines.production),
     reverts: commits.filter((commit) => commit.type === 'revert').map(({ hash, subject }) => ({ hash, subject })),

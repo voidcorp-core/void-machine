@@ -38,7 +38,7 @@ describe('retrospective signals', () => {
     expect(isTestPath('src/contest.ts')).toBe(false);
   });
 
-  it('counts hotspots and recurring-fix files only when a file repeats', () => {
+  it('counts hotspots and recurring-fix files only when a file repeats, with their changed lines', () => {
     const log = [
       record('a1', 'fix: one', ['3\t1\tsrc/pay.ts', '5\t0\tsrc/pay.test.ts']),
       record('b2', 'fix: two', ['2\t2\tsrc/pay.ts']),
@@ -51,13 +51,29 @@ describe('retrospective signals', () => {
     expect(signals.commits).toBe(5);
     expect(signals.types).toEqual({ fix: 2, feat: 1, revert: 1, docs: 1 });
     expect(signals.hotspots).toEqual([
-      { path: 'src/pay.ts', count: 3 },
-      { path: 'src/cart.ts', count: 2 },
+      { path: 'src/pay.ts', count: 3, lines: 10 },
+      { path: 'src/cart.ts', count: 2, lines: 20 },
     ]);
-    expect(signals.recurringFixFiles).toEqual([{ path: 'src/pay.ts', count: 2 }]);
+    expect(signals.recurringFixFiles).toEqual([{ path: 'src/pay.ts', count: 2, lines: 8 }]);
+    expect(signals.largest).toEqual([
+      { path: 'src/cart.ts', count: 2, lines: 20 },
+      { path: 'src/pay.ts', count: 3, lines: 10 },
+      { path: 'src/pay.test.ts', count: 1, lines: 5 },
+    ]);
     expect(signals.changedLines).toEqual({ test: 5, production: 30 });
     expect(signals.testShare).toBeCloseTo(5 / 35);
     expect(signals.reverts).toEqual([{ hash: 'd4', subject: 'Revert "feat: three"' }]);
+  });
+
+  it('lists the files with the most changed lines, where generated files show up first', () => {
+    const log = [
+      record('a1', 'chore: rebuild', ['900\t800\tdist/bundle.mjs', '2\t1\tsrc/a.ts']),
+      record('b2', 'feat: b', ['4\t0\tsrc/b.ts', '-\t-\tdocs/diagram.png']),
+    ].join('');
+    expect(summarize(parseLog(log), 2).largest).toEqual([
+      { path: 'dist/bundle.mjs', count: 1, lines: 1700 },
+      { path: 'src/b.ts', count: 1, lines: 4 },
+    ]);
   });
 
   it('reports no test share for an empty window instead of dividing by zero', () => {
@@ -114,7 +130,8 @@ describe('retrospective signals script', () => {
 
     expect(run.status).toBe(0);
     const output = JSON.parse(run.stdout);
-    expect(output.hotspots).toEqual([{ path: 'a.ts', count: 2 }]);
+    expect(output.hotspots).toEqual([{ path: 'a.ts', count: 2, lines: 3 }]);
+    expect(output.largest).toEqual([{ path: 'a.ts', count: 2, lines: 3 }]);
     expect(output.changedLines.production).toBe(3);
   });
 

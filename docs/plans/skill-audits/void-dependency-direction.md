@@ -61,3 +61,15 @@ passed with the original policy in 109 ms. No pnpm permission change remains.
 One local repository pass took 0.81 seconds and reported 557 modules and 2,515
 edges, with 213 MB maximum resident size. These are local observations, not a CI
 budget or a published-artifact cost. The dependency is development-only.
+
+
+## P3.2b guidance, 2026-12-09
+
+The skill retains workspace import judgment and distinguishes manifest checks
+from resolved graph checks. P3.2a's configuration, command and CI ownership remain
+unchanged. The reduced text names source/dist and condition limits, and explicitly
+states that neither control is installed in consumers by this pack.
+The former service-package reference now routes to void-package-extraction.
+Core retains port design; project architecture retains allowed directions.
+The historical hook and universal-layout claims above are superseded, not copied
+into another module. No graph probe is rerun to justify this editorial reduction.

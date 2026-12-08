@@ -1,8 +1,9 @@
-import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, statSync, cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { adapterFor } from './runtime-adapters.js';
+import { PACKS } from './packs.js';
 import { prepareInstallCommit } from './local-install.js';
 import { buildInstallReceipt, encodeReceipt, INSTALL_RECEIPT_PATH } from './receipts.js';
 import { commitFileTransaction } from './transaction.js';
@@ -59,20 +60,24 @@ describe.each(['claude', 'codex'] as const)('%s obsolete worker migration', runt
 
 
 describe.each([
-  [['void-context'], 'void-checkpoint'],
-  [['void-typescript-strict'], 'void-functional'],
-  [['void-commit-discipline'], 'void-implement'],
-  [['void-security-guidance', 'void-security-audit'], 'void-security'],
-] as const)('%s retirement to %s', (retired, replacement) => {
+  [['void-context'], 'void-checkpoint', undefined],
+  [['void-typescript-strict'], 'void-functional', undefined],
+  [['void-commit-discipline'], 'void-implement', undefined],
+  [['void-security-guidance', 'void-security-audit'], 'void-security', undefined],
+  [['void-service-package'], 'void-package-extraction', 'pack-monorepo'],
+] as const)('%s retirement to %s', (retired, replacement, pack) => {
   describe.each(['claude', 'codex'] as const)('%s runtime', runtime => {
-    it.each([false, true])('removes only the unchanged owned skill, edited=%s', async edited => {
+    const changes = pack && process.platform !== 'win32'
+      ? ['unchanged', 'content', 'mode'] : ['unchanged', 'content'];
+    it.each(changes)('removes only the unchanged owned skill, change=%s', async change => {
+      const edited = change !== 'unchanged';
       const root = mkdtempSync(join(tmpdir(), 'retired-skill-'));
       const stage = mkdtempSync(join(tmpdir(), 'retired-skill-stage-'));
       const skills = runtime === 'claude' ? '.claude/skills' : '.agents/skills';
       const paths = retired.map(name => `${skills}/${name}/SKILL.md`);
       const original = 'previous released skill\n';
       // An alias does not grant ownership of another provider's bare skill name.
-      const neighbor = `${skills}/${retired[0] === 'void-context' ? 'context' : 'security-audit'}/SKILL.md`;
+      const neighbor = `${skills}/${retired[0].replace(/^void-/, '')}/SKILL.md`;
       const checkpointPath = '.void/machine/checkpoint.md';
       const checkpoint = '## Open loops\n\n- Keep the manual correction and its unresolved question.\n';
       try {
@@ -82,7 +87,8 @@ describe.each([
         writeFileSync(join(root, neighbor), 'project skill\n');
         for (const path of paths) {
           mkdirSync(dirname(join(root, path)), { recursive: true });
-          writeFileSync(join(root, path), edited ? 'user modification\n' : original, { mode: 0o644 });
+          writeFileSync(join(root, path), change === 'content' ? 'user modification\n' : original, { mode: 0o644 });
+          if (change === 'mode') chmodSync(join(root, path), 0o600);
         }
         mkdirSync(dirname(join(root, INSTALL_RECEIPT_PATH)), { recursive: true });
         writeFileSync(join(root, INSTALL_RECEIPT_PATH), encodeReceipt(buildInstallReceipt({
@@ -90,11 +96,12 @@ describe.each([
           files: paths.map(path => ({ path, content: Buffer.from(original), mode: 0o644 })),
         })));
         await adapterFor(runtime).wire({ stageRoot: stage, installRoot: root,
-          sourceRoot: resolve('packages/cli/dist/core-assets'), enabledPlugins: ['harness'], enabledPacks: [],
+          sourceRoot: resolve('packages/cli/dist/core-assets'), enabledPlugins: ['harness'],
+          enabledPacks: pack ? PACKS.filter(item => item.name === 'harness-monorepo') : [],
           source: 'local', marketplaceRepo: 'test/harness', pinVersion: '0.0.0' });
         for (const path of paths) expect(existsSync(join(stage, path))).toBe(false);
         expect(readFileSync(join(stage, skills, replacement, 'SKILL.md'), 'utf8')).toBe(
-          readFileSync(resolve('packages/core/src/skills', replacement, 'SKILL.md'), 'utf8'),
+          readFileSync(resolve(pack ? `packages/packs/${pack}/src/skills` : 'packages/core/src/skills', replacement, 'SKILL.md'), 'utf8'),
         );
         const prepared = await prepareInstallCommit({ projectRoot: root, stageRoot: stage,
           version: '8.0.1', source: 'local', runtimes: [runtime], force: false });
@@ -102,7 +109,10 @@ describe.each([
         expect([...prepared.preserved].sort()).toEqual(edited ? [...paths].sort() : []);
         for (const path of paths) {
           expect(existsSync(join(root, path))).toBe(edited);
-          if (edited) expect(readFileSync(join(root, path), 'utf8')).toBe('user modification\n');
+          if (edited) {
+            expect(readFileSync(join(root, path), 'utf8')).toBe(change === 'content' ? 'user modification\n' : original);
+            if (change === 'mode') expect(statSync(join(root, path)).mode & 0o777).toBe(0o600);
+          }
           expect(prepared.receipt.files.some(file => file.path === path)).toBe(false);
         }
         expect(prepared.receipt.files.some(file => file.path === `${skills}/${replacement}/SKILL.md`)).toBe(true);
@@ -114,8 +124,14 @@ describe.each([
         await commitFileTransaction(root, repeated.mutations);
         for (const path of paths) {
           expect(existsSync(join(root, path))).toBe(edited);
+          if (edited) expect(readFileSync(join(root, path), 'utf8')).toBe(change === 'content' ? 'user modification\n' : original);
           expect(repeated.receipt.files.some(file => file.path === path)).toBe(false);
         }
+        expect(repeated.preserved).toEqual([]);
+        expect(readFileSync(join(root, skills, replacement, 'SKILL.md'), 'utf8')).toBe(
+          readFileSync(join(stage, skills, replacement, 'SKILL.md'), 'utf8'),
+        );
+        expect(repeated.receipt.files.some(file => file.path === `${skills}/${replacement}/SKILL.md`)).toBe(true);
         expect(readFileSync(join(root, neighbor), 'utf8')).toBe('project skill\n');
         expect(readFileSync(join(root, checkpointPath), 'utf8')).toBe(checkpoint);
         expect(repeated.receipt.files.some(file => file.path === checkpointPath)).toBe(false);

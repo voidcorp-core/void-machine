@@ -1,6 +1,6 @@
 # `@voidcorp/pack-monorepo`
 
-Turborepo monorepo conventions for the [void-machine](https://github.com/voidcorp-core/void-machine).
+Workspace package guidance for the [void-machine](https://github.com/voidcorp-core/void-machine).
 
 ## What this pack provides
 
@@ -20,8 +20,8 @@ not become consumer enforcement through `init`.
 
 ### Claude / Codex modules (`@voidcorp/pack-monorepo/claude/*`)
 
-- **`modules/`** — CLAUDE.md / AGENTS.md fragments that explain the harness-monorepo conventions to the agent (Turbo task graph, workspace layout, `@repo/*` package boundaries, ADR workflow, 5+5 service layout).
-- **`skills/`** — pack-specific skills that EXTEND core skills with monorepo conventions (e.g., declared workspace dependencies and domain-owned ports).
+- **`modules/`** — CLAUDE.md / AGENTS.md fragments that route package-boundary decisions to their owners without imposing a topology or file scaffold.
+- **`skills/`** — three pack-specific skills: `void-package-extraction` judges package boundaries, `void-dependency-direction` judges workspace imports, and `void-turbo-pipeline-tuning` covers existing Turbo task graphs.
 
 ## Install
 

@@ -861,6 +861,26 @@ it does not certify TypeScript 7 syntax support. Package compilers are unchanged
 Installation lifecycle integration tests live with CLI installation code, keeping
 core independent without exempting tests from the boundary check.
 
+### Monorepo guidance ownership
+
+The monorepo pack ships three skills. `void-package-extraction` owns the decision
+to create, extend, extract or fold back a workspace package. It absorbs the former
+`void-service-package` boundary judgment; core standards own API design, domain
+ports, pure logic and testing. Neither the skills nor the injected module impose
+a directory topology or a five-file service scaffold.
+
+`void-dependency-direction` owns workspace import judgment and names the limits
+of the repository controls above. `void-turbo-pipeline-tuning` applies only to
+projects already using Turbo. Consumers retain their own manifests, compiler,
+linter and build graph; installing the pack does not install these checks.
+
+Both `service-package` and `void-service-package` resolve directly to
+`void-package-extraction` in the historical-name register, without native aliases.
+The existing receipt transaction removes only obsolete files whose SHA and mode
+still match. Modified retired copies stay present and are reported, then leave
+the new receipt. A still-delivered owned file follows the separate restoration
+contract. No installed consumer is changed by editing this source catalogue.
+
 ## apps/ (surfaces)
 
 `apps/*` contains private, unpublished applications that may depend on packages,

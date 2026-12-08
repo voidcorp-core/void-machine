@@ -39,7 +39,8 @@
     "assets:check": "pnpm --filter @voidcorp/mission-engine build && node packages/cli/scripts/copy-core-assets.mjs --check",
     "hooks:check": "pnpm --filter @voidcorp/mission-engine build && node packages/hook-runner/scripts/build.mjs --check",
     "test:engine": "vitest run --project=engine",
-    "test:local": "vitest run --project=local"
+    "test:local": "vitest run --project=local",
+    "boundaries:check": "depcruise --config dependency-cruiser.config.json --output-type err-long \"packages/*/src\" \"packages/packs/*/src\" \"apps/*/src\""
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.16",
@@ -48,6 +49,7 @@
     "@expo/eas-json": "28.2.0",
     "@types/node": "^24.13.6",
     "@typescript/native": "npm:typescript@^7.0.2",
+    "dependency-cruiser": "18.9.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.0.1"
   },

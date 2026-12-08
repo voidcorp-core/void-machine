@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { adapterFor } from '../../../cli/src/lib/runtime-adapters.js';
+import { adapterFor } from './runtime-adapters.js';
 
 interface HookEntry {
   readonly matcher?: string;

@@ -6,7 +6,7 @@ Contributions are welcome. This repo enforces more of its conventions in CI than
 
 ```bash
 pnpm install
-pnpm test          # 1100+ tests, ~30s
+pnpm test
 ```
 
 Use the exact Node version in `.node-version` (26.12.1) for local development and primary CI/release jobs. Every first-party package declares Node `>=26.12.1`; CI and publication use this single current runtime, with no older-runtime compatibility lane. Select the declared version with your Node manager; no tool here changes your global Node installation. pnpm is pinned via `packageManager`; do not pass a `--version` to `pnpm/action-setup`.
@@ -20,11 +20,12 @@ These are not style preferences. A PR violating them fails `validate`:
 | Discovery `description` hard cap 250; valid skill identity, agent tool isolation and hook syntax | `pnpm anti-bloat:check` |
 | Conventional PR titles, including edits | pinned commitlint in CI |
 | Every version-carrying manifest at the same version | `pnpm version:check` |
-| `packages/cli/dist/core-assets` mirrors `packages/core` | rebuild with `pnpm --filter ./packages/cli build:assets` |
+| `packages/core/src` assembles into `packages/core/dist`, then `packages/cli/dist/core-assets` | `pnpm derive`, then `pnpm --filter ./packages/cli build:assets` |
 
 If you edit anything under `packages/core/`, run:
 
 ```bash
+pnpm derive
 pnpm --filter ./packages/cli build:assets
 ```
 
@@ -36,16 +37,17 @@ and commit the result.
 - **Every commit message ends with *why*, not just *what*.** The git log is documentation.
 - **Lasting structural decisions** use short Markdown records with light frontmatter through `void-decide`. Preserve existing files, IDs and links. Ordinary corrections use Git commits; material changes create a new decision linked to its predecessor. Doctrine changes retain human agreement through `void-learn`.
 - **Any new convention** must land in `docs/*.md` in the same commit.
-- **TDD is not optional** for logic. Write the failing test first; `tdd-guard` blocks production files without a sibling test.
+- **TDD is not optional** for logic. Follow `void-tdd` and retain observed failing/passing evidence; a sibling test file is not that proof.
 
 ## Adding a skill
 
-Read `CLAUDE.md` ("Anti-bloat discipline" and "Sourcing discipline") before writing one. In short: one skill, one subject; no more than 30% responsibility overlap with an existing skill; distilled and adapted from its sources, never vendored verbatim; a `.source` sidecar with useful adaptation rationale. Historical audit notes remain available; no second document is required for every skill.
+Read `AGENTS.md` ("Anti-bloat discipline" and "Sourcing discipline") before writing one; `CLAUDE.md` imports that common source. Declare an external dependency when it covers the need better. Keep only Void-specific adaptations and their provenance in `.source`. Historical audit notes remain available; no second document is required for every skill.
 
 Shape the folder as `docs/CONTRIBUTING.md` ("Skill shape") describes: a trigger description, evidenced gotchas, `references/` for situational material and tested `scripts/` for deterministic work.
 
 Name it `void-<what someone would type looking for it without knowing it exists>`,
-and declare which grammar applies to the part after the prefix in the frontmatter.
+and declare which grammar applies to the part after the prefix in `harness.yaml`.
+This repository metadata stays outside the portable `SKILL.md` frontmatter.
 `kind: action` is a thing you run and takes the bare verb (`void-plan`,
 `void-verify`, `void-implement`); `kind: standard` governs how code is written and
 takes the subject it governs (`void-tdd`, `void-observability`). Prefer clear

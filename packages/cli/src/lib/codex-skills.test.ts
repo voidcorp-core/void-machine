@@ -109,6 +109,15 @@ describe('wireCodexSkills + codexSkillsHealth', () => {
     expect(health.detail).toContain('1 skill');
   });
 
+  it('ignores the Claude execution block: the Codex copy stays byte for byte the source', async () => {
+    const src = fakeSource({ alpha: ['claude', 'codex'] });
+    writeFileSync(join(src, 'skills', 'alpha', 'harness.yaml'), 'runtimes: [claude, codex]\nclaude:\n  context: fork\n');
+    const project = tmp('void-codex-skills-');
+    await wireCodexSkills(project, src);
+    expect(readFileSync(join(project, CODEX_SKILLS_DIR, 'alpha', 'SKILL.md'), 'utf8'))
+      .toBe(readFileSync(join(src, 'skills', 'alpha', 'SKILL.md'), 'utf8'));
+  });
+
   it('is idempotent', async () => {
     const src = fakeSource({ alpha: ['codex'] });
     const project = tmp('void-codex-skills-');

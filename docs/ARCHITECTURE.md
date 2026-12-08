@@ -1101,6 +1101,12 @@ The installer reads `harness.yaml` metadata. The existing strict manifest valida
 owns required owner/runtime fields, enforcement tiers and supported metadata;
 it remains independent of graph derivation and frozen certification artifacts.
 
+An optional `claude:` block declares Claude Code execution fields (`context: fork`, optional
+`agent`). The Claude installer appends them to the installed `SKILL.md` frontmatter; the source,
+the Codex copy and the plugin channel keep the specification fields only. A skill is forked only
+when it carries a task whose result alone matters; a skill of rules never is. See the decision
+on Claude execution fields.
+
 `void-machine status` inspects the detected runtime adapters and installation
 receipt at the resolved installation root, including when invoked from a linked
 worktree. It reports installed version and runtime installed/wired/fired/observed

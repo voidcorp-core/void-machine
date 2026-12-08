@@ -143,7 +143,7 @@ d'exécution (HE-2).
 
 **EC-4 - Évaluer un garde avant de le croire.** La pièce la plus solide d'ECC est
 une méthode, pas un garde. Son banc (`docker/gateguard-effectiveness/`) compare
-quatre bras : garde, sans garde, placebo qui refuse autant sans poser de question,
+quatre bras : garde, sans garde, placebo qui refuse autant avec des questions génériques,
 garde privé de la question ciblée. Tâches piégées, correcteur caché, hypothèses
 pré-enregistrées, test de McNemar, coût publié à côté de l'effet. Vision §10
 (jugement sur des résultats observés). Adopter pour tout hook qui prétend améliorer

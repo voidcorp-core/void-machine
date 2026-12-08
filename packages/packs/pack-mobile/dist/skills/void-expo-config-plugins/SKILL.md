@@ -1,178 +1,64 @@
 ---
 name: void-expo-config-plugins
-description: Add native functionality to an Expo app via config plugins, never by ejecting. Pick existing Expo modules first, write a custom plugin only when none fits. Document everything in app.config.ts.
+description: Choose ownership of Expo native projects, compatible config plugins and native modules. Use SDK types, config resolution and bounded introspection; distinguish these checks from native build evidence.
 ---
 
-# expo-config-plugins
+# Expo configuration and plugins
 
-Use when an Expo app needs functionality not available in JS — push notifications, camera, haptics, secure storage, or any native iOS/Android API. The Expo way: config plugins + Expo Modules. Ejecting to bare React Native is a one-way door — almost never the right answer.
+Use when changing an Expo app's configuration or native capabilities. Read the
+project's resolved SDK and plugin versions first. Official SDK documentation owns
+field syntax and plugin options; this skill owns the decisions around them.
 
-## The decision tree
+## Choose who owns the native project
 
-```
-1. Is there an `expo-X` package on npm?         → use it (e.g., expo-camera, expo-haptics)
-2. Is there a community config plugin?           → use it (search "expo-plugin" + your need)
-3. Does it just need a Podfile / Manifest tweak? → write a custom config plugin (~30 lines)
-4. Does it need new Swift/Kotlin code?           → write an Expo Module
-5. Truly nothing fits?                           → reconsider the requirement; ejecting last resort
-```
+1. Establish whether `ios/` and `android/` are maintained directly or generated
+   through Continuous Native Generation. Preserve the project's existing choice.
+2. With generated projects, keep durable changes in app config, plugins or modules.
+   With directly maintained projects, preserve native edits and use their build flow.
+3. Prefer a compatible existing library for the capability. A config plugin
+   configures native files; an Expo Module can expose new Swift/Kotlin behavior.
+   A module can also need a plugin. Write custom code only for the missing part.
+4. Check each plugin's supported SDK, options and composition with other plugins.
+   Identify the expected native change before choosing its verification.
 
-Most teams hit (1) for 80% of needs and never go past (3).
+[Prebuild is optional](https://docs.expo.dev/workflow/continuous-native-generation/).
+EAS Build does not run it automatically when native directories are present.
+`prebuild --clean` deletes native directories before regeneration. Never use it
+as a harmless validation command or overwrite directly maintained native work.
 
-## What a config plugin is
+## Preserve configuration intent
 
-A function that mutates the native iOS/Android project files at build time. It does not run in the app — it runs in EAS Build / `expo prebuild`.
+1. Choose static configuration unless computed values are needed. `app.json` and
+   dynamic config can coexist: a dynamic function receives the static config.
+   Preserve the fields it should extend; its returned object is the final config,
+   not a general automatic merge. Dynamic config cannot return a Promise.
+2. For TypeScript config, use `ExpoConfig` and `ConfigContext` from `expo/config`
+   in the installed SDK. Check the actual result through a type annotation or
+   `satisfies`; a cast does not validate it. Use `expo/config-plugins` for plugin APIs.
+3. Evaluate the intended environments separately. Confirm identifiers, endpoints
+   and native effects. Keep confidential values out of public app config and `extra`.
+   Public-config filtering is not secret detection.
 
-```ts
-// app.config.ts
-import { ConfigContext, ExpoConfig } from 'expo/config';
+The [configuration guide](https://docs.expo.dev/workflow/configuration/) owns
+resolution rules. Types catch statically checked field errors, but plugin options
+can be permissive. Neither types nor resolution fully validate arbitrary JSON
+or every plugin's contract.
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
-  ...config,
-  name: 'Solaar',
-  slug: 'solaar',
-  plugins: [
-    'expo-router',
-    'expo-secure-store',
-    [
-      'expo-build-properties',
-      {
-        ios: { deploymentTarget: '15.1', useFrameworks: 'static' },
-        android: { compileSdkVersion: 34, targetSdkVersion: 34 },
-      },
-    ],
-    './plugins/my-custom-plugin',     // local plugin
-  ],
-});
-```
+## Match the check to the claim
 
-Each entry is either:
+1. Use the project's installed Expo CLI to resolve config in each relevant
+   environment: `npx expo config --json`. Inspect the composed result and plugin
+   resolution. A successful command does not prove all values are valid.
+2. For supported static mods, inspect `npx expo config --type introspect --json`
+   and compare the expected native values. [Introspection](https://docs.expo.dev/config-plugins/development-and-debugging/#introspection)
+   covers only some mods; it does not prove a native build. Configuration and
+   plugins execute code, so introspection is not a sandbox.
+3. For effects introspection cannot show, use the project's native build and
+   relevant device checks. Retain tests for custom plugin behavior and composition.
+4. Report SDK/plugin versions, environments, observed changes and missing proof.
+   Keep output local when it contains sensitive configuration.
 
-- A string: package name; uses the package's default plugin
-- A tuple `[name, props]`: passes config to the plugin
-
-## Common Expo modules
-
-Pin the ones below mentally — they handle 80% of native needs:
-
-| Need | Package |
-|---|---|
-| Camera | `expo-camera` |
-| Push notifications | `expo-notifications` |
-| Haptics (vibrate, tap feedback) | `expo-haptics` |
-| Secure storage (keychain / keystore) | `expo-secure-store` |
-| File system | `expo-file-system` |
-| Local notifications | `expo-notifications` |
-| Authentication (OAuth, biometrics) | `expo-auth-session`, `expo-local-authentication` |
-| Location | `expo-location` |
-| Linking (deep links) | `expo-linking` |
-| Updates | `expo-updates` |
-| Sharing | `expo-sharing` |
-| WebView | `expo-webview` (or `react-native-webview`) |
-| Storage (key-value) | `expo-sqlite` or `react-native-mmkv` |
-
-For each: install, add to `plugins` array if it needs prebuild config, use the JS API in your code.
-
-## When to write a custom plugin
-
-Two cases:
-
-### A. Config-only (Info.plist, AndroidManifest tweaks)
-
-```ts
-// plugins/with-app-tracking.ts
-import { ConfigPlugin, withInfoPlist } from 'expo/config-plugins';
-
-const withAppTracking: ConfigPlugin<{ reason: string }> = (config, { reason }) => {
-  return withInfoPlist(config, (cfg) => {
-    cfg.modResults.NSUserTrackingUsageDescription = reason;
-    return cfg;
-  });
-};
-
-export default withAppTracking;
-```
-
-Usage:
-
-```ts
-// app.config.ts
-plugins: [
-  ['./plugins/with-app-tracking', { reason: 'Personalize your experience' }],
-];
-```
-
-This pattern handles: permission strings, URL schemes, custom Info.plist keys, AndroidManifest entries, build settings.
-
-### B. Native code (Swift / Kotlin)
-
-If you need actual native code, write an **Expo Module**, not a config plugin. Expo Modules are first-class native modules with auto-linking + TS bindings.
-
-```bash
-npx create-expo-module@latest --local my-native-module
-```
-
-The generated package has `ios/`, `android/`, and `src/` (TS bindings). Build runs `expo prebuild` automatically.
-
-## When NOT to do native
-
-Most "I need a native feature" turns out to be solvable in JS:
-
-- **"I need to read the file system"** → `expo-file-system`, no native code
-- **"I need biometric auth"** → `expo-local-authentication`
-- **"I need to detect device type"** → `expo-device` provides everything
-
-Try the JS path first. Native is overhead: build complexity, EAS Build minutes, debugging hardness.
-
-## `app.config.ts` vs `app.json`
-
-Use `app.config.ts`. Reasons:
-
-- TypeScript = typo-safe
-- Dynamic values (env vars, computed flags) supported
-- One source of truth for dev/staging/prod variants
-
-Example:
-
-```ts
-// app.config.ts
-import { ConfigContext, ExpoConfig } from 'expo/config';
-
-const variant = process.env.APP_VARIANT ?? 'dev';
-
-export default ({ config }: ConfigContext): ExpoConfig => ({
-  ...config,
-  name: variant === 'prod' ? 'Solaar' : `Solaar (${variant})`,
-  slug: 'solaar',
-  ios: {
-    bundleIdentifier: `io.voidcorp.solaar.${variant}`,
-  },
-  android: {
-    package: `io.voidcorp.solaar.${variant}`,
-  },
-  extra: {
-    apiUrl: process.env.EXPO_PUBLIC_API_URL,
-  },
-});
-```
-
-Dev + staging + prod variants installed side-by-side on a single device thanks to bundle ID variation.
-
-## Anti-patterns
-
-- ✗ **Ejecting on first sign of native need** — almost always reversible to "use an Expo module"
-- ✗ **Hand-editing `ios/` or `android/`** after prebuild — gets nuked on next `expo prebuild`; bad merges between repo and prebuild
-- ✗ **Mixing `app.json` and `app.config.ts`** — pick one, delete the other; precedence is unclear
-- ✗ **`extra` field used for secrets** — `extra` ships in the JS bundle, visible to anyone
-- ✗ **Plugin order matters and you ignored it** — some plugins must come before others (e.g., expo-router before any router consumer); follow plugin docs
-
-## Verification
-
-`npx expo prebuild --no-install --clean` — runs the plugin pipeline locally, generates `ios/` and `android/` you can inspect. If something's broken at native level, you'll see it before EAS.
-
-## Composition
-
-- `void-eas-build-profile` — config plugins + build profiles together define what binary ships
-- `void-ota-update-strategy` — JS-only changes don't need a rebuild; native config changes do
-- `void-state-architecture` — share state architecture with web siblings; only native deps differ
-- `void-env-validation` — env reaches the app via `extra` or EAS Build env; validate with same schema discipline
+These are checks in an existing Expo project, not a harness-installed validator.
+This skill installs no dependency and activates no consumer gate.
+`void-eas-build-profile` owns build profiles; `void-ota-update-strategy` owns
+native compatibility and update delivery; `void-expo-router-pattern` owns navigation.

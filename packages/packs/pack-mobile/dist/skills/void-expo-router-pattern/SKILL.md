@@ -1,209 +1,55 @@
 ---
 name: void-expo-router-pattern
-description: File-based routing in Expo via expo-router — layouts, tabs, modals, deep links. Mirrors Next.js App Router so monorepos can share mental model. Stack-aware navigation patterns.
+description: Decide Expo Router navigation boundaries, public access, session restoration and incoming links. Use generated route types and real navigation tests; distinguish client routing from data authorization.
 ---
 
-# expo-router-pattern
+# Expo Router decisions
 
-Use when adding screens / navigation to an Expo app using `expo-router`. The convention mirrors Next.js App Router by design — same `(group)/`, `_layout.tsx`, `[param]`, dynamic segments — so a monorepo sharing web + mobile keeps one routing mental model.
+Use for an app already using Expo Router. Read its resolved Expo SDK and Router
+versions. The official guides own file conventions and APIs; do not impose an
+example application tree or infer compatibility from Next.js conventions.
 
-If your app uses React Navigation directly (not expo-router), this skill does not apply (different API entirely).
+## Choose route or local state
 
-## File layout (Solaar archetype)
+1. Use a route when a destination needs a shareable address, an incoming link or
+   navigation history. Use local state for transient interaction without that need.
+2. Group layouts by shared navigation and access requirements. Keep unrelated
+   screen behavior out of the root layout; avoid a universal tabs/auth/modal tree.
+3. Define the expected back action and dismissal destination for linked modals
+   and nested screens, including when the app opens directly at that destination.
 
-```
-apps/mobile/app/
-├── _layout.tsx                # root layout: providers, Stack navigator
-├── (tabs)/                    # tab navigation root
-│   ├── _layout.tsx            # tab bar config
-│   ├── index.tsx              # / → Home tab
-│   ├── contacts/
-│   │   ├── index.tsx          # /contacts
-│   │   └── [id].tsx           # /contacts/123
-│   ├── notes.tsx
-│   └── settings.tsx
-├── (modal)/                   # modal-presented screens
-│   ├── _layout.tsx            # presentation: 'modal'
-│   ├── new-contact.tsx        # /new-contact (slides up)
-│   └── share.tsx
-├── (auth)/                    # auth flow (no tabs)
-│   ├── _layout.tsx            # presentation: stack, no tab bar
-│   ├── sign-in.tsx
-│   └── sign-up.tsx
-└── +not-found.tsx             # 404
-```
+## Keep public navigation reachable
 
-## Layouts: what each `_layout.tsx` does
+1. Separate session restoration from a confirmed signed-out state. Decide what
+   appears while restoration runs and where an incoming link resumes afterward.
+2. Keep sign-in and other public routes reachable while signed out. A root
+   redirect must not replace the only navigator that can mount its destination.
+3. Apply the installed SDK's [authentication guidance](https://docs.expo.dev/router/advanced/authentication/)
+   at the appropriate route boundary. The current guide uses protected routes
+   for SDK 53 onward and links the earlier redirect approach separately.
+4. Enforce data access on the server or owning data boundary. [Protected routes](https://docs.expo.dev/router/advanced/protected/)
+   control client navigation; they do not authorize API calls or protect secrets.
 
-### Root `app/_layout.tsx`
+Expo Router [works in Expo Go](https://docs.expo.dev/versions/latest/sdk/router/).
+A development build is needed for native capabilities absent from Expo Go, not
+for routing alone. Use the runtime that can demonstrate the app's actual behavior.
 
-- Wraps `<Stack />` (or `<Slot />` for layoutless)
-- Provides global Providers (Auth, Query Client, Theme, i18n)
-- Initializes Sentry, fonts, splash hide
-- Owns navigation theme (`DarkTheme` / `DefaultTheme`)
+## Use the SDK's checks, then test the journey
 
-```tsx
-// app/_layout.tsx
-import { Stack } from 'expo-router';
-import { Providers } from '@/providers';
-import { useFonts } from 'expo-font';
-import * as SplashScreen from 'expo-splash-screen';
+1. Follow [typed routes](https://docs.expo.dev/router/reference/typed-routes/) for
+   the installed SDK. Ensure Expo CLI actually generates the project's route
+   types and its compiler consumes them before claiming typecheck coverage.
+2. Check a real valid destination and rejection of an unknown destination through
+   those generated types. Do not replace them with a hand-written path union or
+   simulated router. Type acceptance does not validate incoming values or access.
+3. When navigation changes or lacks evidence, use the application's existing tests
+   for signed-out public access, protected access, session restoration and sign-out.
+   Include the relevant incoming link and back/dismiss behavior on supported targets.
+4. Verify platform link configuration and the real incoming-link journey when
+   those change. A file route alone does not establish Universal Links or App Links.
+5. Report runtime, generated-type evidence, journeys exercised and remaining gaps.
+   No route-generation or navigation proof follows from reading this skill.
 
-SplashScreen.preventAutoHideAsync();
-
-export default function RootLayout() {
-  const [loaded] = useFonts({ /* ... */ });
-  if (!loaded) return null;
-
-  return (
-    <Providers>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="(modal)" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="(auth)" />
-      </Stack>
-    </Providers>
-  );
-}
-```
-
-### `(tabs)/_layout.tsx`
-
-```tsx
-import { Tabs } from 'expo-router';
-
-export default function TabsLayout() {
-  return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: 'gold' }}>
-      <Tabs.Screen name="index" options={{ title: 'Accueil' }} />
-      <Tabs.Screen name="contacts" options={{ title: 'Contacts' }} />
-      <Tabs.Screen name="notes" options={{ title: 'Notes' }} />
-      <Tabs.Screen name="settings" options={{ title: 'Réglages' }} />
-    </Tabs>
-  );
-}
-```
-
-### `(modal)/_layout.tsx`
-
-```tsx
-import { Stack } from 'expo-router';
-
-export default function ModalLayout() {
-  return <Stack screenOptions={{ presentation: 'modal' }} />;
-}
-```
-
-## Navigation primitives
-
-```tsx
-import { useRouter, Link } from 'expo-router';
-
-function ContactCard({ id }: { id: string }) {
-  const router = useRouter();
-  return (
-    <>
-      {/* Imperative */}
-      <Pressable onPress={() => router.push(`/contacts/${id}`)} />
-
-      {/* Declarative — composes with Tappable from @repo/ui */}
-      <Link href={{ pathname: '/contacts/[id]', params: { id } }} asChild>
-        <Tappable>{children}</Tappable>
-      </Link>
-    </>
-  );
-}
-```
-
-Prefer `<Link>` over `router.push` — typed params, better a11y (renders an actual touchable surface), works with deep links.
-
-## Dynamic segments + typed routes
-
-```
-app/(tabs)/contacts/[id].tsx     →  /contacts/:id
-app/(tabs)/contacts/[...rest].tsx →  /contacts/* (catch-all)
-```
-
-Access params:
-
-```tsx
-import { useLocalSearchParams } from 'expo-router';
-
-export default function Contact() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  return <ContactView id={id} />;
-}
-```
-
-Enable **typed routes** in `app.config.ts`:
-
-```ts
-experiments: { typedRoutes: true }
-```
-
-Then `<Link href="/contacts/xyz" />` is type-checked at build time.
-
-## Deep links
-
-`expo-router` automatically configures deep links from the file structure. To open the app at `/contacts/123` from outside:
-
-```
-iOS: yourscheme://contacts/123
-Android: same
-Universal Link / App Link: https://app.solaar.com/contacts/123
-```
-
-`scheme` in `app.config.ts`:
-
-```ts
-scheme: 'solaar',
-```
-
-Universal Links need additional setup (`apple-app-site-association`, `assetlinks.json` on the web).
-
-## Modals
-
-Two patterns:
-
-### A. Modal as a route (`(modal)/` group)
-
-Stack-based modal presentation, full route URL, supports deep linking. Use for screens that ARE work — new-contact form, share sheet, settings detail.
-
-### B. Modal as local state
-
-`useState` + a `<Modal>` component from React Native or Radix-ish mobile library. Use for transient UI — confirmation dialog, toast.
-
-Same rule as web: if the modal should be shareable / deep-linkable / browser-backable, it's a route. Otherwise local state.
-
-## Auth flow
-
-`(auth)/` group with its own layout, no tab bar. Root layout redirects unauthenticated users:
-
-```tsx
-// app/_layout.tsx
-import { Redirect } from 'expo-router';
-import { useAuth } from '@/auth';
-
-export default function RootLayout() {
-  const { user, loading } = useAuth();
-  if (loading) return null;
-  if (!user) return <Redirect href="/sign-in" />;
-  return <Stack>...</Stack>;
-}
-```
-
-## Anti-patterns
-
-- ✗ **Mixing `react-navigation` directly with `expo-router`** — they conflict; pick one
-- ✗ **One mega `_layout.tsx` at root with all logic** — push down to per-group layouts
-- ✗ **Dynamic `useEffect` to redirect** — use `<Redirect>` or middleware-like guards in `_layout.tsx`
-- ✗ **`router.replace` in render** — only call navigation actions in effects/handlers
-- ✗ **Hardcoded path strings everywhere** — enable typedRoutes; centralize destinations in a constants file otherwise
-
-## Composition
-
-- `void-expo-config-plugins` — `expo-router` is itself a config plugin (`plugins: ['expo-router']`)
-- `void-eas-build-profile` — dev profile must have `developmentClient: true` for expo-router to work in dev
-- `void-route-group-decision` — same `(group)/` convention; same WHY (group by trust posture)
-- `void-state-architecture` — modal-as-route vs modal-as-state decision
-- `void-accessibility-check` — touch targets, focus management apply identically
+This skill supplies no router, auth implementation, dependency or automatic gate.
+`void-expo-config-plugins` owns native configuration; `void-eas-build-profile`
+owns the build variant; `void-state-architecture` covers shared state decisions.

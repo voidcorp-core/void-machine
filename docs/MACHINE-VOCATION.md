@@ -5,6 +5,16 @@ Orientation architecturale autorisée par Folpe le 29 octobre 2026.
 Ce document porte la doctrine cible ; le diagnostic ci-dessous distingue les
 capacités présentes des adaptations encore nécessaires. Il ne crée pas d'API.
 
+## Transition vers la version 9.0
+
+Le [plan du 8 décembre 2026](plans/2026-12-08-void-harness-9-plan.md)
+porte la décision qui amende cette cible : skills et scripts locaux remplacent progressivement le produit CLI.
+Cortex garde intention, mémoire, priorités, autorisations et acceptation finale.
+L'agent et son runtime natif exécutent le mandat avec le harnais ; aucun second orchestrateur global n'est créé.
+Les sections suivantes décrivent le contrat et le diagnostic antérieurs à cette migration.
+Elles ne justifient pas de conserver un composant sans comportement utile et unique démontré.
+Les protections et installations 8.x restent actives jusqu'à leurs remplacements testés et aux migrations autorisées.
+
 ## Finalité et frontières
 
 Void Machine est le système d'action et d'exécution de Void Cortex. Le harnais

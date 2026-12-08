@@ -51,10 +51,21 @@ configuration, renamed or deleted paths broaden. Product Markdown is source.
 Native skipped OS jobs mean non-applicability, never an executed conformance proof.
 See [CI chain](CI-CHAIN.md) for selection, candidate identity and promotion.
 
-There is no repository pre-commit installation or `prepare` hook mutating Git config.
-Personal hooks remain untouched. A maintainer may remove an obsolete local
-`core.hooksPath` only after proving it is exactly the repository-owned `.githooks`
-value; workers never mutate configuration shared between worktrees.
+The repository supplies `.githooks/commit-msg`, which runs the pinned commitlint
+with `commitlint.config.cjs`. CI applies the same configuration to PR titles,
+including title edits, before the remaining validation. Titles enter through an
+environment variable and quoted `printf`; their contents are never shell code.
+Commitlint checks conventional syntax and the 72-character header limit. It does
+not judge whether the reason is useful, the change is coherent or attribution is
+truthful. Authors and reviewers retain those judgments.
+
+There is no `prepare` hook mutating Git configuration. To adopt the local hook,
+first inspect `git config --get core.hooksPath`. If the project has no other hook
+manager, a maintainer can set `git config core.hooksPath .githooks`; an existing
+manager must call the commitlint command from its own commit-msg hook instead.
+Workers never mutate configuration shared between worktrees. A clone without
+local activation still receives the PR-title check in CI. These repository files
+are not installed into consumers by `init`; consumer setup remains separate.
 
 `pnpm lint` uses this repository's Biome 2.4.16 configuration. The explicit-any,
 console, undeclared-dependency and focused/skipped-test rules are errors. Run the
@@ -96,7 +107,7 @@ accepts the same two options while retaining its fixed worker and timeout bounds
   Vitest 5's default static list is not evidence that modules loaded successfully.
   No source scanner, proof-tier taxonomy, import regex or per-file registry chooses tests.
 - `pnpm lint` and `pnpm typecheck` — zero errors.
-- `pnpm anti-bloat:check` — discovery contracts (description target ≤250 chars and hard cap 500, technical skill names, `.source` provenance), agent tool isolation and hook syntax. Skills and hooks stay concise without editorial line caps.
+- `pnpm anti-bloat:check` — discovery contracts (description hard cap 250 chars, technical skill names, `.source` provenance), agent tool isolation and hook syntax. Skills and hooks stay concise without editorial line caps.
 - `pnpm conformance:consumer` — pack the local CLI once, then prove account-free install,
   installed-hook execution and the Autopilot public surface for Claude, Codex, and both. The
   narrower `conformance:install`, `conformance:hooks` and `conformance:autopilot` commands select

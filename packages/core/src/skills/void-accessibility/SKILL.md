@@ -67,7 +67,10 @@ ARIA is the escape hatch for cases semantic HTML cannot express. The rule of lea
 
 The project's design system palette documents contrast ratios for every token combination. Tokens that fail AA are marked and not used for text.
 
-No installed hook runs axe. Run axe-core against the rendered page during verification, for example `npx @axe-core/cli <url>`.
+No installed hook runs axe. Run axe-core against the rendered page during verification.
+With @axe-core/cli 4.14.1, use `axe <url> --save report.json --dir <reports> --exit`
+with the project's configured browser and driver. Do not combine `--stdout --exit`: this version
+returns success even when violations exist. Axe does not replace keyboard checks or visual review.
 
 ---
 

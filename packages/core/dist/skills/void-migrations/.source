@@ -10,4 +10,4 @@ Sources for `void-migrations` skill (see `docs/plans/skill-audits/void-migration
 
 Strategy: original. No single TS source covers this; combined the disciplined narrative (GoCardless) with the rule catalog (Strong Migrations) and the void-stack tactical layer (Drizzle + Neon).
 
-Companion hooks: none installed. The migration scripts in core sources are wired by no manifest, and the lint script only warns.
+Companion hooks: none. The unwired scripts were retired in P2.11 after bounded Squawk SQL probes; migration safety and review of actual rollout evidence remain with this skill and code review. No consumer Squawk installation is implied.

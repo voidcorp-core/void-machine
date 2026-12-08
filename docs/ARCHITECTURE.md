@@ -619,8 +619,8 @@ absence blocks only dependent Anthropic work. Other providers keep their own con
 The declaration neither installs that dependency nor checks its presence automatically;
 setup verification remains planned in phase 6 of the approved harness v9 plan.
 No provider switch or Managed Agents migration follows from that dependency.
-Review applies the policy; no installed hook enforces LLM cost budgets. The retained
-unwired `llm-cost-precommit.sh` is reserved for P2.11 removal, not a protection claim.
+Review applies the policy; no installed hook enforces LLM cost budgets.
+The unwired cost script was retired with the other [unwired hooks](UNWIRED-HOOK-RETIREMENT.md).
 Model IDs, prices, cache limits and SDK recipes remain in applicable official sources.
 
 ## Native specialist contracts

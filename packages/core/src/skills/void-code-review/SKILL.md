@@ -68,6 +68,7 @@ or `codex review`. Verify its real invocation and read-only permissions. Pin it 
 the exact commit. A canonical mission's authenticated envelope stays authoritative. Record a
 missing native identity as a provenance limitation; never relabel a same-runtime session or
 accept self-review as independent.
+Hand an independent reviewer the `base...head` diff as data (see `void-orchestrate`).
 
 Disagreements between reviewers are surfaced, never averaged. The human decides.
 

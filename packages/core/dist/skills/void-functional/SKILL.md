@@ -1,6 +1,6 @@
 ---
 name: void-functional
-description: Pure-by-default, errors as values (Result<T, E>), discriminated unions for state, immutability defaults, functional core / imperative shell. Side effects at adapters. Use for data flow or state.
+description: Pure functions, typed errors, discriminated states and safe TypeScript narrowing. Use when editing TypeScript, modeling data flow or reviewing assertions, exhaustiveness and effect boundaries.
 ---
 
 # functional — voidcorp craftsman edition
@@ -153,7 +153,54 @@ function confirm(
 }
 ```
 
-The compiler refuses `confirm(draftOrder, ...)`. State transitions are mechanical, exhaustive switches cover every case. Composes with `void-typescript-strict` exhaustive-switch enforcement and `void-domain-driven-design` aggregate state machines.
+The compiler refuses `confirm(draftOrder, ...)`. Use `void-domain-driven-design`
+for aggregate state machines and meaningful branded values.
+
+### Exhaustiveness needs proof
+
+Handle every variant. When effective compiler or lint checks do not prove this,
+assign the remaining value to `never` after the handled cases:
+
+```typescript
+function orderLabel(order: Order): string {
+  switch (order.kind) {
+    case 'draft': return 'Draft';
+    case 'submitted': return 'Submitted';
+    case 'confirmed': return 'Confirmed';
+    case 'cancelled': return 'Cancelled';
+    default: {
+      const unhandled: never = order;
+      throw new Error('Unhandled order state', { cause: unhandled });
+    }
+  }
+}
+```
+
+A fallback branch alone is not proof: Biome `useExhaustiveSwitchCases` accepts
+`default`. Check the project's effective coverage before relying on that rule.
+
+## TypeScript guarantees
+
+Use the strict baseline from `@voidcorp/pack-monorepo/tsconfig.strict.json` when the
+pack is available in the workspace; verify the consumer actually extends it.
+The preset owns compiler options. Its `erasableSyntaxOnly` rejects enums and
+constructor parameter properties on TypeScript 5.8 or later. Use literal unions
+or `as const` objects for named choices. Biome `noEnum` alone exempts const and
+ambient enums; this repository's lint configuration is not installed into consumers.
+
+Reject explicit `any` with the project's syntax-aware linter and implicit `any`
+with strict typechecking. Use `unknown` and narrow before use.
+
+Assertions change compiler acceptance; they do not validate values. Prefer
+inference, generics, narrowing and `satisfies`. Validate external input at runtime
+before treating it as trusted; `void-security-guidance` owns that boundary.
+
+- `as const` preserves literal information.
+- Other assertions stay local, backed by verified interoperability guarantees or
+  checked invariants. Domain branding belongs to `void-domain-driven-design`.
+- Do not use a double assertion to hide an unexplained incompatibility or bypass
+  narrowing of `unknown`. Review the guarantee, without a lexical ban or
+  per-assertion approval procedure.
 
 ---
 
@@ -187,7 +234,8 @@ Choose the representation that matches the contract and handle it exhaustively:
 - `Option<T>` when named `some`/`none` cases clarify domain behavior.
 
 Avoid unexplained `null | undefined` ambiguity. Preserve strict typing and
-`exactOptionalPropertyTypes`; there is no universal lexical ban on `null` and no
+`exactOptionalPropertyTypes`: an optional property may be missing, while a present
+`T | undefined` property still exists. There is no universal lexical ban on `null` and no
 annotation required to use a legitimate nullable contract.
 
 ---
@@ -245,14 +293,15 @@ Inject ports.
 
 ## Verification
 
-Typechecking, behavioral tests and review verify absence handling and functional
-boundaries. A literal scan cannot establish those properties.
+Run the project's configured typecheck and syntax-aware linter; confirm their
+severity and file coverage before claiming enforcement. Behavioral tests and review
+verify absence handling, assertion guarantees and functional boundaries. A literal
+scan cannot establish those properties.
 
 ---
 
 ## Composition with other skills
 
-- **`void-typescript-strict`**: provides the type machinery (discriminated unions, exhaustive switches, branded types, `satisfies`). This skill says when to use them.
 - **`void-hexagonal-architecture`**: the boundary is the same. Functional core = pure domain inside hex. Imperative shell = adapters at the edge.
 - **`void-domain-driven-design`**: value objects as branded types + smart constructors returning `Result`. Aggregates as discriminated unions for stateful workflows. Always-valid domain.
 - **`void-tdd`**: pure functions are trivially testable. RED writes a property-style or example-based test; GREEN implements pure.

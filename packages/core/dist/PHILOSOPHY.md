@@ -128,7 +128,7 @@ These rules apply to ALL my projects regardless of stack. Project-specific excep
 - **No `process.env.*` directly in business code.** Use Zod-validated `@repo/core/env` (`void-security-guidance` skill). This governs the app's OWN secrets; a customer-provided credential (BYO key) is application data — store it encrypted at rest per tenant (master key in env), not in env itself.
 - **Read the official documentation of any third-party tool BEFORE writing its config or wrapping its SDK.** Shortcuts based on assumed semantics produce subtle bugs that take hours to find. (Anti-rustine, formalized.)
 - **Match file naming exactly** per the convention of the active pack (e.g. `Name.tsx`, `Name.helper.ts`, `Name.test.ts`).
-- **No unverified escape from TypeScript checks.** Reject explicit `any` through the existing syntax-aware linter and implicit `any` through strict typechecking. Prefer `unknown` plus narrowing; assertions need an identifiable guarantee. See `void-typescript-strict`.
+- **No unverified escape from TypeScript checks.** Reject explicit `any` through the existing syntax-aware linter and implicit `any` through strict typechecking. Prefer `unknown` plus narrowing; assertions need an identifiable guarantee. See `void-functional`.
 - **No raw SQL string concatenation.** Parameterized queries via Drizzle. (`void-security-guidance` skill.)
 - **Auth via Better-Auth (or Clerk opt-in).** Never hand-rolled password hashing, session tokens, or CSRF.
 - **Server Actions live in `apps/<app>/src/actions/`** (or framework equivalent). Never in shared packages.

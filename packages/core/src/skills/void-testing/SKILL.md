@@ -73,5 +73,5 @@ defaults. No retry-on-failure, quarantine, skip, or assertion-timeout inflation 
 Use focused units for decisions, integration tests for seams and E2E for critical journeys. Select
 by risk and cost, not a universal ratio. `void-tdd` applies project coverage requirements and actual
 RED/GREEN evidence. Mutation testing is useful for concrete uncertainty or explicit requirements;
-tool presence alone is not an obligation. `void-typescript-strict`, `void-migrations` and
+tool presence alone is not an obligation. `void-functional`, `void-migrations` and
 `void-hexagonal-architecture` own their respective type, migration and boundary contracts.

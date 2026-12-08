@@ -12,3 +12,14 @@ Sources for `void-functional` skill (see `docs/plans/skill-audits/void-functiona
 Strategy: distill. Reject Effect-TS / fp-ts / point-free / monad transformers as defaults. Standardize Result<T, E> + Option<T> + pipe helpers in @voidcorp/pack-monorepo (≤ 50 LOC total).
 
 Absence handling is checked through types, behavior tests and review; no literal-null write gate.
+
+TypeScript judgment merged from void-typescript-strict (P2.5):
+- TypeScript handbook — https://www.typescriptlang.org/docs/handbook/ — narrowing, unknown, never and assertion semantics
+- Matt Pocock, Total TypeScript — https://www.totaltypescript.com — satisfies and local interoperability guarantees
+- tkdodo, TypeScript Tag of Doom — https://tkdodo.eu/blog/type-script-tag-of-doom — discriminated unions and as const
+- Biome rule contracts — https://biomejs.dev/linter/rules/no-enum/ and https://biomejs.dev/linter/rules/use-exhaustive-switch-cases/ — enforcement limits
+
+Adaptation: retain assertion guarantees and exhaustiveness judgment. Compiler settings
+stay in the strict preset; syntax checks stay in the consumer's configured tools.
+DDD owns domain brands. Result, state and absence already belong here; do not copy
+them again. Preserve the historical audit at docs/plans/skill-audits/void-typescript-strict.md.

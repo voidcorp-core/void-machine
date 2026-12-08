@@ -33,6 +33,13 @@ function shippedSkills(): ReadonlySet<string> {
 }
 
 describe('the retired-name register', () => {
+  it.each(['typescript-strict', 'void-typescript-strict'])(
+    'resolves %s directly to the functional skill', (name) => {
+      expect(wasEverOurs(name)).toBe(true);
+      expect(RETIRED_SKILLS[name]).toBe('void-functional');
+    },
+  );
+
   it('points every retired name at a skill that is still shipped', () => {
     // The register rots the day a replacement is itself renamed, and it rots in
     // silence: the check would go on printing a remedy naming a skill nobody can

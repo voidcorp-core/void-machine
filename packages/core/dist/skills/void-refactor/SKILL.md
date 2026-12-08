@@ -30,7 +30,7 @@ requires investigation, not relabeling the change to bypass the proof.
 | **Replace Conditional with Polymorphism** | A `switch` on type is repeated. Move dispatch to the types. (Use sparingly; discriminated unions + exhaustive switch is often better in TS than classes.) |
 | **Replace Magic Number with Symbolic Constant** | Magic numbers (or magic strings) without context. Name them. |
 | **Decompose Conditional** | Complex `if` expression. Extract Variable on each branch's condition + Extract Function on each body. |
-| **Replace Primitive with Branded Type** | Composes with `void-typescript-strict`. `string` UserId → `UserId` branded. |
+| **Replace Primitive with Branded Type** | Composes with `void-domain-driven-design`. `string` UserId → `UserId` branded. |
 | **Replace Loop with Pipeline** | Imperative loop accumulating into an array. Use `.map().filter().reduce()`. |
 | **Replace Function with Command** | Function with many parameters and state. Object with a `run()` method. |
 | **Separate Query from Modifier** | A function that returns AND mutates. Split into `getX()` and `setX()`. |

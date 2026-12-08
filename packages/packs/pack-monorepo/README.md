@@ -12,7 +12,7 @@ Turborepo monorepo conventions for the [void-machine](https://github.com/voidcor
 
 ### Shared configs
 
-- **`tsconfig.strict.json`** — the strict TypeScript baseline mandated by the `void-typescript-strict` skill (strict + noUncheckedIndexedAccess + exactOptionalPropertyTypes + verbatimModuleSyntax + erasableSyntaxOnly). Extend it in your consumer `tsconfig.json`.
+- **`tsconfig.strict.json`** — the strict TypeScript baseline used by `void-functional` (strict + noUncheckedIndexedAccess + exactOptionalPropertyTypes + verbatimModuleSyntax + erasableSyntaxOnly). Extend it in your consumer `tsconfig.json`.
 
 No shared Biome configuration is shipped by this pack. Configure and verify the
 required rules in the consumer's existing linter; the root repository config does

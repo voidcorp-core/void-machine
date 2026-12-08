@@ -222,7 +222,7 @@ import { Button } from '@repo/ui';
 ## Composition with other skills
 
 - **With `void-accessibility`**: a11y is a precondition. Shared mobile-first dual-quality invariant.
-- **With `void-typescript-strict`**: component props strongly typed; discriminated unions for variants; no `any` in UI.
+- **With `void-functional`**: component props strongly typed; discriminated unions for variants; no `any` in UI.
 - **With `void-code-review`**: dimensions `readability` and `correctness` include UI quality flags.
 - **With `pack-react`**: component conventions for a project-owned `@repo/ui`, design system tokens and Tailwind config. No pack ships these files.
 - **With `void-ui-review`**: the audit/critique ceiling to this build-time floor — it catches on an existing UI what this skill prevents while building. Downstream.

@@ -12,3 +12,5 @@ Strategy: distill + compose. Skill orchestrates dimensions + composition; a diff
 Tool repoint (DEV-399, 2026-07-10): the enumeration engine was gstack `/code-review` and the second opinion was gstack `/codex review`. Both were repointed off gstack — the enumeration now runs Claude Code's **native `/code-review`** (low→ultra, `--comment`/`--fix`), the second opinion runs the standalone **`codex` CLI** (`~/.local/bin/codex`, cross-model, survives the gstack teardown). This unblocks DEV-395 (gstack teardown); the gstack lines above are historical attribution, not live dependencies. `/benchmark` (perf) and `/ship` remain gstack-composed pending DEV-401 / DEV-400.
 
 Companion hooks: none shipped. The review-evidence, large-change and blocker-count hooks this note once listed were never built.
+
+Shape revision (2026-12-08): the native command name is restored to `/code-review` (the void- prefix pass of 1d6d21bd had renamed it). Repeated rules (banned list, anti-rules, stuck table, final rule) were folded into the body. The Gotchas section cites #324, #535/#539, #456, #612 and #389.

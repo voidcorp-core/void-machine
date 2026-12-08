@@ -115,6 +115,21 @@ checks the published installation at `installRoot`, even in this repository. It 
 default (`--no-remote` is a compatible no-op); `check` owns remote version comparisons.
 The documentary repair flags `doctor --fix` and `--dry-run` are retired.
 
+## Skill shape
+
+A skill is a folder. Both runtimes receive it whole, minus `.source`, `harness.yaml` and tests.
+
+- **Description**: say when the skill should fire (requests, situations, exclusions), not what it
+  contains. The model reads the listing to choose a skill.
+- **Body**: goals and constraints the model would not apply by default. Impose an order only when
+  the order is load-bearing. Do not restate what the model already does well.
+- **Gotchas**: a `## Gotchas` section lists failures that really happened, each traceable to an
+  issue, PR, commit or measurement named in `.source`. No evidence, no gotcha.
+- **`references/`**: material needed only in some situations. The body names each file and says
+  when to read it.
+- **`scripts/`**: deterministic work the agent would otherwise rebuild, as dependency-free Node
+  `.mjs` run from the skill folder. Each script is tested under `test/skills/`.
+
 ## Authority and session handoff
 
 [Explicit config authority](AUTOPILOT-AUTHORITY.md) requires schemaVersion 3 and an explicit

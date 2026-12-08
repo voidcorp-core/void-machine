@@ -990,7 +990,7 @@ keeps each skill lean and one-subject, and makes the harness self-contained on b
 
 ## 2026-07-10: rebuild make-pdf on marked + puppeteer-core (system Chrome, page numbers), not a band-aid (DEV-391)
 
-De-gstackification Vague 4 (epic DEV-383), REBUILD. gstack `/void-make-pdf` produces the PDFs DECLIK signed
+De-gstackification Vague 4 (epic DEV-383), REBUILD. gstack `/make-pdf` produces the PDFs DECLIK signed
 deliverables depend on, via the browse daemon. A first pass rebuilt it with a hand-rolled markdown parser + the
 raw `chrome --headless --print-to-pdf` flag to avoid a dependency; Folpe rejected that as a band-aid ("pas de
 rustine, état de l'art"). Rebuilt on the researched state-of-the-art path instead.
@@ -1013,7 +1013,7 @@ light (no Chromium download).
 
 ## 2026-07-10: QA browser methodology re-pointed onto claude-in-chrome, not a daemon port (DEV-390)
 
-De-gstackification Vague 4 (REBUILD). gstack's QA methodology (`/void-qa`, `/qa-only`, the live half of `/design-review`)
+De-gstackification Vague 4 (REBUILD). gstack's QA methodology (`/qa`, `/qa-only`, the live half of `/design-review`)
 is valuable, but it drives the gstack `browse` daemon — ~190 CDP/Chromium files. A full port is weeks; Claude Code
 already ships the `claude-in-chrome` MCP. Decision: **re-point the QA prose onto the claude-in-chrome MCP** as a new
 `harness:qa` skill, and do not port the daemon.
@@ -1027,7 +1027,7 @@ Load-bearing choices:
   author suites.
 - **Reject the runtime AND the test-framework bootstrap.** The gstack runtime (browse binary, gbrain/learnings,
   telemetry, `~/.gstack` artifacts, cookie-profile import) is rejected as operational surface. Separately, gstack
-  `/void-qa`'s Test-Framework-Bootstrap block (detect runtime → install a framework → write TESTING.md) is rejected as
+  `/qa`'s Test-Framework-Bootstrap block (detect runtime → install a framework → write TESTING.md) is rejected as
   scope creep — standing up a framework is `void-tdd`/`void-testing`, and a QA skill that also bootstraps one is two subjects.
 - **Cookie import is moot.** claude-in-chrome drives the user's real, logged-in Chrome, so `~/.gstack/chromium-profile`
   cookie import has no purpose — documented as a rejection per the ticket.
@@ -1090,7 +1090,7 @@ the "vendored from gstack /ship" **attributions** in ticket-runner / verificatio
 credit a vendored methodology, not a live dependency).
 
 Same PR, a **stale-ref sweep** (DEV-390 loose ends found during the teardown inventory, too small to ticket):
-`ticket-runner`'s UX pass said "QA stays gstack /void-qa until Vague 4" → now `harness:qa`; `verification`'s mobile
+`ticket-runner`'s UX pass said "QA stays gstack /qa until Vague 4" → now `harness:qa`; `verification`'s mobile
 row said "gstack /browse" → claude-in-chrome via `harness:qa`; `void-source-driven-development` mislabelled
 `/defuddle` as gstack (it is a standalone `.agents` skill) → delabelled. The decision-matrix cross-cutting rule
 "work that belongs to gstack (QA, design, ship, browser)" was rewritten — those are now harness-native homes.
@@ -1234,18 +1234,18 @@ AC, not a dependency. The teardown (DEV-395) is now unblocked; DEV-399/400/401 a
 Why: a budget you measure with Lighthouse and a "which model?" you settle by running the prompt never needed a
 gstack command — only a habit of naming one. Removing the names removes the last teardown blocker.
 
-## 2026-07-10: code-review enumeration → native /void-code-review; second opinion → standalone codex CLI (DEV-399)
+## 2026-07-10: code-review enumeration → native /code-review; second opinion → standalone codex CLI (DEV-399)
 
-The gstack-teardown inventory (DEV-395) found the `void-code-review` skill still composing gstack `/void-code-review`
+The gstack-teardown inventory (DEV-395) found the `void-code-review` skill still composing gstack `/code-review`
 (enumeration) and gstack `/codex review` (second opinion) as live dependencies — the skill framework was
 native, but its tools were gstack's. First of three unblocking tickets (DEV-399/400/401) before the teardown.
 
 Decision:
-- **Enumeration → Claude Code's native `/void-code-review`** (low/medium/high/max/ultra, `--comment`/`--fix`). A 1:1
+- **Enumeration → Claude Code's native `/code-review`** (low/medium/high/max/ultra, `--comment`/`--fix`). A 1:1
   replacement that post-dates the skill's authoring; no capability lost, one fewer external dependency.
 - **Second opinion → the standalone `codex` CLI** (`~/.local/bin/codex`), kept for its cross-model value.
   Rejected: dropping it (loses the different-model-family coverage that is its entire point) and substituting
-  native `/void-code-review ultra` (still Claude family, not cross-model). The CLI is installed independently of
+  native `/code-review ultra` (still Claude family, not cross-model). The CLI is installed independently of
   gstack and survives the teardown, so the capability is preserved gstack-free.
 
 Scoped tight: `/benchmark` (perf dimension) and `/ship` (downstream) stay gstack-composed here, owned by
@@ -2742,7 +2742,7 @@ the global layer already ship and found heavy responsibility overlap, in tension
 with anti-bloat rules 3 (overlap > 30 %) and 6 (no spillover into gstack):
 
 - `senior-reviewer` ≈ global `pr-reviewer` agent + `tdd-guardian` + `ts-enforcer`,
-  gstack `/review`, built-in `/void-code-review` (incl. `ultra`), harness `void-code-review`
+  gstack `/review`, built-in `/code-review` (incl. `ultra`), harness `void-code-review`
   skill. ~75 % overlap.
 - `security-reviewer` ≈ gstack `/cso` (OWASP/STRIDE/secrets/supply-chain, the exact
   scope), built-in `/security-review`, harness `void-security-guidance` skill (which
@@ -2763,13 +2763,13 @@ letter but not the spirit, the seven anti-bloat rules on skills/hooks themselves
 Decision: ship a single `doctrine-critic` agent (read-only, isolated context). It
 judges doctrine conformance and **routes** rather than re-implements: it flags
 trust-boundary code and hands off to `/cso`, and hands line-level bug hunting to
-`/void-code-review`. Spec: `plans/2026-06-01-doctrine-critic-agent.md`. DEV-363 is
+`/code-review`. Spec: `plans/2026-06-01-doctrine-critic-agent.md`. DEV-363 is
 rescoped 3 → 1; the `security-reviewer` and `architect-critic` slots are dropped
 (their value already lives in `/cso`, the boundary hook, and the hexagonal/DDD
 skills). Manifests move from "3 agents on the roadmap" to "1 shipped".
 
 Naming: "critic", not "reviewer", to avoid routing ambiguity with `pr-reviewer`,
-gstack `/review`, and built-in `/void-code-review` — three review tools already in a
+gstack `/review`, and built-in `/code-review` — three review tools already in a
 consumer session. "doctrine", not "harness" (which reads as the install itself,
 colliding with `doctor`/`audit`) and not "craftsman"/"conformance" (vaguer / more
 process-flavoured). It inherits the "critic" of the dropped `architect-critic`.

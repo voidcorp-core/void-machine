@@ -35,4 +35,4 @@ claiming coverage. Missing coverage remains a stated validation limit. It does n
 create a general host prohibition.
 
 Official references: [Biome dependency rule](https://biomejs.dev/linter/rules/no-undeclared-dependencies/)
-and [dependency-cruiser rules](https://github.com/sverweij/dependency-cruiser/blob/v18.9.1/doc/rules-reference.md).
+and [dependency-cruiser rules](https://github.com/sverweij/dependency-cruiser/blob/v18.9.0/doc/rules-reference.md).

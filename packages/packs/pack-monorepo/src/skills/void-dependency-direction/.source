@@ -3,9 +3,9 @@ Sources for void-dependency-direction:
 - Native package-boundary judgment, originally adapted from 01-monorepo-layout.md.
 - Biome noUndeclaredDependencies, checked for repository version 2.4.16:
   https://biomejs.dev/linter/rules/no-undeclared-dependencies/
-- dependency-cruiser 18.9.1 rules and resolution:
-  https://github.com/sverweij/dependency-cruiser/blob/v18.9.1/doc/rules-reference.md
-  https://github.com/sverweij/dependency-cruiser/blob/v18.9.1/doc/options-reference.md
+- dependency-cruiser 18.9.0 rules and resolution:
+  https://github.com/sverweij/dependency-cruiser/blob/v18.9.0/doc/rules-reference.md
+  https://github.com/sverweij/dependency-cruiser/blob/v18.9.0/doc/options-reference.md
 
 Adaptation: project architecture owns allowed direction, manifests own declared
 dependencies, exports own public entrypoints. Core owns domain ports. Explain

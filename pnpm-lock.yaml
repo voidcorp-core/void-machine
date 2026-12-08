@@ -332,9 +332,9 @@ importers:
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
-      typescript-5.0:
-        specifier: npm:typescript@5.0.4
-        version: typescript@5.0.4
+      typescript-5.8:
+        specifier: npm:typescript@5.8.3
+        version: typescript@5.8.3
       typescript-5.9:
         specifier: npm:typescript@5.9.3
         version: typescript@5.9.3
@@ -1932,9 +1932,9 @@ packages:
   typed-query-selector@2.12.2:
     resolution: {integrity: sha512-EOPFbyIub4ngnEdqi2yOcNeDLaX/0jcE1JoAXQDDMIthap7FoN795lc/SHfIq2d416VufXpM8z/lD+WRm2gfOQ==}
 
-  typescript@5.0.4:
-    resolution: {integrity: sha512-cW9T5W9xY37cc+jfEnaUvX91foxtHkza3Nw3wkoF4sSlKn0MONdkdEndig/qPBWXNkmplh3NzayQzCiHM4/hqw==}
-    engines: {node: '>=12.20'}
+  typescript@5.8.3:
+    resolution: {integrity: sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ==}
+    engines: {node: '>=14.17'}
     hasBin: true
 
   typescript@5.9.3:
@@ -3441,7 +3441,7 @@ snapshots:
 
   typed-query-selector@2.12.2: {}
 
-  typescript@5.0.4: {}
+  typescript@5.8.3: {}
 
   typescript@5.9.3: {}
 

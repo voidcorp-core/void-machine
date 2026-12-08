@@ -26,6 +26,7 @@
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
 
     "forceConsistentCasingInFileNames": true,
     "allowSyntheticDefaultImports": true,

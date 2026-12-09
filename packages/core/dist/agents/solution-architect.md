@@ -43,8 +43,8 @@ Run when any condition matches:
 
 ## Budget
 
-- Context tokens: 12000
-- Maximum turns: 10
+- Context target: 12000 tokens (instruction only; not a measured runtime limit).
+- Turn budget: 10 (Claude maxTurns; Codex instruction only).
 - Failure policy: block-on-critical
 
 Finding ids use lowercase kebab-case. A `critical` finding requires the `blocked` verdict. A `blocked` or `degraded` verdict requires at least one concrete limitation.

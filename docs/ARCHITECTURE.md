@@ -655,17 +655,29 @@ Model IDs, prices, cache limits and SDK recipes remain in applicable official so
 
 ## Native specialist contracts
 
-The 16 canonical product, architecture, engineering, review, and conditional PDF roles live under
+The 12 canonical architecture, engineering and review roles live under
 `packages/core/src/specialists/*.yaml`. The strict loader
 bounds files, disables YAML aliases, rejects unknown keys and duplicate identities, then each
 runtime compiler embeds the same instructions and structured result schema. Claude receives
-`.claude/agents/*.md`; Codex receives `.codex/agents/*.toml`. The five older Markdown critics also
-compile to native Codex TOML, so no agent is represented as an inline skill.
+`.claude/agents/*.md`; Codex receives `.codex/agents/*.toml`. The remaining Markdown agent,
+`doctrine-critic`, also compiles to native Codex TOML. These thirteen agents are distinct from skills.
 
-The Claude marketplace reads discoverable `packages/core/dist/agents/*.md`. The 16
+The Claude marketplace reads discoverable `packages/core/dist/agents/*.md`. The 12
 specialist Markdown files are generated artifacts, not a second doctrine source:
 tests compare them byte-for-byte with the YAML compiler. Runtime health derives the expected identities from that same catalog rather than a
 parallel role list. Installed files are receipt-owned and updated transactionally.
+
+`budgets.contextTokens` is a declared context target, rendered as an instruction in both runtimes.
+The current YAML contracts declare 12,000, 14,000 or 16,000 tokens; these values neither measure
+native usage nor configure a native token limit. All declare ten turns. Claude receives `maxTurns`
+in agent frontmatter; Codex receives the turn budget only as text. Compilation proves delivery,
+not an observed stop after ten turns.
+
+The mission path prepares one context pack with a separate 12,000-unit estimate for every role.
+`ceil(text.length / 4)` estimates units from UTF-16 length, without a model tokenizer. It covers the fenced
+diff, touched paths and fenced artifact content. It excludes envelope metadata, agent instructions,
+later reads, tool results and inherited context. It therefore does not bound session usage or cost.
+The `reduced` lens divides the preparation budget by eight; the CLI mission path uses `full`.
 
 The lightweight dispatch health probe checks native specialist assets without rerunning the hook
 smoke on every controller step. Claude specialists are `available`: their explicit `tools`

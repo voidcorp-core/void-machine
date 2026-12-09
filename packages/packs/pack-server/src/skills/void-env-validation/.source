@@ -1,6 +1,17 @@
-Sources for `void-env-validation` skill (see `docs/plans/skill-audits/void-env-validation.md` for the full audit):
+Sources for `void-env-validation`; current audit: docs/plans/skill-audits/void-env-validation.md.
 
-- No external source audited — native distillation of the @repo/core/env pattern (Zod-validated, fail-at-boot).
-- Tooling referenced (not vendored): Zod, the per-runtime split (Node / Edge / browser) and NEXT_PUBLIC_* convention.
+Official documentation consulted in the P3.6 research on 2026-12-08:
+- Next.js 16.5.1, environment variables: https://nextjs.org/docs/app/guides/environment-variables
+- Next.js 16.5.1, module boundaries: https://nextjs.org/docs/app/getting-started/server-and-client-components
+- Next.js 16.5.1, Edge capabilities: https://nextjs.org/docs/app/api-reference/edge
+- Zod 4.6 schema API: https://zod.dev/api
 
-Strategy: native. Authored for void-machine from the @repo/core/env pattern; no upstream skill was copied.
+Strategy: native residual guidance, not copied upstream documentation.
+Keep exposure, required/optional status, import graphs and effective validation timing.
+Remove the mixed module/cast tutorial: a runtime branch is not a bundle boundary,
+and parsing on import is not proof of startup execution. Next public values use static
+build incorporation; Edge capabilities depend on deployment, not a public-only rule.
+The consumer's Zod schema and real framework build own executable checks.
+`void-security` owns manager injection and secret authorization; `void-testing` owns proofs.
+Documentation versions are research context, not installed consumer versions or activation evidence.
+No new consumer build or runtime-secret operation was executed for this prose reduction.

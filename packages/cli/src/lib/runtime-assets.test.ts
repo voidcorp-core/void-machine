@@ -9,6 +9,8 @@ import {
   wireClaudeLocalAssets,
 } from './runtime-assets.js';
 
+import { EXPECTED_AGENT_NAMES } from './specialists/__fixtures__/catalog.js';
+
 const CORE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'core', 'dist');
 const CLAUDE_PLUGIN_ROOT = '$' + '{CLAUDE_PLUGIN_ROOT}';
 
@@ -57,7 +59,10 @@ describe('wireClaudeLocalAssets', () => {
     const result = await wireClaudeLocalAssets(root, CORE_ROOT, []);
 
     expect(result.skills).toBeGreaterThan(20);
-    expect(result.agents).toBe(13);
+    expect(result.agents).toBe(EXPECTED_AGENT_NAMES.length);
+    expect(readdirSync(join(root, '.claude/agents')).sort()).toEqual(
+      EXPECTED_AGENT_NAMES.map(name => `${name}.md`),
+    );
     for (const name of ['domain-architect', 'type-design-analyzer', 'migration-planner', 'silent-failure-hunter',
       'accessibility-specialist', 'pdf-specialist', 'code-explorer', 'product-challenger']) {
       expect(existsSync(join(root, '.claude/agents', `${name}.md`))).toBe(false);
@@ -114,7 +119,7 @@ describe('wireClaudeLocalAssets', () => {
     writeFileSync(generated, readFileSync(generated, 'utf8').replaceAll('\n', '\r\n'));
 
     const project = scratch();
-    await expect(wireClaudeLocalAssets(project, source, [])).resolves.toMatchObject({ agents: 13 });
+    await expect(wireClaudeLocalAssets(project, source, [])).resolves.toMatchObject({ agents: EXPECTED_AGENT_NAMES.length });
     expect(readFileSync(join(project, '.claude', 'agents', 'security-engineer.md'), 'utf8')).not.toContain('\r\n');
   });
 });

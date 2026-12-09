@@ -11,6 +11,7 @@ import type { MissionSpecialistPlan } from '@voidcorp/mission-engine';
 import { describe, expect, it, vi } from 'vitest';
 import * as paths from '../lib/paths.js';
 import { loadSpecialists } from '../lib/specialists/load.js';
+import { EXPECTED_SPECIALIST_IDS } from '../lib/specialists/__fixtures__/catalog.js';
 import { writeExcludeBlock } from '../lib/git-exclude.js';
 import { resolveProjectRoots } from '../lib/project-roots.js';
 import { recordSpecialistLifecycle, recordSpecialistRequests } from '../lib/runs/specialist-lifecycle.js';
@@ -492,15 +493,7 @@ describe('parseMissionArgs', () => {
     expect(first.planHash).toBe(second.planHash);
     expect(first.context).toMatchObject({ status: 'degraded' });
     expect(first.applicability).toHaveLength(13);
-    expect(first.specialists).toHaveLength(13);
-    expect(first.specialists.map((item) => item.specialistId)).toEqual(expect.arrayContaining([
-      'core:data-migration-engineer',
-      'core:api-integration-engineer',
-      'core:observability-sre-engineer',
-      'core:visual-craft-director',
-      'core:devex-docs-engineer',
-      'core:independent-code-reviewer',
-    ]));
+    expect(first.specialists.map(item => item.specialistId).sort()).toEqual(EXPECTED_SPECIALIST_IDS);
     expect(first.specialists.every((item) => item.proof.inputHash === first.inputHash)).toBe(true);
   });
 

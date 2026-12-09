@@ -150,6 +150,33 @@ const SURFACES = [
   'packages/packs',
 ];
 
+/** Runtime instructions, including assembled mirrors; archives are not instructions. */
+function liveMarkdownSurfaces() {
+  const core = ['packages/core/src', 'packages/core/dist', 'packages/cli/dist/core-assets'];
+  const cliPacks = 'packages/cli/dist/core-assets/packs';
+  const packs = children(resolve(ROOT, 'packages/packs')).flatMap((pack) =>
+    ['src', 'dist'].map((delivery) => `packages/packs/${pack}/${delivery}`));
+  return [
+    'AGENTS.md', 'CLAUDE.md', 'README.md', 'CONTRIBUTING.md', 'docs/CHEATSHEET.md',
+    ...core.flatMap((root) => ['PHILOSOPHY.md', 'PROJECT-DOCTRINE.template.md',
+      'skills', 'agents', 'commands', 'modules'].map((part) => `${root}/${part}`)),
+    ...children(resolve(ROOT, cliPacks)).map((pack) => `${cliPacks}/${pack}/skills`),
+    ...packs.flatMap((root) => ['skills', 'agents', 'commands', 'claude/modules']
+      .map((part) => `${root}/${part}`)),
+  ];
+}
+
+/**
+ * Reuse the token owner; a branch or ordinary path is not a skill reference.
+ * A skills/<name>/SKILL.md path explicitly is, including Markdown link targets.
+ * The retirement register only permits history in code, never live instructions.
+ */
+function markdownReferences(text) {
+  const instructions = text.replace(/(?:[\w.@~-]+\/)+[\w.@~-]+/g,
+    (path) => skillDirectorySegments(path).length > 0 ? path : '');
+  return prefixedTokens(instructions);
+}
+
 /**
  * A hook name as skills write it: a suffix that only hooks carry in this
  * harness, optionally with its script extension.
@@ -391,28 +418,36 @@ function main() {
   const namespaced = [];
   const dangling = [];
   const pluginMissing = [];
-  for (const surface of SURFACES) {
-    for (const file of walk(resolve(ROOT, surface))) {
-      const contents = readFileSync(file, 'utf8');
-      const plugin = basename(file) === 'plugin.json';
-      const text = plugin ? JSON.parse(contents)?.description : contents;
-      if (typeof text !== 'string') continue;
-      if (plugin) {
-        const missing = danglingReferences(extractPluginReferences(text), known);
-        if (missing.length > 0) pluginMissing.push({ file: file.slice(ROOT.length + 1), names: missing });
-      }
-      const found = extractReferences(text);
-      if (found.length === 0) continue;
-      const relative = file.slice(ROOT.length + 1);
-      namespaced.push({ file: relative, names: found });
-      // A namespaced name that also names nothing is worth saying separately:
-      // dropping the namespace would not save it.
-      const missing = danglingReferences(found, known);
-      if (missing.length > 0) dangling.push({ file: relative, names: missing });
+  const markdownMissing = [];
+  const markdownFiles = new Set(liveMarkdownSurfaces()
+    .flatMap((surface) => walk(resolve(ROOT, surface))).filter((file) => file.endsWith('.md')));
+  const markdownKnown = new Set([...known, ...DECLARED.map((entry) => entry.name),
+    PRODUCT_IDENTITY.commands.primary, ...PRODUCT_IDENTITY.commands.deprecated]);
+  const files = new Set([...SURFACES.flatMap((surface) => walk(resolve(ROOT, surface))), ...markdownFiles]);
+  for (const file of files) {
+    const contents = readFileSync(file, 'utf8');
+    const plugin = basename(file) === 'plugin.json';
+    const text = plugin ? JSON.parse(contents)?.description : contents;
+    if (typeof text !== 'string') continue;
+    if (markdownFiles.has(file)) {
+      const missing = danglingReferences(markdownReferences(text), markdownKnown);
+      if (missing.length > 0) markdownMissing.push({ file: relative(ROOT, file), names: missing });
     }
+    if (plugin) {
+      const missing = danglingReferences(extractPluginReferences(text), known);
+      if (missing.length > 0) pluginMissing.push({ file: file.slice(ROOT.length + 1), names: missing });
+    }
+    const found = extractReferences(text);
+    if (found.length === 0) continue;
+    const rel = relative(ROOT, file);
+    namespaced.push({ file: rel, names: found });
+    // A namespaced name that also names nothing is worth saying separately:
+    // dropping the namespace would not save it.
+    const missing = danglingReferences(found, known);
+    if (missing.length > 0) dangling.push({ file: rel, names: missing });
   }
   if (namespaced.length === 0 && pluginMissing.length === 0 && codeMissing.length === 0
-    && companionMissing.length === 0) {
+    && companionMissing.length === 0 && markdownMissing.length === 0) {
     process.stdout.write(
       `check-skill-references: code references, live surfaces, plugin descriptions, hooks and packages resolve (${String(known.size)} known names).\n`,
     );
@@ -432,6 +467,9 @@ function main() {
   }
   for (const { file, names } of pluginMissing) {
     process.stderr.write(`${file}: ${names.join(', ')} names no live skill; correct the plugin description.\n`);
+  }
+  for (const { file, names } of markdownMissing) {
+    process.stderr.write(`${file}: ${names.join(', ')} names no live skill; correct the runtime instruction.\n`);
   }
   for (const { file, names, bare } of codeMissing) {
     if (names.length > 0) {

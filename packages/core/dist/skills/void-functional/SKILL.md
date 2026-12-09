@@ -114,7 +114,11 @@ async function checkout(
 }
 ```
 
-The signature tells the caller everything: the input is what it claims, the output is either the typed success or the typed failure, no exception hidden in the implementation.
+The signature describes typed success and expected failures when `checkout` resolves.
+Neither `Result<T, E>` nor `Promise<Result<T, E>>` guarantees exception-free execution.
+`map` and `flatMap` propagate callback exceptions; awaited dependencies can reject.
+Translate expected external failures at adapter boundaries. `tryCatch` and
+`tryCatchAsync` provide explicit capture when that translation is appropriate.
 
 ### Exceptions for the unexpected
 

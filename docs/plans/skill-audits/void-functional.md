@@ -46,7 +46,7 @@ Without a functional discipline, an LLM agent writes imperative code by default:
 
 - **Pure by default** (textbook FP): a function is pure if (a) same input → same output, (b) no observable side effects. Most domain logic should be pure. Side effects (DB writes, network calls, logging, time, randomness) live at the adapter boundary.
 - **Functional Core, Imperative Shell** (Bernhardt): all decisions happen in pure code (the "core"). All side effects happen in the shell (adapters). Pure core is exhaustively testable; the shell is integration-tested. This is the SAME boundary as `hexagonal-architecture`'s port boundary, viewed through a different lens.
-- **Errors as values** (Wlaschin railway-oriented): expected failures (validation error, out of stock, insufficient balance, not authorized) are `Result<T, E>` values. The function signature tells the caller. The compiler enforces handling.
+- **Errors as values** (Wlaschin railway-oriented): expected failures (validation error, out of stock, insufficient balance, not authorized) are `Result<T, E>` values. The signature describes these returned outcomes. Narrow the union before accessing its value or error; the type does not prevent exceptions or rejected promises.
 - **Exceptions for the unexpected** (Khorikov): exceptions remain for truly unexpected bugs (DB down, network timeout, null pointer where invariants said no). Catching them is rare and explicit; otherwise let them crash and observability (Sentry) reports them.
 - **Algebraic Data Types** (Wlaschin): a domain choice with N variants is a discriminated union, not a flag bag. `type Order = DraftOrder | SubmittedOrder | ConfirmedOrder | CancelledOrder` — each variant carries the data legitimate for that state.
 - **Immutability by default** (textbook): `readonly` arrays, `const` records, mutations explicit. Update-in-place is an exception that earns its place (performance hot path, with tests).
@@ -146,3 +146,16 @@ Functional discipline applies uniformly within the TS/web baseline. Within a `td
 - **Inheritance escape hatch**: when IS a class hierarchy justified? Lean: framework integration that requires it (React error boundaries, Effect-TS Layer construction). Document examples.
 - **Side-effect detection — static or dynamic?**: lean static (lint rule that flags `Date.now()`, `Math.random()`, `fetch()`, `console.*` inside files under `config.paths.business`). Defer mechanics to Phase D refinement.
 - **Effect-TS pack opt-in**: when worth introducing? Heuristic — when multiple use-cases need shared cross-cutting concerns (retry, timeout, tracing) that benefit from Effect's structured concurrency. Document trigger.
+
+## Result contract clarification (2026-12-09)
+
+The usage explanation incorrectly promised that a `Result` signature exposed every
+failure and excluded hidden exceptions. The existing expected/unexpected distinction
+and the shipped implementation do not support that promise.
+
+A local probe imported `packages/packs/pack-monorepo/src/result.ts` before this
+wording change. `map`, `flatMap` and `unwrapOrThrow` propagated the original exception.
+An async Result producer propagated a dependency rejection. `tryCatch` and
+`tryCatchAsync` explicitly converted the supplied failure into `err`.
+This proves the local helper behavior, not adoption or handling in a consumer.
+Only the explanation changed; helper behavior and public types remain unchanged.

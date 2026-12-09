@@ -492,7 +492,7 @@ describe('parseMissionArgs', () => {
     expect(first.planHash).toBe(second.planHash);
     expect(first.context).toMatchObject({ status: 'degraded' });
     expect(first.applicability).toHaveLength(13);
-    expect(first.specialists).toHaveLength(16);
+    expect(first.specialists).toHaveLength(15);
     expect(first.specialists.map((item) => item.specialistId)).toEqual(expect.arrayContaining([
       'core:data-migration-engineer',
       'core:api-integration-engineer',
@@ -1078,6 +1078,8 @@ describe('frozen specialist contract dispatch', () => {
     await cp(CORE_ROOT, core, { recursive: true });
     await cp(new URL('../lib/specialists/__fixtures__/solution-architect-v2.yaml', import.meta.url),
       join(core, 'specialists/solution-architect.yaml'));
+    await cp(new URL('../lib/specialists/__fixtures__/domain-architect-v1.yaml', import.meta.url),
+      join(core, 'specialists/domain-architect.yaml'));
     const spy = vi.spyOn(paths, 'findCoreSource').mockResolvedValue(core);
     try { await run(core); }
     finally { spy.mockRestore(); await rm(core, { recursive: true }); }

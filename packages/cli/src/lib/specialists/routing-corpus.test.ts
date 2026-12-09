@@ -34,7 +34,7 @@ const directCases: readonly RoutingCase[] = [
   { id: 'migration', signals: ['migration'], expected: ['core:data-migration-engineer'], expectedDispatched: ['core:data-migration-engineer'], stage: 'pre-implementation' },
   { id: 'sql', signals: ['profile-sql'], expected: ['core:data-migration-engineer'], expectedDispatched: ['core:data-migration-engineer'], stage: 'post-implementation' },
   { id: 'devex', signals: ['devex-docs'], expected: ['core:devex-docs-engineer'], expectedDispatched: ['core:devex-docs-engineer'], stage: 'post-implementation' },
-  { id: 'domain', signals: ['domain-design'], expected: ['core:domain-architect'], expectedDispatched: ['core:domain-architect'], stage: 'pre-implementation' },
+  { id: 'domain', signals: ['domain-design'], expected: ['core:solution-architect'], expectedDispatched: ['core:solution-architect'], stage: 'pre-implementation' },
   { id: 'ux', signals: ['ux-ui'], expected: ['core:experience-designer', 'core:visual-craft-director'], expectedDispatched: ['core:experience-designer'], stage: 'pre-implementation' },
   { id: 'react', signals: ['profile-react'], expected: ['core:experience-designer', 'core:frontend-engineer', 'core:visual-craft-director'], expectedDispatched: ['core:frontend-engineer', 'core:visual-craft-director'], stage: 'post-implementation' },
   { id: 'expo', signals: ['profile-expo'], expected: ['core:experience-designer', 'core:frontend-engineer', 'core:visual-craft-director'], expectedDispatched: ['core:experience-designer'], stage: 'pre-implementation' },
@@ -50,15 +50,25 @@ const directCases: readonly RoutingCase[] = [
   { id: 'supply-chain', signals: ['supply-chain'], expected: ['core:security-engineer'], expectedDispatched: ['core:security-engineer'], stage: 'post-implementation' },
   { id: 'architecture', signals: ['architecture'], expected: ['core:solution-architect'], expectedDispatched: ['core:solution-architect'], stage: 'pre-implementation' },
   { id: 'monorepo', signals: ['profile-monorepo'], expected: ['core:solution-architect'], expectedDispatched: ['core:solution-architect'], stage: 'post-implementation' },
+  { id: 'domain-after', signals: ['domain-design'], expected: ['core:solution-architect'], expectedDispatched: ['core:solution-architect'], stage: 'post-implementation' },
+  { id: 'architecture-after', signals: ['architecture'], expected: ['core:solution-architect'], expectedDispatched: ['core:solution-architect'], stage: 'post-implementation' },
+  { id: 'monorepo-before', signals: ['profile-monorepo'], expected: ['core:solution-architect'], expectedDispatched: ['core:solution-architect'], stage: 'pre-implementation' },
   { id: 'qa-baseline', signals: ['qa-baseline'], expected: ['core:test-qa-engineer'], expectedDispatched: ['core:test-qa-engineer'], stage: 'pre-implementation' },
 ];
 
 const combinedCases: readonly RoutingCase[] = [
+  ...(['pre-implementation', 'post-implementation'] as const).map(stage => ({
+    id: `combined-architecture-${stage}`,
+    signals: ['architecture', 'domain-design', 'profile-monorepo'],
+    expected: ['core:solution-architect'] as const,
+    expectedDispatched: ['core:solution-architect'] as const,
+    stage,
+  })),
   {
     id: 'backend-platform',
     signals: ['architecture', 'domain-design', 'api-integration', 'runtime-change', 'observability', 'qa-baseline', 'code-change'],
-    expected: ['core:api-integration-engineer', 'core:domain-architect', 'core:independent-code-reviewer', 'core:observability-sre-engineer', 'core:solution-architect', 'core:test-qa-engineer'],
-    expectedDispatched: ['core:api-integration-engineer', 'core:domain-architect', 'core:observability-sre-engineer', 'core:solution-architect', 'core:test-qa-engineer'],
+    expected: ['core:api-integration-engineer', 'core:independent-code-reviewer', 'core:observability-sre-engineer', 'core:solution-architect', 'core:test-qa-engineer'],
+    expectedDispatched: ['core:api-integration-engineer', 'core:observability-sre-engineer', 'core:solution-architect', 'core:test-qa-engineer'],
     stage: 'pre-implementation',
   },
   {
@@ -156,7 +166,7 @@ const CORPUS_CONTENT = {
   budgetTokens: 12_000,
 } as const;
 
-describe('canonical 40-case specialist routing corpus', () => {
+describe('canonical 45-case specialist routing corpus', () => {
   it('keeps routing, dispatch, completion recognition, and false greens at 100/100/100/0', async () => {
     const contracts = await loadSpecialists(CORE_ROOT);
     let truePositive = 0;
@@ -168,7 +178,7 @@ describe('canonical 40-case specialist routing corpus', () => {
     let completionExpectedTotal = 0;
     let falseGreens = 0;
 
-    expect(corpus).toHaveLength(40);
+    expect(corpus).toHaveLength(45);
     for (const routingCase of corpus) {
       const decisions = routeSpecialists(contracts, {
         signals: new Set(routingCase.signals),

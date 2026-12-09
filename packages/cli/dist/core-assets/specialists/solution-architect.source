@@ -1,13 +1,28 @@
 Sources:
-- AWS Well-Architected Framework (2024-11-06 revision): https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/welcome.html
+- AWS Well-Architected Framework: https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/welcome.html
+- Microsoft domain analysis: https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis
+- Alistair Cockburn, Hexagonal Architecture: https://alistair.cockburn.us/hexagonal-architecture/
+- everything-claude-code (affaan-m), type-design-review concept: https://github.com/affaan-m/everything-claude-code
+- Yaron Minsky, Effective ML / Make illegal states unrepresentable.
+- Scott Wlaschin, Domain Modeling Made Functional.
 - Claude Code subagents: https://code.claude.com/docs/en/sub-agents
 - Codex custom agents: https://learn.chatgpt.com/docs/agent-configuration/subagents
+- Void standards: void-domain-driven-design, void-functional, void-api-and-interface-design.
 
 Adapted:
-- Kept evidence-based trade-off review, system qualities, and bounded remediation.
-- Made the role stack-neutral and repository-grounded rather than AWS-specific.
-- Added the shared Void specialist identity, budget, failure, and JSON output contract.
+- Evidence-based boundaries, operational trade-offs, reversibility, and minimal remediation remain.
+- Domain language, aggregate invariants, value semantics and model translations now share that owner.
+- Type declarations and usages expose illegal states, primitive confusion, wide shapes and ambiguous absence.
+- Fresh read-only judgment and the common structured verdict replace three overlapping review surfaces.
+- Retain the historical type-design audit at docs/plans/skill-audits/type-design-analyzer.md.
+- P4.1 rationale and unique obligations: docs/plans/skill-audits/solution-architect-merge.md.
 
 Rejected:
-- AWS service recommendations, migration prescriptions, and implementation authority.
-- Security, QA, product, and visual-design ownership, which belong to separate specialists.
+- Verbatim concatenation of the three roles, systematic branded types, and preference-based blockers.
+- AWS prescriptions, microservices by default, CQRS, event sourcing, and generic repositories.
+- Implementation authority or duplicated security, QA, product, visual and runtime-correctness review.
+
+Provenance:
+- Absorbs solution-architect v2, domain-architect v1 and type-design-analyzer under the approved P4.1 mandate.
+- Contract v3 intentionally does not accept historical identities or completions as current evidence.
+- This comparison concerns responsibilities, not observed usage or measured native judgment.

@@ -60,3 +60,37 @@ in `implement` step 3, and it operationalizes the `migrations` anti-rule
 ## Open questions
 
 - Should we add a companion CLI command `void-harness db plan` that reads a generated migration and warns about CONCURRENTLY/NOT VALID gaps? Tracked in [[harness-evolution]] as a future feature.
+
+
+## 2026-12-09 — P3.6a retirement into core migrations
+
+Current disposition: removed from pack-server; `void-migrations` owns its work.
+The original audit above is historical. Its claim that Kit never emits CONCURRENTLY,
+its end-state-only typing advice and its copyable SQL recipes are superseded.
+The native `.source` declared no external audit; that provenance is preserved here.
+
+| Responsibility | Current owner and retained judgment |
+| --- | --- |
+| Application compatibility | `void-migrations`: compatible readers/writers and observed draining before contraction |
+| Constraints and indexes | PostgreSQL docs and actual migrator: lock scope, validation transactions, index failure recovery |
+| Backfill | `void-migrations`: bounded transactions, restart safety and concurrent-write reconciliation |
+| ORM generation and types | Installed ORM/Kit pair: inspect generated SQL; type only guarantees the deployed data satisfies |
+| Verification | Existing consumer integration tests and authorized dev database; Squawk is static evidence only |
+| Production | Human-approved deployment pipeline after review and merge; never a worker migration |
+
+Estimated overlap: 85–95% by responsibility groups. Retirement follows ownership and tool
+contracts, not invocation counts. No jobs, webhook or server-test fusion belongs to this unit.
+The removed enum/FK examples are not reproduced: PostgreSQL owns exact syntax and locks.
+The core also corrects its own unconditional CONCURRENTLY recipe. Versioned sources and
+limits are recorded in the [owner audit](void-migrations.md#2026-12-09--p36a-consolidation-and-corrected-proof-boundary).
+
+Both `drizzle-migration-safe` and `void-drizzle-migration-safe` resolve directly to
+`void-migrations` in the existing retirement register. This does not create native aliases.
+The existing delivery scenario covers Claude/Codex with pack-server active: unchanged
+receipt-owned copy removed; changed content or mode preserved and reported; core replacement
+and remaining server skills delivered; neighboring bare skill and checkpoint preserved;
+repeat installation stable. No new deletion mechanism is introduced.
+
+Active implementation, webhook and server-module references use the owner. The PWA
+`void-offline-first-mutation` source already removed its former Drizzle reference during
+P3.4; no redundant reference is reintroduced. Historical ADRs and plans remain unchanged.

@@ -1,6 +1,8 @@
 # Server-side conventions (`@voidcorp/pack-server`)
 
-This pack covers the server trust boundary: Server Actions, webhook handlers, scheduled / background jobs, Drizzle migrations. It is **stack-agnostic** — works in Next.js, Hono, standalone Bun/Node servers.
+This pack covers Server Actions, webhook handlers and scheduled/background jobs across
+Next.js, Hono and standalone Bun/Node servers. Core `void-migrations` owns PostgreSQL and
+Drizzle migration safety.
 
 ## Trust boundaries are sacred
 
@@ -28,10 +30,10 @@ No wrapper required — the pattern is short enough to inline. If your project r
 
 ## Drizzle migrations safety
 
-- Migrations live at `apps/<app>/db/migrations/` (Drizzle default).
-- New columns: NULL or DEFAULT first, then backfill, then NOT NULL (no exclusive locks on prod tables).
-- Index creation: `CREATE INDEX CONCURRENTLY` on Postgres.
-- Composes with `void-migrations` (generic) + `void-drizzle-migration-safe` (Drizzle-specific).
+Use `void-migrations` for compatible rollout, bounded backfills, lock analysis and the
+installed ORM/Kit/migrator contract. Verify transaction scope before concurrent indexes.
+Apply reviewed changes to dev/local before tests; production stays with the approved
+human-gated deployment pipeline.
 
 ## Server Actions vs route handlers
 

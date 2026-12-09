@@ -112,8 +112,8 @@ totals, not the inventory of an installed release or a promise that every item r
 | Core skills | 36 | Workflows and engineering standards |
 | Stack pack skills | 22 | Guidance across all available packs |
 | Hooks | 7 | Core public shell entrypoints; not seven wired runtime hooks |
-| Agents | 15 | Compiled agent definitions |
-| Specialists | 13 | Structured specialist contracts, not additional agent counts |
+| Agents | 13 | Compiled agent definitions |
+| Specialists | 12 | Structured specialist contracts, not additional agent counts |
 
 Counts come from `packages/core/src/skills`, pack `src/skills`, public core
 `src/hooks/*.sh`, core `dist/agents` and `src/specialists`. Private libraries and

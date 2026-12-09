@@ -1,3 +1,4 @@
+import { EXPECTED_SPECIALIST_IDS } from './__fixtures__/catalog.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -78,7 +79,7 @@ describe('compileClaudeSpecialist', () => {
 describe('merged architecture contract delivery', () => {
   it('ships v3 through both runtimes without a second architecture role', async () => {
     const contracts = await loadSpecialists(CORE_ROOT);
-    expect(contracts).toHaveLength(13);
+    expect(contracts.map(item => item.id).sort()).toEqual(EXPECTED_SPECIALIST_IDS);
     expect(contracts.some(item => item.id === 'core:domain-architect')).toBe(false);
     const current = contracts.find(item => item.id === 'core:solution-architect')!;
     expect(current).toMatchObject({ version: 3, independence: 'fresh-context', writeAccess: 'none',

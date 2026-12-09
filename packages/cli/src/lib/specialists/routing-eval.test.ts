@@ -8,6 +8,7 @@ import {
 } from '@voidcorp/mission-engine';
 import { describe, expect, it } from 'vitest';
 import { loadSpecialists } from './load.js';
+import { EXPECTED_SPECIALIST_IDS } from './__fixtures__/catalog.js';
 
 const CORE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'core', 'dist');
 const HASH = `sha256:${'a'.repeat(64)}`;
@@ -73,8 +74,8 @@ describe('canonical specialist behavioral routing eval', () => {
       ...applicable(pdf),
     ]);
 
-    expect(backend).toHaveLength(13);
-    expect(exercised).toEqual(new Set((await loadSpecialists(CORE_ROOT)).map((item) => item.id)));
+    expect(backend.map(item => item.specialistId).sort()).toEqual(EXPECTED_SPECIALIST_IDS);
+    expect(exercised).toEqual(new Set(EXPECTED_SPECIALIST_IDS));
     expect([...exercised]).toEqual(expect.arrayContaining([
       'core:solution-architect',
       'core:data-migration-engineer',

@@ -1644,7 +1644,8 @@ search replaces the generated skill-reference inventory.
 The same token and identifier owners also validate explicit prefixed skill names
 in active Markdown instructions: root agent/readme guidance, the cheatsheet,
 core philosophy/template, skills and their references, agents, commands and modules.
-Core, CLI asset and pack delivery mirrors are checked against canonical source names;
+Core, CLI asset and pack delivery mirrors are checked against canonical source names,
+including the CLI copies under `core-assets/packs/*/skills`;
 a name present only in a mirror cannot satisfy a reference. Retired-name mappings
 remain valid in code history but cannot make a retired instruction executable.
 Ordinary paths and branch names are excluded; `skills/<name>/SKILL.md` links remain

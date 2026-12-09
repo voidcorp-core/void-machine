@@ -153,12 +153,14 @@ const SURFACES = [
 /** Runtime instructions, including assembled mirrors; archives are not instructions. */
 function liveMarkdownSurfaces() {
   const core = ['packages/core/src', 'packages/core/dist', 'packages/cli/dist/core-assets'];
+  const cliPacks = 'packages/cli/dist/core-assets/packs';
   const packs = children(resolve(ROOT, 'packages/packs')).flatMap((pack) =>
     ['src', 'dist'].map((delivery) => `packages/packs/${pack}/${delivery}`));
   return [
     'AGENTS.md', 'CLAUDE.md', 'README.md', 'CONTRIBUTING.md', 'docs/CHEATSHEET.md',
     ...core.flatMap((root) => ['PHILOSOPHY.md', 'PROJECT-DOCTRINE.template.md',
       'skills', 'agents', 'commands', 'modules'].map((part) => `${root}/${part}`)),
+    ...children(resolve(ROOT, cliPacks)).map((pack) => `${cliPacks}/${pack}/skills`),
     ...packs.flatMap((root) => ['skills', 'agents', 'commands', 'claude/modules']
       .map((part) => `${root}/${part}`)),
   ];

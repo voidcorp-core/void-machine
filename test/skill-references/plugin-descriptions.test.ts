@@ -134,6 +134,8 @@ describe('live Markdown reference CLI validation', () => {
     'packages/core/dist/skills/void-tdd/SKILL.md',
     'packages/core/dist/agents/reviewer.md',
     'packages/cli/dist/core-assets/skills/void-tdd/SKILL.md',
+    'packages/cli/dist/core-assets/packs/pack-react/skills/void-form/SKILL.md',
+    'packages/cli/dist/core-assets/packs/pack-react/skills/void-form/references/guide.md',
     'packages/packs/pack-react/src/skills/void-form/SKILL.md',
     'packages/packs/pack-react/dist/skills/void-form/SKILL.md',
     'packages/packs/pack-react/dist/claude/modules/guide.md',

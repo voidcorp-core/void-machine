@@ -57,7 +57,7 @@ A scannable map covering, in this order, only the parts that exist:
 - **Bugs / correctness / perf** → `/void-code-review`. You report structure, not defects.
 - **Security audit** → `void-security`. You may note "auth lives in X"; you do not assess it.
 - **Type design** → `solution-architect`. **Silent failures** →
-  `silent-failure-hunter`. Name where they live; do not analyse them.
+  `independent-code-reviewer`. Name where they live; do not analyse them.
 
 ## Output format
 

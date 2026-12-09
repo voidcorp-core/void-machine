@@ -1,7 +1,7 @@
 {
   "name": "harness",
   "version": "8.0.1",
-  "description": "VoidCorp universal craftsman skills (void-tdd, void-hexagonal-architecture, void-domain-driven-design, void-functional, void-code-review, void-api-and-interface-design, void-source-driven-development, void-checkpoint, void-learn, void-decide, void-claude-md, void-observability, void-security, ...) plus PreToolUse enforcement hooks (protect-sensitive-files, block-dangerous-bash, ...) and PostToolUse/SessionStart lifecycle hooks, three read-only critics including doctrine-critic, native architecture/domain/type-design, migration planning, security and QA specialists, and the void-doctor gesture, which are skills like everything else.",
+  "description": "VoidCorp universal craftsman skills (void-tdd, void-hexagonal-architecture, void-domain-driven-design, void-functional, void-code-review, void-api-and-interface-design, void-source-driven-development, void-checkpoint, void-learn, void-decide, void-claude-md, void-observability, void-security, ...) plus PreToolUse enforcement hooks (protect-sensitive-files, block-dangerous-bash, ...) and PostToolUse/SessionStart lifecycle hooks, two read-only authored agents including doctrine-critic, native architecture/domain/type-design, migration planning, independent review including silent failures, security and QA specialists, and the void-doctor gesture, which are skills like everything else.",
   "author": {
     "name": "VoidCorp",
     "email": "florent.pellegrin@voidcorp.io"

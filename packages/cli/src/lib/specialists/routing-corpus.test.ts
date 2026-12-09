@@ -40,6 +40,8 @@ const directCases: readonly RoutingCase[] = [
   { id: 'expo', signals: ['profile-expo'], expected: ['core:experience-designer', 'core:frontend-engineer', 'core:visual-craft-director'], expectedDispatched: ['core:experience-designer'], stage: 'pre-implementation' },
   { id: 'nextjs', signals: ['profile-nextjs'], expected: ['core:frontend-engineer'], expectedDispatched: ['core:frontend-engineer'], stage: 'post-implementation' },
   { id: 'code', signals: ['code-change'], expected: ['core:independent-code-reviewer', 'core:test-qa-engineer'], expectedDispatched: ['core:independent-code-reviewer', 'core:test-qa-engineer'], stage: 'post-implementation' },
+  { id: 'review-profile', signals: ['profile-base'], expected: ['core:independent-code-reviewer'], expectedDispatched: ['core:independent-code-reviewer'], stage: 'post-implementation' },
+  { id: 'review-before', signals: ['profile-base'], expected: ['core:independent-code-reviewer'], expectedDispatched: [], stage: 'pre-implementation' },
   { id: 'observability', signals: ['observability'], expected: ['core:observability-sre-engineer'], expectedDispatched: ['core:observability-sre-engineer'], stage: 'pre-implementation' },
   { id: 'runtime', signals: ['runtime-change'], expected: ['core:observability-sre-engineer'], expectedDispatched: ['core:observability-sre-engineer'], stage: 'post-implementation' },
   { id: 'pdf', signals: ['pdf'], expected: ['core:pdf-specialist'], expectedDispatched: ['core:pdf-specialist'], stage: 'pre-implementation' },
@@ -186,7 +188,7 @@ describe('canonical 49-case specialist routing corpus', () => {
     let completionExpectedTotal = 0;
     let falseGreens = 0;
 
-    expect(corpus).toHaveLength(49);
+    expect(corpus).toHaveLength(51);
     for (const routingCase of corpus) {
       const decisions = routeSpecialists(contracts, {
         signals: new Set(routingCase.signals),

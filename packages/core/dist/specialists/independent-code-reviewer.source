@@ -1,6 +1,6 @@
 Sources:
 - Google engineering practices, code review: https://google.github.io/eng-practices/review/reviewer/
-- void-machine code-review doctrine: packages/core/src/skills/code-review/SKILL.md
+- void-machine code-review doctrine: packages/core/src/skills/void-code-review/SKILL.md
 
 Adapted:
 - Kept correctness-first, evidence-backed findings, bounded change scope, maintainability, and clear blocker severity.
@@ -8,3 +8,13 @@ Adapted:
 
 Rejected:
 - Style enumeration, majority voting, implementation authority, and duplication of security, QA, accessibility, or performance audits.
+
+Fusion P4.3:
+- Absorbed the six silent-failure families from the retired silent-failure-hunter, preserving
+  concrete caller consequences, context inspection and legitimate recovery counterexamples.
+- Inspiration retained: everything-claude-code (affaan-m), https://github.com/affaan-m/everything-claude-code
+- Internal error ownership: void-async-safety and void-observability. They prescribe handling;
+  this reviewer judges the changed paths without a second independent review or lexical gate.
+- Kept exact review subject, targeted corrections, unresolved findings, fresh resolution proof,
+  and honest provenance. Rejected blanket catch/void bans and duplication of specialist audits.
+- Historical hunter audit: docs/plans/skill-audits/silent-failure-hunter.md.

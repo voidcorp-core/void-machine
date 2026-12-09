@@ -129,15 +129,14 @@ describe('wireCodexAgents', () => {
   it('compiles every authored agent plus every canonical specialist this repo ships', async () => {
     const proj = tmp('void-codex-agentproj-');
     const staged = await wireCodexAgents(proj, CORE_ROOT);
-    expect(staged).toBe(18);
-    for (const name of ['domain-architect', 'type-design-analyzer', 'migration-planner']) {
+    expect(staged).toBe(17);
+    for (const name of ['domain-architect', 'type-design-analyzer', 'migration-planner', 'silent-failure-hunter']) {
       expect(existsSync(join(proj, CODEX_AGENTS_DIR, `${name}.toml`))).toBe(false);
     }
     const contracts = await loadSpecialists(CORE_ROOT);
     const specialistNames = contracts.map((contract) => contract.name);
     for (const name of [
       'doctrine-critic',
-      'silent-failure-hunter',
       'code-explorer',
       ...specialistNames,
     ]) {

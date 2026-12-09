@@ -19,33 +19,16 @@ A function is **pure** if (a) same input → same output, (b) no observable side
 
 Most domain logic should be pure. Side effects (DB writes, network calls, logging, time, randomness) live at adapter boundaries — outside the pure core.
 
-### Pure-in-effect
+### Injected ports expose effects
 
-An async function that only `await`s injected ports is pure-in-effect: deterministic given the same ports. This is the practical equivalent of pure code in an async TS context.
+Calling injected ports makes dependencies explicit and replaceable in tests.
+It does not remove their effects or guarantee determinism, even with the same
+port object. An async function that awaits an effectful port remains effectful.
 
-### Red Flag — side effect inside a "pure" function
-
-```typescript
-function calculateInvoice(order: Order): Invoice {
-  const id = randomUUID();              // RED FLAG — impure
-  const at = Date.now();                // RED FLAG — impure
-  fetch('https://analytics/...');       // RED FLAG — side effect
-  return { id, at, ... };
-}
-```
-
-Fix: inject the ports.
-
-```typescript
-function calculateInvoice(
-  deps: { ids: IdPort; clock: ClockPort },
-  order: Order,
-): Invoice {
-  return { id: deps.ids.newInvoiceId(), at: deps.clock.now(), ... };
-}
-```
-
-Now `calculateInvoice` is pure-in-effect: deterministic given the same `deps`.
+For an invoice, the shell obtains the identifier and current time through ports,
+then passes those observed values with the order to the pure calculation.
+The shell also sends analytics and performs other I/O. The core receives values;
+it does not call the clock, random generator or other effectful ports.
 
 ---
 
@@ -65,7 +48,7 @@ The shell:
 The core:
 - Takes typed input
 - Returns typed output (often `Result<T, E>`)
-- No I/O, no side effects, no time / randomness without an injected port
+- No I/O or side effects; receives observed time and random values from the shell
 
 This boundary IS the `void-hexagonal-architecture` boundary. Same line, different framing.
 
@@ -291,7 +274,7 @@ Curry when partial application is actually used at multiple call sites. Otherwis
 
 ### Side effects inside "pure" functions
 
-Inject ports.
+Move effectful port calls to the shell. Pass their observed values to the pure core.
 
 ---
 
@@ -330,7 +313,7 @@ scan cannot establish those properties.
 | Problem | Solution |
 |---|---|
 | Should I throw or return Result? | Expected failure (validation, business rule) = Result. Unexpected (DB down) = throw, Sentry catches. |
-| Need time / randomness in pure code | Inject a ClockPort / RandomPort. Configure with a fake in tests. |
+| Need time / randomness in pure code | Read through ports in the shell; pass the observed values to the core. |
 | Discriminated union with 10 variants | Either: smaller domain (the cases are unrelated, separate types), or genuinely a 10-state machine — keep it, but document. |
 | Pipeline becomes 12 stages | Probably mixing concerns. Split into two pipelines, name the intermediate type. |
 | Need point-free for clarity | Try named partial application first. Adopt Effect-TS / fp-ts pack only if multiple use-cases benefit. |

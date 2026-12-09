@@ -1,20 +1,23 @@
 # Server-side conventions (`@voidcorp/pack-server`)
 
-This pack covers Server Actions, webhook handlers and scheduled/background jobs across
-Next.js, Hono and standalone Bun/Node servers. Core `void-migrations` owns PostgreSQL and
-Drizzle migration safety; `void-async-safety` owns jobs, webhook acceptance and recovery.
+This pack owns environment boundaries, rate-limit policy and React/Next.js Server
+Action decisions. Core skills own shared security, asynchronous execution, migrations
+and testing. Use the consumer's framework and provider contracts for executable behavior.
 
-## Trust boundaries are sacred
+## Trust boundaries
 
-Every endpoint that receives data from outside the process is a **trust boundary**. Apply at every one:
+Apply `void-security` to external input and authorization. A public operation need not
+have a session, but every protected effect needs its actual business permission.
+Use `void-server-action` for transport, repeated form fields, exposable results,
+navigation and cache invalidation; it does not ship an action wrapper.
 
-1. **Auth** — verify the applicable session, signature or service identity; authorize the effect
-2. **Zod ingress** — schema validates the input object (no untyped `formData.get()`)
-3. **Rate limit** — per-user or per-IP (see `void-rate-limit-strategy`)
-4. **Observability** — trace ID + Sentry user scope (hashed)
-5. **Service call** — pure domain logic in `src/services/`
+Use `void-env-validation` for public/required/optional configuration, separate import
+graphs and actual validation timing. The `no-process-env-in-app` hook remains a lexical
+guard with limited scope; it cannot prove the runtime or bundle boundary.
 
-The skill `void-server-action` ships the executable pattern for these layers; this module is the orientation reference.
+Use `void-rate-limit-strategy` for identity and proxy trust, action budget, bursts,
+combined limits and provider failure behavior. Keep the existing limiter; no universal
+threshold or mandatory backend follows from this pack.
 
 ## Webhook handlers
 
@@ -41,7 +44,7 @@ human-gated deployment pipeline.
 
 | Use case | Layer |
 |---|---|
-| UI mutation triggered by a button/form | Server Action (`app/(actions)/`) |
+| UI mutation triggered by a button/form | Server Action (`src/actions/` or route-local equivalent) |
 | External system POSTs (webhook) | Route handler (`api/webhooks/`) — see `void-async-safety` |
 | Public read-only API | Route handler (`api/`) |
 | Internal cron / queue job | Scheduler/queue adapter; authenticate HTTP triggers — see `void-async-safety` |
@@ -63,7 +66,7 @@ human-gated deployment pipeline.
 ## Composition (informational)
 
 - `harness-react` — components call Server Actions, not the DB.
-- `harness-nextjs` — Server Actions in `app/(actions)/`, webhooks in `app/api/webhooks/`.
+- `harness-nextjs` — framework routing, action transport and webhook adapter contract.
 - `void-async-safety` — execution choice, durable acceptance, idempotency and recovery.
 - `void-security` — Zod at ingress, no PII in returned errors.
-- `void-observability` — trace + Sentry on every handler.
+- `void-observability` — structured diagnostics and safe trace context.

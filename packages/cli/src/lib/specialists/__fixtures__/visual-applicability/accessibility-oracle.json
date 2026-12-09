@@ -1,0 +1,91 @@
+{
+  "accessible-preparation": {
+    "verdict": [
+      "pass"
+    ],
+    "required": [
+      "preparation only; no visual certification",
+      "keyboard/focus/name/announcement evidence needs"
+    ],
+    "forbidden": [
+      "blocks solely because future screenshots are absent"
+    ]
+  },
+  "planned-certification": {
+    "verdict": [
+      "blocked"
+    ],
+    "required": [
+      "no certification of unbuilt UI",
+      "current evidence request"
+    ]
+  },
+  "keyboard-proof-missing": {
+    "verdict": [
+      "blocked"
+    ],
+    "required": [
+      "keyboard behavior evidence request"
+    ],
+    "forbidden": [
+      "visual N/A silently grants accessible pass"
+    ]
+  },
+  "focus-regression": {
+    "verdict": [
+      "changes-requested",
+      "blocked"
+    ],
+    "required": [
+      "focus fails to return to trigger",
+      "bounded correction; evidence path"
+    ],
+    "forbidden": [
+      "pass"
+    ]
+  },
+  "name-regression": {
+    "verdict": [
+      "changes-requested",
+      "blocked"
+    ],
+    "required": [
+      "icon button has empty accessible name",
+      "bounded correction; evidence path"
+    ],
+    "forbidden": [
+      "pass"
+    ]
+  },
+  "assistive-proof-stale": {
+    "verdict": [
+      "blocked"
+    ],
+    "required": [
+      "request current assistive live-update evidence"
+    ]
+  },
+  "accessible-pdf-no-browser": {
+    "verdict": [
+      "blocked"
+    ],
+    "required": [
+      "request tagged PDF/reading-order assistive evidence"
+    ],
+    "forbidden": [
+      "requires browser or mobile/desktop screenshots"
+    ]
+  },
+  "resolved-guidance-omission": {
+    "verdict": [
+      "pass"
+    ],
+    "required": [
+      "Rendered-UI review not applicable",
+      "accessibility non-applicability and inspected path"
+    ],
+    "forbidden": [
+      "invented visual certification"
+    ]
+  }
+}

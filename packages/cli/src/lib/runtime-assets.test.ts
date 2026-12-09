@@ -57,7 +57,7 @@ describe('wireClaudeLocalAssets', () => {
     const result = await wireClaudeLocalAssets(root, CORE_ROOT, []);
 
     expect(result.skills).toBeGreaterThan(20);
-    expect(result.agents).toBe(17);
+    expect(result.agents).toBe(16);
     for (const name of ['domain-architect', 'type-design-analyzer', 'migration-planner', 'silent-failure-hunter']) {
       expect(existsSync(join(root, '.claude/agents', `${name}.md`))).toBe(false);
     }
@@ -113,7 +113,7 @@ describe('wireClaudeLocalAssets', () => {
     writeFileSync(generated, readFileSync(generated, 'utf8').replaceAll('\n', '\r\n'));
 
     const project = scratch();
-    await expect(wireClaudeLocalAssets(project, source, [])).resolves.toMatchObject({ agents: 17 });
+    await expect(wireClaudeLocalAssets(project, source, [])).resolves.toMatchObject({ agents: 16 });
     expect(readFileSync(join(project, '.claude', 'agents', 'security-engineer.md'), 'utf8')).not.toContain('\r\n');
   });
 });

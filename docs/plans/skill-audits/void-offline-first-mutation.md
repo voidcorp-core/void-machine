@@ -1,60 +1,41 @@
 ---
-skill: offline-first-mutation
+skill: void-offline-first-mutation
 pack: harness-pwa
 status: shipped
 strategy: distill
-target_loc: 350
-phase: G
-depends_on: [server-action, async-safety]
-composes_with: [server-action, async-safety, drizzle-migration-safe, observability]
-audit_date: 2026-06-01
-auditor: Folpe + Claude Opus 4.7
+audit_date: 2026-12-09
 ---
 
-# Skill audit: `harness-pwa:offline-first-mutation`
+# Audit: void-offline-first-mutation
 
-## Need
+The skill retains the contract for local capture, visible outcomes, recovery and account ownership.
+The existing queue owns persistence; the server and `void-async-safety` own safe replay.
 
-PWAs that don't reconcile offline mutations fail their users the first time the connection blinks. The pattern is well known (capture-queue + sync) but its details are subtle: client-generated idempotency keys (UUID v7 for ordering), server-side inbox table, dead-letter UI, conflict resolution policy. Without a skill, each consumer re-invents 80% of it badly.
+| Removed guidance | Better owner or evidence |
+| --- | --- |
+| Capture queue, sync loop and React form recipes | Existing persistence library and actual queue tests; no second incomplete engine |
+| Read-before-insert server recipe | Server authorization and atomic durable idempotency boundary |
+| Fixed backoff and permanent treatment of almost every 4xx | `void-async-safety` plus the actual error and retry contract |
+| UUID v7/ULID requirement and blanket React Query exclusion | Stable operation identity; supported persistence and rehydration of the chosen library |
+| Universal server-wins policy | Product conflict resolution and acceptable-loss decision |
 
-Solaar already implements this pattern in `@solaar/ui/offline`. This skill codifies it so future projects don't start from scratch — and so Solaar's implementation gets a reference doc to track against.
+## Evidence and limits
 
-## Wins
+Preparation inspected the removed code; it did not execute a queue, server or consumer journey.
+The example could strand `syncing` work, admit competing claimants and mix accounts.
+It left backoff unapplied and could hide unknown handlers or business failures.
+These are inspection findings, not new runtime reproductions.
 
-- Single mental model (capture → sync → commit / fail / dead-letter) with explicit transitions.
-- Server-side idempotency contract baked in (inbox pattern).
-- Anti-patterns section addresses the 5 most common screwups (optimistic without persistence, ID collision, "Saved!" lies, silent dead-letter).
-- Explicit scope limit on conflict resolution (server wins, use Yjs/Automerge for richer cases).
+idb 8.0.3's `put` shortcut already awaits `tx.done`; that path did not omit transaction completion.
+Completed IndexedDB transactions do not promise survival of every physical failure, eviction or user deletion.
+Capture confirmation and recovery from storage failure stay explicit in the skill.
+Changed behavior must be exercised with real storage, response loss, restart, concurrency and account changes.
+A memory queue or an unrelated webhook test cannot establish those guarantees.
+No such proof is claimed here; source and version context are in `.source`.
 
-## Loses to
+## History
 
-- Read-only flows (no mutation = no offline issue).
-- Apps where "please retry when online" UX is acceptable (consumer-grade simple tools).
-- Real-time collaboration (Yjs/Automerge territory, not this pattern).
-
-## Composes with
-
-- `harness-server:server-action` — Server Actions are the sync target; they must honor `idempotencyKey`.
-- `harness:async-safety` — backoff schedule, dead-letter, bounded retry semantics live here.
-- `harness-server:drizzle-migration-safe` — the inbox column + unique index migration pattern.
-- `harness-react:01-react.md` — `useOfflineMutation` hook is the consumer-side primitive.
-- `harness:observability` — sync logs are correlated by idempotency key.
-
-## Sources audited
-
-| Source | Verdict |
-|---|---|
-| Solaar `@solaar/ui/offline` implementation | Primary source. Pattern lifted with adaptation to be stack-neutral. |
-| Stripe API idempotency-key docs | Confirms the client-generates-UUID approach for HTTP idempotency. |
-| RxDB / WatermelonDB conflict-resolution docs | Inspiration for "server wins" baseline; rejected richer reconciliation for scope. |
-| Yjs / Automerge | Mentioned as out-of-scope for explicit non-coverage. |
-
-## Rejected ideas
-
-- **Bundle a runtime in `@voidcorp/pack-pwa/offline`** for the hook + IndexedDB + sync engine. Tempting (it's exactly what Solaar already has), but conflates the pack's plugin-side and runtime npm package side. Defer: ship the skill first, runtime becomes its own task if multiple consumers want it.
-- **CRDTs by default**: rejected. CRDTs are a hammer; 80% of mutations don't need them, and they impose a model rewrite.
-- **`Last-Modified` server-side conflict detection** instead of idempotency keys: rejected. Last-Modified leaks time-of-write info and doesn't address dedup on retry.
-
-## Open questions
-
-- Should the dead-letter UI be a generic `@voidcorp/pack-pwa/offline` React component, or left to each consumer to render with their own design system? Lean toward shipping a headless primitive (renderless, give props to consumer's `<Dialog>`).
+The June 2026 audit attributed the pattern to Solaar, Stripe, RxDB and WatermelonDB.
+It excluded CRDTs, rejected a bundled runtime and raised a generic dead-letter UI as an open question.
+This adoption adds neither runtime nor UI. Solaar was not inspected during the December audit;
+its reputation does not establish the safety of a copied example. Removal follows tool ownership and concrete gaps, not non-use.

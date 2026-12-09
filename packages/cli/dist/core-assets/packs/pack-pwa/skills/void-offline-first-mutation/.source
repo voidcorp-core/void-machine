@@ -1,8 +1,14 @@
-Sources for `void-offline-first-mutation` skill (see `docs/plans/skill-audits/void-offline-first-mutation.md` for the full audit):
+Sources for `void-offline-first-mutation`
 
-- Solaar `@solaar/ui/offline` implementation — primary source; pattern lifted with adaptation to be stack-neutral.
-- Stripe API idempotency-key docs — confirms the client-generates-UUID approach for HTTP idempotency.
-- RxDB / WatermelonDB conflict-resolution docs — inspiration for "server wins" baseline; richer reconciliation rejected for scope.
-- Yjs / Automerge — mentioned as out-of-scope for explicit non-coverage.
+Strategy: retain offline capture, account ownership and recovery decisions; reuse the project's queue and void-async-safety instead of distributing a second queue/server implementation.
 
-Strategy: distill. Capture-queue + sync pattern distilled from Solaar and adapted to be stack-neutral.
+- W3C IndexedDB 3.0, Working Draft 2026-10-30: https://www.w3.org/TR/2026/WD-IndexedDB-3-20261030/
+- idb 8.0.3 transaction completion: https://github.com/jakearchibald/idb/blob/v8.0.3/src/database-extras.ts
+- Stripe idempotent requests: https://docs.stripe.com/api/idempotent_requests
+- TanStack Query v5 persisted offline mutations: https://tanstack.com/query/latest/docs/framework/react/guides/mutations#persisting-offline-mutations
+- Network reachability hint: https://developer.mozilla.org/en-US/docs/Web/API/Navigator/onLine
+
+Adaptation: confirmation follows a completed local transaction without promising absolute physical durability. idb 8.0.3's put shortcut already waits for tx.done; missing commit acknowledgment was not its defect. Keep abandoned work recovery, concurrent claimants, server deduplication and account boundaries explicit. Stable operation identity matters; UUID v7, server-wins and one policy for all 4xx do not follow from these contracts.
+
+History: the June 2026 audit attributed the capture/sync idea to Solaar @solaar/ui/offline, Stripe, RxDB and WatermelonDB, and excluded Yjs/Automerge from its scope. Solaar code was not inspected in this December audit; its safety is not evidence for the removed example. No queue runtime or CRDT dependency is introduced. React Query is not categorically incompatible with persisted mutations.
+Audit and inspection limits: docs/plans/skill-audits/void-offline-first-mutation.md.

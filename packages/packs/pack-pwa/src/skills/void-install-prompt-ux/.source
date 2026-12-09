@@ -1,5 +1,14 @@
-Sources for `void-install-prompt-ux` skill (see `docs/plans/skill-audits/void-install-prompt-ux.md` for the full audit):
+Sources for `void-install-prompt-ux`
 
-- No external source audited — native VoidCorp skill (beforeinstallprompt capture, engagement-signal threshold, dismiss cooldown, iOS fallback).
+Strategy: retain product timing and browser capability judgment; use the browser contract and existing UI tests instead of a copied React component.
 
-Strategy: native. Original VoidCorp authoring, not derived from an external source.
+- Prompt method, user activation and one use per event: https://developer.mozilla.org/en-US/docs/Web/API/BeforeInstallPromptEvent/prompt
+- Chrome installation criteria changes: https://developer.chrome.com/blog/update-install-criteria
+- Browser installation criteria: https://web.dev/articles/install-criteria
+- Compatibility data consulted 2026-12-08, mutable main: https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/Window.json
+- Lighthouse PWA removal in v12: https://github.com/GoogleChrome/lighthouse/issues/15535
+
+Adaptation: distinguish manual installation, browser promotion and programmable prompts. Keep unavailable capability, rejection, dismissal and storage failure visible. Product cooldowns do not schedule browser events; standalone describes a window, not all device installations. Accessibility remains with void-accessibility.
+
+History: authored as a native VoidCorp skill in June 2026. Its engagement thresholds and cooldowns were product choices, not browser contracts. The December 2026 audit removes the incomplete component, universal SW readiness prerequisite and unproved 90-day claim. No installation journey was executed by that audit.
+Audit: docs/plans/skill-audits/void-install-prompt-ux.md.

@@ -2,15 +2,15 @@
 
 Chaque ligne renvoie au fichier qui la prouve. Inventaire relevé sur `main` au
 commit `15d6689` ; les règles de garde restent actualisées lorsqu'elles changent.
-Les faits relatifs aux agents ci-dessous reflètent la fusion P4.5 du 9 décembre 2026.
+Les faits relatifs aux agents ci-dessous reflètent le retrait P4.6 du 9 décembre 2026.
 
 ## Inventaire
 
 | Élément | Nombre | Preuve |
 |---|---:|---|
-| Agents livrés (`.md`) | 15 | `packages/core/dist/agents/` |
-| Contrats spécialistes (`.yaml`) | 13 | `packages/core/src/specialists/` |
-| Fichiers `.source` accompagnant un agent Markdown | 2 | `packages/core/src/agents/*.source` |
+| Agents livrés (`.md`) | 13 | `packages/core/dist/agents/` |
+| Contrats spécialistes (`.yaml`) | 12 | `packages/core/src/specialists/` |
+| Fichiers `.source` accompagnant un agent Markdown | 1 | `packages/core/src/agents/*.source` |
 | Skills | 37 | `packages/core/src/skills/*/SKILL.md` |
 | Commandes | 6 | `packages/core/src/commands/` |
 | Scripts de hook (`.sh`) | 33 | `packages/core/src/hooks/*.sh` |
@@ -20,14 +20,16 @@ Les faits relatifs aux agents ci-dessous reflètent la fusion P4.5 du 9 décembr
 
 ## Agents
 
-- Les 15 agents livrés déclarent `Read, Grep, Glob`. Deux ajoutent `Bash` : `code-explorer`, `doctrine-critic`.
+- Les 13 agents livrés déclarent `Read, Grep, Glob`. Seul `doctrine-critic` ajoute `Bash`.
 - Aucun agent livré ne déclare `Edit` ou `Write`. Preuve : frontmatter de `packages/core/dist/agents/*.md`.
-- Deux agents déclarent `sonnet` : `code-explorer`, `doctrine-critic`.
-- Les 13 spécialistes YAML n'imposent aucun modèle. Leur projection Claude conserve les outils de lecture seuls.
+- Seul `doctrine-critic` déclare `sonnet`.
+- Les 12 spécialistes YAML n'imposent aucun modèle. Leur projection Claude conserve les outils de lecture seuls.
 - `solution-architect` v3 porte les frontières, le domaine et les types. Les deux anciens rôles ne sont plus livrés.
 - `data-migration-engineer` v2 produit les plans de migration et examine leurs preuves. `migration-planner` n’est plus livré.
 - `visual-craft-director` v5 prépare l’accessibilité puis examine séparément les preuves accessibles et visuelles. `accessibility-specialist` n’est plus livré.
 - `void-make-pdf` porte les entrées et artefacts PDF ; `pdf-specialist` n’est plus livré.
+- `code-explorer` est retiré : `void-orchestrate` porte les briefs de recherche, `void-checkpoint` la reprise.
+- `product-challenger` est retiré : `void-brainstorm`, `void-plan` et `void-plan-review` gardent leurs périmètres respectifs.
 - Sources : `packages/core/src/agents/`, `packages/core/src/specialists/` ; projection livrée : `packages/core/dist/agents/`.
 
 ## Commandes

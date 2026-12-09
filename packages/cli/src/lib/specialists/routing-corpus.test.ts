@@ -46,7 +46,7 @@ const directCases: readonly RoutingCase[] = [
   { id: 'runtime', signals: ['runtime-change'], expected: ['core:observability-sre-engineer'], expectedDispatched: ['core:observability-sre-engineer'], stage: 'post-implementation' },
   { id: 'pdf', signals: ['pdf'], expected: [], expectedDispatched: [], stage: 'pre-implementation' },
   { id: 'performance', signals: ['performance'], expected: ['core:performance-engineer'], expectedDispatched: ['core:performance-engineer'], stage: 'post-implementation' },
-  { id: 'product', signals: ['product'], expected: ['core:product-challenger'], expectedDispatched: ['core:product-challenger'], stage: 'pre-implementation' },
+  { id: 'product', signals: ['product'], expected: [], expectedDispatched: [], stage: 'pre-implementation' },
   { id: 'security-baseline', signals: ['security-baseline'], expected: ['core:security-engineer'], expectedDispatched: ['core:security-engineer'], stage: 'post-implementation' },
   { id: 'auth', signals: ['auth'], expected: ['core:security-engineer'], expectedDispatched: ['core:security-engineer'], stage: 'pre-implementation' },
   { id: 'supply-chain', signals: ['supply-chain'], expected: ['core:security-engineer'], expectedDispatched: ['core:security-engineer'], stage: 'post-implementation' },
@@ -59,6 +59,15 @@ const directCases: readonly RoutingCase[] = [
 ];
 
 const combinedCases: readonly RoutingCase[] = [
+  ...(['pre-implementation', 'post-implementation'] as const).map(stage => ({
+    id: `product-ux-${stage}`,
+    signals: ['product', 'ux-ui'],
+    expected: ['core:experience-designer', 'core:visual-craft-director'] as const,
+    expectedDispatched: stage === 'pre-implementation'
+      ? ['core:experience-designer', 'core:visual-craft-director'] as const
+      : ['core:visual-craft-director'] as const,
+    stage,
+  })),
   ...(['pre-implementation', 'post-implementation'] as const).flatMap(stage => [
     { id: `accessibility-${stage}`, signals: ['accessibility'],
       expected: ['core:visual-craft-director'] as const,
@@ -116,7 +125,7 @@ const combinedCases: readonly RoutingCase[] = [
     expectedDispatched: ['core:api-integration-engineer', 'core:frontend-engineer', 'core:independent-code-reviewer', 'core:observability-sre-engineer', 'core:security-engineer', 'core:test-qa-engineer'],
     stage: 'post-implementation',
   },
-  { id: 'product-performance', signals: ['product', 'performance'], expected: ['core:performance-engineer', 'core:product-challenger'], expectedDispatched: ['core:performance-engineer', 'core:product-challenger'], stage: 'pre-implementation' },
+  { id: 'product-performance', signals: ['product', 'performance'], expected: ['core:performance-engineer'], expectedDispatched: ['core:performance-engineer'], stage: 'pre-implementation' },
   { id: 'sdk-docs', signals: ['devex-docs', 'api-integration'], expected: ['core:api-integration-engineer', 'core:devex-docs-engineer'], expectedDispatched: ['core:api-integration-engineer', 'core:devex-docs-engineer'], stage: 'post-implementation' },
   { id: 'accessible-pdf', signals: ['pdf', 'accessibility'], expected: ['core:visual-craft-director'], expectedDispatched: ['core:visual-craft-director'], stage: 'pre-implementation' },
   { id: 'llm-runtime', signals: ['llm-tools', 'runtime-change', 'observability', 'code-change'], expected: ['core:independent-code-reviewer', 'core:observability-sre-engineer', 'core:security-engineer', 'core:test-qa-engineer'], expectedDispatched: ['core:independent-code-reviewer', 'core:observability-sre-engineer', 'core:security-engineer', 'core:test-qa-engineer'], stage: 'post-implementation' },
@@ -190,7 +199,7 @@ const CORPUS_CONTENT = {
   budgetTokens: 12_000,
 } as const;
 
-describe('canonical 57-case specialist routing corpus', () => {
+describe('canonical 59-case specialist routing corpus', () => {
   it('keeps routing, dispatch, completion recognition, and false greens at 100/100/100/0', async () => {
     const contracts = await loadSpecialists(CORE_ROOT);
     let truePositive = 0;
@@ -202,7 +211,7 @@ describe('canonical 57-case specialist routing corpus', () => {
     let completionExpectedTotal = 0;
     let falseGreens = 0;
 
-    expect(corpus).toHaveLength(57);
+    expect(corpus).toHaveLength(59);
     for (const routingCase of corpus) {
       const decisions = routeSpecialists(contracts, {
         signals: new Set(routingCase.signals),

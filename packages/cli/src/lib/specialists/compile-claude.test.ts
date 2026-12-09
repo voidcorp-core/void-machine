@@ -78,7 +78,7 @@ describe('compileClaudeSpecialist', () => {
 describe('merged architecture contract delivery', () => {
   it('ships v3 through both runtimes without a second architecture role', async () => {
     const contracts = await loadSpecialists(CORE_ROOT);
-    expect(contracts).toHaveLength(13);
+    expect(contracts).toHaveLength(12);
     expect(contracts.some(item => item.id === 'core:domain-architect')).toBe(false);
     const current = contracts.find(item => item.id === 'core:solution-architect')!;
     expect(current).toMatchObject({ version: 3, independence: 'fresh-context', writeAccess: 'none',

@@ -73,7 +73,7 @@ describe('canonical specialist behavioral routing eval', () => {
       ...applicable(pdf),
     ]);
 
-    expect(backend).toHaveLength(13);
+    expect(backend).toHaveLength(12);
     expect(exercised).toEqual(new Set((await loadSpecialists(CORE_ROOT)).map((item) => item.id)));
     expect([...exercised]).toEqual(expect.arrayContaining([
       'core:solution-architect',

@@ -161,6 +161,8 @@ describe.each([
   { retired: ['silent-failure-hunter'], replacement: 'independent-code-reviewer', kind: 'agent' },
   { retired: ['accessibility-specialist'], replacement: 'visual-craft-director', kind: 'agent' },
   { retired: ['pdf-specialist'], replacement: 'void-make-pdf', kind: 'skill' },
+  { retired: ['code-explorer'], replacement: 'void-orchestrate', kind: 'skill' },
+  { retired: ['product-challenger'], replacement: 'void-brainstorm', kind: 'skill' },
 ])('$replacement role retirement', ({ retired, replacement: survivingRole, kind }) => {
   describe.each(['claude', 'codex'] as const)('%s runtime', runtime => {
     it.each(['intact', 'modified', 'unowned'] as const)(

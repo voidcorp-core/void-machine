@@ -55,6 +55,8 @@ describe('the retired-name register', () => {
     ['void-background-job-pattern', 'void-async-safety'],
     ['webhook-handler-pattern', 'void-async-safety'],
     ['void-webhook-handler-pattern', 'void-async-safety'],
+    ['testing-server-modules', 'void-testing'],
+    ['void-testing-server-modules', 'void-testing'],
   ])(
     'resolves %s directly to %s', (name, replacement) => {
       expect(wasEverOurs(name)).toBe(true);

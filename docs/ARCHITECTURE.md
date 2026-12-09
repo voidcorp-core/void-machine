@@ -942,8 +942,23 @@ survive. Claude and Codex receive the core owner and remaining server skills on 
 
 No job/cron wrapper, SDK, storage backend, outbox dispatcher or new runtime logic is added.
 The Next wrapper and its tests, including the canonical documented example, remain unchanged.
-The server pack retains four skills; the remaining server reductions are separate work.
+The server pack retains three skills after the server-testing consolidation below; their reductions are separate work.
 See the [consolidation audit](plans/skill-audits/void-async-safety.md#2026-12-09--p36b-jobs-and-webhook-consolidation).
+
+## Server-module testing guidance ownership
+
+Core `void-testing` owns faithful doubles, isolated logic and distinct integration evidence.
+Its conditional server/client section replaces the server pack's testing tutorial. Vitest owns
+alias resolution; React documents asymmetric marker exports; the actual framework build owns
+server/client isolation. A test alias is restricted to the failing marker and affected test
+project. It never certifies a framework build or enables a global double alias by default.
+
+Both historical testing-server-modules names point directly to `void-testing` in the reference
+register. The existing receipt-backed installer removes unchanged owned copies with pack-server
+active. Modified content or permissions survive and are reported; neighbors and checkpoints
+remain intact. Claude and Codex receive core testing and the three surviving server skills,
+including after repeated installation. No runtime mechanism, SDK or consumer build is added.
+See the [consolidation audit](plans/skill-audits/void-testing-server-modules.md#2026-12-09--p36c-consolidation-into-core-testing).
 
 ## Security skill dependency and retirement
 

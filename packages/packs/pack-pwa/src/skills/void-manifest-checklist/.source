@@ -1,5 +1,14 @@
-Sources for `void-manifest-checklist` skill (see `docs/plans/skill-audits/void-manifest-checklist.md` for the full audit):
+Sources for `void-manifest-checklist`
 
-- No external source audited — native VoidCorp skill (field-by-field manifest checklist with the WHY for each, anti-pattern list, optional-fields-worth-adding section).
+Strategy: retain deployment and identity judgment; use standard parsers instead of a copied schema or manifest template.
 
-Strategy: native. Original VoidCorp authoring, not derived from an external source.
+- W3C Web App Manifest, Working Draft 2026-12-04: https://www.w3.org/TR/2026/WD-appmanifest-20261204/
+- Browser installation criteria: https://web.dev/articles/install-criteria
+- WebKit, iOS/iPadOS 16.4 installation and icons: https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/
+- Lighthouse PWA removal in v12: https://github.com/GoogleChrome/lighthouse/issues/15535
+- Chromium experimental manifest parser: https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-getAppManifest
+
+Adaptation: distinguish syntax, interpreted values, resource availability and installability. Extension, four separate icons, optional fields and absolute scope are not universal requirements. Keep identity, launch and icon design with the product; keep service-worker scope separate.
+
+History: authored as a native VoidCorp checklist in June 2026, without an externally audited source. The December 2026 audit supersedes its mandatory template and Lighthouse score. The Chromium probe is evidence, not a portable gate or complete W3C conformance proof.
+Audit and bounded observed evidence: docs/plans/skill-audits/void-manifest-checklist.md.

@@ -15,9 +15,25 @@ The network is unreliable. Webhooks redeliver. Jobs restart mid-run. Crons stack
 
 Assume every message can be delivered N times. The consumer handles dedup.
 
-Exactly-once delivery requires two-phase commits across systems — extreme effort, rarely worth it. At-least-once + consumer dedup covers > 99% of real cases at a fraction of the cost.
+Deduplication prevents repeated admission within its scope and retention window.
+It does not make an external effect atomic with a completion record. Design that effect
+for retries, including a crash after success but before completion is persisted.
 
 ---
+
+## Choose the execution boundary
+
+1. Identify the caller's required result, actual response deadline and execution limit.
+   Keep work inline when it can reliably finish within that budget.
+2. Use a durable job when work must survive the response, failure or process termination.
+   A detached Promise does not transfer durable responsibility. Await durable acceptance.
+3. Choose event-driven, scheduled or operator-triggered execution from the trigger.
+   A one-off operation may need only an approved runbook, not a new queue.
+4. Name who owns eventual completion, retry exhaustion and recovery before returning success.
+   Carry validated identity and trace context; jobs cannot depend on request cookies.
+
+Use the consumer's existing queue or scheduler. Core supplies decisions, not a job SDK,
+engine, lock implementation or universal latency threshold.
 
 ## Webhook safety — the canonical pattern
 
@@ -59,7 +75,32 @@ business event merely because its creation time is old. Retries are new signed d
 The wrapper has no `replayWindowMs` option and supplies no universal five-minute policy.
 A verifier failure is rejected before deduplication or business handling. Providers without
 a signed timestamp require their documented replay/deduplication policy, not a fabricated
-timestamp check. See the provider reference in this skill's `.source`.
+timestamp check. See the provider references in this skill's `.source`.
+
+### Provider contract and HTTP response
+
+Verify the original raw request body before decoding or normalizing it. Use the provider's
+official verifier and installed SDK contract; translate its result into the wrapper's `Result`.
+Validate the verified payload and authorize its business effect. Zod alone proves neither
+authenticity nor authorization, deduplication or durable acceptance.
+
+Load only the provider you actually use; these are conditional differences, not dependencies:
+
+| Provider | Verification and recovery decision |
+| --- | --- |
+| Stripe | Official SDK verifies the signed delivery timestamp and raw body; use `event.id`. Live retries last up to three days; sandbox schedules differ. Manual redelivery also affects retention. |
+| Resend | Resend SDK or Svix verifies raw body and Svix headers; preserve the delivery ID. Consult its retry schedule separately. |
+| GitHub | Verify its signature contract and retain the delivery ID. Failed deliveries are not automatically retried; arrange recovery from delivery records. |
+| Internal sender | Specify authenticated metadata, stable key, replay policy, acknowledgment and retry owner together. A key merely seen is not completion. |
+
+The shipped wrapper returns 400 for verifier failure, 500 for handler/store failure,
+and 200 for completed work or a completed duplicate. Preserve its typed status/body.
+Pending claims and uncertain completion never become successful duplicate responses.
+
+If the handler instead enqueues work, its success means **durable acceptance**, not that
+business processing finished. Confirm the queue/outbox accepted responsibility before
+acknowledging; define a separate completion and recovery path. Do not equate an HTTP
+status with a universal retry instruction: provider behavior decides redelivery.
 
 ### Banned
 
@@ -85,7 +126,7 @@ The exported `IdempotencyStore` in `@voidcorp/pack-nextjs/async` owns this contr
   event key. After an uncertain completion, a retry may execute the handler again.
 
 Do not implement deduplication as "inbox row exists → acknowledge": an unfinished row
-must remain retryable. This is the single safety contract used by the webhook handler skill.
+must remain retryable. Keep this contract at the existing wrapper and durable adapter boundary.
 
 ### Deduplication retention
 
@@ -124,12 +165,14 @@ await db.transaction(async (tx) => {
 });
 
 // later: a background dispatcher reads domain_events and publishes
-//        (composes with the outbox dispatcher in pack-monorepo / pack-nextjs)
+//        (the consumer owns that dispatcher and its recovery policy)
 ```
 
 If the transaction commits, the event is durable. If it fails, neither happened. The dispatcher retries the publish until success.
 
-The `domain_events` table schema lives in `pack-monorepo` (composes with `void-migrations`).
+The consumer owns the outbox schema and dispatcher; neither pack ships them.
+Use `void-migrations` for schema changes. Bound dispatch attempts and retain failed
+publications for recovery; an outbox still requires idempotent downstream effects.
 
 ---
 
@@ -166,135 +209,58 @@ This composes with `void-observability` (the degradation is a structured warn, n
 
 ---
 
-## Job safety — the canonical pattern
+## Job safety and recovery
 
-Same shape as webhooks, with explicit state machine (composes with `void-functional` discriminated unions):
+1. Use a stable business key and define its scope and retention. Queue admission deduplication,
+   step checkpoints and effect idempotence solve distinct failure windows.
+2. Distinguish queued, running, completed and failed work. An uncertain effect needs explicit
+   reconciliation or a safe retry; never turn uncertainty into a completed state.
+3. Use the queue's native retry semantics. Classify failures from the actual provider contract;
+   a blanket rule that every 4xx is permanent or every unknown failure is safe to retry is wrong.
+4. Bound attempts and elapsed time. Use backoff and jitter where supported; select the budget
+   from the deadline and dependency, not a universal attempt count. Record each attempt.
+5. Choose the supported final-failure destination and its retention. Assign recovery ownership
+   and a safe redrive procedure; exhausted work must not disappear silently.
 
-```typescript
-type JobState =
-  | { kind: 'queued'; id: JobId; payload: unknown; queuedAt: IsoDate }
-  | { kind: 'in-flight'; id: JobId; startedAt: IsoDate; attempt: number }
-  | { kind: 'completed'; id: JobId; completedAt: IsoDate; result: unknown }
-  | { kind: 'failed'; id: JobId; failedAt: IsoDate; attempt: number; lastError: string }
-  | { kind: 'dead-lettered'; id: JobId; finalError: string; attempts: number };
-```
+Conditional provider differences, with sources in `.source`:
 
-Transitions are explicit. No "did it succeed? unclear" state.
+- Inngest: event/function keys control admission; a checkpoint does not make an external
+  side effect exactly once. Supply a stable key; identical payloads alone do not deduplicate.
+- Cloudflare Queues: use its `ack`/`retry` contract and batch semantics. Configure a DLQ when
+  failed messages must survive exhausted retries; without one those messages are deleted.
+- Trigger.dev: use its documented retry/abort and failed-run recovery behavior. Do not assume
+  that its failure handling is the same DLQ contract as Cloudflare's.
 
-The target shape is a `withJobSafety()` wrapper. **Not yet shipped** — `pack-nextjs`
-ships `withWebhookSafety` today; `withJobSafety` / `withCronSafety` are the planned
-Phase E form (see the pack README). Until they land, apply this shape by hand; do
-not import a wrapper that does not exist yet.
+These are integration questions for the installed provider, not interchangeable wrappers.
+The harness ships no `withJobSafety` or `withCronSafety` implementation.
 
-```typescript
-export const refundOrderJob = withJobSafety({
-  dedupKey: (input) => `refund:${input.orderId}`,
-  maxAttempts: 5,
-  backoff: 'exponential-with-jitter',
-  store: jobIdempotencyStore,
-  handler: async (input) => refundOrder(deps, input),
-});
-```
+## Scheduled work and concurrency
 
----
+1. Authenticate a scheduled HTTP entry point through the deployment's supported mechanism.
+2. Choose overlap behavior: skip, queue or allow bounded concurrency according to the work.
+   A concurrency lock alone does not make completed effects idempotent.
+3. Use the scheduler/queue's concurrency primitive. If the consumer uses a lease, account for
+   expiry during work, renewal, crash recovery and safe ownership when releasing it.
+4. Decide how missed or failed runs recover. A later cron tick is not proof of retry of the
+   failed interval. Vercel Cron does not automatically retry failed invocations.
+5. Observe skipped, failed and recovered runs with correlation context, per `void-observability`.
 
-## Retries — exponential backoff + jitter
+## Verification and composition
 
-```
-attempt 1: 1s + jitter(0–1s)
-attempt 2: 2s + jitter(0–2s)
-attempt 3: 4s + jitter(0–4s)
-attempt 4: 8s + jitter(0–8s)
-attempt 5: 16s + jitter(0–16s)
-DLQ
-```
+Reuse the shipped webhook contract tests and the canonical example above when unchanged.
+For a new provider adapter, exercise its official verifier with local fictitious secrets and
+payloads: valid signature, modified body and expired signed delivery where supported.
+For a durable store, test concurrent claims, restart recovery and effect success followed by
+uncertain completion on the actual storage. Memory fixtures do not prove durable acceptance.
+A retained SDK example must compile against the selected version; no unshipped wrapper example.
 
-Jitter prevents thundering herd (multiple jobs failing simultaneously and retrying in sync).
+- `void-security` owns input validation, authorization and secret handling.
+- `void-functional` owns typed states and errors; `void-hexagonal-architecture` owns adapter boundaries.
+- `void-migrations` owns the consumer's inbox/outbox schema rollout.
+- `void-tdd` and `void-testing` own behavioral proofs; `void-code-review` checks async failure windows.
+- `void-observability` owns structured lifecycle events and trace propagation without sensitive payloads.
 
-### Max attempts default: 3–5
-
-After exhaustion, dead-letter and alert. Beyond that, the failure is structural; a human must look.
-
-### Banned
-
-- Unbounded retries
-- Custom retry loops in business code (use the queue library's semantics)
-- Catching exceptions and silently retrying
-
----
-
-## Cron safety — overlap protection
-
-Same status as `withJobSafety` above: `withCronSafety` is the planned Phase E shape,
-not yet shipped by `pack-nextjs`. Apply it by hand until it lands.
-
-```typescript
-export const dailyReportCron = withCronSafety({
-  name: 'daily-report',
-  overlapStrategy: 'skip-if-running',  // or 'queue-up'
-  handler: async () => generateDailyReport(deps),
-});
-```
-
-The wrapper acquires a Postgres advisory lock keyed by cron name. If the previous run is still in flight, skip with a structured log entry. Composes with `void-observability`.
-
-### Banned
-
-- Cron jobs that take longer than the cron interval without overlap protection — they will stack and crash the workers.
-
----
-
-## Composition with other skills
-
-- **With `void-observability`**: trace propagates across job / webhook / queue boundaries via the message envelope. Job lifecycle events (queued / in-flight / completed / failed / dead-lettered) are structured logs.
-- **With `void-security`**: signature verification + replay window + signed message envelopes.
-- **With `void-migrations`**: `domain_events` outbox table schema goes through the migrations discipline.
-- **With `void-tdd`**: idempotency is testable. Test: same event delivered twice → same final state. Test: signature missing → reject.
-- **With `void-hexagonal-architecture`**: webhook handler at adapter boundary, business logic in use-case. `IdempotencyStore` as port.
-- **With `void-functional`**: job state as discriminated union. `Result<JobOutcome, JobError>` everywhere.
-- **With `void-code-review`**: flags missing signature verification, missing idempotency check, save-then-publish without outbox, custom retry loops in business code.
-- **Commit rationale**: webhook handler commits' "why" mentions the provider + the idempotency strategy.
-
----
-
-## Companion hooks
-
-None directly in core. The discipline is encoded in `pack-monorepo` / `pack-nextjs` wrappers (`withWebhookSafety`, `withJobSafety`, `withCronSafety`) and surfaced via `void-code-review` flags.
-
----
-
-## Anti-rules
-
-- MUST NOT decide queue technology (pack concern — BullMQ vs Inngest vs Trigger.dev vs Vercel Cron).
-- MUST NOT decide alerting thresholds (ops concern).
-- MUST NOT silently allow non-idempotent handlers.
-- MUST NOT skip signature verification.
-- MUST NOT use in-memory dedup that loses state on restart.
-- MUST NOT permit unbounded retries.
-- MUST NOT skip the outbox pattern when DB + external are both modified.
-- MUST NOT call an outbound third party on the request path without a timeout and a decided failure mode (surface if critical, degrade if not).
-
----
-
-## When you are stuck
-
-| Problem | Solution |
-|---|---|
-| Same Stripe event processed twice | Idempotency key not stored, or check happens after mutation. Order: verify → dedup → handle. |
-| Webhook handler slow → timeout → retry → duplicate work | Make handler fast: enqueue a job and return 200 immediately. The job handles idempotency. |
-| A vendor API call sometimes hangs and stalls the whole request | Bound it with `AbortSignal.timeout`; decide critical (surface) vs degradable (cached/default fallback + a warn log). See "Fail-soft outbound HTTP". |
-| Job lost after worker crash | Queue lib should re-deliver. Verify your queue is durable (BullMQ default is durable). |
-| Cron stacking | `withCronSafety()` with skip-if-running. |
-| External call fails after DB commit | Outbox pattern. Both in one transaction. |
-| Need exactly-once | You probably don't. At-least-once + dedup covers the case. If truly required, consult the queue library's two-phase commit story. |
-
----
-
-## Final rule
-
-```
-Every async boundary → verify, dedup, handle, mark. Outbox for DB+notify. Bounded retries with backoff+jitter. DLQ on exhaustion.
-Otherwise → it is not voidcorp async-safety.
-```
-
-The network does not care about your assumptions. Code as if every message arrives N times.
+No new core hook, queue dependency, storage backend or retry engine is introduced here.
+Never skip verification, persist deduplication only in memory, retry without a bound,
+or acknowledge pending work as completed. Keep outbound calls bounded and choose their
+failure mode explicitly. For DB plus external effects, preserve the outbox responsibility.

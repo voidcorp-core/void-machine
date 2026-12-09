@@ -926,6 +926,25 @@ replacement, retain the other server skills, and preserve local neighbors and ch
 No new migration runner, dependency, production execution or consumer activation is introduced.
 See the [consolidation audit](plans/skill-audits/void-drizzle-migration-safe.md).
 
+## Jobs and webhook guidance ownership
+
+Core `void-async-safety` owns execution choice, durable responsibility, retries, concurrency
+and recovery. Its webhook example uses the existing Next pack `withWebhookSafety` contract;
+verification, durable stores and business idempotence remain consumer responsibilities.
+Provider-specific signature, acknowledgment and retry differences remain conditional guidance.
+A received key, an in-progress claim, completed processing and durable acceptance are distinct.
+
+The server pack no longer ships `void-background-job-pattern` or `void-webhook-handler-pattern`.
+Their bare and prefixed historical names point directly to `void-async-safety` in the existing
+register. These are reference replacements, not native command aliases. Receipt-owned unchanged
+copies retire with pack-server active; modified bytes or permissions, neighbors and checkpoints
+survive. Claude and Codex receive the core owner and remaining server skills on repeated installs.
+
+No job/cron wrapper, SDK, storage backend, outbox dispatcher or new runtime logic is added.
+The Next wrapper and its tests, including the canonical documented example, remain unchanged.
+The server pack retains four skills; the remaining server reductions are separate work.
+See the [consolidation audit](plans/skill-audits/void-async-safety.md#2026-12-09--p36b-jobs-and-webhook-consolidation).
+
 ## Security skill dependency and retirement
 
 `void-security` owns everyday boundary defaults, confidential credential operations

@@ -174,7 +174,7 @@ const input = schema.parse({
 ## Composition (informational)
 
 - `void-security` — Zod at every ingress; sensitive data redacted from logs; no PII in error messages returned to client.
-- `void-webhook-handler-pattern` — webhooks share the 5-layer pattern; same Zod discipline, different transport.
+- `void-async-safety` — webhook authenticity, durable acceptance and retry differ from action transport.
 - `void-rate-limit-strategy` — preset windows/max per action class.
 - `void-observability` — trace ID + Sentry user scope (hashed); same pattern across actions, webhooks, jobs.
 - `void-tdd` — souple mode on the action (boundary), strict on the underlying service.

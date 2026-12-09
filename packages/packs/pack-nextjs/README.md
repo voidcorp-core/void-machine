@@ -20,8 +20,8 @@ This pack ships through two channels, and it matters which artifact carries what
 Composes with the `void-async-safety` skill — the canonical verify, dedup, handle, mark pattern.
 
 - **`withWebhookSafety`** — wrap a webhook handler with signature verification, idempotency-key dedup, structured outcome. Order enforced by the wrapper; business handler stays pure.
-- **`withJobSafety`** _(Phase E follow-up)_ — same shape for background jobs (BullMQ / Inngest / Trigger.dev / Vercel Cron).
-- **`withCronSafety`** _(Phase E follow-up)_ — Postgres advisory-lock-based overlap protection.
+Jobs and cron use the consumer's selected provider. `void-async-safety` owns execution,
+retry and concurrency decisions; this pack ships no job or cron wrapper.
 
 ### UI primitives — not shipped
 
@@ -69,7 +69,8 @@ export async function POST(req: Request) {
 
 ## Status
 
-MVP. `withWebhookSafety` shipped. Job / Cron wrappers, `@repo/ui`, Sentry init, Tailwind preset land in subsequent commits.
+`withWebhookSafety` is shipped. The consumer owns its verifier, durable store and job/cron
+integration. No additional runtime implementation is implied by the guidance.
 
 ## License
 

@@ -51,6 +51,10 @@ describe('the retired-name register', () => {
     ['void-service-package', 'void-package-extraction'],
     ['drizzle-migration-safe', 'void-migrations'],
     ['void-drizzle-migration-safe', 'void-migrations'],
+    ['background-job-pattern', 'void-async-safety'],
+    ['void-background-job-pattern', 'void-async-safety'],
+    ['webhook-handler-pattern', 'void-async-safety'],
+    ['void-webhook-handler-pattern', 'void-async-safety'],
   ])(
     'resolves %s directly to %s', (name, replacement) => {
       expect(wasEverOurs(name)).toBe(true);

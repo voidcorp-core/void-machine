@@ -73,7 +73,7 @@ describe('canonical specialist behavioral routing eval', () => {
       ...applicable(pdf),
     ]);
 
-    expect(backend).toHaveLength(15);
+    expect(backend).toHaveLength(14);
     expect(exercised).toEqual(new Set((await loadSpecialists(CORE_ROOT)).map((item) => item.id)));
     expect([...exercised]).toEqual(expect.arrayContaining([
       'core:solution-architect',
@@ -81,7 +81,7 @@ describe('canonical specialist behavioral routing eval', () => {
       'core:api-integration-engineer',
       'core:observability-sre-engineer',
       'core:frontend-engineer',
-      'core:accessibility-specialist',
+      'core:visual-craft-director',
       'core:performance-engineer',
       'core:devex-docs-engineer',
       'core:independent-code-reviewer',

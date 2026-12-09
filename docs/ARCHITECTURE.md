@@ -1074,11 +1074,13 @@ current diff hash; a later component or CSS change makes them stale. Craft revie
 concrete defects against accepted requirements; unavailable browser proof blocks instead of
 falling back to LLM-only approval. The gate is exported by `@voidcorp/mission-engine`; browser I/O remains in runtime adapters.
 
-The current Visual Craft Director contract is v4: findings identify concrete defects rather than
+The current Visual Craft Director contract is v5: findings identify concrete defects rather than
 require numeric ratings. Its v2 and v3 bytes remain under `contract-history/visual-craft-director/`.
 The existing v2-to-v3 migration reads the archived v3 target and still requires an exact installed
-v3 agent. It does not reinterpret a frozen mission using v4 or provide automatic v3-to-v4 migration.
-New missions use v4. The UI assessment API accepts optional legacy ratings for input compatibility
+v3 agent. It does not reinterpret a frozen mission using v5 or provide automatic migration to v5.
+New missions use v5. It absorbs accessible preparation and review from accessibility-specialist.
+Rendered-UI and accessibility applicability are separate; an accessible PDF does not require browser
+or viewport evidence. Before construction, a preparation pass is never visual certification. The UI assessment API accepts optional legacy ratings for input compatibility
 but bases approval on verdict, independent contexts and current visual/test evidence.
 
 All runtimes now emit one strict, versioned event contract. `@voidcorp/mission-engine`

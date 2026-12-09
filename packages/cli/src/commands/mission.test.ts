@@ -492,12 +492,12 @@ describe('parseMissionArgs', () => {
     expect(first.planHash).toBe(second.planHash);
     expect(first.context).toMatchObject({ status: 'degraded' });
     expect(first.applicability).toHaveLength(13);
-    expect(first.specialists).toHaveLength(15);
+    expect(first.specialists).toHaveLength(14);
     expect(first.specialists.map((item) => item.specialistId)).toEqual(expect.arrayContaining([
       'core:data-migration-engineer',
       'core:api-integration-engineer',
       'core:observability-sre-engineer',
-      'core:accessibility-specialist',
+      'core:visual-craft-director',
       'core:devex-docs-engineer',
       'core:independent-code-reviewer',
       'core:pdf-specialist',

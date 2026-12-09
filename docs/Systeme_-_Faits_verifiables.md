@@ -2,15 +2,15 @@
 
 Chaque ligne renvoie au fichier qui la prouve. Inventaire relevé sur `main` au
 commit `15d6689` ; les règles de garde restent actualisées lorsqu'elles changent.
-Les faits relatifs aux agents ci-dessous reflètent la fusion P4.1 du 9 décembre 2026.
+Les faits relatifs aux agents ci-dessous reflètent la fusion P4.4 du 9 décembre 2026.
 
 ## Inventaire
 
 | Élément | Nombre | Preuve |
 |---|---:|---|
-| Agents livrés (`.md`) | 18 | `packages/core/dist/agents/` |
-| Contrats spécialistes (`.yaml`) | 15 | `packages/core/src/specialists/` |
-| Fichiers `.source` accompagnant un agent Markdown | 3 | `packages/core/src/agents/*.source` |
+| Agents livrés (`.md`) | 16 | `packages/core/dist/agents/` |
+| Contrats spécialistes (`.yaml`) | 14 | `packages/core/src/specialists/` |
+| Fichiers `.source` accompagnant un agent Markdown | 2 | `packages/core/src/agents/*.source` |
 | Skills | 37 | `packages/core/src/skills/*/SKILL.md` |
 | Commandes | 6 | `packages/core/src/commands/` |
 | Scripts de hook (`.sh`) | 33 | `packages/core/src/hooks/*.sh` |
@@ -20,12 +20,13 @@ Les faits relatifs aux agents ci-dessous reflètent la fusion P4.1 du 9 décembr
 
 ## Agents
 
-- Les 18 agents livrés déclarent `Read, Grep, Glob`. Trois ajoutent `Bash` : `code-explorer`, `doctrine-critic`, `silent-failure-hunter`.
+- Les 16 agents livrés déclarent `Read, Grep, Glob`. Deux ajoutent `Bash` : `code-explorer`, `doctrine-critic`.
 - Aucun agent livré ne déclare `Edit` ou `Write`. Preuve : frontmatter de `packages/core/dist/agents/*.md`.
-- Trois agents déclarent `sonnet` : `code-explorer`, `doctrine-critic`, `silent-failure-hunter`.
-- Les 15 spécialistes YAML n'imposent aucun modèle. Leur projection Claude conserve les outils de lecture seuls.
+- Deux agents déclarent `sonnet` : `code-explorer`, `doctrine-critic`.
+- Les 14 spécialistes YAML n'imposent aucun modèle. Leur projection Claude conserve les outils de lecture seuls.
 - `solution-architect` v3 porte les frontières, le domaine et les types. Les deux anciens rôles ne sont plus livrés.
 - `data-migration-engineer` v2 produit les plans de migration et examine leurs preuves. `migration-planner` n’est plus livré.
+- `visual-craft-director` v5 prépare l’accessibilité puis examine séparément les preuves accessibles et visuelles. `accessibility-specialist` n’est plus livré.
 - Sources : `packages/core/src/agents/`, `packages/core/src/specialists/` ; projection livrée : `packages/core/dist/agents/`.
 
 ## Commandes

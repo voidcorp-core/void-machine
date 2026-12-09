@@ -68,6 +68,7 @@ describe.each([
   [['void-accessibility-check'], 'void-accessibility', 'pack-react', 'core'],
   [['void-drizzle-migration-safe'], 'void-migrations', 'pack-server', 'core'],
   [['void-background-job-pattern', 'void-webhook-handler-pattern'], 'void-async-safety', 'pack-server', 'core'],
+  [['void-testing-server-modules'], 'void-testing', 'pack-server', 'core'],
 ] as const)('%s retirement to %s', (retired, replacement, pack, replacementSource) => {
   describe.each(['claude', 'codex'] as const)('%s runtime', runtime => {
     const changes = pack && process.platform !== 'win32'

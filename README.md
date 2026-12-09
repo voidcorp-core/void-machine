@@ -49,6 +49,10 @@ npx voidmachine remove react
 
 Available packs: `nextjs`, `monorepo`, `react`, `server`, `pwa`, `mobile`.
 `init` also detects stack candidates. `list` shows the available packs and detection.
+The bundled `dist/core-assets/data/stack-catalog.json` lists core and pack skills
+with their runtime support and pack detection signals. Read it as JSON without
+running the CLI. This catalogue proposes available guidance; it activates nothing.
+See [catalogue ownership](docs/ARCHITECTURE.md#portable-stack-catalogue).
 
 Upgrading an existing project? Read the [complete-release migration notes](packages/cli/README.md#migration-notes)
 for compatibility changes and removed interfaces.

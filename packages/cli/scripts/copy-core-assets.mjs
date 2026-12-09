@@ -27,7 +27,7 @@ const SHIPPED = new Map([
   ['agents', 'the specialist agent definitions each runtime stages'],
   ['codex', 'the Codex safety floor (hooks.json)'],
   ['contract-history', 'immutable released contracts required by declared open-mission migrations'],
-  ['data', 'the product identity consumed by the runtime'],
+  ['data', 'portable product and stack descriptors consumed by the runtime'],
   ['enforce', 'the enforcement floor configuration'],
   ['hooks', 'the runtime hook bundle a consumer executes'],
   ['modules', 'extension point `install --global` copies when present'],
@@ -48,6 +48,9 @@ async function assembleCore(target) {
   const undeclared = (await readdir(SOURCE)).filter((entry) => !SHIPPED.has(entry));
   if (undeclared.length > 0) throw new Error(`Undeclared core delivery: ${undeclared.join(', ')}`);
   await copy(SOURCE, target);
+  const { buildStackCatalog } = await tsImport('../src/lib/stack-catalog.ts', import.meta.url);
+  const catalog = await buildStackCatalog(PACKAGES);
+  await writeFile(join(target, 'data/stack-catalog.json'), `${JSON.stringify(catalog, undefined, 2)}\n`);
   await copy(join(CORE, 'hooks/_void-hook.mjs'), join(target, 'hooks/_void-hook.mjs'));
   const { loadSpecialists } = await tsImport('../src/lib/specialists/load.ts', import.meta.url);
   const { compileClaudeSpecialist } = await tsImport('../src/lib/specialists/compile-claude.ts', import.meta.url);

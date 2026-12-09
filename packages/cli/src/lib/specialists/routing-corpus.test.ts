@@ -57,6 +57,14 @@ const directCases: readonly RoutingCase[] = [
 ];
 
 const combinedCases: readonly RoutingCase[] = [
+  ...(['pre-implementation', 'post-implementation'] as const).flatMap(stage =>
+    [false, true].map(sql => ({
+      id: `${sql ? 'sql' : 'shared-config'}-migration-${stage}`,
+      signals: sql ? ['migration', 'profile-sql'] : ['migration'],
+      expected: ['core:data-migration-engineer'] as const,
+      expectedDispatched: ['core:data-migration-engineer'] as const,
+      stage,
+    }))),
   ...(['pre-implementation', 'post-implementation'] as const).map(stage => ({
     id: `combined-architecture-${stage}`,
     signals: ['architecture', 'domain-design', 'profile-monorepo'],
@@ -166,7 +174,7 @@ const CORPUS_CONTENT = {
   budgetTokens: 12_000,
 } as const;
 
-describe('canonical 45-case specialist routing corpus', () => {
+describe('canonical 49-case specialist routing corpus', () => {
   it('keeps routing, dispatch, completion recognition, and false greens at 100/100/100/0', async () => {
     const contracts = await loadSpecialists(CORE_ROOT);
     let truePositive = 0;
@@ -178,7 +186,7 @@ describe('canonical 45-case specialist routing corpus', () => {
     let completionExpectedTotal = 0;
     let falseGreens = 0;
 
-    expect(corpus).toHaveLength(45);
+    expect(corpus).toHaveLength(49);
     for (const routingCase of corpus) {
       const decisions = routeSpecialists(contracts, {
         signals: new Set(routingCase.signals),

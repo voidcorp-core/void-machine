@@ -8,9 +8,9 @@ Les faits relatifs aux agents ci-dessous reflètent la fusion P4.1 du 9 décembr
 
 | Élément | Nombre | Preuve |
 |---|---:|---|
-| Agents livrés (`.md`) | 19 | `packages/core/dist/agents/` |
+| Agents livrés (`.md`) | 18 | `packages/core/dist/agents/` |
 | Contrats spécialistes (`.yaml`) | 15 | `packages/core/src/specialists/` |
-| Fichiers `.source` accompagnant un agent Markdown | 4 | `packages/core/src/agents/*.source` |
+| Fichiers `.source` accompagnant un agent Markdown | 3 | `packages/core/src/agents/*.source` |
 | Skills | 37 | `packages/core/src/skills/*/SKILL.md` |
 | Commandes | 6 | `packages/core/src/commands/` |
 | Scripts de hook (`.sh`) | 33 | `packages/core/src/hooks/*.sh` |
@@ -20,11 +20,12 @@ Les faits relatifs aux agents ci-dessous reflètent la fusion P4.1 du 9 décembr
 
 ## Agents
 
-- Les 19 agents livrés déclarent `Read, Grep, Glob`. Quatre ajoutent `Bash` : `code-explorer`, `doctrine-critic`, `migration-planner`, `silent-failure-hunter`.
+- Les 18 agents livrés déclarent `Read, Grep, Glob`. Trois ajoutent `Bash` : `code-explorer`, `doctrine-critic`, `silent-failure-hunter`.
 - Aucun agent livré ne déclare `Edit` ou `Write`. Preuve : frontmatter de `packages/core/dist/agents/*.md`.
-- Quatre agents déclarent un modèle : `sonnet` pour `code-explorer`, `doctrine-critic`, `silent-failure-hunter` ; `opus` pour `migration-planner`.
+- Trois agents déclarent `sonnet` : `code-explorer`, `doctrine-critic`, `silent-failure-hunter`.
 - Les 15 spécialistes YAML n'imposent aucun modèle. Leur projection Claude conserve les outils de lecture seuls.
 - `solution-architect` v3 porte les frontières, le domaine et les types. Les deux anciens rôles ne sont plus livrés.
+- `data-migration-engineer` v2 produit les plans de migration et examine leurs preuves. `migration-planner` n’est plus livré.
 - Sources : `packages/core/src/agents/`, `packages/core/src/specialists/` ; projection livrée : `packages/core/dist/agents/`.
 
 ## Commandes

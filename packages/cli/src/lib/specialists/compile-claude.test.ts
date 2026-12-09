@@ -108,3 +108,31 @@ describe('merged architecture contract delivery', () => {
       specialistId: 'core:domain-architect', contractVersion: 1 }), current, [])).toThrow(/wrong specialist/i);
   });
 });
+
+
+describe('merged migration contract delivery', () => {
+  it('ships v2 read-only on both runtimes and keeps historical completions version-bound', async () => {
+    const contracts = await loadSpecialists(CORE_ROOT);
+    const current = contracts.find(item => item.id === 'core:data-migration-engineer')!;
+    expect(current).toMatchObject({ version: 2, independence: 'fresh-context', writeAccess: 'none',
+      stages: ['pre-implementation', 'post-implementation'],
+      appliesWhen: { any: ['migration', 'profile-sql'] } });
+    const claude = compileClaudeSpecialist(current);
+    const codex = compileCodexSpecialist(current);
+    expect(codex.instructions).toBe(claude.instructions);
+    expect(claude.content).toMatch(/^tools: Read, Grep, Glob$/m);
+    expect(codex.content).toMatch(/^sandbox_mode = "read-only"$/m);
+    expect(readFileSync(join(CORE_ROOT, 'agents/data-migration-engineer.md'), 'utf8')).toBe(claude.content);
+
+    const previousPath = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__/data-migration-engineer-v1.yaml');
+    const previous = parseSpecialistYaml(readFileSync(previousPath, 'utf8'), previousPath);
+    expect(previous.version).toBe(1);
+    const completion = { schemaVersion: 1, specialistId: current.id, contractVersion: 1,
+      completionId: 'migration-historical-result', verdict: 'pass', findings: [],
+      evidenceRequests: [], limitations: [] };
+    expect(parseSpecialistCompletion(JSON.stringify(completion), previous, []).contractVersion).toBe(1);
+    expect(() => parseSpecialistCompletion(JSON.stringify(completion), current, [])).toThrow(/version/i);
+    expect(() => parseSpecialistCompletion(JSON.stringify({ ...completion, contractVersion: 2 }), previous, []))
+      .toThrow(/version/i);
+  });
+});

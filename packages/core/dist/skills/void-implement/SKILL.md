@@ -158,7 +158,7 @@ When advice is warranted, select the smallest useful expertise from the unresolv
 | UI interaction / rendering | `frontend-engineer`; `experience-designer` for unresolved journey design |
 | Business invariants / domain model | `solution-architect` |
 | Public API / integration contract | `api-integration-engineer` |
-| Persistent schema / backfill | `data-migration-engineer` |
+| Data / API / shared-config migration | `data-migration-engineer` |
 | Security / auth / tenancy | `security-engineer` |
 | Runtime reliability / async operations | `observability-sre-engineer` |
 | Measured performance bottleneck | `performance-engineer` |

@@ -153,3 +153,62 @@ describe.each([
     });
   });
 });
+
+
+describe.each(['claude', 'codex'] as const)('%s architecture role retirement', runtime => {
+  it.each(['intact', 'modified', 'unowned'] as const)(
+    'preserves ownership through real adapter delivery for %s old roles', async state => {
+      const root = mkdtempSync(join(tmpdir(), 'retired-architect-'));
+      const stage = mkdtempSync(join(tmpdir(), 'retired-architect-stage-'));
+      const directory = runtime === 'claude' ? '.claude/agents' : '.codex/agents';
+      const extension = runtime === 'claude' ? 'md' : 'toml';
+      const paths = ['domain-architect', 'type-design-analyzer'].map(name => `${directory}/${name}.${extension}`);
+      const original = 'previous released architecture role\n';
+      const content = state === 'modified' ? 'project customization\n' : original;
+      const neighbor = `${directory}/private-architect.${extension}`;
+      try {
+        mkdirSync(join(root, directory), { recursive: true });
+        for (const path of paths) writeFileSync(join(root, path), content, { mode: 0o644 });
+        writeFileSync(join(root, neighbor), 'project role\n');
+        const receipt = encodeReceipt(buildInstallReceipt({ version: '8.0.1', source: 'local',
+          runtimes: [runtime], files: state === 'unowned' ? [] : paths.map(path => ({
+            path, content: Buffer.from(original), mode: 0o644,
+          })) }));
+        mkdirSync(dirname(join(root, INSTALL_RECEIPT_PATH)), { recursive: true });
+        writeFileSync(join(root, INSTALL_RECEIPT_PATH), receipt);
+        await adapterFor(runtime).wire({ stageRoot: stage, installRoot: root,
+          sourceRoot: resolve('packages/cli/dist/core-assets'), enabledPlugins: ['harness'], enabledPacks: [],
+          source: 'local', marketplaceRepo: 'test/harness', pinVersion: '0.0.0' });
+        for (const path of paths) expect(existsSync(join(stage, path))).toBe(false);
+        const replacement = `${directory}/solution-architect.${extension}`;
+        expect(existsSync(join(stage, replacement))).toBe(true);
+        const prepared = await prepareInstallCommit({ projectRoot: root, stageRoot: stage,
+          version: '8.0.1', source: 'local', runtimes: [runtime], force: false });
+        expect([...prepared.preserved].sort()).toEqual(state === 'modified' ? [...paths].sort() : []);
+        if (state === 'intact') {
+          // Fail after the last removal, so restoration includes both retired roles.
+          const lastRemoval = Math.max(...paths.map(path => prepared.mutations.findIndex(
+            mutation => mutation.path === path && 'remove' in mutation)));
+          expect(lastRemoval).toBeGreaterThanOrEqual(1);
+          await expect(commitFileTransaction(root, prepared.mutations, { failAfterMutation: lastRemoval }))
+            .rejects.toThrow(/injected transaction failure/);
+          for (const path of paths) expect(readFileSync(join(root, path), 'utf8')).toBe(original);
+          expect(readFileSync(join(root, INSTALL_RECEIPT_PATH), 'utf8')).toBe(receipt);
+          expect(existsSync(join(root, replacement))).toBe(false);
+          expect(readFileSync(join(root, neighbor), 'utf8')).toBe('project role\n');
+        }
+        await commitFileTransaction(root, prepared.mutations);
+        for (const path of paths) {
+          expect(existsSync(join(root, path))).toBe(state !== 'intact');
+          if (state !== 'intact') expect(readFileSync(join(root, path), 'utf8')).toBe(content);
+          expect(prepared.receipt.files.some(file => file.path === path)).toBe(false);
+        }
+        expect(readFileSync(join(root, replacement), 'utf8')).toBe(readFileSync(join(stage, replacement), 'utf8'));
+        expect(prepared.receipt.files.some(file => file.path === replacement)).toBe(true);
+        expect(readFileSync(join(root, neighbor), 'utf8')).toBe('project role\n');
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+        rmSync(stage, { recursive: true, force: true });
+      }
+    });
+});

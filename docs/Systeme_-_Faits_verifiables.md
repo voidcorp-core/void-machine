@@ -2,13 +2,15 @@
 
 Chaque ligne renvoie au fichier qui la prouve. Inventaire relevé sur `main` au
 commit `15d6689` ; les règles de garde restent actualisées lorsqu'elles changent.
+Les faits relatifs aux agents ci-dessous reflètent la fusion P4.1 du 9 décembre 2026.
 
 ## Inventaire
 
 | Élément | Nombre | Preuve |
 |---|---:|---|
-| Agents (`.md`) | 21 | `packages/core/src/agents/` |
-| Fichiers `.source` accompagnant un agent | 5 | `packages/core/src/agents/*.source` |
+| Agents livrés (`.md`) | 19 | `packages/core/dist/agents/` |
+| Contrats spécialistes (`.yaml`) | 15 | `packages/core/src/specialists/` |
+| Fichiers `.source` accompagnant un agent Markdown | 4 | `packages/core/src/agents/*.source` |
 | Skills | 37 | `packages/core/src/skills/*/SKILL.md` |
 | Commandes | 6 | `packages/core/src/commands/` |
 | Scripts de hook (`.sh`) | 33 | `packages/core/src/hooks/*.sh` |
@@ -18,9 +20,12 @@ commit `15d6689` ; les règles de garde restent actualisées lorsqu'elles change
 
 ## Agents
 
-- 21 agents déclarent `tools: Read, Grep, Glob` ; 5 d'entre eux ajoutent `Bash` : `code-explorer`, `doctrine-critic`, `migration-planner`, `silent-failure-hunter`, `type-design-analyzer`. Preuve : frontmatter de `packages/core/src/agents/*.md`.
-- Aucun agent ne déclare `Edit` ou `Write`. Preuve : frontmatter de `packages/core/src/agents/*.md`.
-- 5 agents déclarent un `model` : `sonnet` pour `code-explorer`, `doctrine-critic`, `silent-failure-hunter`, `type-design-analyzer` ; `opus` pour `migration-planner`. Les 16 autres n'ont pas de champ `model`. Preuve : frontmatter de `packages/core/src/agents/*.md`.
+- Les 19 agents livrés déclarent `Read, Grep, Glob`. Quatre ajoutent `Bash` : `code-explorer`, `doctrine-critic`, `migration-planner`, `silent-failure-hunter`.
+- Aucun agent livré ne déclare `Edit` ou `Write`. Preuve : frontmatter de `packages/core/dist/agents/*.md`.
+- Quatre agents déclarent un modèle : `sonnet` pour `code-explorer`, `doctrine-critic`, `silent-failure-hunter` ; `opus` pour `migration-planner`.
+- Les 15 spécialistes YAML n'imposent aucun modèle. Leur projection Claude conserve les outils de lecture seuls.
+- `solution-architect` v3 porte les frontières, le domaine et les types. Les deux anciens rôles ne sont plus livrés.
+- Sources : `packages/core/src/agents/`, `packages/core/src/specialists/` ; projection livrée : `packages/core/dist/agents/`.
 
 ## Commandes
 

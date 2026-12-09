@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { ARCHITECT_CONTRACT } from './__fixtures__/contract.js';
 import { compileClaudeSpecialist } from './compile-claude.js';
-import { loadSpecialists } from './load.js';
+import { loadSpecialists, parseSpecialistYaml } from './load.js';
+import { compileCodexSpecialist } from './compile-codex.js';
+import { parseSpecialistCompletion } from './schema.js';
 
 const FIXTURE = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -72,5 +74,37 @@ describe('compileClaudeSpecialist', () => {
         compiled.content,
       );
     }
+  });
+});
+
+// Mechanical delivery/compatibility evidence; native judgment is reviewed separately.
+describe('merged architecture contract delivery', () => {
+  it('ships v3 through both runtimes without a second architecture role', async () => {
+    const contracts = await loadSpecialists(CORE_ROOT);
+    expect(contracts).toHaveLength(15);
+    expect(contracts.some(item => item.id === 'core:domain-architect')).toBe(false);
+    const current = contracts.find(item => item.id === 'core:solution-architect')!;
+    expect(current).toMatchObject({ version: 3, independence: 'fresh-context', writeAccess: 'none',
+      stages: ['pre-implementation', 'post-implementation'],
+      inputs: ['ticket', 'plan', 'diff', 'project-context'] });
+    const claude = compileClaudeSpecialist(current);
+    const codex = compileCodexSpecialist(current);
+    expect(codex.instructions).toBe(claude.instructions);
+    expect(claude.safety.readOnly).toBe('declared');
+    expect(codex.safety.readOnly).toBe('declared');
+    expect(readFileSync(join(CORE_ROOT, 'agents/solution-architect.md'), 'utf8')).toBe(claude.content);
+
+    const previousPath = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__/solution-architect-v2.yaml');
+    const previous = parseSpecialistYaml(readFileSync(previousPath, 'utf8'), previousPath);
+    expect(previous.version).toBe(2);
+    const completion = { schemaVersion: 1, specialistId: current.id, contractVersion: 2,
+      completionId: 'architecture-historical-result', verdict: 'pass', findings: [],
+      evidenceRequests: [], limitations: [] };
+    expect(parseSpecialistCompletion(JSON.stringify(completion), previous, []).contractVersion).toBe(2);
+    expect(() => parseSpecialistCompletion(JSON.stringify(completion), current, [])).toThrow(/version/i);
+    expect(() => parseSpecialistCompletion(JSON.stringify({ ...completion, contractVersion: 3 }), previous, []))
+      .toThrow(/version/i);
+    expect(() => parseSpecialistCompletion(JSON.stringify({ ...completion,
+      specialistId: 'core:domain-architect', contractVersion: 1 }), current, [])).toThrow(/wrong specialist/i);
   });
 });

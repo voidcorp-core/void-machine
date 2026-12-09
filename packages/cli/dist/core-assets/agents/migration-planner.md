@@ -63,7 +63,7 @@ depends on who reads and writes the old shape.
 - **Security** (data exposure, PII in backfill, access during migration) → flag the
   step and recommend `void-security`; do not audit it.
 - **Doctrine / type design / silent failures** → `doctrine-critic`,
-  `type-design-analyzer`, `silent-failure-hunter`. Do not spill into them.
+  `solution-architect`, `silent-failure-hunter`. Do not spill into them.
 - **QA / design / shipping** → `void-qa`, `void-ui-review`, and `void-implement` + `gh`.
 
 ## Output format

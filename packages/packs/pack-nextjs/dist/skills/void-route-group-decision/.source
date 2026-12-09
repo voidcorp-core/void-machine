@@ -1,5 +1,14 @@
-Sources for `void-route-group-decision` skill (see `docs/plans/skill-audits/void-route-group-decision.md` for the full audit):
+Sources for `void-route-group-decision`.
+Audit: docs/plans/skill-audits/void-route-group-decision.md.
 
-- No external source listed in the audit. Original void-machine convention: group route groups (name) by trust boundary, not visual section, behind a 3-condition gate.
+Official Next.js references inspected at tag v16.5.0 in the 2026-12-08 research:
+- Route groups: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/route-groups.mdx
+- Authentication and data access: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/02-guides/authentication.mdx
 
-Strategy: native. Authored from scratch as a void-machine convention; no external source.
+Adaptation: retain route groups and layout ownership; use installed framework contracts
+and existing standard owners instead of copied app or vendor recipes. Consumer versions
+and configurations must be checked before applying these APIs. No upstream text is vendored.
+
+The 2026-06-01 audit treated trust-boundary groups and a three-condition gate as the native convention. The factual layout guarantee is withdrawn; layout ownership remains useful.
+The P3.3 editorial pass reuses the recorded research and type-probe limits. It retains
+no code example and claims no Next build, rendering, cache, authorization or telemetry proof.

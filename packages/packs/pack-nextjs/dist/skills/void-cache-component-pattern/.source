@@ -1,5 +1,18 @@
-Sources for `void-cache-component-pattern` skill (see `docs/plans/skill-audits/void-cache-component-pattern.md` for the full audit):
+Sources for `void-cache-component-pattern`.
+Audit: docs/plans/skill-audits/void-cache-component-pattern.md.
 
-- No external source listed in the audit. Authored against the Next.js 16 Cache Components feature (cached-by-default model, 'use cache' / 'use no cache', revalidateTag/revalidatePath).
+Official Next.js references inspected at tag v16.5.0 in the 2026-12-08 research:
+- Caching: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/01-getting-started/08-caching.mdx
+- use cache: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/01-directives/use-cache.mdx
+- Cache Components migration: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/02-guides/migrating-to-cache-components.mdx
+- revalidateTag: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/04-functions/revalidateTag.mdx
+- revalidatePath: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/04-functions/revalidatePath.mdx
+- Recognized directives: https://github.com/vercel/next.js/blob/v16.5.0/crates/next-custom-transforms/src/transforms/server_actions.rs
 
-Strategy: distill. Codified natively from the Next 16 cache model; no upstream skill was adapted.
+Adaptation: retain cache scope and freshness; use installed framework contracts
+and existing standard owners instead of copied app or vendor recipes. Consumer versions
+and configurations must be checked before applying these APIs. No upstream text is vendored.
+
+The 2026-06-01 audit endorsed automatic caching and use no cache. Those claims were incorrect; they are not historical authority for this revision.
+The P3.3 editorial pass reuses the recorded research and type-probe limits. It retains
+no code example and claims no Next build, rendering, cache, authorization or telemetry proof.

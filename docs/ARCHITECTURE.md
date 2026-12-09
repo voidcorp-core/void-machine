@@ -910,6 +910,22 @@ server/client isolation; configured JSX lint, rendered axe and interaction check
 No React application, runtime dependency or consumer build is supplied by these prose skills.
 See the [retirement audit](plans/skill-audits/void-accessibility-check.md) for coverage and limits.
 
+## PostgreSQL and Drizzle guidance ownership
+
+Core `void-migrations` owns compatibility, constraints, index execution, bounded backfills,
+rollout order and migration verification. Its concise Drizzle section identifies the installed
+ORM/Kit/driver and migrator, preserves dev application before tests, and separates production
+approval. Editing generated SQL does not remove a transaction imposed by the migrator.
+Static Squawk diagnostics do not prove execution, locks, backfill completion or rollout safety.
+
+The server pack no longer ships `void-drizzle-migration-safe`. Both historical names point
+directly to `void-migrations` in the reference register, not through a native command alias.
+The receipt-backed installer removes unchanged owned copies with the server pack active;
+changed content or permissions survive and are reported. Claude and Codex receive the core
+replacement, retain the other server skills, and preserve local neighbors and checkpoints.
+No new migration runner, dependency, production execution or consumer activation is introduced.
+See the [consolidation audit](plans/skill-audits/void-drizzle-migration-safe.md).
+
 ## Security skill dependency and retirement
 
 `void-security` owns everyday boundary defaults, confidential credential operations

@@ -49,6 +49,8 @@ describe('the retired-name register', () => {
     ['void-accessibility-check', 'void-accessibility'],
     ['service-package', 'void-package-extraction'],
     ['void-service-package', 'void-package-extraction'],
+    ['drizzle-migration-safe', 'void-migrations'],
+    ['void-drizzle-migration-safe', 'void-migrations'],
   ])(
     'resolves %s directly to %s', (name, replacement) => {
       expect(wasEverOurs(name)).toBe(true);

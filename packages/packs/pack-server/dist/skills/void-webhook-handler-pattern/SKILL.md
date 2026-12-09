@@ -64,7 +64,7 @@ store. No universal event-age limit is invented by the wrapper.
 Use the application's existing durable store following `void-async-safety`. Its state
 must distinguish pending claims from completed events and release/expire failed claims
 for retry. A unique key alone cannot express completion. Apply schema changes through
-`void-drizzle-migration-safe`; this skill supplies no independently evolving SQL schema.
+`void-migrations`; this skill supplies no independently evolving SQL schema.
 
 ## Dead-letter routing
 
@@ -99,7 +99,7 @@ its separate acceptance contract must mean durable responsibility for eventual p
 
 - `void-async-safety` — generic retry, idempotency, dead-letter doctrine.
 - `void-server-action` — both cross trust boundaries; same Zod discipline.
-- `void-drizzle-migration-safe` — inbox table migration follows the safe pattern.
+- `void-migrations` — inbox table migration follows the safe pattern.
 - `void-env-validation` — webhook secrets validated in `@repo/core/env`.
 - `void-observability` — trace context per receive; Sentry breadcrumb.
 - `void-security` — Zod re-validation IS the trust boundary; HMAC compare with constant-time.

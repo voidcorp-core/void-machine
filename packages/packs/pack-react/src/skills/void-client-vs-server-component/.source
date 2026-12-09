@@ -1,5 +1,14 @@
-Sources for `void-client-vs-server-component` skill (see `docs/plans/skill-audits/void-client-vs-server-component.md` for the full audit):
+Sources for `void-client-vs-server-component`:
 
-- No external source audited — native skill authored for void-machine.
+- React use client: https://react.dev/reference/rsc/use-client
+- React form and optimism: https://react.dev/reference/react-dom/components/form and https://react.dev/reference/react/useOptimistic
+- Next 16.5.0 boundaries: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/01-getting-started/05-server-and-client-components.mdx
 
-Strategy: native. Codifies "server by default, client at the leaf" for React 19 / Next 14+ Server Components, a construct that does not exist in non-RSC stacks.
+Strategy: retain the React-specific import/composition decision, not an application skeleton.
+The 2026-12-08 research read React 19.3 documentation (not patch-versioned) and tagged Next sources.
+The 2026-12-09 reduction removes the inverse parent/child rule, absence-of-directive shortcut,
+SSR conflation, arbitrary payload/server-share thresholds and mandatory offline queue.
+The framework build owns direct/transitive server-only enforcement; the lexical hook cannot prove it.
+No React/RSC consumer build was executed for this prose revision.
+Historical origin: native guidance authored 2026-06-01; corrected from official sources rather than copied.
+See docs/plans/skill-audits/void-client-vs-server-component.md for retained scope and evidence limits.

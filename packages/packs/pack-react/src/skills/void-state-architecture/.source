@@ -1,5 +1,17 @@
-Sources for `void-state-architecture` skill (see `docs/plans/skill-audits/void-state-architecture.md` for the full audit):
+Sources for `void-state-architecture`:
 
-- No external source audited — native skill authored for void-machine.
+- React state sharing: https://react.dev/learn/sharing-state-between-components
+- React Context: https://react.dev/reference/react/useContext
+- Reducer with Context: https://react.dev/learn/scaling-up-with-reducer-and-context
+- React optimism: https://react.dev/reference/react/useOptimistic
+- WHATWG URLSearchParams: https://url.spec.whatwg.org/#interface-urlsearchparams
+- Next 16.5.0 page/searchParams: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/page.mdx
 
-Strategy: native. Encodes a strict tier order (URL > server > local > lifted > Zustand > React Query) against React-specific state tooling that other UI stacks do not share.
+Strategy: retain authority/lifetime judgment; use the actual router, cache and store contracts.
+The 2026-12-08 research read React 19.3 documentation and the URL Living Standard.
+A real Node 26.14.0 probe on 2026-12-09 showed Object.fromEntries losing a repeated tag;
+cloning URLSearchParams and setting only sort preserved unrelated tuples and the original input.
+This proves URL API behavior, not router history, hydration or server refresh.
+The reduction removes the broken Next example, arbitrary depth thresholds and general Context ban.
+Historical origin: native tier ordering, 2026-06-01; ownership replaces that rigid order.
+See docs/plans/skill-audits/void-state-architecture.md for scope and limits.

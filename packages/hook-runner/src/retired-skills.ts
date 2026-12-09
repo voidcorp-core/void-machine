@@ -34,7 +34,8 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   // before that carries journals full of the bare names, and someone who learnt
   // `/tdd` will type it again: both must land on an answer rather than on silence.
   accessibility: 'void-accessibility',
-  'accessibility-check': 'void-accessibility-check',
+  'accessibility-check': 'void-accessibility',
+  'void-accessibility-check': 'void-accessibility',
   'api-and-interface-design': 'void-api-and-interface-design',
   'async-safety': 'void-async-safety',
   autopilot: 'void-autopilot',

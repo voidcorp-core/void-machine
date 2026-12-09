@@ -2,19 +2,27 @@
 skill: state-architecture
 pack: harness-react
 status: shipped
-strategy: native
-target_loc: 250
-audit_date: 2026-06-01
+strategy: reduce
+audit_date: 2026-12-09
 ---
 
-# Audit: harness-react:state-architecture
+# React state ownership judgment
 
-**Need.** State location is the #1 architectural drift in React apps. Defaults are wrong (useState at page root for filters, Context for high-frequency state, Zustand for what should be URL). The decision tree gives the highest-tier-that-works approach.
+The initial native guidance from 2026-06-01 imposed a rigid tier order and component-depth thresholds.
+Retain authority, scope, lifetime and reconciliation choices instead. Context remains valid;
+server authority does not require RSC, and an optimistic interaction does not require an offline queue.
 
-**Wins.** Strict tier order (URL > server > local > lifted > Zustand > React Query). Anti-patterns explicit. "Single-field form" hand-off to form-pattern skill avoids overlap.
+Sources read on 2026-12-08: React 19.3 [shared state](https://react.dev/learn/sharing-state-between-components),
+[Context](https://react.dev/reference/react/useContext), [reducer and Context](https://react.dev/learn/scaling-up-with-reducer-and-context),
+and [optimism](https://react.dev/reference/react/useOptimistic).
+The [Next 16.5.0 page contract](https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/page.mdx)
+replaces the removed generic synchronous searchParams example; its generated types own the interface.
 
-**Loses to.** Form state (handled by form-pattern). Offline-write state (handled by offline-first-mutation in harness-pwa).
+A real Node 26.14.0 URLSearchParams probe used `tag=a&tag=b&sort=old&empty=&q=a%2Bb`.
+Object.fromEntries lost the first tag. Cloning and setting only sort preserved all unrelated tuples
+and left the original input intact, consistent with the [URL standard](https://url.spec.whatwg.org/#interface-urlsearchparams).
+This existing result justifies the instruction without installing React or a router.
 
-**Composes with.** `harness-react:client-vs-server-component` (server state = server component). `harness-react:form-pattern` (forms = local state via react-hook-form). `harness-pwa:offline-first-mutation` (capture-queue is a specialized client store for sync). `harness-nextjs:cache-component-pattern` (server cache strategy).
-
-**Why not in core.** State tooling is React-specific (Zustand, Jotai, React Query). Other UI stacks have different patterns (Svelte stores, Solid signals).
+Router history, reload, focus, scroll, cache freshness and hydration need the actual consumer journey.
+No such consumer execution is claimed here. Profile only an observed update-cost problem;
+no test should enforce arbitrary sibling counts, prop depth, library preference or frequency thresholds.

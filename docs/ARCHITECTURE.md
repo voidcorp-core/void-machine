@@ -1176,6 +1176,14 @@ This is a Git reference in the existing execution register, not a second session
 Git semantics: [diff against a commit](https://git-scm.com/docs/git-diff/2.50.0),
 [ancestry validation](https://git-scm.com/docs/git-merge-base/2.50.0).
 
+The context-pack compiler budgets the fenced diff before touched paths and fenced artifacts.
+Its estimate counts one unit per four JavaScript UTF-16 code units, rounded up per item.
+The 43-character diff fence is included before truncation, so the declared estimate never
+exceeds the effective budget. A full lens requires at least 11 units; a reduced lens divides
+its input budget by eight, rounds down, and refuses an effective budget below 11 (input below 88).
+The compiler reports truncation and omitted items and preserves fencing and dispatch binding.
+This bounds selected content only, excluding envelope metadata and native session consumption.
+
 Interactive runs prefer the runtime's native subagent primitive. Headless certification launches a
 fresh native role session directly when parent-to-child delegation cannot prove an attributable
 completion: Claude selects the installed project agent; Codex compiles the installed TOML role into

@@ -158,6 +158,7 @@ describe.each([
 describe.each([
   { retired: ['domain-architect', 'type-design-analyzer'], replacement: 'solution-architect' },
   { retired: ['migration-planner'], replacement: 'data-migration-engineer' },
+  { retired: ['silent-failure-hunter'], replacement: 'independent-code-reviewer' },
 ])('$replacement role retirement', ({ retired, replacement: survivingRole }) => {
   describe.each(['claude', 'codex'] as const)('%s runtime', runtime => {
     it.each(['intact', 'modified', 'unowned'] as const)(

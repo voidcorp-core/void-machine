@@ -136,3 +136,31 @@ describe('merged migration contract delivery', () => {
       .toThrow(/version/i);
   });
 });
+
+
+describe('merged silent-failure review delivery', () => {
+  it('ships v2 on both runtimes while retaining the historical v1 completion boundary', async () => {
+    const contracts = await loadSpecialists(CORE_ROOT);
+    const current = contracts.find(item => item.id === 'core:independent-code-reviewer')!;
+    expect(current).toMatchObject({ version: 2, independence: 'fresh-context', writeAccess: 'none',
+      stages: ['post-implementation'], appliesWhen: { any: ['code-change', 'profile-base'] },
+      inputs: ['ticket', 'acceptance-criteria', 'plan', 'diff', 'project-context', 'verification-evidence'] });
+    const claude = compileClaudeSpecialist(current);
+    const codex = compileCodexSpecialist(current);
+    expect(codex.instructions).toBe(claude.instructions);
+    expect(claude.content).toMatch(/^tools: Read, Grep, Glob$/m);
+    expect(codex.content).toMatch(/^sandbox_mode = "read-only"$/m);
+    expect(readFileSync(join(CORE_ROOT, 'agents/independent-code-reviewer.md'), 'utf8')).toBe(claude.content);
+
+    const previousPath = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__/independent-code-reviewer-v1.yaml');
+    const previous = parseSpecialistYaml(readFileSync(previousPath, 'utf8'), previousPath);
+    expect(previous.version).toBe(1);
+    const completion = { schemaVersion: 1, specialistId: current.id, contractVersion: 1,
+      completionId: 'review-historical-result', verdict: 'pass', findings: [],
+      evidenceRequests: [], limitations: [] };
+    expect(parseSpecialistCompletion(JSON.stringify(completion), previous, []).contractVersion).toBe(1);
+    expect(() => parseSpecialistCompletion(JSON.stringify(completion), current, [])).toThrow(/version/i);
+    expect(() => parseSpecialistCompletion(JSON.stringify({ ...completion, contractVersion: 2 }), previous, []))
+      .toThrow(/version/i);
+  });
+});

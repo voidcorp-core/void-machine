@@ -1080,6 +1080,8 @@ describe('frozen specialist contract dispatch', () => {
       join(core, 'specialists/solution-architect.yaml'));
     await cp(new URL('../lib/specialists/__fixtures__/domain-architect-v1.yaml', import.meta.url),
       join(core, 'specialists/domain-architect.yaml'));
+    await cp(new URL('../lib/specialists/__fixtures__/independent-code-reviewer-v1.yaml', import.meta.url),
+      join(core, 'specialists/independent-code-reviewer.yaml'));
     const spy = vi.spyOn(paths, 'findCoreSource').mockResolvedValue(core);
     try { await run(core); }
     finally { spy.mockRestore(); await rm(core, { recursive: true }); }
@@ -1107,6 +1109,28 @@ describe('frozen specialist contract dispatch', () => {
       expect(await readFile(log, 'utf8')).toBe(before);
       expect((await loadMissionControllerPlan(root, missionId)).plan.specialists
         .find(item => item.specialistId === 'core:solution-architect')?.contractVersion).toBe(2);
+    });
+  });
+
+  it('refuses a frozen reviewer v1 against the current v2 without relabeling its plan', async () => {
+    await withCatalog(async core => {
+      const { root, missionId, plan, input, capability } = await preparedImplementationFixture();
+      const id = 'core:independent-code-reviewer';
+      expect(plan.specialists.find(item => item.specialistId === id))
+        .toMatchObject({ contractVersion: 1, state: 'applicable', stages: ['post-implementation'] });
+      await cp(join(CORE_ROOT, 'specialists/independent-code-reviewer.yaml'),
+        join(core, 'specialists/independent-code-reviewer.yaml'));
+      expect((await loadSpecialists(core)).find(item => item.id === id)?.version).toBe(2);
+      const log = await eventLogPath(root, missionId);
+      const before = await readFile(log, 'utf8');
+      const expected = `MISSION_SPECIALIST_CONTRACT: ${id} requires v1; current assets provide v2`;
+      await expect(observeMissionTeam(resolveProjectRoots(root), missionId,
+        '2026-08-21T12:01:00.000Z', capability)).rejects.toThrow(expected);
+      await expect(dispatchMissionSpecialists(resolveProjectRoots(root), input,
+        '2026-08-21T12:01:00.000Z', capability)).rejects.toThrow(expected);
+      expect(await readFile(log, 'utf8')).toBe(before);
+      expect((await loadMissionControllerPlan(root, missionId)).plan.specialists
+        .find(item => item.specialistId === id)?.contractVersion).toBe(1);
     });
   });
 

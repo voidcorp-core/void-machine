@@ -1,6 +1,6 @@
 ---
 name: void-functional
-description: Pure-by-default, errors as values (Result<T, E>), discriminated unions for state, immutability defaults, functional core / imperative shell. Side effects at adapters. Use for data flow or state.
+description: Pure functions, typed errors, discriminated states and safe TypeScript narrowing. Use when editing TypeScript, modeling data flow or reviewing assertions, exhaustiveness and effect boundaries.
 ---
 
 # functional — voidcorp craftsman edition
@@ -19,33 +19,16 @@ A function is **pure** if (a) same input → same output, (b) no observable side
 
 Most domain logic should be pure. Side effects (DB writes, network calls, logging, time, randomness) live at adapter boundaries — outside the pure core.
 
-### Pure-in-effect
+### Injected ports expose effects
 
-An async function that only `await`s injected ports is pure-in-effect: deterministic given the same ports. This is the practical equivalent of pure code in an async TS context.
+Calling injected ports makes dependencies explicit and replaceable in tests.
+It does not remove their effects or guarantee determinism, even with the same
+port object. An async function that awaits an effectful port remains effectful.
 
-### Red Flag — side effect inside a "pure" function
-
-```typescript
-function calculateInvoice(order: Order): Invoice {
-  const id = randomUUID();              // RED FLAG — impure
-  const at = Date.now();                // RED FLAG — impure
-  fetch('https://analytics/...');       // RED FLAG — side effect
-  return { id, at, ... };
-}
-```
-
-Fix: inject the ports.
-
-```typescript
-function calculateInvoice(
-  deps: { ids: IdPort; clock: ClockPort },
-  order: Order,
-): Invoice {
-  return { id: deps.ids.newInvoiceId(), at: deps.clock.now(), ... };
-}
-```
-
-Now `calculateInvoice` is pure-in-effect: deterministic given the same `deps`.
+For an invoice, the shell obtains the identifier and current time through ports,
+then passes those observed values with the order to the pure calculation.
+The shell also sends analytics and performs other I/O. The core receives values;
+it does not call the clock, random generator or other effectful ports.
 
 ---
 
@@ -65,7 +48,7 @@ The shell:
 The core:
 - Takes typed input
 - Returns typed output (often `Result<T, E>`)
-- No I/O, no side effects, no time / randomness without an injected port
+- No I/O or side effects; receives observed time and random values from the shell
 
 This boundary IS the `void-hexagonal-architecture` boundary. Same line, different framing.
 
@@ -75,7 +58,7 @@ This boundary IS the `void-hexagonal-architecture` boundary. Same line, differen
 
 Expected failures (validation error, business rule violation, expected external failure) are values.
 
-The standardized shape, published in `@voidcorp/core/result`:
+The standardized shape, published in `@voidcorp/pack-monorepo/result`:
 
 ```typescript
 type Result<T, E> =
@@ -114,7 +97,11 @@ async function checkout(
 }
 ```
 
-The signature tells the caller everything: the input is what it claims, the output is either the typed success or the typed failure, no exception hidden in the implementation.
+The signature describes typed success and expected failures when `checkout` resolves.
+Neither `Result<T, E>` nor `Promise<Result<T, E>>` guarantees exception-free execution.
+`map` and `flatMap` propagate callback exceptions; awaited dependencies can reject.
+Translate expected external failures at adapter boundaries. `tryCatch` and
+`tryCatchAsync` provide explicit capture when that translation is appropriate.
 
 ### Exceptions for the unexpected
 
@@ -153,7 +140,54 @@ function confirm(
 }
 ```
 
-The compiler refuses `confirm(draftOrder, ...)`. State transitions are mechanical, exhaustive switches cover every case. Composes with `void-typescript-strict` exhaustive-switch enforcement and `void-domain-driven-design` aggregate state machines.
+The compiler refuses `confirm(draftOrder, ...)`. Use `void-domain-driven-design`
+for aggregate state machines and meaningful branded values.
+
+### Exhaustiveness needs proof
+
+Handle every variant. When effective compiler or lint checks do not prove this,
+assign the remaining value to `never` after the handled cases:
+
+```typescript
+function orderLabel(order: Order): string {
+  switch (order.kind) {
+    case 'draft': return 'Draft';
+    case 'submitted': return 'Submitted';
+    case 'confirmed': return 'Confirmed';
+    case 'cancelled': return 'Cancelled';
+    default: {
+      const unhandled: never = order;
+      throw new Error('Unhandled order state', { cause: unhandled });
+    }
+  }
+}
+```
+
+A fallback branch alone is not proof: Biome `useExhaustiveSwitchCases` accepts
+`default`. Check the project's effective coverage before relying on that rule.
+
+## TypeScript guarantees
+
+Use the strict baseline from `@voidcorp/pack-monorepo/tsconfig.strict.json` when the
+pack is available in the workspace; verify the consumer actually extends it.
+The preset owns compiler options. Its `erasableSyntaxOnly` rejects enums and
+constructor parameter properties on TypeScript 5.8 or later. Use literal unions
+or `as const` objects for named choices. Biome `noEnum` alone exempts const and
+ambient enums; this repository's lint configuration is not installed into consumers.
+
+Reject explicit `any` with the project's syntax-aware linter and implicit `any`
+with strict typechecking. Use `unknown` and narrow before use.
+
+Assertions change compiler acceptance; they do not validate values. Prefer
+inference, generics, narrowing and `satisfies`. Validate external input at runtime
+before treating it as trusted; `void-security` owns that boundary.
+
+- `as const` preserves literal information.
+- Other assertions stay local, backed by verified interoperability guarantees or
+  checked invariants. Domain branding belongs to `void-domain-driven-design`.
+- Do not use a double assertion to hide an unexplained incompatibility or bypass
+  narrowing of `unknown`. Review the guarantee, without a lexical ban or
+  per-assertion approval procedure.
 
 ---
 
@@ -187,7 +221,8 @@ Choose the representation that matches the contract and handle it exhaustively:
 - `Option<T>` when named `some`/`none` cases clarify domain behavior.
 
 Avoid unexplained `null | undefined` ambiguity. Preserve strict typing and
-`exactOptionalPropertyTypes`; there is no universal lexical ban on `null` and no
+`exactOptionalPropertyTypes`: an optional property may be missing, while a present
+`T | undefined` property still exists. There is no universal lexical ban on `null` and no
 annotation required to use a legitimate nullable contract.
 
 ---
@@ -197,16 +232,12 @@ annotation required to use a legitimate nullable contract.
 Build behavior by composing functions.
 
 ```typescript
-// composition
-const sendWelcomeEmail = pipe(
-  buildEmailPayload,
-  withWelcomeTemplate,
-  withSignature,
-  send,
-);
+// composition: `pipe` takes the value first, then each stage
+const sendWelcomeEmail = (user: User) =>
+  pipe(user, buildEmailPayload, withWelcomeTemplate, withSignature, send);
 ```
 
-A `pipe` helper is in `@voidcorp/core`:
+A `pipe` helper is in `@voidcorp/pack-monorepo/pipe`:
 
 ```typescript
 export function pipe<A>(value: A): A;
@@ -243,26 +274,27 @@ Curry when partial application is actually used at multiple call sites. Otherwis
 
 ### Side effects inside "pure" functions
 
-Inject ports.
+Move effectful port calls to the shell. Pass their observed values to the pure core.
 
 ---
 
 ## Verification
 
-Typechecking, behavioral tests and review verify absence handling and functional
-boundaries. A literal scan cannot establish those properties.
+Run the project's configured typecheck and syntax-aware linter; confirm their
+severity and file coverage before claiming enforcement. Behavioral tests and review
+verify absence handling, assertion guarantees and functional boundaries. A literal
+scan cannot establish those properties.
 
 ---
 
 ## Composition with other skills
 
-- **`void-typescript-strict`**: provides the type machinery (discriminated unions, exhaustive switches, branded types, `satisfies`). This skill says when to use them.
 - **`void-hexagonal-architecture`**: the boundary is the same. Functional core = pure domain inside hex. Imperative shell = adapters at the edge.
 - **`void-domain-driven-design`**: value objects as branded types + smart constructors returning `Result`. Aggregates as discriminated unions for stateful workflows. Always-valid domain.
 - **`void-tdd`**: pure functions are trivially testable. RED writes a property-style or example-based test; GREEN implements pure.
 - **`void-testing`**: pure functions need no mocks. Sociable tests by default.
 - **`void-refactor`**: common moves — Replace Loop with Pipeline, Replace Conditional with Polymorphism (via discriminated-union dispatch), Replace Throw with Result, Extract Pure Function.
-- **`void-security-guidance`**: pure validation at trust boundaries returning `Result<Validated, ValidationError>`.
+- **`void-security`**: pure validation at trust boundaries returning `Result<Validated, ValidationError>`.
 
 ---
 
@@ -281,7 +313,7 @@ boundaries. A literal scan cannot establish those properties.
 | Problem | Solution |
 |---|---|
 | Should I throw or return Result? | Expected failure (validation, business rule) = Result. Unexpected (DB down) = throw, Sentry catches. |
-| Need time / randomness in pure code | Inject a ClockPort / RandomPort. Configure with a fake in tests. |
+| Need time / randomness in pure code | Read through ports in the shell; pass the observed values to the core. |
 | Discriminated union with 10 variants | Either: smaller domain (the cases are unrelated, separate types), or genuinely a 10-state machine — keep it, but document. |
 | Pipeline becomes 12 stages | Probably mixing concerns. Split into two pipelines, name the intermediate type. |
 | Need point-free for clarity | Try named partial application first. Adopt Effect-TS / fp-ts pack only if multiple use-cases benefit. |

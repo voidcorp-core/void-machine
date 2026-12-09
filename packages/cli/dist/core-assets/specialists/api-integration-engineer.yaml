@@ -21,7 +21,7 @@ inputs:
 outputs: [verdict, findings, evidenceRequests, limitations]
 budgets:
   contextTokens: 12000
-  maxTurns: 2
+  maxTurns: 10
 failurePolicy: block-on-critical
 instructions: >-
   Own external and package-facing contract shape, boundary validation, stable errors, compatibility,

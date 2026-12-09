@@ -1,35 +1,22 @@
 # Next.js 16 App Router (`@voidcorp/pack-nextjs`)
 
-This app runs on Next.js 16 with the App Router, React 19, and Cache Components. This module covers Next-specific layout and rendering; for React component conventions see `@voidcorp/pack-react`, for Server Actions see `@voidcorp/pack-server`, for PWA see `@voidcorp/pack-pwa`.
+Check the installed Next version and configuration before choosing rendering or cache APIs.
+This module covers Next-specific layout and rendering. React component conventions belong to
+`@voidcorp/pack-react`, Server Actions to `@voidcorp/pack-server`, and PWA to `@voidcorp/pack-pwa`.
 
-## Layout
+## Routes and data
 
-```
-apps/<app>/src/
-├── app/                          # App Router
-│   ├── (api|actions)/            # Route handlers + Server Actions (see harness-server)
-│   ├── (marketing)/              # Marketing routes (public)
-│   ├── (app)/                    # Authenticated routes
-│   └── api/webhooks/<src>/       # Webhook handlers (see harness-server)
-├── components/                   # Pure UI (see harness-react)
-├── services/                     # Domain + use-cases (pure-by-default)
-├── adapters/                     # Port implementations
-├── domain/                       # Aggregates + value objects
-└── infrastructure/               # instrumentation.ts, Sentry init, raw infra
-```
+Route groups organize layouts without adding URL segments. A group name, layout or middleware
+check does not authorize protected data or callable actions and handlers. Keep access checks
+near their owner. `void-route-group-decision` owns grouping decisions; `void-parallel-routes-slots`
+owns independent navigation and direct-load fallbacks.
 
-## Route groups
+Cache Components depends on configuration and uses explicit `use cache` scopes. `use no cache`
+is not a cache or security control. Decide permitted sharing and freshness before invalidation;
+`void-cache-component-pattern` owns these choices. Types and builds do not prove data isolation.
 
-- `(api|actions)`: every file is a trust boundary — composes with `void-server-action`.
-- `(marketing)`: public, statically rendered by default, no auth.
-- `(app)`: authenticated, requires middleware gate.
-- `api/webhooks/<source>`: webhook handlers — see `void-webhook-handler-pattern` for the 5-layer pattern (signature, idempotency, Zod, service, ack).
-
-## Cache Components (Next 16)
-
-- Cache by default; opt out with `'use no cache'` per fetch / per component for dynamic data.
-- Cache keys include user / org scope where appropriate. Never cache user-specific content under a shared key (composes with `void-security-guidance` PII).
-- Use `revalidatePath('/specific-path')` after mutations — never broad `revalidatePath('/')` which kills cache hit rate.
+`void-loading-error-boundaries` owns the UI preserved during loading, failure and recovery.
+Choose boundaries from the affected content and navigation, not a mandatory file tree.
 
 ## E2E artifact proof
 
@@ -46,15 +33,15 @@ apps/<app>/src/
 - Preserve the no-retry rule. A failed artifact proof is evidence to diagnose, not a reason to retry
   until green.
 
-## instrumentation.ts
+## Instrumentation
 
-- Initialize Sentry here (server + edge runtimes), pino logger, OpenTelemetry exporter.
-- Anonymize user scope: `Sentry.setUser({ id: hash(userId) })`, never raw IDs.
+Place the special `instrumentation.ts` at the application root, or beside `app` under `src`.
+Server runtime modules need explicit compatible imports; browser setup has its own entry point.
+`void-instrumentation-setup` owns Next wiring; `void-observability` owns event content and privacy.
+Verify delivery when wiring changes. A typed callback alone does not prove receipt.
 
-## Composition
+## Async boundaries
 
-- `harness-react` — `components/` is pure UI, no DB.
-- `harness-server` — `(actions)/` and `api/webhooks/` are trust boundaries.
-- `harness-pwa` — manifest, service worker, offline patterns.
-- `void-hexagonal-architecture` — `components → services → adapters → infrastructure` direction.
-- `void-observability` — Sentry + pino wired in instrumentation.ts.
+`void-async-safety` owns webhook verification, durable acceptance and job recovery decisions.
+This pack exports `withWebhookSafety` from `/async`; the consumer supplies verification and
+its durable store. No job or cron wrapper is shipped. Keep HTTP adaptation at the route edge.

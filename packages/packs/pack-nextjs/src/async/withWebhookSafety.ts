@@ -2,7 +2,7 @@
  * `withWebhookSafety` — wrap a webhook handler with the canonical
  * void-machine async-safety pattern: verify → dedup → handle → mark.
  *
- * Composes with the `async-safety` and `security-guidance` skills.
+ * Composes with the `async-safety` and `void-security` skills.
  *
  * Order is enforced by the wrapper. The consumer owns idempotence of business effects.
  */

@@ -6,7 +6,7 @@ Sources for `void-api-and-interface-design` skill (see `docs/plans/skill-audits/
 - Semantic Versioning 2.0.0 — https://semver.org/ — MAJOR breaks, MINOR adds, PATCH fixes; encodes the backward-compatibility promise and the deprecation discipline.
 - void-machine `void-hexagonal-architecture` skill — ports are interfaces the domain owns; this skill shapes those ports as seen from outside (it does not decide where the boundary sits).
 
-Strategy: distill. Parnas (information hiding) + Bloch (minimal, misuse-resistant surface) + contract-first (spec before code) + SemVer (versioning + deprecation cycle), rewritten for void-machine and composed with hexagonal-architecture, domain-driven-design, typescript-strict, functional, security-guidance, async-safety.
+Strategy: distill. Parnas (information hiding) + Bloch (minimal, misuse-resistant surface) + contract-first (spec before code) + SemVer (versioning + deprecation cycle), rewritten for void-machine and composed with hexagonal-architecture, domain-driven-design, functional, void-security, async-safety.
 
 Boundary: narrower than hexagonal-architecture (no layering / dependency direction) and DDD (no domain vocabulary). Owns only the design of a public contract: shape, misuse-resistance, boundary types, error contract, versioning.
 

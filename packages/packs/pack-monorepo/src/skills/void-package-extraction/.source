@@ -1,5 +1,14 @@
-Sources for `void-package-extraction` skill (see `docs/plans/skill-audits/void-package-extraction.md` for the full audit):
+Sources for void-package-extraction:
 
-- No external source. Native 3-question decision gate for the monorepo-specific "should this be extracted into a package?" trade-off.
+- Native judgment from the former package-extraction and service-package skills.
+- Turborepo 2.11.14 internal package strategies:
+  https://github.com/vercel/turborepo/blob/v2.11.14/apps/docs/content/docs/core-concepts/internal-packages.mdx
 
-Strategy: native. The gate is monorepo-specific; single-app code reorganization has no equivalent boundary cost, so nothing external was adapted.
+Adaptation: retain responsibility, public contract, current consumers and reversal
+cost. Absorb service-package's useful boundary judgment; core API, domain, ports,
+functional and testing standards already own its implementation advice. Remove
+mandatory 5+5 files, speculative topology and unsupported numeric thresholds.
+Existing manifests decide source or compiled exports; Turbo only orchestrates.
+The original native scaffold rationale and rejected generator remain in
+ docs/plans/skill-audits/void-service-package.md. Fusion and responsibility estimates:
+ docs/plans/skill-audits/void-package-extraction.md, P3.2b entry.

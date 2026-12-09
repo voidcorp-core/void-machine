@@ -58,9 +58,8 @@ describe('doctrine-critic agent', () => {
   });
 
   it('routes (does not re-implement) security and bug review', () => {
-    // Security routes to the vendored harness:security-audit skill (was gstack /cso
-    // before the de-gstackification, epic DEV-383 / DEV-387).
-    expect(md).toMatch(/void-security-audit/);
+    // Security routes through Void safeguards; Cloudflare owns the requested audit method.
+    expect(md).toMatch(/void-security/);
     expect(md).toMatch(/\/void-code-review/);
   });
 

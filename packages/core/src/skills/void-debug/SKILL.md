@@ -119,7 +119,7 @@ If Phase 1 cannot reproduce because production lacks visibility:
 
 1. **STOP debugging the symptom.**
 2. **Invoke `void-observability`** — add structured logs, trace IDs, breadcrumbs, error boundaries at the suspect surface.
-3. **Deploy the observability fix** (with `void-commit-discipline` "why: investigating prod issue X").
+3. **Deploy the observability fix** (explain which production issue the change investigates).
 4. **Wait for the next occurrence** — now with signal.
 5. **Resume debug Phase 1** with real data.
 
@@ -184,7 +184,7 @@ Retry-until-green is rejected.
 - **With `void-code-review`**: PR body includes the root-cause section. The reviewer verifies the test reproduces the bug before the fix.
 - **With `void-refactor`**: structural fixes compose with void-refactor's Two-Hat principle.
 - **With `doctrine-critic` agent**: for structural roots affecting multiple bugs of the same kind.
-- **With `void-commit-discipline`**: `fix:` commits include the "why" (root cause).
+- **Commit rationale**: `fix:` commits include the "why" (root cause).
 - **`gstack:/investigate` is fully vendored here** (DEV-388): its diagnostic aids (pattern lookup, 3-strike, blast-radius, instrument-to-confirm) are the section above; the phase skeleton + Iron Law + regression-test rule were already this skill's core (deliberately not re-vendored).
 
 ---

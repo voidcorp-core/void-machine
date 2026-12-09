@@ -10,4 +10,4 @@ Sources for `void-domain-driven-design` skill (see `docs/plans/skill-audits/void
 
 Strategy: distill. Reject CQRS, event sourcing, mediator, generic Repository<T> as defaults (per docs/PHILOSOPHY.md Wing Chun). Sub-domain analysis (Core/Supporting/Generic) delegated upstream to brainstorm / plan-review (CEO lens).
 
-Companion hook: ubiquitous-language-lint (advisory).
+Companion hook: none. Per-context vocabulary remains a domain review responsibility; the unwired glossary script was retired in P2.11.

@@ -179,7 +179,7 @@ export async function captureMissionReviewSubject(
   }
 }
 
-/** Token budget one specialist may spend reading, per the expert-team spec. */
+/** Estimated prepared-content budget, separate from role targets and native session usage. */
 const CONTEXT_PACK_BUDGET_TOKENS = 12_000;
 
 /**

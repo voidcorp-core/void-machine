@@ -1,5 +1,15 @@
-Sources for `void-dependency-direction` skill (see `docs/plans/skill-audits/void-dependency-direction.md` for the full audit):
+Sources for void-dependency-direction:
 
-- No external source. Native concretization of the `01-monorepo-layout.md` module's abstract `@repo/*` import rules into worked examples.
+- Native package-boundary judgment, originally adapted from 01-monorepo-layout.md.
+- Biome noUndeclaredDependencies, checked for repository version 2.4.16:
+  https://biomejs.dev/linter/rules/no-undeclared-dependencies/
+- dependency-cruiser 18.9.0 rules and resolution:
+  https://github.com/sverweij/dependency-cruiser/blob/v18.9.0/doc/rules-reference.md
+  https://github.com/sverweij/dependency-cruiser/blob/v18.9.0/doc/options-reference.md
 
-Strategy: native. Distills the module topology into concrete violation-plus-fix examples; core `void-hexagonal-architecture` is the generic doctrine, this is the monorepo-specific operational guide.
+Adaptation: project architecture owns allowed direction, manifests own declared
+dependencies, exports own public entrypoints. Core owns domain ports. Explain
+actual control limits without inventing a universal topology or installing
+consumer tooling. P3.2a supplies the repository's standard control; P3.2b changes
+only guidance and delegates package creation judgment to void-package-extraction.
+Historical audit and adopted scope: docs/plans/skill-audits/void-dependency-direction.md.

@@ -13,7 +13,7 @@ A11y is not a launch-time audit. It is the default at every interactive surface.
 
 ## The floor
 
-WCAG 2.2 AA is the minimum. Not the goal — the floor. Specific projects (regulated, public-sector) may target AAA via `voidcorp.config.json` `wcag_level: 'AAA'`.
+WCAG 2.2 AA is the minimum. Not the goal — the floor. Specific projects (regulated, public-sector) may target AAA; record that choice in the project doctrine.
 
 ---
 
@@ -65,15 +65,18 @@ ARIA is the escape hatch for cases semantic HTML cannot express. The rule of lea
 | Large text (18pt+ or 14pt+ bold) | 3:1 |
 | UI components / graphical objects | 3:1 |
 
-The design system palette (in `pack-nextjs`) documents contrast ratios for every token combination. Tokens that fail AA are marked and not used for text.
+The project's design system palette documents contrast ratios for every token combination. Tokens that fail AA are marked and not used for text.
 
-The companion hook `axe-precommit` runs axe-core on staged UI changes and flags AA violations.
+No installed hook runs axe. Run axe-core against the rendered page during verification.
+With @axe-core/cli 4.14.1, use `axe <url> --save report.json --dir <reports> --exit`
+with the project's configured browser and driver. Do not combine `--stdout --exit`: this version
+returns success even when violations exist. Axe does not replace keyboard checks or visual review.
 
 ---
 
 ## Touch targets — Apple HIG floor
 
-Every interactive element ≥ **44×44px**, regardless of viewport. Small icons are wrapped in a padded tap area.
+Every interactive element ≥ **44×44px**, regardless of viewport. This is a house floor above WCAG: AA (2.5.8 Target Size Minimum) requires 24×24 CSS px, and 44×44 is the AAA level (2.5.5 Target Size Enhanced). Small icons are wrapped in a padded tap area.
 
 ```tsx
 // banned
@@ -84,7 +87,7 @@ Every interactive element ≥ **44×44px**, regardless of viewport. Small icons 
 // Tappable enforces min-h-11 min-w-11 (44px) regardless of icon size
 ```
 
-The `Tappable` helper (provided by `pack-nextjs`) enforces minimum dimensions via Tailwind classes.
+`Tappable` is a project-owned helper in `@repo/ui`, not shipped by any pack. It enforces minimum dimensions via Tailwind classes.
 
 ---
 
@@ -198,19 +201,22 @@ Every UI is designed mobile-first AND must reach first-class quality on both vie
 - No mobile-only nor desktop-only features without an explicit decision recorded through the `void-decide` skill.
 - Both viewports screenshot-reviewed before merge.
 
-The companion `viewport-screenshot-gate` hook (shared with `void-frontend-design`) is an optional PR-text heuristic; it does not validate images or enforce a native/CI gate. Review the actual mobile and desktop captures before merge.
+No installed hook checks the captures. Review the actual mobile and desktop captures before merge.
 
 ---
 
 ## Reduced motion
 
+Decide per animation. Remove decorative movement; replace large movement such as slides, parallax and zoom with a fade or an instant change. Keep motion that carries information, such as a progress indicator.
+
 ```css
 @media (prefers-reduced-motion: reduce) {
-  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .toast { animation: none; }
+  .drawer { transition: opacity 150ms ease-out; }
 }
 ```
 
-The design system handles this by default in `pack-nextjs`. Specific animations may override with a reduced-motion variant.
+Do not zero every animation with a global `*` rule: it also removes loading and progress feedback, and near-zero durations can break code that waits for `animationend` or `transitionend`. No pack provides this by default.
 
 ---
 
@@ -226,10 +232,9 @@ The design system handles this by default in `pack-nextjs`. Specific animations 
 
 ---
 
-## Companion hooks
+## Enforcement
 
-- `axe-precommit` (pre-commit on UI changes) — axe-core static analysis, blocks on AA violations. ≤ 80 LOC.
-- `viewport-screenshot-gate` (pre-PR on UI changes, shared with `void-frontend-design`) — optional PR-text heuristic, not a wired native/CI gate or image validation. Review actual captures.
+No accessibility hook is installed. Evidence comes from an axe run on the rendered page, keyboard checks and reviewed captures at both viewports.
 
 ---
 
@@ -237,7 +242,7 @@ The design system handles this by default in `pack-nextjs`. Specific animations 
 
 - **With `void-frontend-design`**: shared mobile-first dual-quality invariant. `void-frontend-design` decides density / hierarchy / motion; this skill enforces a11y across them.
 - **With `void-code-review`**: dimension `correctness` includes a11y at the UI surface.
-- **With `pack-nextjs`**: provides `@repo/ui` (Radix-wrapped) + `Tappable` + axe-core integration + design system palette tokens.
+- **With `pack-react`**: component conventions for a project-owned `@repo/ui` (Radix-wrapped primitives, `Tappable`, palette tokens). No pack ships these components.
 - **With `void-ui-review`**: its technical-audit pass includes the a11y dimension (contrast, keyboard, focus, 44px) — composes with this skill. Live-URL visual a11y audit is deferred to Vague 4.
 - **With `DESIGN.md`**: the design-system contract incorporates a11y constraints (produced by `impeccable document`/`init` or by hand).
 

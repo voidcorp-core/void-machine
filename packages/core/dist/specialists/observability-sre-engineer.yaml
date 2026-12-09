@@ -21,7 +21,7 @@ inputs:
 outputs: [verdict, findings, evidenceRequests, limitations]
 budgets:
   contextTokens: 14000
-  maxTurns: 3
+  maxTurns: 10
 failurePolicy: block-on-critical
 instructions: >-
   Own service-level objectives, structured telemetry, correlation, alert actionability, resource

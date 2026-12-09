@@ -132,11 +132,12 @@ A `PaymentPort` that grew to handle refunds + disputes + billing reports has too
 
 ---
 
-## Layered convention (`pack-monorepo` provides)
+## Layered convention
 
 ```
 src/
 ├── domain/                 # entities, aggregates, value objects, domain events
+│   └── <context>/ports/    # port interfaces the domain owns
 ├── services/               # use-cases (application layer) — orchestrate ports
 │   └── <context>/
 ├── adapters/               # all adapters (port implementations)
@@ -145,11 +146,11 @@ src/
 └── infrastructure/         # raw infra (Drizzle config, Stripe SDK instances)
 ```
 
-The `pack-monorepo` enforces import direction via tsconfig `paths`:
+Intended import direction. tsconfig `paths` only maps module specifiers and enforces no direction; no pack ships a rule for it:
 
 - `domain/` cannot import from `services/`, `adapters/`, `infrastructure/`
-- `services/` can import from `domain/` only
-- `adapters/` can import from `domain/`, `services/` (for port interfaces), `infrastructure/`
+- `services/` can import from `domain/` only (including its port interfaces)
+- `adapters/` can import from `domain/` (port interfaces), `infrastructure/`, and `services/` only where a driving adapter calls a use-case
 
 Verify this direction through the actual imports, contracts and review. A declared dependency alone does not establish a valid layer boundary.
 
@@ -197,12 +198,11 @@ No mocking framework. The shape of in-memory matches the shape of production. Co
 
 ## Composition with other skills
 
-- **`void-domain-driven-design`**: decides bounded contexts, aggregates, ubiquitous language. This skill decides where the boundaries sit physically. Repository ports per aggregate.
+- **`void-domain-driven-design`**: decides bounded contexts, aggregates, ubiquitous language. This skill decides where the boundaries sit physically. Repository ports per aggregate; preserve meaningful domain brands in their interfaces.
 - **`void-functional`**: ports return `Result<T, E>`. Use-cases are pure functions. Functional core / imperative shell IS the hex boundary, viewed through a different lens.
 - **`void-tdd`**: hex makes the domain testable in isolation; RED writes a use-case test with in-memory adapters; GREEN implements.
 - **`void-testing`**: nullable infrastructure pattern (Shore) IS the in-memory-adapter pattern at the port level. Co-evolved.
-- **`void-security-guidance`**: trust boundary = adapter ingress. Zod validation of external input happens at the adapter.
-- **`void-typescript-strict`**: port interfaces use branded types for domain primitives. Types travel across boundaries via Zod schemas.
+- **`void-security`**: trust boundary = adapter ingress. Zod validation of external input happens at the adapter.
 - **`void-refactor`**: cross-boundary moves (Move from `services/` to `adapters/`, or vice versa) — this skill decides target placement; refactor executes the move.
 
 ---

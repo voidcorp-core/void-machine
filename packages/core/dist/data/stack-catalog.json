@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 1,
+  "core": {
+    "name": "harness",
+    "description": "VoidCorp universal craftsman skills (void-tdd, void-hexagonal-architecture, void-domain-driven-design, void-functional, void-code-review, void-api-and-interface-design, void-source-driven-development, void-checkpoint, void-learn, void-decide, void-claude-md, void-observability, void-security, ...) plus PreToolUse enforcement hooks (protect-sensitive-files, block-dangerous-bash, ...) and PostToolUse/SessionStart lifecycle hooks, the read-only authored doctrine-critic agent, native architecture/domain/type-design, migration planning, independent review including silent failures, visual/accessibility, security and QA specialists, PDF production and inspection through void-make-pdf, and the void-doctor gesture, which are skills like everything else.",
+    "skills": [
+      {
+        "name": "void-accessibility",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-api-and-interface-design",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-async-safety",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-autopilot",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-brainstorm",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-checkpoint",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-claude-md",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-code-review",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-debug",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-decide",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-devex-audit",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-doctor",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-domain-driven-design",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-frontend-design",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-functional",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-hexagonal-architecture",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-implement",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-learn",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-llm-cost-discipline",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-make-pdf",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-merge",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-migrations",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-observability",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-orchestrate",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-plan",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-plan-review",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-qa",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-refactor",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-retrospective",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-security",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-source-driven-development",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-tdd",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-testing",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-ticket",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-ui-review",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
+        "name": "void-verify",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      }
+    ]
+  },
+  "packs": [
+    {
+      "name": "harness-monorepo",
+      "label": "harness-monorepo",
+      "description": "Turborepo monorepo conventions",
+      "signals": {
+        "rootFiles": [
+          "turbo.json",
+          "pnpm-workspace.yaml"
+        ],
+        "workspaceFiles": [],
+        "dependencies": [
+          "^(turbo|@turbo/)",
+          "^bun$"
+        ]
+      },
+      "skills": [
+        {
+          "name": "void-dependency-direction",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-package-extraction",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-turbo-pipeline-tuning",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "harness-react",
+      "label": "harness-react",
+      "description": "React 19 + shadcn/Radix + accessibility",
+      "signals": {
+        "rootFiles": [],
+        "workspaceFiles": [],
+        "dependencies": [
+          "^(react|react-dom)$"
+        ]
+      },
+      "skills": [
+        {
+          "name": "void-client-vs-server-component",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-form-pattern",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-state-architecture",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "harness-nextjs",
+      "label": "harness-nextjs",
+      "description": "Next.js 16 App Router conventions",
+      "signals": {
+        "rootFiles": [],
+        "workspaceFiles": [],
+        "dependencies": [
+          "^next$"
+        ]
+      },
+      "skills": [
+        {
+          "name": "void-cache-component-pattern",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-instrumentation-setup",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-loading-error-boundaries",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-parallel-routes-slots",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-route-group-decision",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "harness-server",
+      "label": "harness-server",
+      "description": "Server Actions, webhooks, Drizzle, Zod boundaries",
+      "signals": {
+        "rootFiles": [],
+        "workspaceFiles": [
+          "drizzle.config.ts",
+          "drizzle.config.js"
+        ],
+        "dependencies": [
+          "^next$",
+          "^(hono|@hono/)",
+          "^drizzle-orm$"
+        ]
+      },
+      "skills": [
+        {
+          "name": "void-env-validation",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-rate-limit-strategy",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-server-action",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "harness-pwa",
+      "label": "harness-pwa",
+      "description": "PWA manifest, service worker, offline-first",
+      "signals": {
+        "rootFiles": [],
+        "workspaceFiles": [
+          "public/manifest.webmanifest",
+          "public/manifest.json"
+        ],
+        "dependencies": [
+          "(next-pwa|workbox-window|@serwist/|serwist)"
+        ]
+      },
+      "skills": [
+        {
+          "name": "void-install-prompt-ux",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-manifest-checklist",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-offline-first-mutation",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-service-worker-strategy",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "harness-mobile",
+      "label": "harness-mobile",
+      "description": "Expo + React Native + native modules",
+      "signals": {
+        "rootFiles": [],
+        "workspaceFiles": [
+          "app.config.ts",
+          "app.json"
+        ],
+        "dependencies": [
+          "^(expo|react-native)$"
+        ]
+      },
+      "skills": [
+        {
+          "name": "void-eas-build-profile",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-expo-config-plugins",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-expo-router-pattern",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        },
+        {
+          "name": "void-ota-update-strategy",
+          "runtimes": [
+            "claude",
+            "codex"
+          ]
+        }
+      ]
+    }
+  ]
+}

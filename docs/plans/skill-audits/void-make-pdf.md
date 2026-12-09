@@ -53,3 +53,10 @@ Adding `marked` + `puppeteer-core` changes `pnpm-lock.yaml`, which the server-si
 Direct PDF production now routes the generated artifact to the read-only `pdf-specialist`, then to
 `void-verify`. Rendering and judgment stay separate: the specialist checks fidelity, pagination,
 accessibility, and artifact evidence, but never edits the deliverable.
+
+## 2026-12-09 — P4.5 input and artifact ownership
+
+The role above is retired. The skill now accepts inspection-only PDF inputs and
+contains the artifact checks. Required independent review uses an existing native
+read-only context with an exact-artifact brief; production does not certify itself.
+See [the fusion audit](../../audits/2026-12-09-pdf-skill-fusion.md).

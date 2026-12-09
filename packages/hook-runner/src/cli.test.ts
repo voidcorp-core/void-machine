@@ -364,13 +364,13 @@ describe('enforce', () => {
     const { code, stderr } = enforce('secret-content', write('src/x.ts', `const token = 'ghp_${'a'.repeat(36)}';`));
     expect(code).toBe(2);
     expect(stderr).toContain('SECRET_IN_CONTENT:');
-    expect(stderr).toContain('(doctrine: the void-security-guidance skill)');
+    expect(stderr).toContain('(doctrine: the void-security skill)');
   });
 
   it('keeps the evidence under the named doctrine rather than inside the sentence', () => {
     const { stderr } = enforce('secret-content', write('src/x.ts', `const token = 'ghp_${'a'.repeat(36)}';`));
     const [first] = stderr.split('\n');
-    expect(first).toMatch(/\(doctrine: the void-security-guidance skill\)$/);
+    expect(first).toMatch(/\(doctrine: the void-security skill\)$/);
     expect(stderr).toContain('\n- ');
   });
 
@@ -761,7 +761,7 @@ describe('a hook fired from a worktree', () => {
         input: JSON.stringify(write(join(workingDirectory, 'sample.ts'), `const token = 'ghp_${'a'.repeat(36)}';`)),
       });
       expect(done.status).toBe(2);
-      expect(done.stderr).toContain('void-security-guidance');
+      expect(done.stderr).toContain('void-security');
       expect(runsIn(main)).toContain('mis_cccccccccccccccc');
       expect(runsIn(worktree)).toEqual([]);
       expect(runsIn(workingDirectory)).toEqual([]);
@@ -786,7 +786,7 @@ describe('a hook fired from a worktree', () => {
       });
       expect(done.status).toBe(2);
       expect(done.stderr).toContain('TELEMETRY_ROOT_UNRESOLVED');
-      expect(done.stderr).toContain('void-security-guidance');
+      expect(done.stderr).toContain('void-security');
       expect(done.stdout).toBe('');
       expect(runsIn(main)).toEqual([]);
       expect(runsIn(worktree)).toEqual([]);

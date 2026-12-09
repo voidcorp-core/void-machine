@@ -16,7 +16,12 @@ export * from './modes/team.js';
 export * from './modes/fast.js';
 export * from './modes/fortress.js';
 export * from './budget/reducer.js';
-export * from './orchestration/review-loop.js';
+export { BOUNDED_REVIEW_BUDGET, validNativeContextId, freshReviewProofIds,
+  writerBindingCorrectionFindings, canContinueNativeReview, validNativeReviewContinuation,
+  reconcileReviewFindings, reduceReviewLoop } from './orchestration/review-loop.js';
+export type { ReviewLoopStatus, ReviewFindingSeverity, ReviewEvidence, NormalizedReviewFinding,
+  ReviewLoopIssueCode, ReviewLoopIssue, ReviewLoopInput, ReviewLoopState,
+  ReviewFindingCompletion } from './orchestration/review-loop.js';
 export * from './orchestration/controller.js';
 export * from './orchestration/dispatch.js';
 export * from './orchestration/recovery.js';

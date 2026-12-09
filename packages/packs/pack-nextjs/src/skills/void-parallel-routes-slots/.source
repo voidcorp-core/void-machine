@@ -1,5 +1,14 @@
-Sources for `void-parallel-routes-slots` skill (see `docs/plans/skill-audits/void-parallel-routes-slots.md` for the full audit):
+Sources for `void-parallel-routes-slots`.
+Audit: docs/plans/skill-audits/void-parallel-routes-slots.md.
 
-- No external source listed in the audit. Authored against the Next.js routing primitives (parallel routes @slot, intercepting routes (.)foo) and their over-application traps.
+Official Next.js references inspected at tag v16.5.0 in the 2026-12-08 research:
+- Parallel routes: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/parallel-routes.mdx
+- Authentication and data access: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/02-guides/authentication.mdx
 
-Strategy: distill. WIN-vs-LOSE guidance authored natively for the Next routing primitives; no upstream skill was adapted.
+Adaptation: retain independent route state and direct navigation; use installed framework contracts
+and existing standard owners instead of copied app or vendor recipes. Consumer versions
+and configurations must be checked before applying these APIs. No upstream text is vendored.
+
+The 2026-06-01 audit correctly questioned unnecessary routing complexity, but endorsed the wrong default-page fallback and automatic cache scopes. Those claims are corrected.
+The P3.3 editorial pass reuses the recorded research and type-probe limits. It retains
+no code example and claims no Next build, rendering, cache, authorization or telemetry proof.

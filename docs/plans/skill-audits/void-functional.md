@@ -46,7 +46,7 @@ Without a functional discipline, an LLM agent writes imperative code by default:
 
 - **Pure by default** (textbook FP): a function is pure if (a) same input → same output, (b) no observable side effects. Most domain logic should be pure. Side effects (DB writes, network calls, logging, time, randomness) live at the adapter boundary.
 - **Functional Core, Imperative Shell** (Bernhardt): all decisions happen in pure code (the "core"). All side effects happen in the shell (adapters). Pure core is exhaustively testable; the shell is integration-tested. This is the SAME boundary as `hexagonal-architecture`'s port boundary, viewed through a different lens.
-- **Errors as values** (Wlaschin railway-oriented): expected failures (validation error, out of stock, insufficient balance, not authorized) are `Result<T, E>` values. The function signature tells the caller. The compiler enforces handling.
+- **Errors as values** (Wlaschin railway-oriented): expected failures (validation error, out of stock, insufficient balance, not authorized) are `Result<T, E>` values. The signature describes these returned outcomes. Narrow the union before accessing its value or error; the type does not prevent exceptions or rejected promises.
 - **Exceptions for the unexpected** (Khorikov): exceptions remain for truly unexpected bugs (DB down, network timeout, null pointer where invariants said no). Catching them is rare and explicit; otherwise let them crash and observability (Sentry) reports them.
 - **Algebraic Data Types** (Wlaschin): a domain choice with N variants is a discriminated union, not a flag bag. `type Order = DraftOrder | SubmittedOrder | ConfirmedOrder | CancelledOrder` — each variant carries the data legitimate for that state.
 - **Immutability by default** (textbook): `readonly` arrays, `const` records, mutations explicit. Update-in-place is an exception that earns its place (performance hot path, with tests).
@@ -70,7 +70,7 @@ Without a functional discipline, an LLM agent writes imperative code by default:
   }
   ```
   Why: validation failure is an expected outcome at the boundary; surfacing it as a `Result` lets the caller decide (display to user, abort flow, retry).
-- **Pure function defaults via TS conventions**: a function declared with `function name(input): output` (no `Promise`, no `async`, no external scope read) is presumed pure. Async functions that only `await` injected ports are pure-in-effect (deterministic given the same ports). Async functions that read `Date.now()` or `Math.random()` directly are impure — refactor to inject a `clock` / `random` port.
+- **Purity depends on behavior**: a TypeScript signature or injected port does not prove purity. Ports make dependencies explicit, but their calls can still perform effects or return different values. The shell calls effectful ports and passes observed values to the pure core.
 - **Reject Effect-TS as default** but document the pattern of injected ports for time/randomness/IO. Why: Effect-TS is excellent but a major ergonomic shift; void-harness's defaults must work for projects that have never used FP libraries. Effect-TS can be a future pack.
 - **Limited use of FP combinators**: `map`, `filter`, `reduce`, `flatMap`, `pipe` are encouraged. `chain`, `traverse`, `sequenceA`, `applicative` etc. are rejected as default vocabulary (the Haskell-lineage names cost more than they save in a TS context). Consumers who reach for them adopt fp-ts or Effect-TS as a pack.
 
@@ -86,13 +86,13 @@ Without a functional discipline, an LLM agent writes imperative code by default:
 
 ## Hard rules surfaced by this skill
 
-- **Pure by default**. Side effects pushed to adapters. The domain (per `hexagonal-architecture`) is pure or pure-in-effect (effects only via injected ports). Enforced by: SKILL.md + `code-review` flags on side effects inside domain code.
+- **Pure by default**. The shell calls effectful ports; the pure core receives their observed values. Injecting a port does not make its effects pure. Enforced by: SKILL.md + `code-review` flags on side effects inside domain code.
 - **Errors are values for expected failures**: `Result<T, E>` for validation, business rule violations, expected external failures. Throw only for unexpected bugs. Enforced by: SKILL.md + `code-review` flags.
 - **`null` banned**: use `T | undefined` or `Option<T>`. Enforced by: SKILL.md + lint rule via `pack-monorepo` (no-null-rule).
 - **Discriminated unions for state machines**: a 3-state model is `A | B | C`, not `{ state: 'a' | 'b' | 'c', dataIfA?, dataIfB? }`. Composes with `typescript-strict` exhaustive-switch enforcement.
 - **Immutability defaults**: `readonly` arrays, `const` records, `as const` for literals. Mutation is an exception that earns its place. Enforced by: SKILL.md + `code-review`.
 - **Smart constructors for value objects** (composes with `domain-driven-design` + `typescript-strict`): return `Result<Branded, ValidationError>`. Never expose the raw constructor.
-- **Time / randomness / I/O via injected ports**: pure functions take a `clock`, `random`, or specific port as parameter. Reading `Date.now()` / `Math.random()` / `fetch()` directly inside a "pure" function is a Red Flag.
+- **Time / randomness / I/O via injected ports**: the shell calls these ports and passes observed values to the pure core. Reading time, randomness or I/O inside a supposedly pure function remains effectful, including through an injected port.
 
 ## Modes — none
 
@@ -146,3 +146,25 @@ Functional discipline applies uniformly within the TS/web baseline. Within a `td
 - **Inheritance escape hatch**: when IS a class hierarchy justified? Lean: framework integration that requires it (React error boundaries, Effect-TS Layer construction). Document examples.
 - **Side-effect detection — static or dynamic?**: lean static (lint rule that flags `Date.now()`, `Math.random()`, `fetch()`, `console.*` inside files under `config.paths.business`). Defer mechanics to Phase D refinement.
 - **Effect-TS pack opt-in**: when worth introducing? Heuristic — when multiple use-cases need shared cross-cutting concerns (retry, timeout, tracing) that benefit from Effect's structured concurrency. Document trigger.
+
+## Result contract clarification (2026-12-09)
+
+The usage explanation incorrectly promised that a `Result` signature exposed every
+failure and excluded hidden exceptions. The existing expected/unexpected distinction
+and the shipped implementation do not support that promise.
+
+A local probe imported `packages/packs/pack-monorepo/src/result.ts` before this
+wording change. `map`, `flatMap` and `unwrapOrThrow` propagated the original exception.
+An async Result producer propagated a dependency rejection. `tryCatch` and
+`tryCatchAsync` explicitly converted the supplied failure into `err`.
+This proves the local helper behavior, not adoption or handling in a consumer.
+Only the explanation changed; helper behavior and public types remain unchanged.
+
+## Injected effects clarification (2026-12-09)
+
+The skill also equated injected ports with deterministic, pure execution.
+A deterministic local counterexample called the same port on the same dependency
+object twice. It returned 1 then 2 and incremented external state twice.
+Injection exposed the dependency without removing its effect or fixing its result.
+The corrected guidance keeps effectful calls in the shell and passes their observed
+values to the pure core. This local counterexample makes no consumer adoption claim.

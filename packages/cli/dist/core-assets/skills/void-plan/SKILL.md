@@ -178,7 +178,7 @@ Set `high_risk: true` when the plan touches:
 - Authentication / authorization changes
 - Production data migration (composes with `void-migrations`)
 - Security-sensitive code (secrets, auth tokens, PII)
-- LLM call sites with user-controlled input (composes with `void-security-guidance` LLM section)
+- LLM call sites with user-controlled input (composes with `void-security` LLM section)
 
 ---
 
@@ -192,7 +192,7 @@ Set `high_risk: true` when the plan touches:
 - **With `void-code-review`**: review checkpoints declared in the plan are honored.
 - **With `void-verify`**: the plan's "Done" criteria feed the completion checklist.
 - **With `void-plan-review`**: optional multi-lens review for high-risk plans (downstream of this skill, upstream of implementation).
-- **With `void-commit-discipline`**: each step states the expected conventional-commit message.
+- **Commit intent**: each step states the expected conventional-commit message.
 
 ---
 

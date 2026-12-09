@@ -64,7 +64,6 @@ export interface ContextPack {
   readonly estimatedTokens: number;
 }
 
-const BUDGET_TOKENS_MIN = 1;
 const BUDGET_TOKENS_MAX = 64_000;
 const TOUCHED_PATHS_MAX = 512;
 const ARTIFACTS_MAX = 64;
@@ -73,6 +72,8 @@ const REDUCED_LENS_DIVISOR = 8;
 const CHARS_PER_TOKEN = 4;
 const FENCE_OPEN = '<untrusted-evidence>';
 const FENCE_CLOSE = '</untrusted-evidence>';
+const FENCE_CHARS = FENCE_OPEN.length + FENCE_CLOSE.length + 2;
+const BUDGET_TOKENS_MIN = Math.ceil(FENCE_CHARS / CHARS_PER_TOKEN);
 const MISSION_ID = /^mis_[A-Za-z0-9_-]{8,100}$/;
 const SPECIALIST_ID = /^core:[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const STAGE = /^(?:pre|post)-implementation$/;
@@ -207,8 +208,11 @@ export function compileContextPack(input: ContextPackInput): ContextPack {
   for (const artifact of input.artifacts) assertRepositoryPath(artifact.path, 'an artifact path');
 
   const budget = input.lens === 'reduced'
-    ? Math.max(BUDGET_TOKENS_MIN, Math.floor(input.budgetTokens / REDUCED_LENS_DIVISOR))
+    ? Math.floor(input.budgetTokens / REDUCED_LENS_DIVISOR)
     : input.budgetTokens;
+  if (budget < BUDGET_TOKENS_MIN) {
+    invalid(`effective budget must be at least ${BUDGET_TOKENS_MIN} to carry the diff fence`);
+  }
   const omitted: string[] = [...(input.unavailable ?? [])];
   if (omitted.length > ARTIFACTS_MAX) invalid('unavailable holds too many entries');
   for (const entry of omitted) {
@@ -220,7 +224,7 @@ export function compileContextPack(input: ContextPackInput): ContextPack {
   // The diff is the subject, so it is served first and truncated rather than
   // dropped. A specialist that saw part of a diff must know it, which is why the
   // truncation is both a flag and a named omission.
-  const diffAllowance = budget * CHARS_PER_TOKEN;
+  const diffAllowance = budget * CHARS_PER_TOKEN - FENCE_CHARS;
   const diffTruncated = input.diff.length > diffAllowance;
   const diff = fence(
     diffTruncated ? input.diff.slice(0, diffAllowance) : input.diff,

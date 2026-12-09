@@ -25,3 +25,10 @@ dependency, generic document editing, and pass-without-artifact were rejected.
 
 Only the `pdf` predicate activates the role. It requests an engine only for a PDF input or deliverable;
 missing required tooling degrades or blocks. DevEx/Docs and QA remain separate owners.
+
+## 2026-12-09 — P4.5 retirement
+
+The role is no longer shipped. `void-make-pdf` owns its input/artifact instructions;
+its `.source` retains this role’s provenance. The v1 contract remains byte-for-byte
+as a compatibility fixture. Historical observations above are unchanged.
+See [the fusion audit](../../audits/2026-12-09-pdf-skill-fusion.md).

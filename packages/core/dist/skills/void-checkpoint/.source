@@ -1,39 +1,38 @@
-Sources for `void-checkpoint` (see `docs/plans/skill-audits/void-checkpoint.md` for the full audit).
+Sources for `void-checkpoint`; historical audits remain at
+`docs/plans/skill-audits/void-checkpoint.md` and `docs/plans/skill-audits/void-context.md`.
 
-Original to void-machine. Written from the failure it is meant to prevent, observed repeatedly
-in this repository: a session ends, the next one re-derives the state from the diff and the
-tracker, and re-attempts something the previous session had already ruled out.
+Original checkpoint workflow, distilled from this repository's interrupted work:
+retain dead ends, unverified assumptions and exact next actions beyond diffs and trackers.
+The context skill was fused here by the approved 2026-12-08 harness plan, P2.9.
 
-Inspirations, none vendored:
+Inspirations, adapted rather than vendored:
 
-- gstack `/context-save` and `/context-restore` (https://github.com/garrytan/gstack) — the idea
-  that a session boundary deserves a deliberate artefact rather than an ad-hoc note. Rejected
-  from it: the save/restore pair as a symmetric mechanism. Restoring is not a skill's job here;
-  the next session reads the tracker and the memory, which are authoritative and would be
-  duplicated by a restore file. Only the closing half survives.
+- gstack `/context-save` and `/context-restore`: https://github.com/garrytan/gstack
+  Kept a deliberate session-boundary artefact. Rejected a symmetric restore workflow:
+  the next session verifies authoritative state instead of replaying saved authority.
+- Anthropic Claude Code best practices:
+  https://www.anthropic.com/engineering/claude-code-best-practices
+  Kept separate sessions for unrelated subjects and focused compaction for coherent work.
+- Anthropic context engineering:
+  https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+  Kept context as a finite resource and delegated investigation returning findings and references.
+  `void-orchestrate` owns the native mechanism; this skill does not duplicate it.
+- Boris Cherny / Cat Wu interviews (Latent Space and Claude Code appearances):
+  context constraints motivated the retired skill; no measured reset threshold is claimed.
+- get-shit-done / Ralph-style loops and superpowers parallel/subagent workflows:
+  retain task state with its owner across resets. No loop engine is imported here.
+- The historical `.void/program.md` contract and `void-learn` routing-first structure:
+  keep mutable execution state in its declared provider. Current config and native
+  milestone authority supersede historical programme descriptors.
+- Repository proof invalidation (`proof-invalidation.ts`, DEV-464): proofs concern
+  a particular tested tree. Git drift diagnostics alone cannot validate old test results.
+- PrimeIntellect `prime-agent` compaction format historically inspired bounded file
+  observations. The semantic summary was rejected because it omitted dead ends and
+  labelled assumptions. Mechanical checkpoint blocks have since been retired.
 
-- The programme contract at `.void/program.md` — "the declared progress provider owns mutable
-  execution state; the programme never stores a hand-maintained next unit". That rule generalises
-  into Step 0's routing table, which is the load-bearing part of the skill.
-
-- `void-learn`'s routing-first structure — the first step is deciding *where a fact
-  belongs*, not writing it. Same shape, different destinations. Also inherits its rejection of a
-  Stop-event hook: a stop payload cannot distinguish an interruption from a closed unit of work,
-  and a handoff written on a false positive is authoritative and wrong.
-
-- The proof-freshness rule is lifted from this repository's own autopilot reconciliation
-  (`proof-invalidation.ts`, DEV-464): a verification is a claim about a specific tree, and
-  reusing it after a rebase asserts something about a tree that no longer exists. The same
-  reasoning applies to a sentence in a handoff.
-
-- PrimeIntellect `prime-agent` compaction format inspired the cumulative read-files and
-  modified-files observations. Only that bounded mechanical structure is adapted; its semantic
-  summary is rejected because it lacks this skill's dead ends and labelled assumptions.
-
-Strategy: original, distilled from observed failures. What it deliberately does NOT do:
-
-- summarise the session — the diff, the commit messages and the tracker already carry what
-  happened; a narrative duplicates them and rots faster;
-- restore context on the next session — that is a read of authoritative sources, not a replay;
-- write semantic residue automatically — closing is a judgement about a unit of work. The
-  `PreCompact` hook owns only a delimited block of observed mechanical facts.
+Adaptation: combine context-boundary judgment and semantic saving under one owner.
+Do not retain a mandatory two-correction reset or a 40–60% occupancy gate: neither
+threshold establishes safe reasoning. Remove the obsolete configured threshold nudge.
+There is no continuous context tracker, PreCompact writer or end-of-session audit.
+SessionStart reads the explicit checkpoint and Git through the existing ResumeBundle.
+Shared writes still require their existing authority; a local save grants none.

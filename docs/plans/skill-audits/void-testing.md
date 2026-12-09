@@ -138,3 +138,18 @@ Within a TDD mode (`strict` / `souple` / `exploratory`), the `testing` disciplin
 
 Align the existing standard with the owning workflow, preserving its technical protection while
 removing repeated or pattern-only obligations. See [Proportional delivery](../../PROPORTIONAL-DELIVERY.md).
+
+
+## 2026-12-09 — P3.6c server-module testing consolidation
+
+`void-testing` now owns the former server-module testing guidance. The standalone pack skill
+repeated faithful doubles, isolated logic and separate boundary evidence. Its residual Vitest
+advice fits a short conditional section; the project keeps its existing configuration owner.
+The earlier universal pack-only statement does not require preserving a duplicate skill.
+
+Keep aliases limited to the blocking marker and affected unit-test project. Check actual versions,
+require usage and dependency externalization. React marker conditions are asymmetric; Next.js
+handles these markers internally. A real build without test aliases must establish the forbidden
+and valid import outcomes. No new framework application or consumer build was executed here.
+The [retirement audit](void-testing-server-modules.md#2026-12-09--p36c-consolidation-into-core-testing)
+records ownership, estimated overlap, source provenance and migration evidence boundaries.

@@ -8,6 +8,7 @@ import {
 } from '@voidcorp/mission-engine';
 import { describe, expect, it } from 'vitest';
 import { loadSpecialists } from './load.js';
+import { EXPECTED_SPECIALIST_IDS } from './__fixtures__/catalog.js';
 
 const CORE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'core', 'dist');
 const HASH = `sha256:${'a'.repeat(64)}`;
@@ -73,19 +74,18 @@ describe('canonical specialist behavioral routing eval', () => {
       ...applicable(pdf),
     ]);
 
-    expect(backend).toHaveLength(16);
-    expect(exercised).toEqual(new Set((await loadSpecialists(CORE_ROOT)).map((item) => item.id)));
+    expect(backend.map(item => item.specialistId).sort()).toEqual(EXPECTED_SPECIALIST_IDS);
+    expect(exercised).toEqual(new Set(EXPECTED_SPECIALIST_IDS));
     expect([...exercised]).toEqual(expect.arrayContaining([
-      'core:domain-architect',
+      'core:solution-architect',
       'core:data-migration-engineer',
       'core:api-integration-engineer',
       'core:observability-sre-engineer',
       'core:frontend-engineer',
-      'core:accessibility-specialist',
+      'core:visual-craft-director',
       'core:performance-engineer',
       'core:devex-docs-engineer',
       'core:independent-code-reviewer',
-      'core:pdf-specialist',
     ]));
   });
 
@@ -110,9 +110,7 @@ describe('canonical specialist behavioral routing eval', () => {
         classifierVersion: expect.any(String),
       },
     });
-    expect(ordinaryCode.find((item) => item.specialistId === 'core:pdf-specialist')?.state).toBe(
-      'not-applicable',
-    );
+    expect(applicable(await evaluate(['pdf']))).toEqual([]);
     expect(ordinaryCode.find((item) => item.specialistId === 'core:independent-code-reviewer')?.state).toBe(
       'applicable',
     );

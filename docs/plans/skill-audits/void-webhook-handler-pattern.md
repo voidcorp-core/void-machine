@@ -27,3 +27,18 @@ owns ordering and typed failure propagation. Pending receipt is not completion a
 failed completion persistence must not return success. No provider crypto implementation
 or universal event-age/TTL policy is introduced. See the correction audit for RED/GREEN
 and the explicit limits of the in-memory store and verifier test doubles.
+
+## 2026-12-09 — P3.6b retirement into core async-safety
+
+Current disposition: removed from pack-server; `void-async-safety` owns its work.
+The original audit above remains historical, not a claim about the current shipped product.
+Provider distinctions remain conditional. Received, in-progress, completed and durably accepted
+work stay distinct; a seen key and Zod validation alone never justify successful acknowledgment.
+
+Estimated overlap: 65–80% by responsibility groups. No invocation/non-usage argument.
+The bare and prefixed historical names now resolve directly to `void-async-safety`.
+The existing receipt-based retirement protects content/mode edits, neighbors and checkpoints
+with pack-server active on Claude and Codex, including repeated installation.
+
+See the [owner audit](void-async-safety.md#2026-12-09--p36b-jobs-and-webhook-consolidation)
+and its `.source` for retained provenance, provider references, preserved webhook proofs and limits.

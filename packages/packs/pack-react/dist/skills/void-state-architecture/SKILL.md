@@ -1,160 +1,57 @@
 ---
 name: void-state-architecture
-description: Decide where state lives — local, lifted, URL, server, client global. The decision tree to avoid useState-in-the-wrong-place sprawl. Default to URL or server before reaching for global stores.
+description: Choose React state authority, scope and lifetime across URL, server data, local state, shared context and client stores. Preserve navigation semantics and use measured update cost when selecting tooling.
 ---
 
 # state-architecture
 
-Use when adding any state to a React app. The wrong location is the most common architectural drift: state ends up too high (every input re-renders the page), too low (sibling components can't communicate), or in a global store when URL would have sufficed.
+Choose who owns the value before choosing a storage library.
+The same screen can combine server data, a local draft and a shareable URL selection without duplicating authority.
 
-## The decision tree (top → bottom; use the highest that works)
+## Choose the owner
 
-```
-1. Can it live in the URL?            → URL search params or path segment
-2. Can the server own it?              → DB / cache, render via Server Component
-3. Is it ONE component's concern?      → useState in that component
-4. Is it ≤ 3 sibling components?       → lift to closest common parent
-5. Is it cross-tree client-only?       → Zustand (or Jotai for atoms)
-6. Is it server data with caching?     → React Query (TanStack) / SWR
-```
+| Need | Starting point | Decision that remains |
+|---|---|---|
+| Shareable navigation, filters or selection | Router path or search parameters | Which changes create history, preserve orientation or restore a prior view? |
+| Durable authoritative data | Server service and the project's fetching/cache mechanism | How are changes revalidated and stale responses reconciled? |
+| Temporary interaction or unsaved draft | Local state at its useful owner | What must survive unmount, navigation or refresh? |
+| Several components editing one concern | Closest useful common owner, props, reducer or Context | Which consumers need updates, and how long should that state live? |
+| Cross-tree client state with demonstrated needs | Existing store with appropriate subscriptions | Does it simplify lifetime and updates enough to justify the dependency? |
+| Client caching of server data | Existing query/cache mechanism | Which refetch, optimistic or real-time behavior does the product require? |
 
-Default to (1) or (2). Reach for (5) last. Context is mentioned below but rarely the right answer.
+Server authority does not require RSC. A client cache or editable draft can represent server data without becoming its authority.
+A durable local draft can be valid; surviving refresh does not automatically imply a server or URL value.
+Avoid putting confidential values in URLs. Use `void-security` for the relevant trust boundary.
 
-## (1) URL state — the most under-used
+## Preserve URL semantics
 
-State that should survive a refresh, be shareable, or be back-button-friendly belongs in the URL:
+1. Read and write through the installed router's API and generated types.
+   Next-specific `searchParams` behavior belongs to its framework contract, not a generic synchronous React prop.
+2. Clone `URLSearchParams`, then change only the intended key with `set`, `append` or `delete` as appropriate.
+   `Object.fromEntries` collapses repeated keys; preserve unrelated tuples and use `getAll` for multi-valued fields.
+3. Check back/forward navigation, reload, links, focus and scroll against the intended journey.
+   Choose push versus replace from that behavior. Preserve useful orientation through the actual router.
 
-- Filters, sorts, pagination, tabs
-- "Which item is selected" in a list/detail layout
-- Modal open/closed when the modal is shareable (`?invite=true`)
-- Search queries
+## Scope and update cost
 
-```tsx
-// Server Component reading searchParams
-export default function Page({ searchParams }: { searchParams: { sort?: string } }) {
-  const sort = searchParams.sort ?? 'newest';
-  return <ItemList sort={sort} />;
-}
+Context is a valid way to share state and dispatch. A changed provider value updates its consumers;
+the actual cost depends on scope and rendered work. Measure a reported slowdown before changing the mechanism.
+No fixed sibling count, prop depth or update frequency determines whether a store is needed.
+Keep one owner per concern and avoid parallel sources of truth with unclear reconciliation.
 
-// Client Component pushing to URL
-'use client';
-import { useRouter, useSearchParams } from 'next/navigation';
-export function SortSelect() {
-  const router = useRouter();
-  const params = useSearchParams();
-  return <select onChange={(e) => router.push(`?${new URLSearchParams({ ...Object.fromEntries(params), sort: e.target.value })}`)}>...</select>;
-}
-```
+Optimistic updates can work with server fetching and actions. Define pending, rejection and reconciliation behavior.
+A durable offline queue serves a separate requirement; do not add one for every optimistic interaction.
 
-The benefit: refresh works, share link works, back button works, server can SSR with the right data. Three lines of effort, huge UX win.
+## Verify the affected behavior
 
-## (2) Server state — the second most under-used
-
-If the data is in the database (or any server cache), the source of truth is the server. Don't mirror it into `useState`:
-
-```tsx
-// ✗ Client component fetching + storing
-'use client';
-export function UserCard({ userId }) {
-  const [user, setUser] = useState<User | null>(null);
-  useEffect(() => { fetch(`/api/users/${userId}`).then(r => r.json()).then(setUser); }, [userId]);
-  if (!user) return <Spinner />;
-  return <Card>{user.name}</Card>;
-}
-
-// ✓ Server Component fetching directly
-export async function UserCard({ userId }: { userId: string }) {
-  const user = await userService.getById(userId);
-  return <Card>{user.name}</Card>;
-}
-```
-
-When server-fetch isn't feasible (interactive lists with optimistic updates), reach for React Query — but read (1) and (2) first.
-
-## (3) Local state — `useState` in one component
-
-For state ONE component cares about (input value, dropdown open, hover, focus):
-
-```tsx
-const [open, setOpen] = useState(false);
-```
-
-Fine. Don't lift it. Don't put it in context. Don't put it in Zustand.
-
-## (4) Lifted state — closest common parent
-
-When 2-3 siblings share state, lift to the closest common parent. NOT to the page root, NOT to a layout, NOT to context. The closest common parent.
-
-```tsx
-function TabContainer() {                       // closest common parent
-  const [active, setActive] = useState('overview');
-  return (
-    <>
-      <TabHeader active={active} onChange={setActive} />
-      <TabContent active={active} />
-    </>
-  );
-}
-```
-
-If lifting forces you to drill props through 4+ levels, you have a structural problem — not a state location problem. Refactor the component tree first.
-
-## (5) Client global state — Zustand / Jotai
-
-Use **only** when:
-
-- State is genuinely cross-tree (consumed by components that don't share a useful common parent — e.g., a toast queue, a command palette open state)
-- And it's client-side only (no server source of truth)
-- And lifting would cross > 5 component levels
-
-```ts
-// stores/toast.ts
-import { create } from 'zustand';
-export const useToast = create<{ items: Toast[]; push(t: Toast): void; dismiss(id: string): void }>(...);
-```
-
-If you can't justify ALL THREE conditions, don't add a store. Zustand is light but each store is a new mental load + a new place to debug.
-
-## When Context is right
-
-- Theme (rarely changes, deeply read)
-- Locale / i18n (same)
-- Auth user (Server Components read it from cookies; Client Components get a snapshot via `<UserProvider>`)
-
-Anything that **changes frequently** (form state, list selection, hover) in Context **kills perf**: every consumer re-renders on every change. That's not a Context problem, that's a wrong-tool problem.
-
-## Server state caching: React Query vs Server Components
-
-If you're on RSC + Server Actions, your "server state" is fetched server-side. React Query becomes useful only for:
-
-- Lists with optimistic updates that don't go through a Server Action (rare)
-- Real-time data with explicit refetch needs (e.g., dashboards polling every 5s)
-- Apps that aren't RSC (Vite SPA, Expo)
-
-In Next.js App Router with Server Actions, you can mostly skip React Query.
-
-## Anti-patterns
-
-- ✗ **Storing form values in a Zustand store** — local state in the form component is correct
-- ✗ **Storing server data in `useState`** — leads to stale data, refetch dance
-- ✗ **Putting `filterValue` in Context** — every consumer re-renders on every keystroke
-- ✗ **Using `useState` for what should be in the URL** — refresh loses state, share-link breaks
-- ✗ **Three different stores for the same feature** (`useUserStore`, `useUserPreferencesStore`, `useUserSessionStore`) — fuse or use selectors
-
-## Workflow
-
-For each state you're about to add:
-
-1. **Can it be URL?** If yes, use URL search params.
-2. **Can it be server?** If yes, fetch in a Server Component.
-3. **Does ONE component need it?** `useState` there.
-4. **Do ≤3 siblings need it?** Lift to common parent.
-5. **Genuinely cross-tree client-only?** Zustand store; one per concern.
-6. **Server data with caching needs?** React Query, but exhaust 1+2 first.
+Exercise lifetime, shared edits, navigation and stale-response handling where the change makes them relevant.
+For optimism, control success/rejection and response order; confirm the intended recovery.
+Use the real router and cache integration for claims about history or server refresh.
+The pure URL API check does not prove navigation, hydration or persistence.
 
 ## Composition
 
-- `void-client-vs-server-component` — server state lives in Server Components, client state lives in Client Components.
-- `void-form-pattern` — react-hook-form handles form state; this skill says it's local.
-- `void-offline-first-mutation` — capture-queue uses IndexedDB for offline writes (a 7th tier above Zustand, scoped to writes-pending-sync).
-- `void-cache-component-pattern` — server data caching strategy.
+- `void-client-vs-server-component` owns RSC import boundaries when the framework supports them.
+- `void-form-pattern` owns submission and error UX for a form scoped to its useful owner.
+- `void-offline-first-mutation` applies only when durable offline writes are required.
+- `void-cache-component-pattern` owns the applicable Next server-cache contract.

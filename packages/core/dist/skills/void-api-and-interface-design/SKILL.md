@@ -55,7 +55,7 @@ Bloch's rule: *when in doubt, leave it out.* You can always add; you can rarely 
 
 ## Make it hard to misuse
 
-The best contract makes the invalid call fail to compile, not fail at runtime. Composes with `void-typescript-strict`.
+The best contract makes the invalid call fail to compile, not fail at runtime. Composes with `void-functional`.
 
 ### Illegal states unrepresentable
 
@@ -92,7 +92,7 @@ The types crossing a public boundary are part of the contract. Internal and DB t
 
 - **No leaking ORM rows / DB models / framework request objects** across a public boundary. A schema change must not silently break a consumer.
 - **Dedicated boundary types (DTOs / branded types)**. They are mapped to/from internal types in the adapter (per `void-hexagonal-architecture`), exactly where translation already lives.
-- **Validate input at the boundary**. External input is untrusted; parse it into the boundary type with a schema (Zod) before anything else touches it. Composes with `void-security-guidance`.
+- **Validate input at the boundary**. External input is untrusted; parse it into the boundary type with a schema (Zod) before anything else touches it. Composes with `void-security`.
 
 ```typescript
 // boundary input parsed before it reaches the use-case
@@ -176,7 +176,7 @@ Before a public interface is considered designed:
 - [ ] The contract (signatures, input types, output types, error set, invariants) was written and reviewed **before** the implementation.
 - [ ] Public surface is minimal — every exported symbol has a current consumer; helpers are un-exported.
 - [ ] No internal / ORM / framework type crosses the boundary; boundary uses dedicated DTOs or branded types.
-- [ ] All external input is validated at the boundary with a schema before use (composes with `void-security-guidance`).
+- [ ] All external input is validated at the boundary with a schema before use (composes with `void-security`).
 - [ ] Failures are a closed, typed `Result` set with stable codes (and stable HTTP statuses for network APIs); messages carry no sensitive detail.
 - [ ] No positional booleans; multi-arg calls use a named options object; primitives with semantics are branded.
 - [ ] The contract is versioned; any breaking change is gated behind a new version or a documented deprecation cycle (deprecate → coexist → remove next major).
@@ -188,9 +188,8 @@ Before a public interface is considered designed:
 
 - **`void-hexagonal-architecture`**: the domain owns ports (interfaces). Hex says the port exists and who owns it; this skill says how to draw that port well as seen from outside — minimal, misuse-resistant, versioned. Boundary types map to internal types in the adapter.
 - **`void-domain-driven-design`**: contract names come from the ubiquitous language. Input/output types reuse value objects (branded types) and aggregate identities. DDD names; this skill shapes the public face.
-- **`void-typescript-strict`**: branded types at the boundary, discriminated unions for inputs and error sets, `satisfies` for response shapes, exhaustive handling of the error union.
-- **`void-functional`**: `Result<T, E>` is the boundary return; the error set is a closed ADT.
-- **`void-security-guidance`**: external input parsed/validated at the boundary (Zod); errors carry no sensitive payload.
+- **`void-functional`**: `Result<T, E>` returns a closed error union; discriminate inputs and handle errors exhaustively. Use `satisfies` for response shapes.
+- **`void-security`**: external input parsed/validated at the boundary (Zod); errors carry no sensitive payload.
 - **`void-async-safety`**: idempotency keys and retry semantics for network mutations; pagination for growable reads.
 - **`void-devex-audit`**: this skill is the build-time floor (design a minimal, misuse-resistant, versioned contract); `void-devex-audit` is the audit-time ceiling that measures the shipped contract's developer experience (TTHW, error paths, docs, upgrade) after it deploys.
 

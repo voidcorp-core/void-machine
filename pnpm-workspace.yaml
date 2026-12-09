@@ -19,3 +19,5 @@ overrides:
 # esbuild installs and verifies its platform-specific binary.
 allowBuilds:
   esbuild: true
+  # Bunyan/EAS tracing is optional; use its stub without compiling a native addon.
+  dtrace-provider: false

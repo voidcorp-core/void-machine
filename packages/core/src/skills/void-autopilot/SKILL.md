@@ -45,7 +45,7 @@ counts by its source and its destination. Config adds paths through
 
 It never closes, cancels or deletes a ticket, and it never touches `main` or repository settings.
 Autopilot consent alone never authorizes credential operations: these require separate explicit
-scope under `void-security-guidance`. Role restrictions, including read-only reviewers, remain binding.
+scope under `void-security`. Role restrictions, including read-only reviewers, remain binding.
 
 ## Consent and target
 

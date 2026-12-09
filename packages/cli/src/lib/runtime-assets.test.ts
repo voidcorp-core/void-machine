@@ -9,6 +9,8 @@ import {
   wireClaudeLocalAssets,
 } from './runtime-assets.js';
 
+import { EXPECTED_AGENT_NAMES } from './specialists/__fixtures__/catalog.js';
+
 const CORE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'core', 'dist');
 const CLAUDE_PLUGIN_ROOT = '$' + '{CLAUDE_PLUGIN_ROOT}';
 
@@ -57,7 +59,14 @@ describe('wireClaudeLocalAssets', () => {
     const result = await wireClaudeLocalAssets(root, CORE_ROOT, []);
 
     expect(result.skills).toBeGreaterThan(20);
-    expect(result.agents).toBe(21);
+    expect(result.agents).toBe(EXPECTED_AGENT_NAMES.length);
+    expect(readdirSync(join(root, '.claude/agents')).sort()).toEqual(
+      EXPECTED_AGENT_NAMES.map(name => `${name}.md`),
+    );
+    for (const name of ['domain-architect', 'type-design-analyzer', 'migration-planner', 'silent-failure-hunter',
+      'accessibility-specialist', 'pdf-specialist', 'code-explorer', 'product-challenger']) {
+      expect(existsSync(join(root, '.claude/agents', `${name}.md`))).toBe(false);
+    }
     expect(existsSync(join(root, '.claude/skills/void-tdd/SKILL.md'))).toBe(true);
     expect(existsSync(join(root, '.claude/agents/doctrine-critic.md'))).toBe(true);
     expect(existsSync(join(root, '.claude/agents/solution-architect.md'))).toBe(true);
@@ -82,6 +91,26 @@ describe('wireClaudeLocalAssets', () => {
     expect(existsSync(join(root, '.claude/skills/void-tdd/harness.yaml'))).toBe(false);
   });
 
+  it('adds the Claude execution fields a skill declares to the installed frontmatter only', async () => {
+    const fixture = scratch();
+    const source = join(fixture, 'core', 'dist');
+    cpSync(CORE_ROOT, source, { recursive: true });
+    const skill = join(source, 'skills', 'void-retrospective');
+    writeFileSync(join(skill, 'harness.yaml'), 'kind: action\nowner: folpe\nruntimes: [claude, codex]\nenforcement:\n  floor: ci\neval_targets: []\nclaude:\n  context: fork\n  agent: Explore\n');
+    const sourceText = readFileSync(join(skill, 'SKILL.md'), 'utf8');
+
+    const project = scratch();
+    await wireClaudeLocalAssets(project, source, []);
+
+    const installed = readFileSync(join(project, '.claude/skills/void-retrospective/SKILL.md'), 'utf8');
+    const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(installed)?.[1] ?? '';
+    expect(frontmatter.split('\n').slice(-2)).toEqual(['context: fork', 'agent: Explore']);
+    expect(installed.replace('context: fork\nagent: Explore\n', '')).toBe(sourceText);
+    // A skill that declares nothing stays byte for byte its source.
+    expect(readFileSync(join(project, '.claude/skills/void-tdd/SKILL.md'), 'utf8'))
+      .toBe(readFileSync(join(source, 'skills', 'void-tdd', 'SKILL.md'), 'utf8'));
+  });
+
   it('treats Windows CRLF in a generated agent as the same canonical doctrine', async () => {
     const fixture = scratch();
     const source = join(fixture, 'core', 'dist');
@@ -90,7 +119,7 @@ describe('wireClaudeLocalAssets', () => {
     writeFileSync(generated, readFileSync(generated, 'utf8').replaceAll('\n', '\r\n'));
 
     const project = scratch();
-    await expect(wireClaudeLocalAssets(project, source, [])).resolves.toMatchObject({ agents: 21 });
+    await expect(wireClaudeLocalAssets(project, source, [])).resolves.toMatchObject({ agents: EXPECTED_AGENT_NAMES.length });
     expect(readFileSync(join(project, '.claude', 'agents', 'security-engineer.md'), 'utf8')).not.toContain('\r\n');
   });
 });

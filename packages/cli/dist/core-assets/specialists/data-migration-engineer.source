@@ -1,11 +1,23 @@
 Sources:
 - PostgreSQL ALTER TABLE documentation: https://www.postgresql.org/docs/current/sql-altertable.html
 - GoCardless zero-downtime migration guidance: https://gocardless.com/blog/zero-downtime-postgres-migrations-the-hard-parts/
-- void-machine migrations doctrine: packages/core/src/skills/migrations/SKILL.md
+- Martin Fowler, Parallel Change: https://martinfowler.com/bliki/ParallelChange.html
+- void-machine migration discipline: packages/core/src/skills/void-migrations/SKILL.md
+- void-machine executable plans: packages/core/src/skills/void-plan/SKILL.md
 
 Adapted:
-- Kept compatibility sequencing, lock analysis, bounded backfills, rollback, integrity, and production observability.
-- Made persistent-schema evidence the routing boundary so presentation changes cannot activate the role.
+- Kept compatibility sequencing, lock analysis, bounded backfills, rollback, integrity and production observability.
+- Absorbed migration-planner's ordered, independently deployable plan; per-step gates and rollback;
+  separate irreversible removal; and API/shared-config transitions without redesigning their semantics.
+- Plan production and post-change evidence review share one read-only owner and the existing result envelope.
+- The migration signal covers non-SQL transitions; a SQL profile remains an independent trigger.
+
+Provenance:
+- Retired migration-planner was an original composition of void-migrations, Fowler Parallel Change
+  and void-plan, with planning-only scope and implementation handed to void-tdd/void-plan.
+- Historical audits remain in docs/plans/skill-audits/{migration-planner,data-migration-engineer}.md.
+- Fusion rationale: docs/plans/skill-audits/data-migration-engineer-merge.md, approved v9 plan P4.2.
 
 Rejected:
-- ORM-specific implementation, database redesign, and ownership of domain or public API semantics.
+- ORM-specific implementation, executing SQL/code/tests, database redesign, and ownership of domain
+  or public API semantics. No alias for historical identities, new panel or generic plan schema.

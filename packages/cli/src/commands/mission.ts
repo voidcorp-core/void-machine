@@ -815,12 +815,9 @@ export async function observeMissionTeam(
     const inputHash = implemented
       ? (typeof admittedHash === 'string' ? admittedHash : specialist.inputHash)
       : currentInputHashes[specialist.specialistId];
-    if (inputHash === undefined) {
-      throw new Error(
-        `MISSION_CONTROLLER_PLAN_INVALID: pre-implementation hash missing for ${specialist.specialistId}`,
-      );
-    }
-    preImplementationInputHashes[specialist.specialistId] = inputHash;
+    // The controller owns which historical entries are still obligations. An
+    // absent, unused role needs neither an invented hash nor a global refusal.
+    if (inputHash !== undefined) preImplementationInputHashes[specialist.specialistId] = inputHash;
   }
   const runtimeIdentity = missionRuntimeIdentity(inspected.stream.events);
   const runtime = runtimeIdentity?.runtime;
@@ -846,6 +843,23 @@ export async function observeMissionTeam(
     maxReviewRounds: 2,
     specialistRuntime,
   });
+  const requiredContracts = new Set([
+    ...(decision.action.kind === 'invoke-specialists' ? decision.action.specialistIds : []),
+    ...decision.review.issues.filter(issue => issue.code === 'missing-input-hash')
+      .map(issue => issue.detail),
+  ]);
+  for (const specialist of migration.plan.specialists) {
+    if (!requiredContracts.has(specialist.specialistId)) continue;
+    const current = livePlan.specialists.find(value => value.specialistId === specialist.specialistId);
+    if (current === undefined || current.contractVersion !== specialist.contractVersion) {
+      const available = current === undefined ? 'are missing' : `provide v${current.contractVersion}`;
+      throw new Error(
+        `MISSION_SPECIALIST_CONTRACT: ${specialist.specialistId} requires v${specialist.contractVersion}; `
+        + `current assets ${available}. Restore matching assets or use a supported explicit migration; `
+        + 'the frozen plan and historical evidence are unchanged.',
+      );
+    }
+  }
   return { stored, current, inspected, reviewSubject, livePlan, migration, runtime,
     reviewBinding, preImplementationInputHashes, currentInputHashes, decision };
 }

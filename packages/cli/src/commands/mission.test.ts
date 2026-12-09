@@ -2,19 +2,24 @@ import { recordStoppedMissionRecovery } from '../lib/runs/mission-recovery.js';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonicalJsonHash, createSpecialistDispatch } from '@voidcorp/mission-engine';
 import type { MissionSpecialistPlan } from '@voidcorp/mission-engine';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import * as paths from '../lib/paths.js';
+import { loadSpecialists } from '../lib/specialists/load.js';
+import { EXPECTED_SPECIALIST_IDS } from '../lib/specialists/__fixtures__/catalog.js';
 import { writeExcludeBlock } from '../lib/git-exclude.js';
 import { resolveProjectRoots } from '../lib/project-roots.js';
 import { recordSpecialistLifecycle, recordSpecialistRequests } from '../lib/runs/specialist-lifecycle.js';
 import {
   appendMissionEvent,
   createMission,
+  eventLogPath,
+  loadMissionControllerPlan,
   inspectMission,
   missionControllerRoutingHash,
   writeMissionControllerPlan,
@@ -27,6 +32,7 @@ import {
   missionRecoveryExitCode,
   missionVerdictExitCode,
   normalizeControllerTicketPath,
+  observeMissionTeam,
   parseMissionArgs,
   planMission,
   recordLeadWriterCompletion,
@@ -169,9 +175,9 @@ async function admittedWriterFixture() {
   return { ...fixture, admission };
 }
 
-async function postImplementationFixture() {
+async function preparedImplementationFixture() {
   const fixture = await admittedWriterFixture();
-  const { root, missionId, input, capability } = fixture;
+  const { root, missionId } = fixture;
   await recordLeadWriterCompletion(root, { kind: 'writer-event', missionId, json: true });
   await writeFile(join(root, 'package.json'), JSON.stringify({
     packageManager: 'pnpm@10.34.5',
@@ -186,6 +192,12 @@ async function postImplementationFixture() {
   ], { cwd: root });
   await writeFile(join(root, 'docs/preparation.md'),
     'Preparation: review identity follows bytes across staging and commits.\n');
+  return fixture;
+}
+
+async function postImplementationFixture() {
+  const fixture = await preparedImplementationFixture();
+  const { root, input, capability } = fixture;
   const post = await dispatchMissionSpecialists(
     resolveProjectRoots(root),
     input,
@@ -481,16 +493,7 @@ describe('parseMissionArgs', () => {
     expect(first.planHash).toBe(second.planHash);
     expect(first.context).toMatchObject({ status: 'degraded' });
     expect(first.applicability).toHaveLength(13);
-    expect(first.specialists).toHaveLength(16);
-    expect(first.specialists.map((item) => item.specialistId)).toEqual(expect.arrayContaining([
-      'core:data-migration-engineer',
-      'core:api-integration-engineer',
-      'core:observability-sre-engineer',
-      'core:accessibility-specialist',
-      'core:devex-docs-engineer',
-      'core:independent-code-reviewer',
-      'core:pdf-specialist',
-    ]));
+    expect(first.specialists.map(item => item.specialistId).sort()).toEqual(EXPECTED_SPECIALIST_IDS);
     expect(first.specialists.every((item) => item.proof.inputHash === first.inputHash)).toBe(true);
   });
 
@@ -1057,5 +1060,153 @@ describe('explicit mission recovery CLI boundary', () => {
     const closures = current.filter(value => value.kind === 'mission.closed');
     expect(closures).toHaveLength(2);
     expect(closures[1]?.payload).toMatchObject({ reason: 'completed', episodeId: recovered.recoveryEventId });
+  });
+});
+
+
+describe('frozen specialist contract dispatch', () => {
+  async function withCatalog(run: (core: string) => Promise<void>) {
+    const core = await mkdtemp(join(tmpdir(), 'void-frozen-contract-core-'));
+    await cp(CORE_ROOT, core, { recursive: true });
+    await cp(new URL('../lib/specialists/__fixtures__/solution-architect-v2.yaml', import.meta.url),
+      join(core, 'specialists/solution-architect.yaml'));
+    await cp(new URL('../lib/specialists/__fixtures__/domain-architect-v1.yaml', import.meta.url),
+      join(core, 'specialists/domain-architect.yaml'));
+    await cp(new URL('../lib/specialists/__fixtures__/independent-code-reviewer-v1.yaml', import.meta.url),
+      join(core, 'specialists/independent-code-reviewer.yaml'));
+    const spy = vi.spyOn(paths, 'findCoreSource').mockResolvedValue(core);
+    try { await run(core); }
+    finally { spy.mockRestore(); await rm(core, { recursive: true }); }
+  }
+
+  it('refuses a frozen v2 invocation against v3 assets without changing the journal', async () => {
+    await withCatalog(async core => {
+      const fixture = await preparedImplementationFixture();
+      const { root, missionId, plan, input, capability } = fixture;
+      expect(plan.specialists.find(item => item.specialistId === 'core:solution-architect'))
+        .toMatchObject({ contractVersion: 2, state: 'applicable',
+          stages: expect.arrayContaining(['pre-implementation', 'post-implementation']) });
+      const catalogPath = join(core, 'specialists/solution-architect.yaml');
+      await writeFile(catalogPath, (await readFile(catalogPath, 'utf8'))
+        .replace('version: 2', 'version: 3'));
+      expect((await loadSpecialists(core)).find(item => item.id === 'core:solution-architect')
+        ?.version).toBe(3);
+      const log = await eventLogPath(root, missionId);
+      const before = await readFile(log, 'utf8');
+      const expected = 'MISSION_SPECIALIST_CONTRACT: core:solution-architect requires v2; current assets provide v3';
+      await expect(observeMissionTeam(resolveProjectRoots(root), missionId,
+        '2026-08-21T12:01:00.000Z', capability)).rejects.toThrow(expected);
+      await expect(dispatchMissionSpecialists(resolveProjectRoots(root), input,
+        '2026-08-21T12:01:00.000Z', capability)).rejects.toThrow(expected);
+      expect(await readFile(log, 'utf8')).toBe(before);
+      expect((await loadMissionControllerPlan(root, missionId)).plan.specialists
+        .find(item => item.specialistId === 'core:solution-architect')?.contractVersion).toBe(2);
+    });
+  });
+
+  it('refuses a frozen reviewer v1 against the current v2 without relabeling its plan', async () => {
+    await withCatalog(async core => {
+      const { root, missionId, plan, input, capability } = await preparedImplementationFixture();
+      const id = 'core:independent-code-reviewer';
+      expect(plan.specialists.find(item => item.specialistId === id))
+        .toMatchObject({ contractVersion: 1, state: 'applicable', stages: ['post-implementation'] });
+      await cp(join(CORE_ROOT, 'specialists/independent-code-reviewer.yaml'),
+        join(core, 'specialists/independent-code-reviewer.yaml'));
+      expect((await loadSpecialists(core)).find(item => item.id === id)?.version).toBe(2);
+      const log = await eventLogPath(root, missionId);
+      const before = await readFile(log, 'utf8');
+      const expected = `MISSION_SPECIALIST_CONTRACT: ${id} requires v1; current assets provide v2`;
+      await expect(observeMissionTeam(resolveProjectRoots(root), missionId,
+        '2026-08-21T12:01:00.000Z', capability)).rejects.toThrow(expected);
+      await expect(dispatchMissionSpecialists(resolveProjectRoots(root), input,
+        '2026-08-21T12:01:00.000Z', capability)).rejects.toThrow(expected);
+      expect(await readFile(log, 'utf8')).toBe(before);
+      expect((await loadMissionControllerPlan(root, missionId)).plan.specialists
+        .find(item => item.specialistId === id)?.contractVersion).toBe(1);
+    });
+  });
+
+  it.each(['pre-implementation', 'post-implementation'] as const)(
+    'names a removed required contract before recording effects at %s', async stage => {
+      await withCatalog(async core => {
+        const fixture = stage === 'post-implementation'
+          ? await preparedImplementationFixture() : await dispatchFixture();
+        if (stage === 'pre-implementation') {
+          await completeDispatchedSpecialists(fixture, await legacyPreparation(fixture));
+        }
+        const { root, missionId, plan, input, capability } = fixture;
+        const id = 'core:api-integration-engineer';
+        const specialist = plan.specialists.find(item => item.specialistId === id);
+        expect(specialist).toMatchObject({ state: 'applicable' });
+        const log = await eventLogPath(root, missionId);
+        const before = await readFile(log, 'utf8');
+        await rm(join(core, 'specialists/api-integration-engineer.yaml'));
+        const expected = `MISSION_SPECIALIST_CONTRACT: ${id} requires v${specialist?.contractVersion}; current assets are missing`;
+        await expect(dispatchMissionSpecialists(resolveProjectRoots(root), input,
+          '2026-08-21T12:01:00.000Z', capability)).rejects.toThrow(expected);
+        expect(await readFile(log, 'utf8')).toBe(before);
+      });
+    },
+  );
+
+  it('admits a writer when a removed historical role is not applicable', async () => {
+    await withCatalog(async core => {
+      const fixture = await dispatchFixture();
+      const { root, missionId, plan, input, capability } = fixture;
+      expect(plan.specialists.find(item => item.specialistId === 'core:domain-architect'))
+        .toMatchObject({ state: 'not-applicable' });
+      const stored = await loadMissionControllerPlan(root, missionId);
+      await rm(join(core, 'specialists/domain-architect.yaml'));
+      const dispatch = await dispatchMissionSpecialists(resolveProjectRoots(root), input,
+        '2026-08-21T12:00:00.000Z', capability);
+      expect(dispatch.action).toEqual({ kind: 'run-lead-writer', writerId: 'writer:primary' });
+      expect(dispatch.envelopes).toEqual([]);
+      expect(await loadMissionControllerPlan(root, missionId)).toEqual(stored);
+    });
+  });
+
+  it('keeps bounded review independent of changed contracts it does not request', async () => {
+    await withCatalog(async core => {
+      const fixture = await dispatchFixture('runtime.ts', true);
+      const { root, missionId, plan, input, capability } = fixture;
+      expect(plan.specialists.find(item => item.specialistId === 'core:solution-architect'))
+        .toMatchObject({ contractVersion: 2, state: 'applicable' });
+      await dispatchMissionSpecialists(resolveProjectRoots(root), input,
+        '2026-08-21T12:00:00.000Z', capability);
+      execFileSync('git', ['add', 'package.json', 'runtime.ts'], { cwd: root });
+      execFileSync('git', ['-c', 'user.name=Void Test', '-c', 'user.email=void@example.test',
+        'commit', '--quiet', '-m', 'test: commit bounded implementation'], { cwd: root });
+      await recordLeadWriterCompletion(root, { kind: 'writer-event', missionId, json: true });
+      const catalogPath = join(core, 'specialists/solution-architect.yaml');
+      await writeFile(catalogPath, (await readFile(catalogPath, 'utf8'))
+        .replace('version: 2', 'version: 3'));
+      await rm(join(core, 'specialists/api-integration-engineer.yaml'));
+      const dispatch = await dispatchMissionSpecialists(resolveProjectRoots(root), input,
+        '2026-08-21T12:01:00.000Z', capability);
+      expect(dispatch.action).toMatchObject({ kind: 'invoke-specialists',
+        specialistIds: ['core:independent-code-reviewer'] });
+      expect(dispatch.envelopes.map(item => item.specialistId))
+        .toEqual(['core:independent-code-reviewer']);
+    });
+  });
+
+  it('dispatches compatible contracts and retains authentic completions after retirement', async () => {
+    await withCatalog(async core => {
+      const fixture = await preparedImplementationFixture();
+      const { root, missionId, input, capability } = fixture;
+      const dispatch = await dispatchMissionSpecialists(resolveProjectRoots(root), input,
+        '2026-08-21T12:01:00.000Z', capability);
+      expect(dispatch.envelopes.find(item => item.specialistId === 'core:solution-architect'))
+        .toMatchObject({ contractVersion: 2, stage: 'post-implementation' });
+      await completeDispatchedSpecialists(fixture, dispatch);
+      const before = await inspectMission(root, missionId, { dependencies: {} });
+      const stored = await loadMissionControllerPlan(root, missionId);
+      await rm(join(core, 'specialists/solution-architect.yaml'));
+      const after = await inspectMission(root, missionId, { dependencies: {} });
+      expect(after.stream).toEqual(before.stream);
+      expect(after.stream.events.some(event => event.kind === 'specialist.completed'
+        && event.subject === 'core:solution-architect')).toBe(true);
+      expect(await loadMissionControllerPlan(root, missionId)).toEqual(stored);
+    });
   });
 });

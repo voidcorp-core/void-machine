@@ -10,4 +10,23 @@ Sources for `void-migrations` skill (see `docs/plans/skill-audits/void-migration
 
 Strategy: original. No single TS source covers this; combined the disciplined narrative (GoCardless) with the rule catalog (Strong Migrations) and the void-stack tactical layer (Drizzle + Neon).
 
-Companion hooks: migration-lint, migration-pr-template.
+Companion hooks: none. The unwired scripts were retired in P2.11 after bounded Squawk SQL probes; migration safety and review of actual rollout evidence remain with this skill and code review. No consumer Squawk installation is implied.
+
+2026-12-09, P3.6a: absorbs the redundant pack-server Drizzle skill. Compatibility,
+constraints, indexes, backfill, rollout order, verification and environment ownership
+have one owner. Retain installed ORM/Kit/driver/migrator checks without copying tutorials.
+The 85–95% overlap estimate concerns responsibility groups, not measured textual similarity
+or invocation frequency. Generation, static lint and execution prove different things.
+
+Versioned official references, read for this consolidation:
+- Drizzle ORM 0.31.0, Kit 0.22.0+ index API: https://orm.drizzle.team/docs/latest-releases/drizzle-orm-v0310
+- Drizzle ORM/Kit 1.0.0-rc.6, removal of concurrently for transactional migrations: https://orm.drizzle.team/docs/latest-releases/drizzle-orm-v1rc6
+- PostgreSQL 17, index transactions and invalid indexes: https://www.postgresql.org/docs/17/sql-createindex.html
+- PostgreSQL 17, foreign-key locks and validation: https://www.postgresql.org/docs/17/sql-altertable.html
+- Squawk 2.75.0, static SQL rules: https://github.com/sbdchd/squawk/tree/v2.75.0
+
+The published release notes establish historical boundaries, not a recommended dependency
+version. No Drizzle/PostgreSQL runtime is installed or certified by this skill. Squawk
+cannot observe transactions introduced outside the SQL, live locks or backfill completion.
+The removed pack's native .source cited these same migration principles without an
+external audit; its audit remains in docs/plans/skill-audits/void-drizzle-migration-safe.md.

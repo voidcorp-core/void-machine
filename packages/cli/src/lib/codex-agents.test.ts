@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +9,7 @@ import {
   codexSpecialistsHealth,
   wireCodexAgents,
 } from './codex-agents.js';
-import { loadSpecialists } from './specialists/load.js';
+import { EXPECTED_AGENT_NAMES } from './specialists/__fixtures__/catalog.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const CORE_ROOT = resolve(here, '..', '..', '..', 'core', 'dist'); // the real agents source
@@ -129,17 +129,15 @@ describe('wireCodexAgents', () => {
   it('compiles every authored agent plus every canonical specialist this repo ships', async () => {
     const proj = tmp('void-codex-agentproj-');
     const staged = await wireCodexAgents(proj, CORE_ROOT);
-    expect(staged).toBe(21);
-    const contracts = await loadSpecialists(CORE_ROOT);
-    const specialistNames = contracts.map((contract) => contract.name);
-    for (const name of [
-      'doctrine-critic',
-      'silent-failure-hunter',
-      'type-design-analyzer',
-      'code-explorer',
-      'migration-planner',
-      ...specialistNames,
-    ]) {
+    expect(staged).toBe(EXPECTED_AGENT_NAMES.length);
+    expect(readdirSync(join(proj, CODEX_AGENTS_DIR)).sort()).toEqual(
+      EXPECTED_AGENT_NAMES.map(name => `${name}.toml`),
+    );
+    for (const name of ['domain-architect', 'type-design-analyzer', 'migration-planner', 'silent-failure-hunter',
+      'accessibility-specialist', 'pdf-specialist', 'code-explorer', 'product-challenger']) {
+      expect(existsSync(join(proj, CODEX_AGENTS_DIR, `${name}.toml`))).toBe(false);
+    }
+    for (const name of EXPECTED_AGENT_NAMES) {
       const toml = readFileSync(join(proj, CODEX_AGENTS_DIR, `${name}.toml`), 'utf8');
       expect(toml).toMatch(new RegExp(`^name = "${name}"$`, 'm'));
       expect(toml).toMatch(/^sandbox_mode = "read-only"$/m);

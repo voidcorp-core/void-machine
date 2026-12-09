@@ -1,6 +1,6 @@
 ---
 name: void-learn
-description: Capture a lesson when it appears — a stated project rule, a recurring/deja-vu fix, an end-of-cycle pattern, or a harness gap. Routes to PROJECT-DOCTRINE, a GitHub issue, or nothing. HITL strict. Also the single door for harness feedback. Fires on "the harness should have X", "this hook is a false positive", "that skill is missing", a DX papercut worth filing, or any explicit request to send feedback about the harness itself.
+description: Use when a project rule, recurring failure or harness gap needs capture. Route to project doctrine, a harness issue or no action; propose wording and obtain explicit agreement before writing.
 ---
 
 # learn — voidcorp craftsman edition
@@ -182,7 +182,7 @@ A clean doctrine is the asset. Every entry earns its place by changing what happ
 
 - Nothing is written to `PROJECT-DOCTRINE.md` or filed as an issue without an explicit human yes.
 - This skill OPENS issues/PRs; it never merges them.
-- Usage telemetry is LOCAL only (`.void/runs/*/events.jsonl`); no network call sends it anywhere.
+- Usage telemetry is LOCAL only (`.void/machine/runs/*/events.jsonl`); no network call sends it anywhere.
 
 ---
 
@@ -199,7 +199,7 @@ A clean doctrine is the asset. Every entry earns its place by changing what happ
 ## Composition with other skills
 
 - **`void-verify`** — upstream: a cycle is not "closed" until the work is verified.
-- **`void-commit-discipline`** — a captured project rule commits as `docs(doctrine):`; a recurring review finding is a strong deja-vu signal.
+- **Commit rationale** — a captured project rule commits as `docs(doctrine):`; a recurring review finding is a strong deja-vu signal.
 - **`void-code-review`** — a finding that recurs across PRs wants capturing; the reviewer flags PRs violating a fresh rule.
 - **`void-claude-md`** — governs the doc a rule lands in.
 - **`void-decide`** — a structural decision with a rejected alternative is a short Markdown ADR with light frontmatter. Ordinary record corrections use normal Git commits; a material change links a new decision to its predecessor. Neither replaces the human agreement required here for doctrine updates.

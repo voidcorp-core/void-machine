@@ -1,6 +1,7 @@
 // Historical skill names used by the source reference checker.
 // Replacements resolve to shipped skills; undefined records a removal without
-// a replacement. The register does not infer invocation or usage health.
+// a replacement. The register does not infer invocation, usage health or file
+// ownership. An external provider may legitimately reuse a historical bare name.
 
 /** Retired skill name -> the skill that carries its work now, if any. */
 export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
@@ -13,7 +14,7 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   'capture-rule': 'void-learn',
   'claude-md-authoring': 'void-claude-md',
   compounding: 'void-learn',
-  'context-management': 'void-context',
+  'context-management': 'void-checkpoint',
   'harness-evolution': 'void-learn',
   'learning-capture': 'void-learn',
   'migrations-safety': 'void-migrations',
@@ -33,25 +34,30 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   // before that carries journals full of the bare names, and someone who learnt
   // `/tdd` will type it again: both must land on an answer rather than on silence.
   accessibility: 'void-accessibility',
-  'accessibility-check': 'void-accessibility-check',
+  'accessibility-check': 'void-accessibility',
+  'void-accessibility-check': 'void-accessibility',
   'api-and-interface-design': 'void-api-and-interface-design',
   'async-safety': 'void-async-safety',
   autopilot: 'void-autopilot',
-  'background-job-pattern': 'void-background-job-pattern',
+  'background-job-pattern': 'void-async-safety',
+  'void-background-job-pattern': 'void-async-safety',
   brainstorm: 'void-brainstorm',
   'cache-component-pattern': 'void-cache-component-pattern',
   checkpoint: 'void-checkpoint',
   'claude-md': 'void-claude-md',
   'client-vs-server-component': 'void-client-vs-server-component',
   'code-review': 'void-code-review',
-  'commit-discipline': 'void-commit-discipline',
-  context: 'void-context',
+  'commit-discipline': 'void-implement',
+  'void-commit-discipline': 'void-implement',
+  context: 'void-checkpoint',
+  'void-context': 'void-checkpoint',
   debug: 'void-debug',
   decide: 'void-decide',
   'dependency-direction': 'void-dependency-direction',
   'devex-audit': 'void-devex-audit',
   'domain-driven-design': 'void-domain-driven-design',
-  'drizzle-migration-safe': 'void-drizzle-migration-safe',
+  'drizzle-migration-safe': 'void-migrations',
+  'void-drizzle-migration-safe': 'void-migrations',
   'eas-build-profile': 'void-eas-build-profile',
   'env-validation': 'void-env-validation',
   'expo-config-plugins': 'void-expo-config-plugins',
@@ -82,26 +88,33 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   refactor: 'void-refactor',
   retrospective: 'void-retrospective',
   'route-group-decision': 'void-route-group-decision',
-  'security-audit': 'void-security-audit',
-  'security-guidance': 'void-security-guidance',
+  // Historical Void alias only; external Cloudflare security-audit is not ours.
+  'security-audit': 'void-security',
+  'void-security-audit': 'void-security',
+  'security-guidance': 'void-security',
+  'void-security-guidance': 'void-security',
   'server-action': 'void-server-action',
-  'service-package': 'void-service-package',
+  'service-package': 'void-package-extraction',
+  'void-service-package': 'void-package-extraction',
   'service-worker-strategy': 'void-service-worker-strategy',
   'source-driven-development': 'void-source-driven-development',
   'state-architecture': 'void-state-architecture',
   tdd: 'void-tdd',
   testing: 'void-testing',
-  'testing-server-modules': 'void-testing-server-modules',
+  'testing-server-modules': 'void-testing',
+  'void-testing-server-modules': 'void-testing',
   ticket: 'void-ticket',
   'turbo-pipeline-tuning': 'void-turbo-pipeline-tuning',
-  'typescript-strict': 'void-typescript-strict',
+  'typescript-strict': 'void-functional',
+  'void-typescript-strict': 'void-functional',
   'ui-review': 'void-ui-review',
   verify: 'void-verify',
-  'webhook-handler-pattern': 'void-webhook-handler-pattern',
+  'webhook-handler-pattern': 'void-async-safety',
+  'void-webhook-handler-pattern': 'void-async-safety',
 };
 
 /**
- * Whether this name was ever a skill of ours.
+ * Whether this name appears in Void history, not who owns a current installation.
  *
  * `Object.hasOwn` rather than a truthiness check: an entry whose replacement is
  * `undefined` still says the name was ours, and losing that would put a skill we

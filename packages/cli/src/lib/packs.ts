@@ -1,6 +1,5 @@
-// Static list of packs the CLI knows about. Bumped manually when a new pack
-// lands in the marketplace. Order in PACKS controls display order in `list`
-// and `init`.
+// Portable pack descriptors own display order and stack detection signals.
+// Order in PACKS controls display order in `list` and `init`.
 //
 // Detection walks monorepo workspaces (pnpm-workspace.yaml, package.json
 // "workspaces", bun workspaces) so packs whose stack lives in sub-packages
@@ -10,6 +9,8 @@
 import { existsSync } from 'node:fs';
 import { PRODUCT_IDENTITY } from '@voidcorp/hook-runner';
 import { join } from 'node:path';
+import definitions from '../../../core/src/data/packs.json';
+import { parsePackDefinitions } from './pack-definitions.js';
 import { workspaceHasDependency, workspaceHasFile } from './workspace.js';
 
 export interface PackDescriptor {
@@ -54,56 +55,15 @@ export function configPackDirs(config: { packs?: Record<string, string> }): stri
   return dirs;
 }
 
-export const PACKS: readonly PackDescriptor[] = [
-  {
-    name: 'harness-monorepo',
-    label: 'harness-monorepo',
-    description: 'Turborepo monorepo conventions',
-    detect: (root) =>
-      existsSync(join(root, 'turbo.json')) ||
-      existsSync(join(root, 'pnpm-workspace.yaml')) ||
-      workspaceHasDependency(root, /^(turbo|@turbo\/)/) ||
-      workspaceHasDependency(root, /^bun$/),
-  },
-  {
-    name: 'harness-react',
-    label: 'harness-react',
-    description: 'React 19 + shadcn/Radix + accessibility',
-    detect: (root) => workspaceHasDependency(root, /^(react|react-dom)$/),
-  },
-  {
-    name: 'harness-nextjs',
-    label: 'harness-nextjs',
-    description: 'Next.js 16 App Router conventions',
-    detect: (root) => workspaceHasDependency(root, /^next$/),
-  },
-  {
-    name: 'harness-server',
-    label: 'harness-server',
-    description: 'Server Actions, webhooks, Drizzle, Zod boundaries',
-    detect: (root) =>
-      workspaceHasDependency(root, /^next$/) ||
-      workspaceHasDependency(root, /^(hono|@hono\/)/) ||
-      workspaceHasDependency(root, /^drizzle-orm$/) ||
-      workspaceHasFile(root, ['drizzle.config.ts', 'drizzle.config.js']),
-  },
-  {
-    name: 'harness-pwa',
-    label: 'harness-pwa',
-    description: 'PWA manifest, service worker, offline-first',
-    detect: (root) =>
-      workspaceHasFile(root, ['public/manifest.webmanifest', 'public/manifest.json']) ||
-      workspaceHasDependency(root, /(next-pwa|workbox-window|@serwist\/|serwist)/),
-  },
-  {
-    name: 'harness-mobile',
-    label: 'harness-mobile',
-    description: 'Expo + React Native + native modules',
-    detect: (root) =>
-      workspaceHasDependency(root, /^(expo|react-native)$/) ||
-      workspaceHasFile(root, ['app.config.ts', 'app.json']),
-  },
-];
+export const PACKS: readonly PackDescriptor[] = parsePackDefinitions(definitions).map((pack) => ({
+  name: pack.name,
+  label: pack.label,
+  description: pack.description,
+  detect: (root) =>
+    pack.signals.rootFiles.some((file) => existsSync(join(root, file))) ||
+    pack.signals.dependencies.some((pattern) => workspaceHasDependency(root, new RegExp(pattern))) ||
+    (pack.signals.workspaceFiles.length > 0 && workspaceHasFile(root, pack.signals.workspaceFiles)),
+}));
 
 /**
  * Resolve a pack name to its descriptor. Accepts every form a user might type:

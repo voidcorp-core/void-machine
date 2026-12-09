@@ -2,13 +2,13 @@
 
 This pack covers Server Actions, webhook handlers and scheduled/background jobs across
 Next.js, Hono and standalone Bun/Node servers. Core `void-migrations` owns PostgreSQL and
-Drizzle migration safety.
+Drizzle migration safety; `void-async-safety` owns jobs, webhook acceptance and recovery.
 
 ## Trust boundaries are sacred
 
 Every endpoint that receives data from outside the process is a **trust boundary**. Apply at every one:
 
-1. **Auth** — verify session before doing anything else
+1. **Auth** — verify the applicable session, signature or service identity; authorize the effect
 2. **Zod ingress** — schema validates the input object (no untyped `formData.get()`)
 3. **Rate limit** — per-user or per-IP (see `void-rate-limit-strategy`)
 4. **Observability** — trace ID + Sentry user scope (hashed)
@@ -18,15 +18,17 @@ The skill `void-server-action` ships the executable pattern for these layers; th
 
 ## Webhook handlers
 
-Live at `apps/<app>/src/app/api/webhooks/<source>/route.ts`. The 5-layer pattern (signature verification, idempotency, Zod re-validation, service call, ack) is documented in `void-webhook-handler-pattern` with per-source examples (Stripe, Resend, GitHub, custom HMAC).
-
-No wrapper required — the pattern is short enough to inline. If your project repeats it 3+ times, DRY into a project-side helper.
+Use `void-async-safety` for provider verification, atomic claims, completion and HTTP outcomes.
+Its canonical example uses the optional Next pack's tested `withWebhookSafety` contract.
+The consumer supplies the provider verifier and durable store; schema validation alone is
+not a complete trust boundary. Keep routes at the framework edge and effects in the service.
 
 ## Background jobs
 
-- Event-driven: Inngest / Trigger.dev / Cloudflare Queues
-- Scheduled: Vercel Cron / Inngest schedule
-- Pattern: `void-background-job-pattern` (5 layers: validate / idempotent / observable / work / classify retries)
+Use `void-async-safety` to choose inline work, a durable job or scheduled execution from
+actual deadlines and completion ownership. Reuse the selected queue/scheduler's retry,
+concurrency and final-failure controls. A response after durable acceptance differs from
+completed processing; a detached Promise provides neither guarantee.
 
 ## Drizzle migrations safety
 
@@ -40,9 +42,9 @@ human-gated deployment pipeline.
 | Use case | Layer |
 |---|---|
 | UI mutation triggered by a button/form | Server Action (`app/(actions)/`) |
-| External system POSTs (webhook) | Route handler (`api/webhooks/`) — see `void-webhook-handler-pattern` |
+| External system POSTs (webhook) | Route handler (`api/webhooks/`) — see `void-async-safety` |
 | Public read-only API | Route handler (`api/`) |
-| Internal cron / queue job | Route handler + auth via secret — see `void-background-job-pattern` |
+| Internal cron / queue job | Scheduler/queue adapter; authenticate HTTP triggers — see `void-async-safety` |
 
 ## E2E authentication and security proof
 
@@ -62,6 +64,6 @@ human-gated deployment pipeline.
 
 - `harness-react` — components call Server Actions, not the DB.
 - `harness-nextjs` — Server Actions in `app/(actions)/`, webhooks in `app/api/webhooks/`.
-- `void-async-safety` — generic retry/idempotency/dead-letter doctrine.
+- `void-async-safety` — execution choice, durable acceptance, idempotency and recovery.
 - `void-security` — Zod at ingress, no PII in returned errors.
 - `void-observability` — trace + Sentry on every handler.

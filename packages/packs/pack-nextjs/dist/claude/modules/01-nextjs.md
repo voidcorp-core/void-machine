@@ -39,3 +39,9 @@ Place the special `instrumentation.ts` at the application root, or beside `app` 
 Server runtime modules need explicit compatible imports; browser setup has its own entry point.
 `void-instrumentation-setup` owns Next wiring; `void-observability` owns event content and privacy.
 Verify delivery when wiring changes. A typed callback alone does not prove receipt.
+
+## Async boundaries
+
+`void-async-safety` owns webhook verification, durable acceptance and job recovery decisions.
+This pack exports `withWebhookSafety` from `/async`; the consumer supplies verification and
+its durable store. No job or cron wrapper is shipped. Keep HTTP adaptation at the route edge.

@@ -18,3 +18,6 @@ Turbo adoption. A TypeScript alias does not grant access to a private dependency
 
 Use the project's naming and framework conventions. Server Actions remain at the
 application edge under the applicable server or framework pack.
+
+`void-async-safety` owns jobs, webhooks and outbox responsibility. This pack supplies shared
+result types, not an outbox schema, dispatcher or durable store; those belong to the consumer.

@@ -130,6 +130,6 @@ If app starts and crashes later, your schema isn't comprehensive — find the mi
 
 - `void-security` — env-as-trust-boundary doctrine.
 - `void-server-action` — actions import `env`, never `process.env`.
-- `void-webhook-handler-pattern` — webhook secrets pulled from `env`.
+- `void-async-safety` — webhook verification uses the validated provider secret.
 - `void-instrumentation-setup` — Sentry/OTel DSN from `env`.
 - `no-process-env-in-app` hook (harness-server) — blocks `process.env.X` in `apps/*/src/` files outside the env module itself.

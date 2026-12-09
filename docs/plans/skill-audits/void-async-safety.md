@@ -141,3 +141,39 @@ owns ordering and typed failure propagation. Pending receipt is not completion a
 failed completion persistence must not return success. No provider crypto implementation
 or universal event-age/TTL policy is introduced. See the correction audit for RED/GREEN
 and the explicit limits of the in-memory store and verifier test doubles.
+
+## 2026-12-09 — P3.6b jobs and webhook consolidation
+
+The historical audit above records earlier intentions, not the shipped runtime contract.
+This consolidation supersedes claims of shipped job/cron wrappers, an outbox schema/dispatcher,
+universal event-age checks, automatic GitHub retries and universal attempt counts.
+Core retains the canonical webhook example and existing IdempotencyStore explanation.
+The actual Next wrapper, its tests and the example's compilation test remain unchanged.
+
+| Retired responsibility group | Owner and retained judgment |
+| --- | --- |
+| Jobs: retries, idempotence, concurrency, failures | Existing async-safety owner; consumer queue semantics and stable business keys |
+| Jobs: inline/job/cron decision | Actual deadline, trigger, durable responsibility and recovery owner |
+| Webhooks: verification, claims, effects, completion | Existing wrapper contract and consumer verifier/store; never equate receipt with completion |
+| Webhooks: provider transport and recovery | Conditional official contracts: raw body, signed delivery freshness, HTTP mapping and redelivery |
+| Schemas, logs, authorization | Existing core owners; validation alone does not establish a complete trust boundary |
+
+Estimated overlap is 65–80% for each removed skill, by responsibility groups rather than textual
+similarity. This is the consolidation rationale; absence of invocation is not evidence.
+The source job skill declared native distillation without external audit. The webhook skill
+cited Stripe and GitHub contracts, reviewed 2026-10-30. Their historical audits remain intact;
+consolidated `.source` preserves that provenance and official references consulted 2026-12-09.
+No external skill or provider implementation is copied.
+
+The first TypeScript example remains byte-identical. No second executable contract or fake
+job/cron wrapper replaces the removed examples. Queue admission, effect completion and durable
+acceptance remain separate. Provider differences do not introduce SDK dependencies or adapters.
+
+Existing register tests cover four direct historical-name replacements. The existing runtime
+retirement table adds one group for both skills with pack-server active: Claude/Codex, unchanged
+removal, content/mode preservation, core replacement, surviving pack skills, neighbor, checkpoint,
+receipt ownership and stable repetition. No new retirement mechanism or prose-matching test.
+
+Prior webhook proofs are reused only for unchanged inputs. Memory fixtures do not certify
+storage durability or provider verification. No SQL, remote webhook, queue run, consumer
+activation or provider SDK compilation is claimed by this documentation consolidation.

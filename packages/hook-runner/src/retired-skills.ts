@@ -39,7 +39,8 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   'api-and-interface-design': 'void-api-and-interface-design',
   'async-safety': 'void-async-safety',
   autopilot: 'void-autopilot',
-  'background-job-pattern': 'void-background-job-pattern',
+  'background-job-pattern': 'void-async-safety',
+  'void-background-job-pattern': 'void-async-safety',
   brainstorm: 'void-brainstorm',
   'cache-component-pattern': 'void-cache-component-pattern',
   checkpoint: 'void-checkpoint',
@@ -107,7 +108,8 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   'void-typescript-strict': 'void-functional',
   'ui-review': 'void-ui-review',
   verify: 'void-verify',
-  'webhook-handler-pattern': 'void-webhook-handler-pattern',
+  'webhook-handler-pattern': 'void-async-safety',
+  'void-webhook-handler-pattern': 'void-async-safety',
 };
 
 /**

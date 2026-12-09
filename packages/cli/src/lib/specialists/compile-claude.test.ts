@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -34,9 +34,6 @@ describe('compileClaudeSpecialist', () => {
     );
     expect(compileClaudeSpecialist(byName.get('observability-sre-engineer')!).content).toContain(
       '# Observability SRE Engineer',
-    );
-    expect(compileClaudeSpecialist(byName.get('pdf-specialist')!).content).toContain(
-      '# PDF Specialist',
     );
   });
 
@@ -81,7 +78,7 @@ describe('compileClaudeSpecialist', () => {
 describe('merged architecture contract delivery', () => {
   it('ships v3 through both runtimes without a second architecture role', async () => {
     const contracts = await loadSpecialists(CORE_ROOT);
-    expect(contracts).toHaveLength(14);
+    expect(contracts).toHaveLength(13);
     expect(contracts.some(item => item.id === 'core:domain-architect')).toBe(false);
     const current = contracts.find(item => item.id === 'core:solution-architect')!;
     expect(current).toMatchObject({ version: 3, independence: 'fresh-context', writeAccess: 'none',
@@ -162,5 +159,25 @@ describe('merged silent-failure review delivery', () => {
     expect(() => parseSpecialistCompletion(JSON.stringify(completion), current, [])).toThrow(/version/i);
     expect(() => parseSpecialistCompletion(JSON.stringify({ ...completion, contractVersion: 2 }), previous, []))
       .toThrow(/version/i);
+  });
+});
+
+
+describe('PDF role retirement', () => {
+  it('removes native discovery while preserving the exact frozen v1 result boundary', async () => {
+    const contracts = await loadSpecialists(CORE_ROOT);
+    expect(contracts.some(item => item.id === 'core:pdf-specialist')).toBe(false);
+    expect(existsSync(join(CORE_ROOT, 'agents/pdf-specialist.md'))).toBe(false);
+    const bundled = resolve(CORE_ROOT, '../../cli/dist/core-assets');
+    expect((await loadSpecialists(bundled)).some(item => item.id === 'core:pdf-specialist')).toBe(false);
+    expect(existsSync(join(bundled, 'agents/pdf-specialist.md'))).toBe(false);
+    const path = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__/pdf-specialist-v1.yaml');
+    const frozen = parseSpecialistYaml(readFileSync(path, 'utf8'), path);
+    const result = JSON.stringify({ schemaVersion: 1, specialistId: frozen.id, contractVersion: 1,
+      completionId: 'historical-pdf-result', verdict: 'pass', findings: [],
+      evidenceRequests: [], limitations: [] });
+    expect(parseSpecialistCompletion(result, frozen, []).contractVersion).toBe(1);
+    const reviewer = contracts.find(item => item.id === 'core:independent-code-reviewer')!;
+    expect(() => parseSpecialistCompletion(result, reviewer, [])).toThrow(/wrong specialist/i);
   });
 });

@@ -73,7 +73,7 @@ describe('canonical specialist behavioral routing eval', () => {
       ...applicable(pdf),
     ]);
 
-    expect(backend).toHaveLength(14);
+    expect(backend).toHaveLength(13);
     expect(exercised).toEqual(new Set((await loadSpecialists(CORE_ROOT)).map((item) => item.id)));
     expect([...exercised]).toEqual(expect.arrayContaining([
       'core:solution-architect',
@@ -85,7 +85,6 @@ describe('canonical specialist behavioral routing eval', () => {
       'core:performance-engineer',
       'core:devex-docs-engineer',
       'core:independent-code-reviewer',
-      'core:pdf-specialist',
     ]));
   });
 
@@ -110,9 +109,7 @@ describe('canonical specialist behavioral routing eval', () => {
         classifierVersion: expect.any(String),
       },
     });
-    expect(ordinaryCode.find((item) => item.specialistId === 'core:pdf-specialist')?.state).toBe(
-      'not-applicable',
-    );
+    expect(applicable(await evaluate(['pdf']))).toEqual([]);
     expect(ordinaryCode.find((item) => item.specialistId === 'core:independent-code-reviewer')?.state).toBe(
       'applicable',
     );

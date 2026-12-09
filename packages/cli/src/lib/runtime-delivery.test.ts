@@ -156,11 +156,12 @@ describe.each([
 
 
 describe.each([
-  { retired: ['domain-architect', 'type-design-analyzer'], replacement: 'solution-architect' },
-  { retired: ['migration-planner'], replacement: 'data-migration-engineer' },
-  { retired: ['silent-failure-hunter'], replacement: 'independent-code-reviewer' },
-  { retired: ['accessibility-specialist'], replacement: 'visual-craft-director' },
-])('$replacement role retirement', ({ retired, replacement: survivingRole }) => {
+  { retired: ['domain-architect', 'type-design-analyzer'], replacement: 'solution-architect', kind: 'agent' },
+  { retired: ['migration-planner'], replacement: 'data-migration-engineer', kind: 'agent' },
+  { retired: ['silent-failure-hunter'], replacement: 'independent-code-reviewer', kind: 'agent' },
+  { retired: ['accessibility-specialist'], replacement: 'visual-craft-director', kind: 'agent' },
+  { retired: ['pdf-specialist'], replacement: 'void-make-pdf', kind: 'skill' },
+])('$replacement role retirement', ({ retired, replacement: survivingRole, kind }) => {
   describe.each(['claude', 'codex'] as const)('%s runtime', runtime => {
     it.each(['intact', 'modified', 'unowned'] as const)(
       'preserves ownership through real adapter delivery for %s old roles', async state => {
@@ -186,7 +187,9 @@ describe.each([
             sourceRoot: resolve('packages/cli/dist/core-assets'), enabledPlugins: ['harness'], enabledPacks: [],
             source: 'local', marketplaceRepo: 'test/harness', pinVersion: '0.0.0' });
           for (const path of paths) expect(existsSync(join(stage, path))).toBe(false);
-          const replacement = `${directory}/${survivingRole}.${extension}`;
+          const replacement = kind === 'skill'
+            ? `${runtime === 'claude' ? '.claude' : '.agents'}/skills/${survivingRole}/SKILL.md`
+            : `${directory}/${survivingRole}.${extension}`;
           expect(existsSync(join(stage, replacement))).toBe(true);
           const prepared = await prepareInstallCommit({ projectRoot: root, stageRoot: stage,
             version: '8.0.1', source: 'local', runtimes: [runtime], force: false });

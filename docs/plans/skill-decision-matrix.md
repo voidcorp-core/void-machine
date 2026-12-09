@@ -68,7 +68,7 @@ cluster/integration-PR model is not an alternate delivery path.
 | [void-ui-review](../../packages/core/src/skills/void-ui-review/SKILL.md) | Review and scoped polish of an existing interface. | `void-frontend-design` for build guidance; `void-qa` for live behavioral exploration. |
 | [void-devex-audit](../../packages/core/src/skills/void-devex-audit/SKILL.md) | Measured developer experience of an existing API, CLI, SDK or documentation. | `void-plan-review` for a written plan; `void-api-and-interface-design` for contract design. |
 | [void-qa](../../packages/core/src/skills/void-qa/SKILL.md) | Live browser behavior, states and scoped regression fixes. | `void-ui-review` for visual judgment; `void-tdd` and `void-testing` for regression evidence. |
-| [void-make-pdf](../../packages/core/src/skills/void-make-pdf/SKILL.md) | Rendering an agreed document as a PDF. | The document's author for content and acceptance. |
+| [void-make-pdf](../../packages/core/src/skills/void-make-pdf/SKILL.md) | Generating an agreed PDF or inspecting an existing PDF. | The document's author for content and acceptance. |
 
 External dependency declarations neither install their providers nor prove presence.
 `claude-api` and Cloudflare's audit skill must be checked before their dependent work.

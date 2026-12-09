@@ -44,7 +44,7 @@ const directCases: readonly RoutingCase[] = [
   { id: 'review-before', signals: ['profile-base'], expected: ['core:independent-code-reviewer'], expectedDispatched: [], stage: 'pre-implementation' },
   { id: 'observability', signals: ['observability'], expected: ['core:observability-sre-engineer'], expectedDispatched: ['core:observability-sre-engineer'], stage: 'pre-implementation' },
   { id: 'runtime', signals: ['runtime-change'], expected: ['core:observability-sre-engineer'], expectedDispatched: ['core:observability-sre-engineer'], stage: 'post-implementation' },
-  { id: 'pdf', signals: ['pdf'], expected: ['core:pdf-specialist'], expectedDispatched: ['core:pdf-specialist'], stage: 'pre-implementation' },
+  { id: 'pdf', signals: ['pdf'], expected: [], expectedDispatched: [], stage: 'pre-implementation' },
   { id: 'performance', signals: ['performance'], expected: ['core:performance-engineer'], expectedDispatched: ['core:performance-engineer'], stage: 'post-implementation' },
   { id: 'product', signals: ['product'], expected: ['core:product-challenger'], expectedDispatched: ['core:product-challenger'], stage: 'pre-implementation' },
   { id: 'security-baseline', signals: ['security-baseline'], expected: ['core:security-engineer'], expectedDispatched: ['core:security-engineer'], stage: 'post-implementation' },
@@ -64,8 +64,8 @@ const combinedCases: readonly RoutingCase[] = [
       expected: ['core:visual-craft-director'] as const,
       expectedDispatched: ['core:visual-craft-director'] as const, stage },
     { id: `accessible-pdf-${stage}`, signals: ['pdf', 'accessibility'],
-      expected: ['core:pdf-specialist', 'core:visual-craft-director'] as const,
-      expectedDispatched: ['core:pdf-specialist', 'core:visual-craft-director'] as const, stage },
+      expected: ['core:visual-craft-director'] as const,
+      expectedDispatched: ['core:visual-craft-director'] as const, stage },
     { id: `combined-ui-${stage}`,
       signals: ['accessibility', 'ux-ui', 'frontend-change', 'profile-react', 'profile-expo'],
       expected: ['core:experience-designer', 'core:frontend-engineer', 'core:visual-craft-director'] as const,
@@ -118,7 +118,7 @@ const combinedCases: readonly RoutingCase[] = [
   },
   { id: 'product-performance', signals: ['product', 'performance'], expected: ['core:performance-engineer', 'core:product-challenger'], expectedDispatched: ['core:performance-engineer', 'core:product-challenger'], stage: 'pre-implementation' },
   { id: 'sdk-docs', signals: ['devex-docs', 'api-integration'], expected: ['core:api-integration-engineer', 'core:devex-docs-engineer'], expectedDispatched: ['core:api-integration-engineer', 'core:devex-docs-engineer'], stage: 'post-implementation' },
-  { id: 'accessible-pdf', signals: ['pdf', 'accessibility'], expected: ['core:pdf-specialist', 'core:visual-craft-director'], expectedDispatched: ['core:pdf-specialist', 'core:visual-craft-director'], stage: 'pre-implementation' },
+  { id: 'accessible-pdf', signals: ['pdf', 'accessibility'], expected: ['core:visual-craft-director'], expectedDispatched: ['core:visual-craft-director'], stage: 'pre-implementation' },
   { id: 'llm-runtime', signals: ['llm-tools', 'runtime-change', 'observability', 'code-change'], expected: ['core:independent-code-reviewer', 'core:observability-sre-engineer', 'core:security-engineer', 'core:test-qa-engineer'], expectedDispatched: ['core:independent-code-reviewer', 'core:observability-sre-engineer', 'core:security-engineer', 'core:test-qa-engineer'], stage: 'post-implementation' },
 ];
 

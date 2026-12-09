@@ -1641,6 +1641,17 @@ outside this live-description check. The same checker validates prefixed names a
 for retired names, internal identifiers and consumer-owned skills. Repository
 search replaces the generated skill-reference inventory.
 
+The same token and identifier owners also validate explicit prefixed skill names
+in active Markdown instructions: root agent/readme guidance, the cheatsheet,
+core philosophy/template, skills and their references, agents, commands and modules.
+Core, CLI asset and pack delivery mirrors are checked against canonical source names;
+a name present only in a mirror cannot satisfy a reference. Retired-name mappings
+remain valid in code history but cannot make a retired instruction executable.
+Ordinary paths and branch names are excluded; `skills/<name>/SKILL.md` links remain
+skill references. Source notes, contract history, general architecture prose, plans,
+specifications, audits and decisions stay outside this prefixed Markdown check.
+These scopes live in the existing checker, not a second registry or Markdown parser.
+
 Paths cited only in prose have no dedicated gate. A worker that encounters a stale
 path reports it, searches for the actual target and proposes a correction. An
 uncertain destination grants no additional permission. Executable manifest and

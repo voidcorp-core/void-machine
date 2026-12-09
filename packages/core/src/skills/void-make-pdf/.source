@@ -7,3 +7,19 @@ Sources for `void-make-pdf` skill (see `docs/plans/skill-audits/void-make-pdf.md
 Strategy: rebuild (REBUILD class), state-of-the-art. Engine in apps/make-pdf/ (@voidcorp/make-pdf): pure render + print-css modules, an impure pdf module (puppeteer) with injectable findChrome, an async CLI. 13 unit tests + a dogfood PDF (observed: 67 KB, page-number footer, French accents, table with €, code block).
 
 Enabler: adding these deps required the DEV-393-follow-up floor fix (ci-enforce allows a lockfile change accompanied by a manifest change) — see docs/DECISIONS.md (2026-07-10). No hand-rolled parser (rejected as a band-aid), no lockfile hand-edit.
+
+2026-12-09 P4.5: absorb PDF input/artifact inspection from pdf-specialist v1.
+The role is retired; provenance below is retained verbatim. Existing native read-only review
+remains distinct from production, and visual-craft-director owns assigned accessible outcomes.
+
+Sources:
+- Puppeteer PDFOptions: https://pptr.dev/api/puppeteer.pdfoptions
+- W3C PDF accessibility techniques: https://www.w3.org/TR/WCAG20-TECHS/pdf.html
+- void-machine make-pdf doctrine: packages/core/src/skills/make-pdf/SKILL.md
+
+Adapted:
+- Kept safe untrusted-content handling, faithful rendering, pagination, metadata, links, accessibility, and current-artifact inspection.
+- Gated PDF engine requests on an actual PDF input or deliverable and made missing required tooling fail closed.
+
+Rejected:
+- Generic document editing, browser-daemon dependency, functional QA ownership, and unconditional PDF tooling.

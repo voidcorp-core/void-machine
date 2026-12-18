@@ -46,16 +46,18 @@ A durable offline queue serves a separate requirement; do not add one for every 
 
 1. A read started before a confirmed mutation never replaces the result of that mutation.
    Ignore, abort or merge the older response, or read again after the mutation settles.
-2. A failed read stays visible until a successful read replaces the data.
-   An unrelated success, such as a create or a cancel, does not clear that error.
-3. A replayed or idempotent response describes the original request, not the current resource.
-   Do not show it as current when the server may have changed the resource since.
+2. A read error stays visible until authoritative data for the same scope replaces the partial data.
+   A mutation success that does not return that data does not clear it.
+3. Unless the API contract says a replay returns current state, a response replayed under an
+   idempotency key describes the original request. Do not let it overwrite newer known state;
+   read the resource again or keep the newer state.
 
 ## Verify the affected behavior
 
 Exercise lifetime, shared edits, navigation and stale-response handling where the change makes them relevant.
 For optimism, control success/rejection and response order; confirm the intended recovery.
-For server reads, delay the initial read past a mutation, fail it, and replay a request after a cancel.
+For server reads, resolve the initial read after a mutation, fail a read and then succeed a mutation,
+and replay a mutation after the resource changed.
 Use the real router and cache integration for claims about history or server refresh.
 The pure URL API check does not prove navigation, hydration or persistence.
 
@@ -65,3 +67,4 @@ The pure URL API check does not prove navigation, hydration or persistence.
 - `void-form-pattern` owns submission and error UX for a form scoped to its useful owner.
 - `void-offline-first-mutation` applies only when durable offline writes are required.
 - `void-cache-component-pattern` owns the applicable Next server-cache contract.
+- `void-async-safety` owns server-side idempotency and replay; this skill owns how the client treats a replayed response.

@@ -14,8 +14,9 @@ cloning URLSearchParams and setting only sort preserved unrelated tuples and the
 This proves URL API behavior, not router history, hydration or server refresh.
 The reduction removes the broken Next example, arbitrary depth thresholds and general Context ban.
 Historical origin: native tier ordering, 2026-06-01; ownership replaces that rigid order.
-The v9 A/B/C ablation (cohort 2026-12-09, 18 complex React artifacts) showed three silent
-wrong states in every doctrine arm: a late initial read erased a confirmed create, a create
-or cancel cleared a load error over a partial list, and a replayed create showed a cancelled
-booking as active. The pack was not in the benchmark corpus; the rules close that gap here.
+The v9 A/B/C ablation (cohort 2026-12-09, 18 complex React artifacts) showed every doctrine
+arm shipping at least one of three silent wrong states: a late initial read erased a confirmed
+create, a create or cancel cleared a load error over a partial list, or a replayed create showed
+a cancelled booking as active. The pack was not in the benchmark corpus. The rules target that
+gap and are unmeasured.
 See docs/plans/skill-audits/void-state-architecture.md for scope and limits.

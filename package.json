@@ -32,6 +32,7 @@
     "conformance:install": "node packages/cli/scripts/conformance-consumer.mjs --suite install",
     "conformance:hooks": "node packages/cli/scripts/conformance-consumer.mjs --suite hooks",
     "conformance:autopilot": "node packages/cli/scripts/conformance-consumer.mjs --suite autopilot",
+    "conformance:skills": "node scripts/check-skills-install.mjs",
     "verify": "node scripts/verify.mjs",
     "derive": "node scripts/derive.mjs",
     "derive:check": "node scripts/derive.mjs --check",

@@ -202,7 +202,7 @@ function ciChanges(root, notes) {
     notes.push('There is no readable package.json, so no CI workflow is proposed.');
     return [];
   }
-  const proposed = workflow(root, pkg, readdirSync(root));
+  const proposed = workflow(root, pkg, readdirSync(root), notes);
   if (proposed.reason) {
     notes.push(proposed.reason);
     return [];

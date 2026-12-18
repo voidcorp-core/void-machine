@@ -84,7 +84,9 @@ It reports `create`, `update`, `unchanged` or `skip` for each file and writes no
   Git hooks, setup leaves them alone and names it. Without such a script, no pre-commit is proposed.
 - `.github/workflows/checks.yml` (GitHub only): the project's `lint`, `typecheck`, `test` and `build`
   scripts after a lockfile install, npm or pnpm, with pinned actions and read-only permissions. The
-  whole file is managed while its first line is `# void:managed`; delete that line to own it.
+  whole file is managed while its first line starts with `# void:managed`; delete that line to own
+  it. Other workflows, the npm placeholder `test` script and an unknown default branch are named in
+  `notes`, not guessed.
 
 Show the preview, wait for a yes, then run it again with `--write`. A `skip` names a file to fix
 by hand: unbalanced markers, a symbolic link on the path, or settings it cannot merge without loss. The guard is

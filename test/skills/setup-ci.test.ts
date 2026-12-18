@@ -28,7 +28,10 @@ function project(files: Record<string, string>, remote: string | null = 'https:/
   const dir = mkdtempSync(join(tmpdir(), 'setup-ci-'));
   projects.push(dir);
   git(dir, 'init', '-q', '-b', 'trunk');
-  if (remote) git(dir, 'remote', 'add', 'origin', remote);
+  if (remote) {
+    git(dir, 'remote', 'add', 'origin', remote);
+    git(dir, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/trunk');
+  }
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(join(dir, path, '..'), { recursive: true });
     writeFileSync(join(dir, path), content);
@@ -89,6 +92,41 @@ describe('void-setup CI workflow', () => {
     expect(readFileSync(join(dir, WORKFLOW), 'utf8')).toContain('npm run lint');
   });
 
+  it('skips the npm init placeholder test, which always fails', () => {
+    const placeholder = 'echo "Error: no test specified" && exit 1';
+    const only = project({ 'package.json': PACKAGE({ scripts: { test: placeholder } }), 'package-lock.json': '{}' });
+    const none = configure(only, '--write');
+    expect(change(none.out)).toBeUndefined();
+    expect(none.out.notes.join('\n')).toMatch(/placeholder/);
+
+    const mixed = project({ 'package.json': PACKAGE({ scripts: { test: placeholder, 'type-check': 'tsc' } }), 'package-lock.json': '{}' });
+    configure(mixed, '--write');
+    const steps = YAML.parse(readFileSync(join(mixed, WORKFLOW), 'utf8')).jobs.checks.steps;
+    expect(steps.slice(2).map((step: { run: string }) => step.run)).toEqual(['npm ci', 'npm run type-check']);
+  });
+
+  it('runs on push only to the default branch, never to the branch setup ran from', () => {
+    const files = { 'package.json': PACKAGE({ scripts: { lint: 'x' } }), 'package-lock.json': '{}' };
+    const work = project(files);
+    git(work, 'symbolic-ref', '-d', 'refs/remotes/origin/HEAD');
+    const run = configure(work, '--write');
+    expect(YAML.parse(readFileSync(join(work, WORKFLOW), 'utf8')).on).toEqual({ pull_request: null });
+    expect(run.out.notes.join('\n')).toMatch(/default branch is unknown/);
+
+    const main = project(files);
+    git(main, 'symbolic-ref', '-d', 'refs/remotes/origin/HEAD');
+    git(main, 'checkout', '-q', '-b', 'main');
+    configure(main, '--write');
+    expect(readFileSync(join(main, WORKFLOW), 'utf8')).toContain("branches: ['main']");
+  });
+
+  it('does not add a second CI next to the person\'s workflows', () => {
+    const dir = project({ 'package.json': PACKAGE({ scripts: { lint: 'x' } }), 'package-lock.json': '{}', '.github/workflows/ci.yml': 'on: push\n' });
+    const run = configure(dir, '--write');
+    expect(change(run.out)).toBeUndefined();
+    expect(run.out.notes.join('\n')).toMatch(/ci\.yml/);
+  });
+
   it('leaves a workflow the person owns alone', () => {
     const mine = 'name: checks\non: push\njobs: {}\n';
     const dir = project({ 'package.json': PACKAGE({ scripts: { test: 'x' } }), 'package-lock.json': '{}', [WORKFLOW]: mine });
@@ -102,6 +140,7 @@ describe('void-setup CI workflow', () => {
     const cases: [Record<string, string>, string | null, RegExp][] = [
       [{ 'package.json': PACKAGE({ scripts: { test: 'x' } }), 'package-lock.json': '{}' }, 'git@gitlab.com:acme/harness.git', /GitHub/],
       [{ 'package.json': PACKAGE({ scripts: { test: 'x' } }), 'package-lock.json': '{}' }, null, /GitHub/],
+      [{ 'package.json': PACKAGE({ scripts: { test: 'x' } }), 'package-lock.json': '{}' }, 'https://gitlab.com/github.com/x.git', /GitHub/],
       [{ 'package.json': PACKAGE({ scripts: { dev: 'vite' } }), 'package-lock.json': '{}' }, undefined as never, /no lint, typecheck, test or build script/],
       [{ 'package.json': PACKAGE({ scripts: { test: 'x' } }) }, undefined as never, /lockfile/],
       [{ 'package.json': PACKAGE({ scripts: { test: 'x' } }), 'pnpm-lock.yaml': '' }, undefined as never, /packageManager/],

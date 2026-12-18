@@ -10,8 +10,12 @@
 // layout a consumer would commit. It needs the npm registry, so it is not part
 // of `pnpm test`; the pure judgement below is.
 //
+// POSIX only: Windows symlinks and junctions read back in other forms, and
+// their conformance belongs to the distribution conformance unit.
+//
 // Usage: node scripts/check-skills-install.mjs
-// Exit: 0 conforming, 1 violations (project kept), 2 installer unavailable.
+// Exit: 0 conforming; 1 violations or installer refusal (project kept, output
+// shown); 2 the installer or git could not be started.
 
 import { spawnSync } from 'node:child_process';
 import {
@@ -26,8 +30,10 @@ export const AGENTS = ['claude-code', 'codex'];
 const PROJECT_ENTRIES = new Set(['.agents', '.claude', '.git', 'skills-lock.json']);
 
 /** Every way an installed project differs from the layout a consumer should commit. */
-export function installViolations({ expected, canonical, claudeLinks, lock, topLevel, executables }) {
-  const violations = [];
+export function installViolations({
+  expected, canonical, claudeLinks, claudeEntries, duplicates, lock, topLevel, executables,
+}) {
+  const violations = duplicates.map(name => `skill name shipped by several plugins: ${name}`);
   const expectedSet = new Set(expected);
   const canonicalSet = new Set(canonical);
   for (const name of expected) {
@@ -38,16 +44,20 @@ export function installViolations({ expected, canonical, claudeLinks, lock, topL
   }
   for (const name of canonical) {
     const target = claudeLinks[name];
-    if (target === undefined || target === null) violations.push(`claude entry is not a link: ${name}`);
+    if (target === undefined) violations.push(`claude link missing: ${name}`);
+    else if (target === null) violations.push(`claude entry is not a link: ${name}`);
     else if (target !== `../../.agents/skills/${name}`) {
       violations.push(`claude link does not point at its canonical copy: ${name}`);
     }
+  }
+  for (const name of claudeEntries) {
+    if (!canonicalSet.has(name)) violations.push(`claude entry without canonical copy: ${name}`);
   }
   if (lock.version !== 2) violations.push(`lock version is ${lock.version}, expected 2`);
   const locked = lock.skills ?? {};
   for (const name of canonical) {
     if (!(name in locked)) violations.push(`lock entry missing: ${name}`);
-    else if (!locked[name].computedHash) violations.push(`lock entry without hash: ${name}`);
+    else if (!locked[name]?.computedHash) violations.push(`lock entry without hash: ${name}`);
   }
   for (const name of Object.keys(locked)) {
     if (!canonicalSet.has(name)) violations.push(`lock entry for an uninstalled skill: ${name}`);
@@ -66,7 +76,8 @@ const isExecutable = path => (statSync(path).mode & 0o111) !== 0;
 function filesUnder(dir, prefix = '') {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
-    return entry.isDirectory() ? filesUnder(join(dir, entry.name), relative) : [relative];
+    if (entry.isDirectory()) return filesUnder(join(dir, entry.name), relative);
+    return entry.isFile() ? [relative] : [];
   });
 }
 
@@ -74,31 +85,44 @@ function filesUnder(dir, prefix = '') {
 function shippedSkills(root) {
   const marketplace = JSON.parse(readFileSync(join(root, '.claude-plugin/marketplace.json'), 'utf8'));
   const skills = new Map();
+  const duplicates = [];
   for (const plugin of marketplace.plugins) {
     const base = join(root, plugin.source, 'skills');
     if (!existsSync(base)) continue;
     for (const name of readdirSync(base)) {
-      if (existsSync(join(base, name, 'SKILL.md'))) skills.set(name, join(base, name));
+      if (!existsSync(join(base, name, 'SKILL.md'))) continue;
+      if (skills.has(name)) duplicates.push(name);
+      else skills.set(name, join(base, name));
     }
   }
-  return skills;
+  return { skills, duplicates };
 }
 
 function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  const shipped = shippedSkills(root);
+  const { skills: shipped, duplicates } = shippedSkills(root);
   const project = mkdtempSync(join(tmpdir(), 'skills-install-'));
-  spawnSync('git', ['init', '-q'], { cwd: project });
-  const result = spawnSync('npx', ['-y', INSTALLER, 'add', root, '-s', '*', '-a', ...AGENTS, '-y'], {
-    cwd: project, encoding: 'utf8', shell: process.platform === 'win32',
-  });
-  if (result.status !== 0) {
-    process.stderr.write(`installer unavailable or failed (${result.status ?? result.error?.code})\n`);
+  const git = spawnSync('git', ['init', '-q'], { cwd: project, encoding: 'utf8' });
+  if (git.error || git.status !== 0) {
+    process.stderr.write(`git init could not run: ${git.error?.code ?? git.stderr}\n`);
     process.exit(2);
+  }
+  const result = spawnSync('npx', ['-y', INSTALLER, 'add', root, '-s', '*', '-a', ...AGENTS, '-y'], {
+    cwd: project, encoding: 'utf8',
+  });
+  if (result.error || result.status === null) {
+    process.stderr.write(`installer could not run: ${result.error?.code ?? result.signal}\n`);
+    process.exit(2);
+  }
+  if (result.status !== 0) {
+    process.stderr.write(`${result.stdout}${result.stderr}installer refused the checkout (exit ${result.status})\n`);
+    process.stderr.write(`project kept for inspection: ${project}\n`);
+    process.exit(1);
   }
   const canonicalDir = join(project, '.agents/skills');
   const claudeDir = join(project, '.claude/skills');
   const canonical = existsSync(canonicalDir) ? readdirSync(canonicalDir) : [];
+  const claudeEntries = existsSync(claudeDir) ? readdirSync(claudeDir) : [];
   const claudeLinks = Object.fromEntries(canonical.map(name => {
     const entry = lstatSync(join(claudeDir, name), { throwIfNoEntry: false });
     if (!entry) return [name, undefined];
@@ -116,7 +140,7 @@ function main() {
     }
   }
   const violations = installViolations({
-    expected: [...shipped.keys()], canonical, claudeLinks, lock,
+    expected: [...shipped.keys()], canonical, claudeLinks, claudeEntries, duplicates, lock,
     topLevel: readdirSync(project), executables,
   });
   for (const violation of violations) process.stderr.write(`${violation}\n`);

@@ -12,6 +12,8 @@ const healthy = () => ({
     'void-verify': '../../.agents/skills/void-verify',
   },
   lock: { version: 2, skills: { 'void-tdd': { computedHash: 'a' }, 'void-verify': { computedHash: 'b' } } },
+  claudeEntries: ['void-tdd', 'void-verify'],
+  duplicates: [] as string[],
   topLevel: ['.agents', '.claude', '.git', 'skills-lock.json'],
   executables: { 'void-tdd/scripts/run.sh': { source: true, installed: true } },
 });
@@ -38,9 +40,24 @@ describe('skills installer layout', () => {
     ]);
   });
 
+  it('tells a missing Claude link from a Claude entry without a canonical copy', () => {
+    const input = healthy();
+    input.claudeLinks = { 'void-tdd': '../../.agents/skills/void-tdd', 'void-verify': undefined };
+    input.claudeEntries = ['void-tdd', 'void-copied'];
+    expect(installViolations(input)).toEqual([
+      'claude link missing: void-verify',
+      'claude entry without canonical copy: void-copied',
+    ]);
+  });
+
+  it('reports a skill name shipped by several plugins', () => {
+    const input = { ...healthy(), duplicates: ['void-tdd'] };
+    expect(installViolations(input)).toEqual(['skill name shipped by several plugins: void-tdd']);
+  });
+
   it('requires a version 2 lock with a hash for each installed skill and nothing else', () => {
     const input = healthy();
-    input.lock = { version: 1, skills: { 'void-tdd': {}, 'void-gone': { computedHash: 'c' } } };
+    input.lock = { version: 1, skills: { 'void-tdd': null, 'void-gone': { computedHash: 'c' } } };
     expect(installViolations(input)).toEqual([
       'lock version is 1, expected 2',
       'lock entry without hash: void-tdd',

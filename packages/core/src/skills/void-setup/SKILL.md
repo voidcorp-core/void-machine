@@ -78,11 +78,16 @@ It reports `create`, `update`, `unchanged` or `skip` for each file and writes no
 - `PROJECT-DOCTRINE.md`: created once, never overwritten.
 - `.claude/settings.json` and `.codex/hooks.json`: the secret guard and the update notice.
   Other settings and hooks stay; an older harness entry is replaced.
+- `.githooks/pre-commit` and `git config core.hooksPath .githooks`: the project's own `lint` and
+  `typecheck` (or `type-check`) scripts, through its package manager. Nothing is installed. When
+  husky, lefthook, the pre-commit framework, another `core.hooksPath` or any active hook already runs
+  Git hooks, setup leaves them alone and names it. Without such a script, no pre-commit is proposed.
 
 Show the preview, wait for a yes, then run it again with `--write`. A `skip` names a file to fix
 by hand: unbalanced markers, a symbolic link on the path, or settings it cannot merge without loss. The guard is
 wired only when `void-security` is installed, because its loader refuses every call without it.
-Relay the `notes`: Codex runs project hooks only in a trusted project, after `/hooks` review.
+Relay the `notes`: Codex runs project hooks only in a trusted project, after `/hooks` review, and
+`core.hooksPath` is local, so each clone sets it once.
 Running it again completes what is missing and changes nothing else.
 
 ## Composition

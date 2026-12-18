@@ -21,13 +21,19 @@ export async function buildHookRuntime({ root, outfile }) {
   stripModulePaths(outfile);
 }
 
-// The 9.0 secret guard shipped inside the void-security skill. Consumers run it
-// with their own Node, so it targets the oldest maintained line, not ours.
-export async function buildSecretGuard({ root, outfile }) {
+// A 9.0 hook script shipped inside a skill folder. Consumers run it with their
+// own Node, so it targets the oldest maintained line, not ours.
+async function buildSkillScript({ root, entry, outfile }) {
   await build({
-    absWorkingDir: root, entryPoints: [join(root, 'packages/hook-runner/src/secret-guard-cli.ts')],
+    absWorkingDir: root, entryPoints: [join(root, entry)],
     bundle: true, platform: 'node', format: 'esm', target: 'node22', outfile, legalComments: 'none',
-    banner: { js: '// Generated from packages/hook-runner/src/secret-guard-cli.ts by pnpm derive; do not edit.' },
+    banner: { js: `// Generated from ${entry} by pnpm derive; do not edit.` },
   });
   stripModulePaths(outfile);
 }
+
+export const buildSecretGuard = ({ root, outfile }) =>
+  buildSkillScript({ root, entry: 'packages/hook-runner/src/secret-guard-cli.ts', outfile });
+
+export const buildVersionCheck = ({ root, outfile }) =>
+  buildSkillScript({ root, entry: 'packages/hook-runner/src/version-check-cli.ts', outfile });

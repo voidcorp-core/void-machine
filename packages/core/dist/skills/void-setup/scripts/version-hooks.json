@@ -1,0 +1,29 @@
+{
+  "description": "SessionStart entries void-setup merges into .claude/settings.json (claude) and .codex/hooks.json (codex). The command walks up from the session directory to .agents/skills/void-setup/scripts/version-check.mjs and stays silent when it is missing: the check only proposes, it never guards.",
+  "claude": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),s=p.join('.agents','skills','void-setup','scripts','version-check.mjs');let d=process.cwd();for(;;){const c=p.join(d,s);if(f.existsSync(c)){import(u.pathToFileURL(c).href).catch(function(){});break}const n=p.dirname(d);if(n===d)break;d=n}\""
+          }
+        ]
+      }
+    ]
+  },
+  "codex": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const f=require('fs'),p=require('path'),u=require('url'),s=p.join('.agents','skills','void-setup','scripts','version-check.mjs');let d=process.cwd();for(;;){const c=p.join(d,s);if(f.existsSync(c)){import(u.pathToFileURL(c).href).catch(function(){});break}const n=p.dirname(d);if(n===d)break;d=n}\""
+          }
+        ]
+      }
+    ]
+  }
+}

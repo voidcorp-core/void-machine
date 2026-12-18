@@ -727,6 +727,9 @@ The 9.0 secret guard is a second bundle of the same sources:
 ships it with the skill. `scripts/guard-hooks.json` beside it declares one fixed
 loader for Claude and Codex. The loader walks up from the session directory and
 refuses the call when the guard is missing. `pnpm hooks:check` fails on a stale bundle.
+The version check follows the same pattern: `version-check-cli.ts` builds into
+`packages/core/src/skills/void-setup/scripts/version-check.mjs`, declared for SessionStart in
+`scripts/version-hooks.json`. It only proposes, so its loader stays silent when the script is missing.
 
 `outcome-meter` records successful runtime tool outcomes through the existing event boundary.
 `PostToolUseFailure` returns without manufacturing a `runtime.tool.completed` event. It does not

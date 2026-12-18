@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Writes what the harness needs in a project after the person agrees: the managed
-// instructions block, the project doctrine, the two agent hooks and the Git pre-commit. Without --write
+// instructions block, the project doctrine, the two agent hooks, the Git pre-commit and the CI. Without --write
 // it only reports what it would do. A second run completes without overwriting.
 // Usage: node <skill-directory>/scripts/configure.mjs [--runtimes claude-code,codex] [--write]
 import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MANAGED, WORKFLOW_FILE, workflow } from './ci.mjs';
 import { EMPTY_BLOCK, existingManager, HOOK_FILE, HOOKS_DIR, hooksPathChange, precommitBlock, readPackage, SHELL_MARKERS } from './git.mjs';
 
 const RUNTIMES = ['claude-code', 'codex'];
@@ -195,6 +196,22 @@ function precommitChanges(root, notes) {
   return [{ ...hook, mode: 0o755 }, hooksPathChange(root)];
 }
 
+function ciChanges(root, notes) {
+  const pkg = readPackage(root);
+  if (pkg === null || typeof pkg !== 'object') {
+    notes.push('There is no readable package.json, so no CI workflow is proposed.');
+    return [];
+  }
+  const proposed = workflow(root, pkg, readdirSync(root));
+  if (proposed.reason) {
+    notes.push(proposed.reason);
+    return [];
+  }
+  return [textChange(root, WORKFLOW_FILE, (text) => (text === null || text.startsWith(MANAGED)
+    ? { text: proposed.text }
+    : { error: `exists without its first ${MANAGED} line, so it belongs to the person` }))];
+}
+
 export function plan(projectRoot, runtimes, here) {
   const root = realpathSync(projectRoot);
   if (!existsSync(join(root, '.git'))) throw new Error('run from the repository root, where .git is');
@@ -209,6 +226,7 @@ export function plan(projectRoot, runtimes, here) {
   changes.push(textChange(root, 'PROJECT-DOCTRINE.md', (text) => ({ text: text ?? DOCTRINE })));
   for (const runtime of RUNTIMES.filter((name) => runtimes.includes(name))) changes.push(hookChange(root, here, runtime, notes));
   changes.push(...precommitChanges(root, notes));
+  changes.push(...ciChanges(root, notes));
   if (runtimes.includes('codex')) notes.push('Codex runs project hooks only in a trusted project, after /hooks review.');
   if (runtimes.includes('claude-code')) notes.push('Claude Code reads new hooks at the next session start.');
   return { root, changes, notes };

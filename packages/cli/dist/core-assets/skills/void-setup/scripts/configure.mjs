@@ -3,10 +3,10 @@
 // instructions block, the project doctrine, the two agent hooks and the Git pre-commit. Without --write
 // it only reports what it would do. A second run completes without overwriting.
 // Usage: node <skill-directory>/scripts/configure.mjs [--runtimes claude-code,codex] [--write]
-import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { existingManager, HOOK_FILE, HOOKS_DIR, hooksPathChange, precommitBlock, readPackage, SHELL_MARKERS } from './git.mjs';
+import { EMPTY_BLOCK, existingManager, HOOK_FILE, HOOKS_DIR, hooksPathChange, precommitBlock, readPackage, SHELL_MARKERS } from './git.mjs';
 
 const RUNTIMES = ['claude-code', 'codex'];
 const BEGIN = '<!-- void:begin -->';
@@ -175,16 +175,20 @@ function hookChange(root, here, runtime, notes) {
 
 function precommitChanges(root, notes) {
   const pkg = readPackage(root);
-  const block = pkg && typeof pkg === 'object' ? precommitBlock(pkg, readdirSync(root)) : null;
+  const block = precommitBlock(pkg, readdirSync(root));
   if (block === null) {
     notes.push('There is no lint or typecheck script in package.json, so no Git pre-commit is proposed.');
+    const earlier = readText(root, HOOK_FILE);
+    if (earlier.text?.includes(SHELL_MARKERS.begin)) return [textChange(root, HOOK_FILE, (text) => mergeBlock(text, EMPTY_BLOCK, SHELL_MARKERS))];
     return [];
   }
-  const manager = existingManager(root);
+  const manager = existingManager(root, pkg);
   if (manager) return [{ path: HOOK_FILE, action: 'skip', reason: manager }];
-  const hook = textChange(root, HOOK_FILE, (text) => (text === null ? { text: `#!/bin/sh\n${block}\n` } : mergeBlock(text, block, SHELL_MARKERS)));
+  let hook = textChange(root, HOOK_FILE, (text) => (text === null ? { text: `#!/bin/sh\n${block}\n` } : mergeBlock(text, block, SHELL_MARKERS)));
   if (hook.action === 'skip') return [hook];
-  notes.push(`core.hooksPath is a local Git setting: each clone runs \`git config core.hooksPath ${HOOKS_DIR}\` once.`);
+  if (hook.action === 'unchanged' && (statSync(join(root, HOOK_FILE)).mode & 0o111) === 0) hook = { path: HOOK_FILE, action: 'update' };
+  notes.push(`core.hooksPath is a local Git setting: each clone runs \`git config core.hooksPath ${HOOKS_DIR}\` once; `
+    + 'in a linked worktree it applies to every worktree of the repository.');
   return [{ ...hook, mode: 0o755 }, hooksPathChange(root)];
 }
 
@@ -226,20 +230,28 @@ function main() {
     return;
   }
   if (write) {
+    const failed = new Set();
     for (const change of result.changes) {
+      if (change.action !== 'create' && change.action !== 'update') continue;
+      if (change.requires && failed.has(change.requires)) {
+        Object.assign(change, { action: 'skip', reason: `${change.requires} was not written` });
+        continue;
+      }
       try {
         if (change.apply) change.apply();
-        if (change.content === undefined) continue;
-        mkdirSync(dirname(join(result.root, change.path)), { recursive: true });
-        writeFileSync(join(result.root, change.path), change.content);
+        if (change.content !== undefined) {
+          mkdirSync(dirname(join(result.root, change.path)), { recursive: true });
+          writeFileSync(join(result.root, change.path), change.content);
+        }
         if (change.mode) chmodSync(join(result.root, change.path), change.mode);
       } catch (error) {
         Object.assign(change, { action: 'failed', reason: error.message });
+        failed.add(change.path);
         process.exitCode = 1;
       }
     }
   }
-  const changes = result.changes.map(({ content, apply, mode, ...change }) => change);
+  const changes = result.changes.map(({ content, apply, mode, requires, ...change }) => change);
   process.stdout.write(`${JSON.stringify({ write, changes, notes: result.notes }, null, 2)}\n`);
 }
 

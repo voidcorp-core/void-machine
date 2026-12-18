@@ -5,7 +5,7 @@
  * settings win, and only the harness's own block and hook entries are refreshed.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,13 +36,18 @@ function project(files: Record<string, string> = {}, installed = ['void-security
 }
 afterEach(() => { for (const dir of projects.splice(0)) rmSync(dir, { recursive: true }); });
 
+// The runner's own Git configuration (a global hooksPath, a template folder with hooks,
+// commit signing) must not decide these results.
+const GLOBAL = join(mkdtempSync(join(tmpdir(), 'setup-gitconfig-')), 'config');
+writeFileSync(GLOBAL, '');
+const ENV = { ...process.env, GIT_CONFIG_GLOBAL: GLOBAL, GIT_CONFIG_NOSYSTEM: '1' };
 function git(dir: string, ...args: string[]) {
-  return spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+  return spawnSync('git', args, { cwd: dir, encoding: 'utf8', env: ENV });
 }
 const hooksPath = (dir: string) => git(dir, 'config', '--local', '--get', 'core.hooksPath').stdout.trim();
 
 function configure(dir: string, ...args: string[]) {
-  const run = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: dir, encoding: 'utf8' });
+  const run = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: dir, encoding: 'utf8', env: ENV });
   return { status: run.status, stderr: run.stderr, out: run.stdout ? JSON.parse(run.stdout) : null };
 }
 const actions = (out: { changes: { path: string; action: string }[] }) =>
@@ -267,7 +272,7 @@ describe('void-setup Git pre-commit', () => {
     const dir = project({ 'package.json': PACKAGE({ lint: 'node -e "process.exit(Number(process.env.LINT_EXIT))"' }), 'package-lock.json': '{}' });
     configure(dir, '--write', '--runtimes', 'codex');
     git(dir, 'add', '-A');
-    const env = (code: string) => ({ ...process.env, LINT_EXIT: code, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' });
+    const env = (code: string) => ({ ...ENV, LINT_EXIT: code, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' });
     const refused = spawnSync('git', ['commit', '-q', '-m', 'first'], { cwd: dir, encoding: 'utf8', env: env('1') });
     expect(refused.status).not.toBe(0);
     const accepted = spawnSync('git', ['commit', '-q', '-m', 'first'], { cwd: dir, encoding: 'utf8', env: env('0') });
@@ -307,12 +312,66 @@ describe('void-setup Git pre-commit', () => {
     }
   });
 
-  it('keeps a hook already active in the repository\'s own hooks folder', () => {
+  it('keeps every hook already active in the repository\'s own hooks folder, not only pre-commit', () => {
+    for (const name of ['pre-commit', 'pre-push', 'commit-msg']) {
+      const dir = project({ 'package.json': PACKAGE({ lint: 'x' }) });
+      writeFileSync(join(dir, `.git/hooks/${name}`), '#!/bin/sh\nexit 0\n');
+      const run = configure(dir, '--write', '--runtimes', 'codex');
+      expect(actions(run.out)[HOOK]).toBe('skip');
+      expect(run.out.changes.find((change: { path: string }) => change.path === HOOK).reason).toContain(name);
+      expect(hooksPath(dir)).toBe('');
+      expect(existsSync(join(dir, HOOK))).toBe(false);
+    }
+  });
+
+  it('defers to a hook manager declared in package.json or a global core.hooksPath', () => {
+    const declared = project({ 'package.json': JSON.stringify({ scripts: { lint: 'x' }, devDependencies: { husky: '9.0.0' } }) });
+    expect(actions(configure(declared, '--write', '--runtimes', 'codex').out)[HOOK]).toBe('skip');
+
     const dir = project({ 'package.json': PACKAGE({ lint: 'x' }) });
-    writeFileSync(join(dir, '.git/hooks/pre-commit'), '#!/bin/sh\nexit 0\n');
+    writeFileSync(GLOBAL, '[core]\n\thooksPath = ~/.git-hooks\n');
+    try {
+      const run = configure(dir, '--write', '--runtimes', 'codex');
+      expect(actions(run.out)[HOOK]).toBe('skip');
+      expect(git(dir, 'config', '--local', '--get', 'core.hooksPath').stdout).toBe('');
+    } finally {
+      writeFileSync(GLOBAL, '');
+    }
+  });
+
+  it('empties its block when the project drops its checks, so commits are not blocked', () => {
+    const dir = project({ 'package.json': PACKAGE({ lint: 'x' }) });
+    configure(dir, '--write', '--runtimes', 'codex');
+    writeFileSync(join(dir, 'package.json'), PACKAGE({ test: 'vitest' }));
     const run = configure(dir, '--write', '--runtimes', 'codex');
-    expect(actions(run.out)[HOOK]).toBe('skip');
-    expect(hooksPath(dir)).toBe('');
+    expect(actions(run.out)[HOOK]).toBe('update');
+    expect(read(dir, HOOK)).not.toContain(' run ');
+    expect(read(dir, HOOK)).toContain('# void:begin');
+    expect(actions(configure(dir, '--write', '--runtimes', 'codex').out)[HOOK]).toBe('unchanged');
+  });
+
+  it('restores the executable bit of an unchanged hook', () => {
+    const dir = project({ 'package.json': PACKAGE({ lint: 'x' }) });
+    configure(dir, '--write', '--runtimes', 'codex');
+    chmodSync(join(dir, HOOK), 0o644);
+    const run = configure(dir, '--write', '--runtimes', 'codex');
+    expect(actions(run.out)[HOOK]).toBe('update');
+    expect(statSync(join(dir, HOOK)).mode & 0o111).not.toBe(0);
+  });
+
+  it('does not point Git at a hooks folder whose hook could not be written', () => {
+    const dir = project({ 'package.json': PACKAGE({ lint: 'x' }) });
+    mkdirSync(join(dir, '.githooks'));
+    chmodSync(join(dir, '.githooks'), 0o555);
+    try {
+      const run = configure(dir, '--write', '--runtimes', 'codex');
+      expect(run.status).toBe(1);
+      expect(actions(run.out)[HOOK]).toBe('failed');
+      expect(actions(run.out)[HOOKS_PATH]).toBe('skip');
+      expect(hooksPath(dir)).toBe('');
+    } finally {
+      chmodSync(join(dir, '.githooks'), 0o755);
+    }
   });
 
   it('adds nothing when the project has no check to run', () => {

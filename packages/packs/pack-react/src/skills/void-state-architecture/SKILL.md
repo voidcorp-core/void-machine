@@ -42,10 +42,20 @@ Keep one owner per concern and avoid parallel sources of truth with unclear reco
 Optimistic updates can work with server fetching and actions. Define pending, rejection and reconciliation behavior.
 A durable offline queue serves a separate requirement; do not add one for every optimistic interaction.
 
+## Reconcile server responses
+
+1. A read started before a confirmed mutation never replaces the result of that mutation.
+   Ignore, abort or merge the older response, or read again after the mutation settles.
+2. A failed read stays visible until a successful read replaces the data.
+   An unrelated success, such as a create or a cancel, does not clear that error.
+3. A replayed or idempotent response describes the original request, not the current resource.
+   Do not show it as current when the server may have changed the resource since.
+
 ## Verify the affected behavior
 
 Exercise lifetime, shared edits, navigation and stale-response handling where the change makes them relevant.
 For optimism, control success/rejection and response order; confirm the intended recovery.
+For server reads, delay the initial read past a mutation, fail it, and replay a request after a cancel.
 Use the real router and cache integration for claims about history or server refresh.
 The pure URL API check does not prove navigation, hydration or persistence.
 

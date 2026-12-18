@@ -61,13 +61,15 @@ function expandWorkspaces(root, patterns) {
     const base = pattern.endsWith('/*') ? pattern.slice(0, -2) : pattern;
     if (!base || isAbsolute(base) || base.includes('*') || base.includes('\\')) continue;
     const directory = resolve(root, base);
-    if (!inside(root, directory) || !existsSync(directory)) continue;
+    if (!inside(root, directory) || !existsSync(directory) || !statSync(directory).isDirectory()) continue;
     const candidates = pattern.endsWith('/*') ? readdirSync(directory).map((name) => join(directory, name)) : [directory];
     for (const candidate of candidates) {
       // existsSync follows links, so a dangling one is skipped before stat.
       if (!existsSync(candidate) || !statSync(candidate).isDirectory()) continue;
       if (!inside(root, realpathSync(candidate))) continue;
-      if (existsSync(join(candidate, 'package.json'))) found.add(relative(root, candidate));
+      const path = relative(root, candidate);
+      // The root is always read as '.'; it is not a workspace of itself.
+      if (path !== '' && existsSync(join(candidate, 'package.json'))) found.add(path);
     }
   }
   return [...found].sort();

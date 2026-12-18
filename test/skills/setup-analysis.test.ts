@@ -108,6 +108,15 @@ describe('void-setup signals', () => {
     expect(readSignals(declared, catalogue).workspaces).toEqual(['libs/core']);
   });
 
+  it('skips a pattern whose base is a file and never lists the root as a workspace', () => {
+    const dir = project({
+      'package.json': JSON.stringify({ workspaces: ['notes/*', '.', 'apps/*'] }),
+      notes: 'a file, not a directory',
+      'apps/web/package.json': JSON.stringify({}),
+    });
+    expect(readSignals(dir, catalogue).workspaces).toEqual(['apps/web']);
+  });
+
   it('lists unreadable project files instead of failing', () => {
     const dir = project({
       'package.json': '{ not json',

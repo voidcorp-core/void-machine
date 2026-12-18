@@ -5,19 +5,22 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { discoverProjectRoot } from './enforcement/hook-input.js';
-import { type CacheEntry, freshCache, latestTag, lockedHarness, skipReason, updateNotice } from './version-check/check.js';
+import {
+  type CacheEntry, freshCache, knownLatest, latestTag, lockedHarness, skipReason, updateNotice,
+} from './version-check/check.js';
 
-const BUDGET_MS = 2000;
+// Two seconds end to end: Node and the loader start before this module is evaluated.
+const BUDGET_MS = 1800;
 const LOCK_STALE_MS = 10_000;
 const started = Date.now();
 const remaining = (): number => BUDGET_MS - (Date.now() - started);
 // The bound holds even if a socket or a child keeps the event loop alive.
 setTimeout(() => process.exit(0), BUDGET_MS).unref();
 
-/** The public API, or a test stand-in: https anywhere, plain http on loopback only. */
+/** The public API, or a loopback stand-in for tests; nothing else can redirect the request. */
 function apiBase(): string {
   const override = process.env['SKILLS_VERSION_CHECK_API']?.trim() ?? '';
-  return /^https:\/\/[^\s]+$|^http:\/\/127\.0\.0\.1:\d+$/.test(override) ? override.replace(/\/+$/, '') : 'https://api.github.com';
+  return /^http:\/\/127\.0\.0\.1:\d+$/.test(override) ? override : 'https://api.github.com';
 }
 
 function cacheFile(source: string): string | undefined {
@@ -32,7 +35,8 @@ function readJson(path: string): unknown {
 }
 
 function cleanTree(root: string): boolean {
-  const status = spawnSync('git', ['status', '--porcelain'], {
+  // --no-optional-locks: a read-only check never takes the index lock from the person's own git.
+  const status = spawnSync('git', ['--no-optional-locks', 'status', '--porcelain'], {
     cwd: root, encoding: 'utf8', timeout: Math.max(1, remaining()), stdio: ['ignore', 'pipe', 'ignore'],
   });
   return status.status === 0 && status.stdout.trim() === '';
@@ -70,14 +74,16 @@ async function fetchLatest(source: string): Promise<string | undefined> {
 async function latestRelease(source: string): Promise<string | undefined> {
   const file = cacheFile(source);
   if (file === undefined) return undefined;
-  const cached = freshCache(readJson(file), Date.now());
+  const stored = readJson(file);
+  const cached = freshCache(stored, Date.now());
   if (cached !== undefined) return cached.latest;
   mkdirSync(dirname(file), { recursive: true });
   const lock = `${file}.lock`;
   if (!acquire(lock)) return undefined;
   try {
-    const latest = await fetchLatest(source);
     // An attempt is recorded even when it found nothing: offline costs one try a day.
+    // A failed refresh keeps the release an earlier day found, rather than hiding it.
+    const latest = await fetchLatest(source) ?? knownLatest(stored);
     const entry: CacheEntry = latest === undefined ? { checkedAt: Date.now() } : { checkedAt: Date.now(), latest };
     writeFileSync(`${file}.tmp`, JSON.stringify(entry));
     renameSync(`${file}.tmp`, file);

@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -122,6 +122,17 @@ describe('version check through the SessionStart hook command', () => {
     const result = await run(target, { env: { SKILLS_VERSION_CHECK_API: 'http://127.0.0.1:9' } });
     expect(result.status).toBe(0);
     expect(result.stdout).toBe('');
+  });
+
+  it('keeps the last known release when a daily refresh fails, and leaves no lock behind', async () => {
+    const target = project();
+    mkdirSync(join(target.cache, 'skills-version-check'), { recursive: true });
+    writeFileSync(cacheFile(target.cache), JSON.stringify({ checkedAt: Date.now() - 2 * 86_400_000, latest: 'v9.1.0' }));
+    reply = { status: 503, body: {}, delayMs: 0 };
+    expect(notice(await run(target))).toContain('acme/harness@v9.1.0');
+    expect(requests).toBe(1);
+    expect(JSON.parse(readFileSync(cacheFile(target.cache), 'utf8')).latest).toBe('v9.1.0');
+    expect(readdirSync(join(target.cache, 'skills-version-check'))).toEqual(['acme__harness.json']);
   });
 
   it('distrusts a cache stamped in the future', async () => {

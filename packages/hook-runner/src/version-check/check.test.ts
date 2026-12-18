@@ -27,6 +27,7 @@ describe('lockedHarness', () => {
     expect(lockedHarness('not a lock')).toBeUndefined();
     expect(lockedHarness({ skills: { 'void-setup': { source: '../x/y', ref: 'v9.0.0' } } })).toBeUndefined();
     expect(lockedHarness({ skills: { 'void-setup': { source: 'a/b/c', ref: 'v9.0.0' } } })).toBeUndefined();
+    expect(lockedHarness({ skills: { 'void-setup': { source: '-o/harness', ref: 'v9.0.0' } } })).toBeUndefined();
   });
 
   it('keeps out a skill name that is not a plain identifier', () => {

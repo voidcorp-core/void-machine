@@ -6,7 +6,8 @@ import { compareFreshness } from '../freshness/compare.js';
 export const CHECK_TTL_MS = 24 * 60 * 60 * 1000;
 /** Only a stable release tag is a pin worth comparing; a branch or a prerelease stays silent. */
 const RELEASE_TAG = /^v\d+\.\d+\.\d+$/;
-const SOURCE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+// Owner and repository start alphanumeric, so neither reads as a command option.
+const SOURCE = /^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/;
 const SKILL_NAME = /^[a-z0-9][a-z0-9-]*$/;
 
 const record = (value: unknown): Record<string, unknown> | undefined =>
@@ -54,6 +55,12 @@ export function freshCache(value: unknown, now: number): CacheEntry | undefined 
   const age = now - checkedAt;
   if (age < 0 || age > CHECK_TTL_MS) return undefined;
   return latest === undefined ? { checkedAt } : { checkedAt, latest };
+}
+
+/** The release tag an expired entry still remembers, kept when a refresh finds nothing. */
+export function knownLatest(value: unknown): string | undefined {
+  const latest = record(value)?.['latest'];
+  return typeof latest === 'string' && RELEASE_TAG.test(latest) ? latest : undefined;
 }
 
 /** The tag of a GitHub "latest release" document, only when published and stable. */

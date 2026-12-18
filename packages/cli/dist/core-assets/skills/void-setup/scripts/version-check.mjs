@@ -85,7 +85,7 @@ function compareFreshness(installed, latest) {
 
 var CHECK_TTL_MS = 24 * 60 * 60 * 1e3;
 var RELEASE_TAG = /^v\d+\.\d+\.\d+$/;
-var SOURCE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+var SOURCE = /^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/;
 var SKILL_NAME = /^[a-z0-9][a-z0-9-]*$/;
 var record = (value) => typeof value === "object" && value !== null && !Array.isArray(value) ? value : void 0;
 function lockedHarness(lock) {
@@ -109,6 +109,10 @@ function freshCache(value, now) {
   const age = now - checkedAt;
   if (age < 0 || age > CHECK_TTL_MS) return void 0;
   return latest === void 0 ? { checkedAt } : { checkedAt, latest };
+}
+function knownLatest(value) {
+  const latest = record(value)?.["latest"];
+  return typeof latest === "string" && RELEASE_TAG.test(latest) ? latest : void 0;
 }
 function latestTag(release) {
   const body = record(release);
@@ -141,14 +145,14 @@ function skipReason(env, payload) {
   return void 0;
 }
 
-var BUDGET_MS = 2e3;
+var BUDGET_MS = 1800;
 var LOCK_STALE_MS = 1e4;
 var started = Date.now();
 var remaining = () => BUDGET_MS - (Date.now() - started);
 setTimeout(() => process.exit(0), BUDGET_MS).unref();
 function apiBase() {
   const override = process.env["SKILLS_VERSION_CHECK_API"]?.trim() ?? "";
-  return /^https:\/\/[^\s]+$|^http:\/\/127\.0\.0\.1:\d+$/.test(override) ? override.replace(/\/+$/, "") : "https://api.github.com";
+  return /^http:\/\/127\.0\.0\.1:\d+$/.test(override) ? override : "https://api.github.com";
 }
 function cacheFile(source) {
   const xdg = process.env["XDG_CACHE_HOME"]?.trim();
@@ -164,7 +168,7 @@ function readJson(path) {
   }
 }
 function cleanTree(root) {
-  const status = spawnSync("git", ["status", "--porcelain"], {
+  const status = spawnSync("git", ["--no-optional-locks", "status", "--porcelain"], {
     cwd: root,
     encoding: "utf8",
     timeout: Math.max(1, remaining()),
@@ -201,13 +205,14 @@ async function fetchLatest(source) {
 async function latestRelease(source) {
   const file = cacheFile(source);
   if (file === void 0) return void 0;
-  const cached = freshCache(readJson(file), Date.now());
+  const stored = readJson(file);
+  const cached = freshCache(stored, Date.now());
   if (cached !== void 0) return cached.latest;
   mkdirSync(dirname2(file), { recursive: true });
   const lock = `${file}.lock`;
   if (!acquire(lock)) return void 0;
   try {
-    const latest = await fetchLatest(source);
+    const latest = await fetchLatest(source) ?? knownLatest(stored);
     const entry = latest === void 0 ? { checkedAt: Date.now() } : { checkedAt: Date.now(), latest };
     writeFileSync(`${file}.tmp`, JSON.stringify(entry));
     renameSync(`${file}.tmp`, file);

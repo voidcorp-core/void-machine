@@ -1,0 +1,203 @@
+/**
+ * void-setup writes the instructions, the project doctrine and the two agent hooks
+ * after the person agrees. It runs inside the consumer project from the installed
+ * skill folder. A second run completes without overwriting: the person's text and
+ * settings win, and only the harness's own block and hook entries are refreshed.
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it } from 'vitest';
+// @ts-expect-error -- plain ESM script shipped inside the skill folder, without type declarations
+import { mergeBlock, mergeHooks } from '../../packages/core/src/skills/void-setup/scripts/configure.mjs';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const SKILLS = join(ROOT, 'packages/core/src/skills');
+const SCRIPT = join(SKILLS, 'void-setup/scripts/configure.mjs');
+const GUARD = JSON.parse(readFileSync(join(SKILLS, 'void-security/scripts/guard-hooks.json'), 'utf8'));
+const VERSION = JSON.parse(readFileSync(join(SKILLS, 'void-setup/scripts/version-hooks.json'), 'utf8'));
+const guardCommand = (runtime: 'claude' | 'codex') => GUARD[runtime].PreToolUse[0].hooks[0].command;
+const versionCommand = (runtime: 'claude' | 'codex') => VERSION[runtime].SessionStart[0].hooks[0].command;
+
+const projects: string[] = [];
+function project(files: Record<string, string> = {}, installed = ['void-security', 'void-setup']): string {
+  const dir = mkdtempSync(join(tmpdir(), 'setup-configure-'));
+  projects.push(dir);
+  const scripts: Record<string, string> = { 'void-security': 'guard.mjs', 'void-setup': 'version-check.mjs' };
+  for (const skill of installed) files[`.agents/skills/${skill}/scripts/${scripts[skill]}`] ??= '';
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(join(dir, path, '..'), { recursive: true });
+    writeFileSync(join(dir, path), content);
+  }
+  return dir;
+}
+afterEach(() => { for (const dir of projects.splice(0)) rmSync(dir, { recursive: true }); });
+
+function configure(dir: string, ...args: string[]) {
+  const run = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: dir, encoding: 'utf8' });
+  return { status: run.status, stderr: run.stderr, out: run.stdout ? JSON.parse(run.stdout) : null };
+}
+const actions = (out: { changes: { path: string; action: string }[] }) =>
+  Object.fromEntries(out.changes.map((change) => [change.path, change.action]));
+const read = (dir: string, path: string) => readFileSync(join(dir, path), 'utf8');
+const json = (dir: string, path: string) => JSON.parse(read(dir, path));
+
+describe('void-setup configure', () => {
+  it('previews every write without touching the project', () => {
+    const dir = project();
+    const run = configure(dir);
+    expect(run.status).toBe(0);
+    expect(run.out.write).toBe(false);
+    expect(actions(run.out)).toEqual({
+      'AGENTS.md': 'create',
+      'CLAUDE.md': 'create',
+      'PROJECT-DOCTRINE.md': 'create',
+      '.claude/settings.json': 'create',
+      '.codex/hooks.json': 'create',
+    });
+    for (const path of ['AGENTS.md', 'CLAUDE.md', 'PROJECT-DOCTRINE.md', '.claude', '.codex']) {
+      expect(existsSync(join(dir, path))).toBe(false);
+    }
+  });
+
+  it('writes the instructions, the doctrine and both hooks, then completes without change', () => {
+    const dir = project();
+    expect(configure(dir, '--write').status).toBe(0);
+
+    expect(read(dir, 'AGENTS.md')).toMatch(/^<!-- void:begin -->\n[\s\S]*PROJECT-DOCTRINE\.md[\s\S]*\n<!-- void:end -->\n$/);
+    expect(read(dir, 'CLAUDE.md')).toBe('<!-- void:begin -->\n@AGENTS.md\n@PROJECT-DOCTRINE.md\n<!-- void:end -->\n');
+    expect(read(dir, 'PROJECT-DOCTRINE.md')).toContain('void-learn');
+    expect(Buffer.byteLength(read(dir, 'AGENTS.md'))).toBeLessThan(1536);
+
+    const claude = json(dir, '.claude/settings.json').hooks;
+    expect(claude.PreToolUse).toEqual(GUARD.claude.PreToolUse);
+    expect(claude.SessionStart).toEqual(VERSION.claude.SessionStart);
+    const codex = json(dir, '.codex/hooks.json').hooks;
+    expect(codex.PreToolUse).toEqual(GUARD.codex.PreToolUse);
+    expect(codex.SessionStart).toEqual(VERSION.codex.SessionStart);
+
+    const before = ['AGENTS.md', 'CLAUDE.md', 'PROJECT-DOCTRINE.md', '.claude/settings.json', '.codex/hooks.json']
+      .map((path) => read(dir, path));
+    const again = configure(dir, '--write');
+    expect(new Set(Object.values(actions(again.out)))).toEqual(new Set(['unchanged']));
+    expect(['AGENTS.md', 'CLAUDE.md', 'PROJECT-DOCTRINE.md', '.claude/settings.json', '.codex/hooks.json']
+      .map((path) => read(dir, path))).toEqual(before);
+  });
+
+  it('keeps the person\'s instructions and refreshes only its own block', () => {
+    const mine = '# My project\n\nAlways run the seed first.\n';
+    const dir = project({ 'AGENTS.md': mine, 'PROJECT-DOCTRINE.md': '# Mine\n\n- Never deploy on Friday.\n' });
+    configure(dir, '--write');
+    const written = read(dir, 'AGENTS.md');
+    expect(written.startsWith(`${mine}\n<!-- void:begin -->\n`)).toBe(true);
+    expect(read(dir, 'PROJECT-DOCTRINE.md')).toBe('# Mine\n\n- Never deploy on Friday.\n');
+
+    writeFileSync(join(dir, 'AGENTS.md'), written.replace('<!-- void:end -->', 'stale line\n<!-- void:end -->') + 'Added after.\n');
+    const run = configure(dir, '--write');
+    expect(actions(run.out)['AGENTS.md']).toBe('update');
+    expect(read(dir, 'AGENTS.md')).toBe(`${written}Added after.\n`);
+  });
+
+  it('skips an instructions file whose block markers are unbalanced or that is a link', () => {
+    const broken = '# Mine\n<!-- void:begin -->\nhalf a block\n';
+    const dir = project({ 'AGENTS.md': broken });
+    symlinkSync('AGENTS.md', join(dir, 'CLAUDE.md'));
+    const run = configure(dir, '--write');
+    expect(run.status).toBe(0);
+    const skipped = Object.fromEntries(run.out.changes.map((change: { path: string; reason?: string }) => [change.path, change.reason]));
+    expect(actions(run.out)['AGENTS.md']).toBe('skip');
+    expect(skipped['AGENTS.md']).toMatch(/markers/);
+    expect(actions(run.out)['CLAUDE.md']).toBe('skip');
+    expect(skipped['CLAUDE.md']).toMatch(/link/);
+    expect(read(dir, 'AGENTS.md')).toBe(broken);
+    expect(lstatSync(join(dir, 'CLAUDE.md')).isSymbolicLink()).toBe(true);
+  });
+
+  it('merges hooks into existing settings, keeps the person\'s entries and replaces a stale harness entry', () => {
+    const stale = guardCommand('claude').replace('process.cwd()', 'process.cwd() ');
+    const settings = {
+      permissions: { allow: ['Bash(pnpm test)'] },
+      hooks: {
+        PreToolUse: [
+          { matcher: 'Bash', hooks: [{ type: 'command', command: 'echo mine' }] },
+          { matcher: 'Read', hooks: [{ type: 'command', command: stale }] },
+        ],
+      },
+    };
+    const dir = project({ '.claude/settings.json': JSON.stringify(settings) });
+    expect(configure(dir, '--write', '--runtimes', 'claude-code').status).toBe(0);
+    const written = json(dir, '.claude/settings.json');
+    expect(written.permissions).toEqual(settings.permissions);
+    expect(written.hooks.PreToolUse).toEqual([settings.hooks.PreToolUse[0], ...GUARD.claude.PreToolUse]);
+    expect(JSON.stringify(written)).not.toContain(JSON.stringify(stale).slice(1, -1));
+    expect(written.hooks.SessionStart).toEqual(VERSION.claude.SessionStart);
+  });
+
+  it('leaves a settings file that is not valid JSON untouched', () => {
+    const dir = project({ '.claude/settings.json': '{ "hooks": ' });
+    const run = configure(dir, '--write', '--runtimes', 'claude-code');
+    expect(run.status).toBe(0);
+    expect(actions(run.out)['.claude/settings.json']).toBe('skip');
+    expect(read(dir, '.claude/settings.json')).toBe('{ "hooks": ');
+  });
+
+  it('never wires the fail-closed guard when its script is not installed', () => {
+    const dir = project({}, ['void-setup']);
+    const run = configure(dir, '--write', '--runtimes', 'claude-code');
+    expect(run.status).toBe(0);
+    const settings = json(dir, '.claude/settings.json');
+    expect(settings.hooks.PreToolUse).toBeUndefined();
+    expect(settings.hooks.SessionStart).toEqual(VERSION.claude.SessionStart);
+    expect(run.out.notes.join('\n')).toMatch(/void-security/);
+  });
+
+  it('writes only what the chosen runtimes read', () => {
+    const dir = project();
+    const run = configure(dir, '--write', '--runtimes', 'codex');
+    expect(Object.keys(actions(run.out)).sort()).toEqual(['.codex/hooks.json', 'AGENTS.md', 'PROJECT-DOCTRINE.md']);
+    expect(existsSync(join(dir, 'CLAUDE.md'))).toBe(false);
+    expect(existsSync(join(dir, '.claude'))).toBe(false);
+    expect(run.out.notes.join('\n')).toMatch(/\/hooks/);
+  });
+
+  it('refuses a project an earlier harness still owns, and a wrong runtime', () => {
+    const legacy = project({ '.void/config.json': '{}' });
+    const run = configure(legacy, '--write');
+    expect(run.status).toBe(1);
+    expect(run.stderr).toMatch(/earlier harness/);
+    expect(existsSync(join(legacy, 'AGENTS.md'))).toBe(false);
+
+    const dir = project();
+    expect(configure(dir, '--runtimes', 'cursor').stderr).toMatch(/unknown runtime: cursor/);
+    expect(configure(dir, '--runtimes').stderr).toMatch(/--runtimes needs a comma-separated value/);
+  });
+});
+
+describe('void-setup merge rules', () => {
+  const block = '<!-- void:begin -->\nB\n<!-- void:end -->';
+
+  it('creates, appends, refreshes and refuses blocks', () => {
+    expect(mergeBlock(null, block)).toEqual({ text: `${block}\n` });
+    expect(mergeBlock('mine', block)).toEqual({ text: `mine\n\n${block}\n` });
+    expect(mergeBlock(`a\n${block.replace('B', 'old')}\nz\n`, block)).toEqual({ text: `a\n${block}\nz\n` });
+    expect(mergeBlock(`${block}\n${block}\n`, block).error).toMatch(/markers/);
+    expect(mergeBlock('<!-- void:end -->\n<!-- void:begin -->\n', block).error).toMatch(/markers/);
+  });
+
+  it('keeps an identical harness entry in place', () => {
+    const declared = { PreToolUse: [{ matcher: 'Read', hooks: [{ type: 'command', command: guardCommand('codex') }] }] };
+    const mine = { matcher: 'Bash', hooks: [{ type: 'command', command: 'echo mine' }] };
+    const config = { hooks: { PreToolUse: [declared.PreToolUse[0], mine] } };
+    expect(mergeHooks(config, declared)).toEqual(config);
+  });
+
+  it('identifies its entries by the skill script, not by the matcher', () => {
+    const declared = { SessionStart: [{ matcher: 'startup', hooks: [{ type: 'command', command: versionCommand('codex') }] }] };
+    const old = { matcher: 'startup|resume', hooks: [{ type: 'command', command: versionCommand('codex') }, { type: 'command', command: 'echo kept' }] };
+    expect(mergeHooks({ hooks: { SessionStart: [old] } }, declared)).toEqual({
+      hooks: { SessionStart: [{ matcher: 'startup|resume', hooks: [{ type: 'command', command: 'echo kept' }] }, ...declared.SessionStart] },
+    });
+  });
+});

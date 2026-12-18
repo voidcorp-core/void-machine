@@ -730,6 +730,9 @@ refuses the call when the guard is missing. `pnpm hooks:check` fails on a stale 
 The version check follows the same pattern: `version-check-cli.ts` builds into
 `packages/core/src/skills/void-setup/scripts/version-check.mjs`, declared for SessionStart in
 `scripts/version-hooks.json`. It only proposes, so its loader stays silent when the script is missing.
+`void-setup/scripts/configure.mjs` merges both declarations into `.claude/settings.json` and
+`.codex/hooks.json`. It recognizes its own entries by the script their loader runs, replaces them,
+keeps every other entry, and wires the fail-closed guard only when `void-security` is installed.
 
 `outcome-meter` records successful runtime tool outcomes through the existing event boundary.
 `PostToolUseFailure` returns without manufacturing a `runtime.tool.completed` event. It does not

@@ -1,6 +1,6 @@
 ---
 name: void-setup
-description: "Use to install or complete the harness in a project: analyse the repository, propose the base and the stack packs with their evidence, and give the exact pinned install command after agreement."
+description: "Use to install or complete the harness in a project: analyse the repository, propose the base and stack packs with their evidence, give the pinned install command, then write instructions, doctrine and hooks after agreement."
 ---
 
 # setup
@@ -61,6 +61,29 @@ node <skill-directory>/scripts/analyze.mjs --packs react,server --runtimes claud
 
 Run the command only after an explicit yes. A proposal is not consent. After it runs, show
 `skills-lock.json` and the new `.agents/skills` and `.claude/skills` entries for the commit.
+
+## 5. Write the project files
+
+After the install, preview what setup writes, with the agreed runtimes:
+
+```sh
+node <skill-directory>/scripts/configure.mjs --runtimes claude-code,codex
+```
+
+It reports `create`, `update`, `unchanged` or `skip` for each file and writes nothing:
+
+- `AGENTS.md`: the managed block between `<!-- void:begin -->` and `<!-- void:end -->`.
+  The text outside it stays the person's.
+- `CLAUDE.md` (Claude Code): a block importing `AGENTS.md` and `PROJECT-DOCTRINE.md`.
+- `PROJECT-DOCTRINE.md`: created once, never overwritten.
+- `.claude/settings.json` and `.codex/hooks.json`: the secret guard and the update notice.
+  Other settings and hooks stay; an older harness entry is replaced.
+
+Show the preview, wait for a yes, then run it again with `--write`. A `skip` names a file to fix
+by hand: unbalanced markers, a symbolic link, or settings that are not valid JSON. The guard is
+wired only when `void-security` is installed, because its loader refuses every call without it.
+Relay the `notes`: Codex runs project hooks only in a trusted project, after `/hooks` review.
+Running it again completes what is missing and changes nothing else.
 
 ## Composition
 

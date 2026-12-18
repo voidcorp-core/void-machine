@@ -35,6 +35,16 @@ Deeper workspace globs are not expanded. Read them yourself when `workspaces` lo
 - Any other `commandError` names a wrong pack, runtime or option. Fix the input and run again.
 - `unreadable` lists project files that are not valid JSON. Report them; do not guess their content.
 
+## Update notice
+
+`scripts/version-check.mjs` runs at the start of a Claude or Codex session, through the fixed
+command in `scripts/version-hooks.json`. Once a day at most, within two seconds, it compares the
+release tag pinned in `skills-lock.json` with the source's latest GitHub release. It skips CI,
+spawned workers, a dirty tree and an unpinned install; offline, it says nothing.
+When a newer release exists, it adds a notice with the exact command. Relay it to the person and
+wait for an explicit yes. Then run the command, verify the project and commit the skills and the
+lock together. `npx skills update` keeps a tag pin; only `add <source>@<new tag>` moves it.
+
 ## 3. Ask only what the evidence leaves open
 
 1. Confirm each proposed pack, citing its evidence. Offer a pack only on evidence or on request.

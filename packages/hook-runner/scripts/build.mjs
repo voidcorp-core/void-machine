@@ -3,12 +3,13 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { buildHookRuntime, buildSecretGuard } from './build-runtime.mjs';
+import { buildHookRuntime, buildSecretGuard, buildVersionCheck } from './build-runtime.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const OUTPUTS = [
   [buildHookRuntime, join(ROOT, 'packages/core/dist/hooks/_void-hook.mjs')],
   [buildSecretGuard, join(ROOT, 'packages/core/src/skills/void-security/scripts/guard.mjs')],
+  [buildVersionCheck, join(ROOT, 'packages/core/src/skills/void-setup/scripts/version-check.mjs')],
 ];
 if (process.argv.includes('--check')) {
   const temporary = await mkdtemp(join(tmpdir(), 'hook-check-'));

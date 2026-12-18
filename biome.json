@@ -22,7 +22,8 @@
       "!**/templates",
       "!**/generated",
       "!**/*.d.ts",
-      "!packages/core/src/skills/void-security/scripts/guard.mjs"
+      "!packages/core/src/skills/void-security/scripts/guard.mjs",
+      "!packages/core/src/skills/void-setup/scripts/version-check.mjs"
     ]
   },
   "linter": {

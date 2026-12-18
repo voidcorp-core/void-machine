@@ -91,8 +91,8 @@ Eight hard rules. **Any PR violating these is blocked.**
 
 ## Sourcing discipline
 
-Follow **Dépendre, ne pas copier** in `packages/core/src/PHILOSOPHY.md` when maintaining skills.
-Declare an external dependency when it covers the need better; retain only Void-specific adaptations.
+Depend, do not copy: when an external skill covers a need better, declare that dependency and verify
+its presence; retain only Void-specific adaptations.
 Keep their provenance and important adaptation rationale in `.source`. Do not copy upstream content.
 Folpe approved this amendment through `void-learn` on 2026-12-08; see
 [the sourcing decision](docs/decisions-log/2026-12-08-depend-on-external-skills--e253f763-7e78-42d7-908d-93379bcb1102.md).

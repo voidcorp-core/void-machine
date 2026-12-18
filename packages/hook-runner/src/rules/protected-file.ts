@@ -2,18 +2,15 @@ import { readFileSync } from 'node:fs';
 import { basename, isAbsolute, relative, resolve } from 'node:path';
 import { isCoOwned } from '../co-owned.js';
 import type { RuleVerdict } from '../enforcement/types.js';
+import { secretPathReason } from './secret-path.js';
 import { allow, block } from './verdict.js';
+
+export { isSecretEnvironment } from './secret-path.js';
 
 interface ProtectedFileOptions {
   readonly root?: string;
   /** Targets extracted from an actual shell command, whose contents are unavailable. */
   readonly shellWritePaths?: readonly string[];
-}
-
-/** Examples are exempt only at the terminal suffix; .env.example.local is live. */
-export function isSecretEnvironment(path: string): boolean {
-  const base = basename(path.replaceAll('\\', '/').toLowerCase());
-  return /^\.env(?:\..+)?$/.test(base) && !/\.(?:example|sample|template|dist)$/.test(base);
 }
 
 function manifestOwnedPaths(root: string): ReadonlySet<string> {
@@ -53,19 +50,8 @@ function protectedReason(path: string, root: string | undefined, shellWrite: boo
   }
   const normalized = path.replaceAll('\\', '/').toLowerCase();
   const base = basename(normalized);
-  if (isSecretEnvironment(path)) {
-    return 'environment file with secrets';
-  }
-  if (/\.(?:pem|key|p12|pfx|keystore|jks|asc)$/.test(base) || /^id_(?:rsa|ed25519|ecdsa|dsa)$/.test(base)) {
-    return 'private key / certificate';
-  }
-  if (/(?:\.npmrc|\.netrc|\.pgpass)$/.test(base)) return 'credential file';
-  const sourceModule = /\.(?:[cm]?[jt]s|[jt]sx)$/.test(base);
-  if (!base.endsWith('.md') && (!sourceModule || shellWrite) && /(?:secret|credential)/.test(base)) {
-    return sourceModule && shellWrite
-      ? 'credential-named source module with unavailable shell content; use Write/Edit or apply_patch'
-      : 'credential file';
-  }
+  const secret = secretPathReason(path, shellWrite);
+  if (secret !== undefined) return secret;
   if (new Set([
     'package-lock.json',
     'pnpm-lock.yaml',

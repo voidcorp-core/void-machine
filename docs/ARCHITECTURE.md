@@ -721,6 +721,13 @@ receipts and health checks do not depend on them. `_hooklib.sh` and `_checks.sh`
 remain characterization inputs only and are not part of the active runtime.
 The local runtime therefore requires Node only, not `jq` or a POSIX shell.
 
+The 9.0 secret guard is a second bundle of the same sources:
+`packages/hook-runner/src/secret-guard-cli.ts` builds into
+`packages/core/src/skills/void-security/scripts/guard.mjs`, so the skills installer
+ships it with the skill. `scripts/guard-hooks.json` beside it declares one fixed
+loader for Claude and Codex. The loader walks up from the session directory and
+refuses the call when the guard is missing. `pnpm hooks:check` fails on a stale bundle.
+
 `outcome-meter` records successful runtime tool outcomes through the existing event boundary.
 `PostToolUseFailure` returns without manufacturing a `runtime.tool.completed` event. It does not
 track repeated reads, persist a read-loop cache, rewrite results or add context advice.

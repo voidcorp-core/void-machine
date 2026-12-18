@@ -7315,16 +7315,21 @@ function withGoverningSkill(rule, message) {
   return `${message} (doctrine: the ${governingSkill(rule)} skill)`;
 }
 
-import {
-  existsSync,
-  realpathSync as realpathSync2
-} from "node:fs";
-import {
-  basename as basename5,
-  dirname,
-  join,
-  resolve as resolve4
-} from "node:path";
+function refusal(agentRuntime, reason) {
+  if (agentRuntime !== "codex") return { stdout: "", stderr: reason, exitCode: 2 };
+  const denial = JSON.stringify({
+    hookSpecificOutput: {
+      hookEventName: "PreToolUse",
+      permissionDecision: "deny",
+      permissionDecisionReason: reason.trimEnd()
+    }
+  }).replace(
+    /[\u007f-￿]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`
+  );
+  return { stdout: `${denial}
+`, stderr: "", exitCode: 0 };
+}
 
 function allow(code2 = "ALLOW", message = "allowed") {
   return { allow: true, code: code2, message, evidence: [] };
@@ -7736,7 +7741,7 @@ function dangerousCommand(command) {
 }
 
 import { readFileSync } from "node:fs";
-import { basename as basename2, isAbsolute, relative, resolve } from "node:path";
+import { basename as basename3, isAbsolute, relative, resolve } from "node:path";
 
 var PROJECT_DOCTRINE_PATH = ".void/PROJECT-DOCTRINE.md";
 var CO_OWNED_FILES = [
@@ -7752,10 +7757,25 @@ function isCoOwned(path2) {
   return CO_OWNED.has(path2);
 }
 
+import { basename as basename2 } from "node:path";
 function isSecretEnvironment(path2) {
   const base = basename2(path2.replaceAll("\\", "/").toLowerCase());
   return /^\.env(?:\..+)?$/.test(base) && !/\.(?:example|sample|template|dist)$/.test(base);
 }
+function secretPathReason(path2, shellWrite) {
+  const base = basename2(path2.replaceAll("\\", "/").toLowerCase());
+  if (isSecretEnvironment(path2)) return "environment file with secrets";
+  if (/\.(?:pem|key|p12|pfx|keystore|jks|asc)$/.test(base) || /^id_(?:rsa|ed25519|ecdsa|dsa)$/.test(base)) {
+    return "private key / certificate";
+  }
+  if (/(?:\.npmrc|\.netrc|\.pgpass)$/.test(base)) return "credential file";
+  const sourceModule = /\.(?:[cm]?[jt]s|[jt]sx)$/.test(base);
+  if (!base.endsWith(".md") && (!sourceModule || shellWrite) && /(?:secret|credential)/.test(base)) {
+    return sourceModule && shellWrite ? "credential-named source module with unavailable shell content; use Write/Edit or apply_patch" : "credential file";
+  }
+  return void 0;
+}
+
 function manifestOwnedPaths(root) {
   try {
     const parsed = JSON.parse(readFileSync(resolve(root, ".void/install-manifest.json"), "utf8"));
@@ -7784,18 +7804,9 @@ function protectedReason(path2, root, shellWrite) {
     }
   }
   const normalized = path2.replaceAll("\\", "/").toLowerCase();
-  const base = basename2(normalized);
-  if (isSecretEnvironment(path2)) {
-    return "environment file with secrets";
-  }
-  if (/\.(?:pem|key|p12|pfx|keystore|jks|asc)$/.test(base) || /^id_(?:rsa|ed25519|ecdsa|dsa)$/.test(base)) {
-    return "private key / certificate";
-  }
-  if (/(?:\.npmrc|\.netrc|\.pgpass)$/.test(base)) return "credential file";
-  const sourceModule = /\.(?:[cm]?[jt]s|[jt]sx)$/.test(base);
-  if (!base.endsWith(".md") && (!sourceModule || shellWrite) && /(?:secret|credential)/.test(base)) {
-    return sourceModule && shellWrite ? "credential-named source module with unavailable shell content; use Write/Edit or apply_patch" : "credential file";
-  }
+  const base = basename3(normalized);
+  const secret = secretPathReason(path2, shellWrite);
+  if (secret !== void 0) return secret;
   if ((/* @__PURE__ */ new Set([
     "package-lock.json",
     "pnpm-lock.yaml",
@@ -7869,8 +7880,8 @@ function secretContent(edits) {
 var REDIRECTION = /(?:^|\s)(?:\d*|&)>{1,2}\s*("[^"]*"|'[^']*'|[^\s;|&<>]+)/g;
 var TEE = /(?:^|[\s|])tee\s+(?:-a\s+)?("[^"]*"|'[^']*'|[^\s;|&<>-][^\s;|&<>]*)/g;
 function unquote(target) {
-  const quoted = /^(["'])(.*)\1$/.exec(target);
-  return quoted?.[2] ?? target;
+  const quoted2 = /^(["'])(.*)\1$/.exec(target);
+  return quoted2?.[2] ?? target;
 }
 function shellWriteTargets(command) {
   const targets = /* @__PURE__ */ new Set();
@@ -7885,7 +7896,7 @@ function shellWriteTargets(command) {
   return [...targets].sort();
 }
 
-import { basename as basename3 } from "node:path";
+import { basename as basename4 } from "node:path";
 function isShellTool(tool) {
   return ["Bash", "shell", "shell_command", "exec_command"].includes(tool);
 }
@@ -8023,7 +8034,7 @@ function shellReadTargets(command) {
   let unsafeSearch = false;
   let segment2 = [];
   const inspect = () => {
-    const name = basename3(segment2[0] ?? "");
+    const name = basename4(segment2[0] ?? "");
     if (READERS.has(name)) {
       const read = readArguments(name, segment2.slice(1));
       paths.push(...read.paths);
@@ -8072,9 +8083,37 @@ function safeString(value, label, limit = MAX_FIELD_BYTES) {
   }
   return value;
 }
+var SHELLS2 = /^(?:.*\/)?(?:sh|bash|zsh|dash|ksh)$/;
+var quoted = (parts) => parts.map((part) => `'${part.replaceAll("'", "'\\''")}'`).join(" ");
+function shellScript(parts) {
+  if (!SHELLS2.test(parts[0] ?? "")) return void 0;
+  let index = 1;
+  let command = false;
+  for (; index < parts.length; index += 1) {
+    const part = parts[index] ?? "";
+    if (part === "--") {
+      index += 1;
+      break;
+    }
+    if (!part.startsWith("-")) break;
+    if (/^-[a-z]*c[a-z]*$/.test(part)) command = true;
+  }
+  const script = parts[index];
+  if (!command || script === void 0) return void 0;
+  const operands = parts.slice(index + 1);
+  return operands.length === 0 ? script : `${script}
+cat ${quoted(operands)}`;
+}
 function commandText(value) {
-  if (Array.isArray(value)) return value.map((part) => `'${safeString(part, "command").replaceAll("'", "'\\''")}'`).join(" ");
+  if (Array.isArray(value)) {
+    const parts = value.map((part) => safeString(part, "command"));
+    return shellScript(parts) ?? quoted(parts);
+  }
   return safeString(value, "command");
+}
+function editsText(value, limit) {
+  if (!Array.isArray(value)) return void 0;
+  return value.map((edit) => safeString(record(edit)?.["new_string"], "edit content", limit)).join("\n");
 }
 function patchText(input) {
   const candidates = [
@@ -8125,7 +8164,7 @@ function normalizeToolCall(value, contentLimit = MAX_FIELD_BYTES) {
   if (file !== "") {
     edits = [{
       path: file,
-      addedContent: safeString(input["content"] ?? input["new_string"], "edit content", contentLimit)
+      addedContent: editsText(input["edits"], contentLimit) ?? safeString(input["content"] ?? input["new_string"], "edit content", contentLimit)
     }];
   } else {
     edits = parsePatchEdits(patchText(input));
@@ -8162,9 +8201,9 @@ function normalizeReadCall(value, root) {
 }
 
 import { realpathSync, statSync } from "node:fs";
-import { basename as basename4, resolve as resolve3 } from "node:path";
+import { basename as basename5, resolve as resolve3 } from "node:path";
 function secretTarget(path2) {
-  return isSecretEnvironment(path2) || /^\.env[^/]*[*?{[]/i.test(basename4(path2.replaceAll("\\", "/")));
+  return isSecretEnvironment(path2) || /^\.env[^/]*[*?{[]/i.test(basename5(path2.replaceAll("\\", "/")));
 }
 function regularFile(path2, cwd) {
   try {
@@ -8323,6 +8362,8 @@ function productSetting(env, name, identity = PRODUCT_IDENTITY) {
   return void 0;
 }
 
+import { existsSync, realpathSync as realpathSync2 } from "node:fs";
+import { basename as basename6, dirname, join, resolve as resolve4 } from "node:path";
 var MAX_HOOK_INPUT_BYTES = 1024 * 1024;
 var MAX_CI_CONTENT_BYTES = 8 * 1024 * 1024;
 var BINARY_INPUT_MESSAGE = "HOOK_INPUT_BINARY: a NUL byte in the tool payload. A source file holding one is dropped from the project graph, and no diff shows it. A fixture that needs the byte builds it (String.fromCharCode(0), Buffer.concat) instead of holding it literally.";
@@ -8363,7 +8404,7 @@ function physicalPath(path2) {
     } catch {
       const parent = dirname(existing);
       if (parent === existing) return absolute;
-      suffix.unshift(basename5(existing));
+      suffix.unshift(basename6(existing));
       existing = parent;
     }
   }
@@ -8379,6 +8420,7 @@ function discoverProjectRoot(start) {
     current = parent;
   }
 }
+
 function evaluateRule(rule, rawInput, options) {
   const call = normalizeToolCall(
     rawInput,
@@ -8829,10 +8871,10 @@ function resolveInstall(root, env) {
 
 import { randomUUID } from "node:crypto";
 import { lstatSync, mkdirSync as mkdirSync2, readFileSync as readFileSync5, readdirSync, realpathSync as realpathSync3, renameSync as renameSync2, writeFileSync as writeFileSync2 } from "node:fs";
-import { basename as basename7, dirname as dirname4, isAbsolute as isAbsolute3, join as join8 } from "node:path";
+import { basename as basename8, dirname as dirname4, isAbsolute as isAbsolute3, join as join8 } from "node:path";
 
 import { spawnSync } from "node:child_process";
-import { basename as basename6, dirname as dirname3, join as join7 } from "node:path";
+import { basename as basename7, dirname as dirname3, join as join7 } from "node:path";
 function machineRootOf(cwd) {
   const result = spawnSync(
     "git",
@@ -8840,7 +8882,7 @@ function machineRootOf(cwd) {
     { cwd, shell: false, encoding: "utf8", timeout: 5e3 }
   );
   const common = result.status === 0 ? result.stdout.replace(/\r?\n$/, "") : "";
-  return common !== "" && basename6(common) === ".git" ? join7(dirname3(common), ".void", "machine") : void 0;
+  return common !== "" && basename7(common) === ".git" ? join7(dirname3(common), ".void", "machine") : void 0;
 }
 
 var SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -8853,7 +8895,7 @@ function claimedPath(root, sessionId) {
     const claim2 = record2(JSON.parse(readFileSync5(join8(root, "agents", "sessions", `${sessionId}.json`), "utf8")));
     const path2 = claim2?.["resultPath"];
     if (claim2?.["schemaVersion"] !== 1 || typeof path2 !== "string" || !isAbsolute3(path2)) return void 0;
-    if (path2.length > MAX_CLAIM_BYTES || basename7(path2) !== "result.json") return void 0;
+    if (path2.length > MAX_CLAIM_BYTES || basename8(path2) !== "result.json") return void 0;
     const runs = join8(root, "runs");
     if (!within(runs, path2) || lstatSync(dirname4(path2), { throwIfNoEntry: false })?.isDirectory() !== true) {
       return void 0;
@@ -10729,7 +10771,7 @@ function duration2(params) {
 
 import { closeSync, constants as constants2, fstatSync, lstatSync as lstatSync2, openSync, readSync, realpathSync as realpathSync4, statSync as statSync3 } from "node:fs";
 import { homedir } from "node:os";
-import { basename as basename8, isAbsolute as isAbsolute4, join as join9, resolve as resolve5 } from "node:path";
+import { basename as basename9, isAbsolute as isAbsolute4, join as join9, resolve as resolve5 } from "node:path";
 var MAX_TRANSCRIPT_BYTES = 1048576;
 var MAX_CONFIG_BYTES = 65536;
 function canonicalDirectory(path2) {
@@ -10760,7 +10802,7 @@ function runtimeSessionId(input) {
   return typeof value === "string" && /^[A-Za-z0-9_-]{8,200}$/.test(value) ? value : void 0;
 }
 function isExternalTranscriptBound(path2, runtime3, sessionId) {
-  return runtime3 === "claude" && /^[A-Za-z0-9_-]{8,200}$/.test(sessionId) && basename8(path2) === `${sessionId}.jsonl`;
+  return runtime3 === "claude" && /^[A-Za-z0-9_-]{8,200}$/.test(sessionId) && basename9(path2) === `${sessionId}.jsonl`;
 }
 function openBoundedRegularFile(path2, maxBytes, allowedRoots) {
   let descriptor;
@@ -11444,7 +11486,7 @@ import {
   readFileSync as readFileSync6,
   statSync as statSync5
 } from "node:fs";
-import { basename as basename9, join as join13 } from "node:path";
+import { basename as basename10, join as join13 } from "node:path";
 
 var PROSE_SECTIONS = {
   objective: "objective",
@@ -11770,7 +11812,7 @@ function checkpointObservation(root) {
 function observeResume(root, now) {
   const checkpoint = checkpointObservation(root);
   const bundle = composeResumeBundle({
-    project: { name: basename9(root), path: root },
+    project: { name: basename10(root), path: root },
     now,
     git: gitObservation(root),
     checkpoint: checkpoint.checkpoint,
@@ -11903,7 +11945,7 @@ function resolveTelemetryRoot(cwd, query = git2) {
 
 import { createHash as createHash2 } from "node:crypto";
 import {
-  basename as basename10,
+  basename as basename11,
   extname,
   isAbsolute as isAbsolute8,
   relative as relative4,
@@ -11948,7 +11990,7 @@ function nameFor(tool, category, input) {
     const explicit = text2(input["name"]);
     if (explicit !== "") return explicit;
     const script = text2(input["scriptPath"]);
-    return script === "" || script.endsWith("/") ? "inline" : basename10(script).replace(/(?:\.workflow)?\.js$/, "") || "inline";
+    return script === "" || script.endsWith("/") ? "inline" : basename11(script).replace(/(?:\.workflow)?\.js$/, "") || "inline";
   }
   return tool || "unknown";
 }
@@ -12637,24 +12679,10 @@ ${verdict.evidence.map((item) => `- ${item}`).join("\n")}`;
 `;
 }
 function refuse(agentRuntime, reason) {
-  if (agentRuntime !== "codex") {
-    process.stderr.write(reason);
-    process.exitCode = 2;
-    return;
-  }
-  const denial = JSON.stringify({
-    hookSpecificOutput: {
-      hookEventName: "PreToolUse",
-      permissionDecision: "deny",
-      permissionDecisionReason: reason.trimEnd()
-    }
-  }).replace(
-    /[\u007f-\uffff]/g,
-    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`
-  );
-  process.stdout.write(`${denial}
-`);
-  process.exitCode = 0;
+  const output = refusal(agentRuntime, reason);
+  if (output.stderr !== "") process.stderr.write(output.stderr);
+  if (output.stdout !== "") process.stdout.write(output.stdout);
+  process.exitCode = output.exitCode;
 }
 function enforcementRuntime() {
   return process.argv[2] === "enforce" ? runtime2(process.argv[4] ?? process.env["VOID_AGENT_RUNTIME"]) : "unknown";

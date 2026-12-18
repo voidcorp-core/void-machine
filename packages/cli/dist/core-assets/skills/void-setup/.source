@@ -1,0 +1,13 @@
+Sources for `void-setup`:
+
+- Decision adr:748f9f23 (2026-12-08): void-setup replaces init and doctor in the skills-first 9.0 distribution.
+- vercel-labs/skills README and docs/commands.md, read 2026-12-18; a real skills@1.11.0 probe on
+  2026-12-18 showed tag pins survive update, `@branch` falls back to the default branch, and agents
+  are linked only when `-a` names them.
+- Pack detection signals carried unchanged from packages/core/src/data/packs.json, the source the CLI
+  stack catalogue also reads; the test holds them equal. Workspace reading adapted from
+  packages/cli/src/lib/workspace.ts as a dependency-free script run from the installed skill folder.
+
+Strategy: analysis and dialogue only (P6.2). Idempotent writing (P6.3) and the control mode that
+replaces doctor (P6.4) extend this skill in later units. scripts/analyze.mjs is tested in
+test/skills/setup-analysis.test.ts; packs.json is held equal to the pack directories by that test.

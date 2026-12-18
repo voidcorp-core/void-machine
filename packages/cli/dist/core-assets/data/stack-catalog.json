@@ -215,6 +215,13 @@
         ]
       },
       {
+        "name": "void-setup",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
         "name": "void-source-driven-development",
         "runtimes": [
           "claude",

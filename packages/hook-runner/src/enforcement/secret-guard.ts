@@ -9,7 +9,7 @@ import { isShellTool } from './shell-reads.js';
 import { shellWriteTargets } from './shell-writes.js';
 import type { RuleVerdict } from './types.js';
 
-const FILE_WRITE_TOOLS = new Set(['Edit', 'Write', 'apply_patch']);
+const FILE_WRITE_TOOLS = new Set(['Edit', 'MultiEdit', 'Write', 'apply_patch']);
 
 /**
  * The 9.0 agent hook: one verdict over reading a secret file, writing one, and

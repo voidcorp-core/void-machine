@@ -144,8 +144,8 @@ function secretPathReason(path, shellWrite) {
 var REDIRECTION = /(?:^|\s)(?:\d*|&)>{1,2}\s*("[^"]*"|'[^']*'|[^\s;|&<>]+)/g;
 var TEE = /(?:^|[\s|])tee\s+(?:-a\s+)?("[^"]*"|'[^']*'|[^\s;|&<>-][^\s;|&<>]*)/g;
 function unquote(target) {
-  const quoted = /^(["'])(.*)\1$/.exec(target);
-  return quoted?.[2] ?? target;
+  const quoted2 = /^(["'])(.*)\1$/.exec(target);
+  return quoted2?.[2] ?? target;
 }
 function shellWriteTargets(command) {
   const targets = /* @__PURE__ */ new Set();
@@ -348,17 +348,36 @@ function safeString(value, label, limit = MAX_FIELD_BYTES) {
   return value;
 }
 var SHELLS = /^(?:.*\/)?(?:sh|bash|zsh|dash|ksh)$/;
+var quoted = (parts) => parts.map((part) => `'${part.replaceAll("'", "'\\''")}'`).join(" ");
+function shellScript(parts) {
+  if (!SHELLS.test(parts[0] ?? "")) return void 0;
+  let index = 1;
+  let command = false;
+  for (; index < parts.length; index += 1) {
+    const part = parts[index] ?? "";
+    if (part === "--") {
+      index += 1;
+      break;
+    }
+    if (!part.startsWith("-")) break;
+    if (/^-[a-z]*c[a-z]*$/.test(part)) command = true;
+  }
+  const script = parts[index];
+  if (!command || script === void 0) return void 0;
+  const operands = parts.slice(index + 1);
+  return operands.length === 0 ? script : `${script}
+cat ${quoted(operands)}`;
+}
 function commandText(value) {
   if (Array.isArray(value)) {
     const parts = value.map((part) => safeString(part, "command"));
-    const flag = parts.findIndex((part, index) => index > 0 && /^-[a-z]*c[a-z]*$/.test(part));
-    const script = parts[flag + 1];
-    if (SHELLS.test(parts[0] ?? "") && flag > 0 && script !== void 0 && parts.slice(1, flag).every((part) => part.startsWith("-"))) {
-      return script;
-    }
-    return parts.map((part) => `'${part.replaceAll("'", "'\\''")}'`).join(" ");
+    return shellScript(parts) ?? quoted(parts);
   }
   return safeString(value, "command");
+}
+function editsText(value, limit) {
+  if (!Array.isArray(value)) return void 0;
+  return value.map((edit) => safeString(record(edit)?.["new_string"], "edit content", limit)).join("\n");
 }
 function patchText(input) {
   const candidates = [
@@ -409,7 +428,7 @@ function normalizeToolCall(value, contentLimit = MAX_FIELD_BYTES) {
   if (file !== "") {
     edits = [{
       path: file,
-      addedContent: safeString(input["content"] ?? input["new_string"], "edit content", contentLimit)
+      addedContent: editsText(input["edits"], contentLimit) ?? safeString(input["content"] ?? input["new_string"], "edit content", contentLimit)
     }];
   } else {
     edits = parsePatchEdits(patchText(input));
@@ -494,7 +513,7 @@ function secretRead(reads, cwd) {
   ) : allow();
 }
 
-var FILE_WRITE_TOOLS = /* @__PURE__ */ new Set(["Edit", "Write", "apply_patch"]);
+var FILE_WRITE_TOOLS = /* @__PURE__ */ new Set(["Edit", "MultiEdit", "Write", "apply_patch"]);
 function judgeSecretCall(rawInput, root) {
   const reads = normalizeReadCall(rawInput, root);
   const read = secretRead(reads, reads.cwd);
@@ -542,7 +561,8 @@ try {
   const output = secretGuardOutput(verdict, agentRuntime);
   if (output !== void 0) emit(output);
 } catch (error) {
-  const message = error instanceof Error ? error.message : "UNKNOWN_ERROR";
-  emit(refusal(agentRuntime, `SECRET_GUARD_FAILED: ${message}
+  const message = error instanceof Error ? error.message : "";
+  const code = error instanceof SyntaxError ? "INVALID_JSON" : /^[A-Z][A-Z_]+(?::|$)/.test(message) ? message.split(":")[0] : "INVALID_INPUT";
+  emit(refusal(agentRuntime, `SECRET_GUARD_FAILED: ${code}
 `));
 }

@@ -105,9 +105,10 @@ describe.each(RUNTIMES)('secret guard through the %s hook command', (runtime) =>
     }
   });
 
-  it('fails closed when the script is missing or the input is not a tool call', () => {
+  it('fails closed when the script is missing or the input is not a tool call, echoing none of it', () => {
     expect(reason(runtime, run(runtime, project(false), read('src/app.ts')))).toContain('SECRET_GUARD_MISSING');
-    expect(reason(runtime, run(runtime, project(), 'not json'))).toContain('SECRET_GUARD_FAILED');
+    expect(reason(runtime, run(runtime, project(), 'not json'))).toContain('SECRET_GUARD_FAILED: INVALID_JSON');
+    expect(reason(runtime, run(runtime, project(), `{"tool_input": "${PLANTED}`))).toContain('INVALID_JSON');
   });
 });
 
@@ -116,6 +117,35 @@ describe('secret guard hook declarations', () => {
     const loader = (runtime: Runtime) => command(runtime).slice(0, -` ${runtime}`.length);
     expect(loader('claude')).toBe(loader('codex'));
     expect(command('claude')).not.toMatch(/[$`%]/);
+  });
+
+  it.each([
+    [['bash', '-c', '--', `cat ${ENV}`]],
+    [['bash', '-c', '-e', `cat ${ENV}`]],
+    [['bash', '-c', 'cat "$1"', '_', ENV]],
+    [['bash', '-c', 'echo A=1 > "$1"', '_', ENV]],
+  ])('refuses a Codex shell argv that reaches a secret file: %j', (argv) => {
+    const dir = project();
+    expect(reason('codex', run('codex', dir, { tool_name: 'shell', tool_input: { command: argv } })))
+      .toMatch(/SECRET_FILE_(?:READ|WRITE)/);
+  });
+
+  it('refuses a Claude MultiEdit that writes a key', () => {
+    const dir = project();
+    const payload = {
+      tool_name: 'MultiEdit',
+      tool_input: { file_path: join(dir, 'src/app.ts'), edits: [{ old_string: '1', new_string: `'${AWS_KEY}'` }] },
+    };
+    expect(reason('claude', run('claude', dir, payload))).toContain('SECRET_IN_CONTENT');
+    expect(HOOKS.claude.PreToolUse[0].matcher.split('|')).toContain('MultiEdit');
+  });
+
+  it('keeps the loader refusal ASCII when the session directory is not', () => {
+    const dir = join(project(false), 'données');
+    mkdirSync(dir);
+    const output = run('codex', dir, read('src/app.ts')).stdout;
+    expect(output).toMatch(/^[\x20-\x7e\n]*$/);
+    expect(reason('codex', run('codex', dir, read('src/app.ts')))).toContain('SECRET_GUARD_MISSING');
   });
 
   it('refuses a Codex patch that adds a secret file', () => {

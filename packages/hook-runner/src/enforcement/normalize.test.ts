@@ -74,9 +74,20 @@ describe('normalizeToolCall', () => {
     [['bash', '-lc', 'cat .env && echo A=1 > .env.local'], 'cat .env && echo A=1 > .env.local'],
     [['/bin/zsh', '-c', 'ls src'], 'ls src'],
     [['sh', '-e', '-c', 'rm -rf build'], 'rm -rf build'],
+    [['bash', '-c', '--', 'cat .env'], 'cat .env'],
+    [['bash', '-c', '-e', 'cat .env'], 'cat .env'],
+    // Positional parameters reach the script as $0, $1...: they are judged as read targets.
+    [['bash', '-c', 'cat "$1"', '_', '.env'], "cat \"$1\"\ncat '_' '.env'"],
   ])('reads the script a shell argv carries: %j', (command, script) => {
     const call = normalizeToolCall({ tool_name: 'shell', tool_input: { command } });
     expect(call.command).toBe(script);
+  });
+
+  it('reads every new_string of a Claude MultiEdit', () => {
+    expect(normalizeToolCall({
+      tool_name: 'MultiEdit',
+      tool_input: { file_path: 'a.ts', edits: [{ new_string: 'one' }, { new_string: 'two' }] },
+    }).edits).toEqual([{ path: 'a.ts', addedContent: 'one\ntwo' }]);
   });
 
   it('still quotes a plain argv as literal arguments', () => {

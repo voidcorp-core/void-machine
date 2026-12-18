@@ -32,7 +32,10 @@ try {
   const output = secretGuardOutput(verdict, agentRuntime);
   if (output !== undefined) emit(output);
 } catch (error) {
-  // Fail closed: an input the guard cannot judge is refused, never allowed.
-  const message = error instanceof Error ? error.message : 'UNKNOWN_ERROR';
-  emit(refusal(agentRuntime, `SECRET_GUARD_FAILED: ${message}\n`));
+  // Fail closed: an input the guard cannot judge is refused, never allowed. The
+  // reason is a fixed code: a parser's message can quote the payload it read.
+  const message = error instanceof Error ? error.message : '';
+  const code = error instanceof SyntaxError ? 'INVALID_JSON'
+    : /^[A-Z][A-Z_]+(?::|$)/.test(message) ? message.split(':')[0] : 'INVALID_INPUT';
+  emit(refusal(agentRuntime, `SECRET_GUARD_FAILED: ${code}\n`));
 }

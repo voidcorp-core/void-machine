@@ -9,6 +9,8 @@ A package earns its boundary through a coherent responsibility and a useful publ
 contract. Identify what it owns, what it exposes and which current consumers need
 it. A shared implementation is useful when those consumers need the same behavior
 and should change together; similar code alone does not establish that need.
+A grab-bag package (`@repo/utils`, `@repo/hooks`, `@repo/types`) has no coherent
+responsibility: return each part to the owner that uses it.
 
 Compare the cost of keeping code local with the cost of the boundary: coordinated
 changes, dependency constraints, compilation, tests and release compatibility.

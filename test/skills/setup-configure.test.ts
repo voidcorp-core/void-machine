@@ -40,7 +40,8 @@ afterEach(() => { for (const dir of projects.splice(0)) rmSync(dir, { recursive:
 // commit signing) must not decide these results.
 const GLOBAL = join(mkdtempSync(join(tmpdir(), 'setup-gitconfig-')), 'config');
 writeFileSync(GLOBAL, '');
-const ENV = { ...process.env, GIT_CONFIG_GLOBAL: GLOBAL, GIT_CONFIG_NOSYSTEM: '1' };
+const { GIT_DIR, GIT_WORK_TREE, GIT_TEMPLATE_DIR, GIT_INDEX_FILE, ...inherited } = process.env;
+const ENV = { ...inherited, GIT_CONFIG_GLOBAL: GLOBAL, GIT_CONFIG_NOSYSTEM: '1' };
 function git(dir: string, ...args: string[]) {
   return spawnSync('git', args, { cwd: dir, encoding: 'utf8', env: ENV });
 }
@@ -327,6 +328,8 @@ describe('void-setup Git pre-commit', () => {
   it('defers to a hook manager declared in package.json or a global core.hooksPath', () => {
     const declared = project({ 'package.json': JSON.stringify({ scripts: { lint: 'x' }, devDependencies: { husky: '9.0.0' } }) });
     expect(actions(configure(declared, '--write', '--runtimes', 'codex').out)[HOOK]).toBe('skip');
+    const scalar = project({ 'package.json': JSON.stringify({ scripts: { lint: 'x' }, devDependencies: '', dependencies: 3 }) });
+    expect(actions(configure(scalar, '--write', '--runtimes', 'codex').out)[HOOK]).toBe('create');
 
     const dir = project({ 'package.json': PACKAGE({ lint: 'x' }) });
     writeFileSync(GLOBAL, '[core]\n\thooksPath = ~/.git-hooks\n');
@@ -345,6 +348,7 @@ describe('void-setup Git pre-commit', () => {
     writeFileSync(join(dir, 'package.json'), PACKAGE({ test: 'vitest' }));
     const run = configure(dir, '--write', '--runtimes', 'codex');
     expect(actions(run.out)[HOOK]).toBe('update');
+    expect(run.out.notes.join('\n')).toMatch(/block runs nothing/);
     expect(read(dir, HOOK)).not.toContain(' run ');
     expect(read(dir, HOOK)).toContain('# void:begin');
     expect(actions(configure(dir, '--write', '--runtimes', 'codex').out)[HOOK]).toBe('unchanged');
@@ -359,7 +363,22 @@ describe('void-setup Git pre-commit', () => {
     expect(statSync(join(dir, HOOK)).mode & 0o111).not.toBe(0);
   });
 
-  it('does not point Git at a hooks folder whose hook could not be written', () => {
+  it('checks the shared hooks folder from a linked worktree', () => {
+    const dir = project({ 'package.json': PACKAGE({ lint: 'x' }) });
+    git(dir, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'base');
+    writeFileSync(join(dir, '.git/hooks/pre-push'), '#!/bin/sh\nexit 0\n');
+    const linked = mkdtempSync(join(tmpdir(), 'setup-linked-'));
+    projects.push(linked);
+    git(dir, 'worktree', 'add', '-q', join(linked, 'tree'));
+    const tree = join(linked, 'tree');
+    writeFileSync(join(tree, 'package.json'), PACKAGE({ lint: 'x' }));
+    const run = configure(tree, '--write', '--runtimes', 'codex');
+    expect(actions(run.out)[HOOK]).toBe('skip');
+    expect(hooksPath(tree)).toBe('');
+  });
+
+  // A directory without write permission stops a regular user, not root.
+  it.skipIf(process.getuid?.() === 0)('does not point Git at a hooks folder whose hook could not be written', () => {
     const dir = project({ 'package.json': PACKAGE({ lint: 'x' }) });
     mkdirSync(join(dir, '.githooks'));
     chmodSync(join(dir, '.githooks'), 0o555);

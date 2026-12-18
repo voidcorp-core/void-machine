@@ -177,9 +177,12 @@ function precommitChanges(root, notes) {
   const pkg = readPackage(root);
   const block = precommitBlock(pkg, readdirSync(root));
   if (block === null) {
-    notes.push('There is no lint or typecheck script in package.json, so no Git pre-commit is proposed.');
     const earlier = readText(root, HOOK_FILE);
-    if (earlier.text?.includes(SHELL_MARKERS.begin)) return [textChange(root, HOOK_FILE, (text) => mergeBlock(text, EMPTY_BLOCK, SHELL_MARKERS))];
+    if (earlier.text?.includes(SHELL_MARKERS.begin)) {
+      notes.push('There is no lint or typecheck script in package.json any more: the managed pre-commit block runs nothing.');
+      return [textChange(root, HOOK_FILE, (text) => mergeBlock(text, EMPTY_BLOCK, SHELL_MARKERS))];
+    }
+    notes.push('There is no lint or typecheck script in package.json, so no Git pre-commit is proposed.');
     return [];
   }
   const manager = existingManager(root, pkg);

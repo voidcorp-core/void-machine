@@ -47,15 +47,16 @@ export function precommitBlock(pkg, files) {
 export function existingManager(root, pkg) {
   const found = MANAGERS.find(([file]) => existsSync(join(root, file)));
   if (found) return `${found[1]} runs this repository's Git hooks; add the checks there`;
-  const declared = pkg && typeof pkg === 'object'
-    ? MANAGER_PACKAGES.find((name) => name in (pkg.devDependencies ?? {}) || name in (pkg.dependencies ?? {}) || name in pkg)
-    : undefined;
+  const record = (value) => (value !== null && typeof value === 'object' ? value : {});
+  const declared = MANAGER_PACKAGES.find((name) => name in record(pkg?.devDependencies) || name in record(pkg?.dependencies)
+    || name in record(pkg));
   if (declared) return `${declared} is declared in package.json and runs Git hooks; add the checks there`;
   const configured = git(root, 'config', '--get', 'core.hooksPath');
   if (configured && configured !== HOOKS_DIR) return `core.hooksPath already points to ${configured}; add the checks there`;
   if (!configured) {
     const hooks = git(root, 'rev-parse', '--git-path', 'hooks');
-    const folder = hooks && (isAbsolute(hooks) ? hooks : join(root, hooks));
+    if (hooks === null) return 'Git could not name the repository hooks folder, so setup cannot tell which hooks would stop';
+    const folder = isAbsolute(hooks) ? hooks : join(root, hooks);
     const active = folder && existsSync(folder) ? readdirSync(folder).filter((name) => !name.endsWith('.sample')).sort() : [];
     if (active.length > 0) {
       return `hooks already active in the repository hooks folder (${active.join(', ')}) would stop running; add the checks there`;

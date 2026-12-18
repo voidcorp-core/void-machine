@@ -4,39 +4,70 @@
 // nothing. Runs from the installed skill folder with Node and no dependency.
 // Usage: node <skill-directory>/scripts/analyze.mjs [--packs a,b] [--runtimes claude-code,codex]
 // Prints one JSON object on stdout. Analyses the repository in the current directory.
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const RUNTIME_MARKERS = [['claude-code', '.claude'], ['codex', '.codex']];
+const RUNTIMES = RUNTIME_MARKERS.map(([agent]) => agent);
 const INSTRUCTIONS = ['AGENTS.md', 'CLAUDE.md'];
+// A tag the installer pins; a branch name silently installs the default branch.
+const RELEASE_TAG = /^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
-function readJson(path) {
-  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
+/** Parse a project file, recording it as unreadable instead of failing the analysis. */
+function readProjectJson(root, path, unreadable) {
+  const absolute = join(root, path);
+  if (!existsSync(absolute)) return null;
+  try {
+    const value = JSON.parse(readFileSync(absolute, 'utf8'));
+    if (typeof value === 'object' && value !== null && !Array.isArray(value)) return value;
+  } catch {
+    // Recorded below; the person decides what to do with a malformed file.
+  }
+  unreadable.push(path);
+  return null;
 }
 
-/** Workspace patterns from package.json `workspaces` or pnpm-workspace.yaml `packages`. */
+const strings = (items) => (Array.isArray(items) ? items.filter((item) => typeof item === 'string') : null);
+
+/** package.json `workspaces` first; pnpm-workspace.yaml `packages:` only when none are declared. */
 function workspacePatterns(root, pkg) {
-  const declared = Array.isArray(pkg?.workspaces) ? pkg.workspaces : pkg?.workspaces?.packages ?? [];
+  const declared = strings(pkg?.workspaces) ?? strings(pkg?.workspaces?.packages);
+  if (declared) return declared;
   const pnpm = join(root, 'pnpm-workspace.yaml');
-  const listed = existsSync(pnpm)
-    ? [...readFileSync(pnpm, 'utf8').matchAll(/^\s*-\s*['"]?([^'"\n#]+?)['"]?\s*$/gm)].map((match) => match[1])
-    : [];
-  return [...declared, ...listed];
+  if (!existsSync(pnpm)) return [];
+  let inPackages = false;
+  return readFileSync(pnpm, 'utf8').split('\n').flatMap((line) => {
+    if (/^packages:\s*$/.test(line)) {
+      inPackages = true;
+      return [];
+    }
+    if (/^[A-Za-z][^:]*:\s*$/.test(line)) inPackages = false;
+    if (!inPackages) return [];
+    const match = /^\s*-\s*['"]?([^'"\s]+)['"]?/.exec(line);
+    return match ? [match[1]] : [];
+  });
 }
 
-/** Expand `dir/*` one level and plain directories; deeper globs are left to the agent. */
+const inside = (root, path) => {
+  const rel = relative(root, path);
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+};
+
+/** Expand `dir/*` one level and plain directories inside the root; other globs are left to the agent. */
 function expandWorkspaces(root, patterns) {
   const found = new Set();
   for (const pattern of patterns) {
-    if (pattern.startsWith('!')) continue;
     const base = pattern.endsWith('/*') ? pattern.slice(0, -2) : pattern;
-    if (base.includes('*')) continue;
-    const candidates = pattern.endsWith('/*') && existsSync(join(root, base))
-      ? readdirSync(join(root, base)).map((name) => `${base}/${name}`)
-      : [base];
+    if (!base || isAbsolute(base) || base.includes('*') || base.includes('\\')) continue;
+    const directory = resolve(root, base);
+    if (!inside(root, directory) || !existsSync(directory)) continue;
+    const candidates = pattern.endsWith('/*') ? readdirSync(directory).map((name) => join(directory, name)) : [directory];
     for (const candidate of candidates) {
-      if (existsSync(join(root, candidate, 'package.json'))) found.add(candidate);
+      // existsSync follows links, so a dangling one is skipped before stat.
+      if (!existsSync(candidate) || !statSync(candidate).isDirectory()) continue;
+      if (!inside(root, realpathSync(candidate))) continue;
+      if (existsSync(join(candidate, 'package.json'))) found.add(relative(root, candidate));
     }
   }
   return [...found].sort();
@@ -47,27 +78,29 @@ const dependencyNames = (pkg) => Object.keys({
 });
 
 /** Evidence read from the repository: dependencies, signal files, workspaces and harness state. */
-export function readSignals(root, catalogue) {
-  const pkg = readJson(join(root, 'package.json'));
+export function readSignals(projectRoot, catalogue) {
+  // Canonical root, so a workspace is compared with its real path (macOS /var is /private/var).
+  const root = realpathSync(resolve(projectRoot));
+  const unreadable = [];
+  const pkg = readProjectJson(root, 'package.json', unreadable);
   const workspaces = expandWorkspaces(root, workspacePatterns(root, pkg));
-  const packageDirs = ['.', ...workspaces];
   const dependencies = new Set(dependencyNames(pkg));
   for (const workspace of workspaces) {
-    for (const name of dependencyNames(readJson(join(root, workspace, 'package.json')))) dependencies.add(name);
+    for (const name of dependencyNames(readProjectJson(root, `${workspace}/package.json`, unreadable))) {
+      dependencies.add(name);
+    }
   }
-  const packSignals = Object.values(catalogue.packs).map((pack) => pack.signals);
   const files = new Set();
-  for (const signals of packSignals) {
+  for (const { signals } of Object.values(catalogue.packs)) {
     for (const file of signals.rootFiles) if (existsSync(join(root, file))) files.add(file);
-    for (const dir of packageDirs) {
+    for (const dir of ['.', ...workspaces]) {
       for (const file of signals.workspaceFiles) {
         const path = dir === '.' ? file : `${dir}/${file}`;
         if (existsSync(join(root, path))) files.add(path);
       }
     }
   }
-  const lock = readJson(join(root, 'skills-lock.json'));
-  const locked = lock?.skills?.['void-setup'];
+  const locked = readProjectJson(root, 'skills-lock.json', unreadable)?.skills?.['void-setup'];
   return {
     dependencies: [...dependencies].sort(),
     workspaces,
@@ -76,6 +109,7 @@ export function readSignals(root, catalogue) {
     runtimes: RUNTIME_MARKERS.filter(([, marker]) => existsSync(join(root, marker))).map(([agent]) => agent),
     instructions: INSTRUCTIONS.filter((file) => existsSync(join(root, file))),
     lockedSource: locked ? { source: locked.source, ref: locked.ref ?? null } : null,
+    unreadable: unreadable.sort(),
   };
 }
 
@@ -94,30 +128,40 @@ export function proposePacks({ dependencies, files }, catalogue) {
   return proposals;
 }
 
-/** The exact install command: a tag-pinned source, the base and chosen packs, the chosen agents. */
+/** The exact install command: a release-tag source, the base and chosen packs, the chosen agents. */
 export function installCommand({ catalogue, packs, source, runtimes }) {
   for (const pack of packs) {
     if (!(pack in catalogue.packs)) throw new Error(`unknown pack: ${pack}`);
   }
-  if (!source?.ref) throw new Error('source must be pinned to a tag');
+  if (!RELEASE_TAG.test(source?.ref ?? '')) throw new Error('source must be pinned to a release tag');
+  if (runtimes.length === 0) throw new Error('choose at least one runtime');
+  for (const runtime of runtimes) {
+    if (!RUNTIMES.includes(runtime)) throw new Error(`unknown runtime: ${runtime}`);
+  }
   const skills = [...new Set([...catalogue.base, ...packs.flatMap((pack) => catalogue.packs[pack].skills)])].sort();
   return ['npx', 'skills', 'add', `${source.source}@${source.ref}`, '-s', ...skills, '-a', ...runtimes, '-y'];
 }
 
 function option(name) {
   const index = process.argv.indexOf(name);
-  return index < 0 ? null : process.argv[index + 1].split(',').filter(Boolean);
+  if (index < 0) return null;
+  const value = process.argv[index + 1];
+  if (value === undefined || value.startsWith('--')) throw new Error(`${name} needs a comma-separated value`);
+  return value.split(',').filter(Boolean);
 }
 
 function main() {
-  const catalogue = readJson(join(dirname(fileURLToPath(import.meta.url)), '..', 'packs.json'));
+  const skillDir = dirname(dirname(fileURLToPath(import.meta.url)));
+  const catalogue = JSON.parse(readFileSync(join(skillDir, 'packs.json'), 'utf8'));
   const signals = readSignals(process.cwd(), catalogue);
   const proposals = proposePacks(signals, catalogue);
-  const packs = option('--packs') ?? proposals.map((proposal) => proposal.pack);
-  const runtimes = option('--runtimes') ?? ['claude-code', 'codex'];
+  let packs = proposals.map((proposal) => proposal.pack);
+  let runtimes = [...RUNTIMES];
   let command = null;
   let commandError = null;
   try {
+    packs = option('--packs') ?? packs;
+    runtimes = option('--runtimes') ?? runtimes;
     command = installCommand({ catalogue, packs, source: signals.lockedSource, runtimes });
   } catch (error) {
     commandError = error.message;
@@ -125,4 +169,7 @@ function main() {
   process.stdout.write(`${JSON.stringify({ signals, proposals, packs, runtimes, command, commandError }, null, 2)}\n`);
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) main();
+// Node resolves the main module to its real path, while argv[1] keeps the symlink
+// the installer creates under .claude/skills; compare canonical paths.
+const invoked = process.argv[1] && existsSync(process.argv[1]) ? realpathSync(process.argv[1]) : null;
+if (invoked === fileURLToPath(import.meta.url)) main();

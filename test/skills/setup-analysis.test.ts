@@ -4,7 +4,8 @@
  * catalogue travels with the skill as data. These tests hold the signals, the
  * proposal and the exact command, and keep the catalogue equal to the packs.
  */
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -90,10 +91,37 @@ describe('void-setup signals', () => {
     expect(signals.lockedSource).toEqual({ source: 'acme/harness', ref: 'v9.0.0' });
   });
 
+  it('follows the CLI workspace rules: packages block only, comments, precedence, inside the root', () => {
+    const dir = project({
+      'package.json': JSON.stringify({}),
+      'pnpm-workspace.yaml': "packages:\n  - 'apps/*' # web\n  - '../outside/*'\nonlyBuiltDependencies:\n  - esbuild\n",
+      'apps/web/package.json': JSON.stringify({}),
+      'esbuild/package.json': JSON.stringify({}),
+    });
+    expect(readSignals(dir, catalogue).workspaces).toEqual(['apps/web']);
+    const declared = project({
+      'package.json': JSON.stringify({ workspaces: { packages: ['libs/*'] } }),
+      'pnpm-workspace.yaml': "packages:\n  - 'apps/*'\n",
+      'libs/core/package.json': JSON.stringify({}),
+      'apps/web/package.json': JSON.stringify({}),
+    });
+    expect(readSignals(declared, catalogue).workspaces).toEqual(['libs/core']);
+  });
+
+  it('lists unreadable project files instead of failing', () => {
+    const dir = project({
+      'package.json': '{ not json',
+      'skills-lock.json': '[',
+    });
+    const signals = readSignals(dir, catalogue);
+    expect(signals.unreadable).toEqual(['package.json', 'skills-lock.json']);
+    expect(signals.lockedSource).toBeNull();
+  });
+
   it('reports an empty project without inventing signals', () => {
     expect(readSignals(project({}), catalogue)).toMatchObject({
       dependencies: [], workspaces: [], files: [], legacyHarness: false,
-      runtimes: [], instructions: [], lockedSource: null,
+      runtimes: [], instructions: [], lockedSource: null, unreadable: [],
     });
   });
 });
@@ -136,6 +164,56 @@ describe('void-setup install command', () => {
     expect(() => installCommand({ catalogue, packs: ['rails'], source: { source: 'o/r', ref: 'v1' }, runtimes: ['codex'] }))
       .toThrow('unknown pack: rails');
     expect(() => installCommand({ catalogue, packs: [], source: { source: 'o/r', ref: null }, runtimes: ['codex'] }))
-      .toThrow('source must be pinned to a tag');
+      .toThrow('source must be pinned to a release tag');
+  });
+
+  it('accepts only a release tag, never a branch name', () => {
+    const base = { catalogue: { base: ['void-tdd'], packs: {} }, packs: [], runtimes: ['codex'] };
+    for (const ref of ['main', 'develop', 'v9', 'release/9.0']) {
+      expect(() => installCommand({ ...base, source: { source: 'o/r', ref } }))
+        .toThrow('source must be pinned to a release tag');
+    }
+    for (const ref of ['v9.0.0', 'v9.1.0-rc.1']) {
+      expect(installCommand({ ...base, source: { source: 'o/r', ref } })).toContain(`o/r@${ref}`);
+    }
+  });
+
+  it('requires at least one known runtime', () => {
+    const base = { catalogue: { base: ['void-tdd'], packs: {} }, packs: [], source: { source: 'o/r', ref: 'v9.0.0' } };
+    expect(() => installCommand({ ...base, runtimes: [] })).toThrow('choose at least one runtime');
+    expect(() => installCommand({ ...base, runtimes: ['grok'] })).toThrow('unknown runtime: grok');
+  });
+});
+
+describe('void-setup script', () => {
+  const SKILL = fileURLToPath(new URL('../../packages/core/src/skills/void-setup', import.meta.url));
+
+  function run(args: string[]) {
+    const dir = project({
+      'package.json': JSON.stringify({ dependencies: { react: '19.3.0' } }),
+      'skills-lock.json': JSON.stringify({ version: 2, skills: { 'void-setup': { source: 'acme/harness', ref: 'v9.0.0' } } }),
+    });
+    mkdirSync(join(dir, '.claude/skills'), { recursive: true });
+    symlinkSync(SKILL, join(dir, '.claude/skills/void-setup'));
+    const result = spawnSync(process.execPath, ['.claude/skills/void-setup/scripts/analyze.mjs', ...args], {
+      cwd: dir, encoding: 'utf8',
+    });
+    return { status: result.status, output: JSON.parse(result.stdout) };
+  }
+
+  it('runs through the symlinked skill folder and prints the proposal and command', () => {
+    const { status, output } = run([]);
+    expect(status).toBe(0);
+    expect(output.proposals).toEqual([{ pack: 'react', because: 'react' }]);
+    expect(output.command.slice(0, 4)).toEqual(['npx', 'skills', 'add', 'acme/harness@v9.0.0']);
+    expect(output.command).toContain('void-form-pattern');
+    expect(output.commandError).toBeNull();
+  });
+
+  it('turns an option without a value into a command error', () => {
+    const { status, output } = run(['--packs']);
+    expect(status).toBe(0);
+    expect(output.command).toBeNull();
+    expect(output.commandError).toBe('--packs needs a comma-separated value');
   });
 });

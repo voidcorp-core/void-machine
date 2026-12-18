@@ -30,8 +30,10 @@ Deeper workspace globs are not expanded. Read them yourself when `workspaces` lo
 
 - `legacyHarness: true` means an earlier harness owns files here. Migration is a separate,
   authorized step. Report it and stop; do not install over it.
-- `commandError: source must be pinned to a tag` means the source is not locked to a release.
-  Install `void-setup` itself from a tagged release first; never pin a branch name.
+- `commandError: source must be pinned to a release tag` means the lock has no release tag.
+  Install `void-setup` itself from a tagged release (`owner/repo@vX.Y.Z`); never pin a branch.
+- Any other `commandError` names a wrong pack, runtime or option. Fix the input and run again.
+- `unreadable` lists project files that are not valid JSON. Report them; do not guess their content.
 
 ## 3. Ask only what the evidence leaves open
 

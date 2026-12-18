@@ -105,6 +105,7 @@ function main() {
   const git = spawnSync('git', ['init', '-q'], { cwd: project, encoding: 'utf8' });
   if (git.error || git.status !== 0) {
     process.stderr.write(`git init could not run: ${git.error?.code ?? git.stderr}\n`);
+    rmSync(project, { recursive: true });
     process.exit(2);
   }
   const result = spawnSync('npx', ['-y', INSTALLER, 'add', root, '-s', '*', '-a', ...AGENTS, '-y'], {
@@ -115,7 +116,7 @@ function main() {
     process.exit(2);
   }
   if (result.status !== 0) {
-    process.stderr.write(`${result.stdout}${result.stderr}installer refused the checkout (exit ${result.status})\n`);
+    process.stderr.write(`${result.stdout}${result.stderr}installer failed or refused the checkout (exit ${result.status})\n`);
     process.stderr.write(`project kept for inspection: ${project}\n`);
     process.exit(1);
   }

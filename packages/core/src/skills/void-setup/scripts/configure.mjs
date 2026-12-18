@@ -52,17 +52,27 @@ const TARGETS = {
 
 const scriptMarker = (skill, script) => `p.join('.agents','skills','${skill}','scripts','${script}')`;
 
-/** Inserts or refreshes the managed block; the text outside it is never changed. */
+/** Inserts or refreshes the managed block in the file's own line ending; the text outside it is kept. */
 export function mergeBlock(text, block) {
   if (text === null) return { text: `${block}\n` };
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const own = block.split('\n').join(eol);
   const begins = text.split(BEGIN).length - 1;
   const ends = text.split(END).length - 1;
-  if (begins === 0 && ends === 0) return { text: `${text.replace(/\n*$/, '')}\n\n${block}\n` };
+  if (begins === 0 && ends === 0) {
+    const body = text.replace(/(\r?\n)*$/, '');
+    return { text: body === '' ? `${own}${eol}` : `${body}${eol}${eol}${own}${eol}` };
+  }
   const start = text.indexOf(BEGIN);
   const stop = text.indexOf(END);
   if (begins !== 1 || ends !== 1 || stop < start) return { error: 'managed block markers are unbalanced; fix them by hand' };
-  return { text: text.slice(0, start) + block + text.slice(stop + END.length) };
+  return { text: text.slice(0, start) + own + text.slice(stop + END.length) };
 }
+
+/** Key order carries no meaning in settings, so equality ignores it. */
+const canonical = (value) => JSON.stringify(value, (_key, item) => (item && typeof item === 'object' && !Array.isArray(item)
+  ? Object.fromEntries(Object.keys(item).sort().map((key) => [key, item[key]]))
+  : item));
 
 const ownedBy = (markers) => (handler) =>
   typeof handler?.command === 'string' && markers.some((marker) => handler.command.includes(marker));
@@ -75,26 +85,52 @@ export function mergeHooks(config, declared) {
     const markers = groups.flatMap((group) => group.hooks.map((handler) => handler.command.match(/p\.join\('\.agents',[^)]*\)/)?.[0]))
       .filter(Boolean);
     const owned = ownedBy(markers);
-    const same = groups.every((group) => current.some((existing) => JSON.stringify(existing) === JSON.stringify(group)));
-    const stale = current.some((group) => (group.hooks ?? []).some(owned)
-      && !groups.some((declaredGroup) => JSON.stringify(declaredGroup) === JSON.stringify(group)));
+    const same = groups.every((group) => current.some((existing) => canonical(existing) === canonical(group)));
+    const stale = current.some((group) => group.hooks.some(owned)
+      && !groups.some((declaredGroup) => canonical(declaredGroup) === canonical(group)));
     if (same && !stale) continue;
     const kept = current
-      .map((group) => (Array.isArray(group.hooks) ? { ...group, hooks: group.hooks.filter((handler) => !owned(handler)) } : group))
-      .filter((group) => !Array.isArray(group.hooks) || group.hooks.length > 0);
+      .map((group) => ({ ...group, hooks: group.hooks.filter((handler) => !owned(handler)) }))
+      .filter((group) => group.hooks.length > 0);
     hooks[event] = [...kept, ...groups];
   }
   return { ...config, hooks };
 }
 
-function readText(path) {
-  if (!existsSync(path)) return { text: null };
-  if (lstatSync(path).isSymbolicLink()) return { error: 'is a symbolic link; edit its target by hand' };
-  return { text: readFileSync(path, 'utf8') };
+/** A link anywhere under the root, dangling or not, would send the write elsewhere. */
+function readText(root, path) {
+  const parts = path.split('/');
+  for (let depth = 1; depth <= parts.length; depth += 1) {
+    let stat;
+    try {
+      stat = lstatSync(join(root, ...parts.slice(0, depth)));
+    } catch (error) {
+      if (error.code === 'ENOENT') return { text: null };
+      throw error;
+    }
+    if (stat.isSymbolicLink()) return { error: `${parts.slice(0, depth).join('/')} is a symbolic link; edit its target by hand` };
+  }
+  return { text: readFileSync(join(root, path), 'utf8') };
+}
+
+/** Settings this script cannot merge without dropping the person's entries are left alone. */
+function hooksShapeError(config, events) {
+  if (config === null || typeof config !== 'object' || Array.isArray(config)) return 'does not hold a JSON object';
+  if (config.hooks === undefined) return null;
+  if (config.hooks === null || typeof config.hooks !== 'object' || Array.isArray(config.hooks)) return 'does not hold a hooks object';
+  for (const event of events) {
+    const groups = config.hooks[event];
+    if (groups === undefined) continue;
+    if (!Array.isArray(groups)) return `hooks.${event} is not a list`;
+    if (!groups.every((group) => group && typeof group === 'object' && Array.isArray(group.hooks))) {
+      return `hooks.${event} holds a group without a hooks list`;
+    }
+  }
+  return null;
 }
 
 function textChange(root, path, desired) {
-  const current = readText(join(root, path));
+  const current = readText(root, path);
   if (current.error) return { path, action: 'skip', reason: current.error };
   const merged = desired(current.text);
   if (merged.error) return { path, action: 'skip', reason: merged.error };
@@ -107,7 +143,10 @@ function hookChange(root, here, runtime, notes) {
   const declared = {};
   for (const hook of HOOKS) {
     if (!existsSync(join(root, '.agents', 'skills', hook.skill, 'scripts', hook.script))) {
-      if (hook.failsClosed) notes.push(`${hook.skill} is not installed in .agents/skills: its guard is not wired.`);
+      if (hook.failsClosed) {
+        notes.push(`${hook.skill} is not installed in .agents/skills: setup does not wire its guard, and an entry `
+          + `already in ${path} refuses every call until it is installed.`);
+      }
       continue;
     }
     const file = join(here, '..', '..', hook.skill, 'scripts', hook.declarations);
@@ -119,23 +158,23 @@ function hookChange(root, here, runtime, notes) {
       declared[event] = [...(declared[event] ?? []), ...groups];
     }
   }
+  if (Object.keys(declared).length === 0) return { path, action: 'skip', reason: 'no hook script is installed in .agents/skills' };
   return textChange(root, path, (text) => {
     let config = {};
     if (text !== null) {
       try { config = JSON.parse(text); } catch { return { error: 'is not valid JSON; fix it, then run again' }; }
-      if (config === null || typeof config !== 'object' || Array.isArray(config)
-        || (config.hooks !== undefined && (config.hooks === null || typeof config.hooks !== 'object' || Array.isArray(config.hooks)))) {
-        return { error: 'does not hold a hooks object; fix it, then run again' };
-      }
+      const shape = hooksShapeError(config, Object.keys(declared));
+      if (shape) return { error: `${shape}; fix it, then run again` };
     }
     const merged = mergeHooks(config, declared);
-    if (text !== null && JSON.stringify(merged) === JSON.stringify(config)) return { text };
+    if (text !== null && canonical(merged) === canonical(config)) return { text };
     return { text: `${JSON.stringify(merged, null, 2)}\n` };
   });
 }
 
 export function plan(projectRoot, runtimes, here) {
   const root = realpathSync(projectRoot);
+  if (!existsSync(join(root, '.git'))) throw new Error('run from the repository root, where .git is');
   if (existsSync(join(root, '.void'))) throw new Error('an earlier harness owns .void/ here; migrate it before setup');
   if (runtimes.length === 0) throw new Error('choose at least one runtime');
   for (const runtime of runtimes) {

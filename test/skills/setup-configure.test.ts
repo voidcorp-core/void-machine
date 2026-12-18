@@ -26,6 +26,7 @@ function project(files: Record<string, string> = {}, installed = ['void-security
   const dir = mkdtempSync(join(tmpdir(), 'setup-configure-'));
   projects.push(dir);
   const scripts: Record<string, string> = { 'void-security': 'guard.mjs', 'void-setup': 'version-check.mjs' };
+  files['.git/HEAD'] ??= 'ref: refs/heads/main\n';
   for (const skill of installed) files[`.agents/skills/${skill}/scripts/${scripts[skill]}`] ??= '';
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(join(dir, path, '..'), { recursive: true });
@@ -115,6 +116,29 @@ describe('void-setup configure', () => {
     expect(lstatSync(join(dir, 'CLAUDE.md')).isSymbolicLink()).toBe(true);
   });
 
+  it('never writes through a link, even a dangling one or a linked folder', () => {
+    const outside = mkdtempSync(join(tmpdir(), 'setup-outside-'));
+    projects.push(outside);
+    const dir = project();
+    symlinkSync(join(outside, 'doctrine.md'), join(dir, 'PROJECT-DOCTRINE.md'));
+    symlinkSync(outside, join(dir, '.claude'));
+    const run = configure(dir, '--write');
+    expect(run.status).toBe(0);
+    expect(actions(run.out)['PROJECT-DOCTRINE.md']).toBe('skip');
+    expect(actions(run.out)['.claude/settings.json']).toBe('skip');
+    expect(existsSync(join(outside, 'doctrine.md'))).toBe(false);
+    expect(existsSync(join(outside, 'settings.json'))).toBe(false);
+  });
+
+  it('keeps CRLF line endings and the person\'s trailing text', () => {
+    const dir = project({ 'AGENTS.md': '# Mine\r\n\r\n' });
+    configure(dir, '--write', '--runtimes', 'codex');
+    const written = read(dir, 'AGENTS.md');
+    expect(written.startsWith('# Mine\r\n\r\n<!-- void:begin -->\r\n')).toBe(true);
+    expect(written.replace(/\r\n/g, '')).not.toContain('\n');
+    expect(actions(configure(dir, '--write', '--runtimes', 'codex').out)['AGENTS.md']).toBe('unchanged');
+  });
+
   it('merges hooks into existing settings, keeps the person\'s entries and replaces a stale harness entry', () => {
     const stale = guardCommand('claude').replace('process.cwd()', 'process.cwd() ');
     const settings = {
@@ -135,6 +159,28 @@ describe('void-setup configure', () => {
     expect(written.hooks.SessionStart).toEqual(VERSION.claude.SessionStart);
   });
 
+  it('leaves settings whose hooks it cannot merge without loss untouched', () => {
+    for (const hooks of [{ PreToolUse: { matcher: 'Bash' } }, { PreToolUse: [null] }, { SessionStart: [{ matcher: 'x', hooks: 'echo' }] }]) {
+      const content = JSON.stringify({ hooks });
+      const dir = project({ '.claude/settings.json': content });
+      const run = configure(dir, '--write', '--runtimes', 'claude-code');
+      expect(run.status).toBe(0);
+      expect(actions(run.out)['.claude/settings.json']).toBe('skip');
+      expect(read(dir, '.claude/settings.json')).toBe(content);
+    }
+  });
+
+  it('treats reordered keys as the same entry', () => {
+    const dir = project();
+    configure(dir, '--write', '--runtimes', 'claude-code');
+    const settings = json(dir, '.claude/settings.json');
+    const reorder = (group: { matcher: string; hooks: { type: string; command: string }[] }) =>
+      ({ hooks: group.hooks.map(({ command, type }) => ({ command, type })), matcher: group.matcher });
+    const reordered = { hooks: { SessionStart: settings.hooks.SessionStart.map(reorder), PreToolUse: settings.hooks.PreToolUse.map(reorder) } };
+    writeFileSync(join(dir, '.claude/settings.json'), JSON.stringify(reordered));
+    expect(actions(configure(dir, '--write', '--runtimes', 'claude-code').out)['.claude/settings.json']).toBe('unchanged');
+  });
+
   it('leaves a settings file that is not valid JSON untouched', () => {
     const dir = project({ '.claude/settings.json': '{ "hooks": ' });
     const run = configure(dir, '--write', '--runtimes', 'claude-code');
@@ -150,7 +196,12 @@ describe('void-setup configure', () => {
     const settings = json(dir, '.claude/settings.json');
     expect(settings.hooks.PreToolUse).toBeUndefined();
     expect(settings.hooks.SessionStart).toEqual(VERSION.claude.SessionStart);
-    expect(run.out.notes.join('\n')).toMatch(/void-security/);
+    expect(run.out.notes.join('\n')).toMatch(/void-security is not installed[\s\S]*refuses every call/);
+
+    const none = project({}, []);
+    const bare = configure(none, '--write', '--runtimes', 'claude-code');
+    expect(actions(bare.out)['.claude/settings.json']).toBe('skip');
+    expect(existsSync(join(none, '.claude'))).toBe(false);
   });
 
   it('writes only what the chosen runtimes read', () => {
@@ -169,6 +220,13 @@ describe('void-setup configure', () => {
     expect(run.stderr).toMatch(/earlier harness/);
     expect(existsSync(join(legacy, 'AGENTS.md'))).toBe(false);
 
+    const outsideRepository = mkdtempSync(join(tmpdir(), 'setup-no-git-'));
+    projects.push(outsideRepository);
+    const stray = configure(outsideRepository, '--write');
+    expect(stray.status).toBe(1);
+    expect(stray.stderr).toMatch(/repository root/);
+    expect(existsSync(join(outsideRepository, 'AGENTS.md'))).toBe(false);
+
     const dir = project();
     expect(configure(dir, '--runtimes', 'cursor').stderr).toMatch(/unknown runtime: cursor/);
     expect(configure(dir, '--runtimes').stderr).toMatch(/--runtimes needs a comma-separated value/);
@@ -181,6 +239,7 @@ describe('void-setup merge rules', () => {
   it('creates, appends, refreshes and refuses blocks', () => {
     expect(mergeBlock(null, block)).toEqual({ text: `${block}\n` });
     expect(mergeBlock('mine', block)).toEqual({ text: `mine\n\n${block}\n` });
+    expect(mergeBlock('', block)).toEqual({ text: `${block}\n` });
     expect(mergeBlock(`a\n${block.replace('B', 'old')}\nz\n`, block)).toEqual({ text: `a\n${block}\nz\n` });
     expect(mergeBlock(`${block}\n${block}\n`, block).error).toMatch(/markers/);
     expect(mergeBlock('<!-- void:end -->\n<!-- void:begin -->\n', block).error).toMatch(/markers/);

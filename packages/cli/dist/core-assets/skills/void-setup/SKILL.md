@@ -64,7 +64,7 @@ Run the command only after an explicit yes. A proposal is not consent. After it 
 
 ## 5. Write the project files
 
-After the install, preview what setup writes, with the agreed runtimes:
+After the install, preview from the repository root what setup writes, with the agreed runtimes:
 
 ```sh
 node <skill-directory>/scripts/configure.mjs --runtimes claude-code,codex
@@ -80,7 +80,7 @@ It reports `create`, `update`, `unchanged` or `skip` for each file and writes no
   Other settings and hooks stay; an older harness entry is replaced.
 
 Show the preview, wait for a yes, then run it again with `--write`. A `skip` names a file to fix
-by hand: unbalanced markers, a symbolic link, or settings that are not valid JSON. The guard is
+by hand: unbalanced markers, a symbolic link on the path, or settings it cannot merge without loss. The guard is
 wired only when `void-security` is installed, because its loader refuses every call without it.
 Relay the `notes`: Codex runs project hooks only in a trusted project, after `/hooks` review.
 Running it again completes what is missing and changes nothing else.

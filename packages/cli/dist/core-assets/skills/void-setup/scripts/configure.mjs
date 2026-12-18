@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Writes what the harness needs in a project after the person agrees: the managed
-// instructions block, the project doctrine and the two agent hooks. Without --write
+// instructions block, the project doctrine, the two agent hooks and the Git pre-commit. Without --write
 // it only reports what it would do. A second run completes without overwriting.
 // Usage: node <skill-directory>/scripts/configure.mjs [--runtimes claude-code,codex] [--write]
-import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { existingManager, HOOK_FILE, HOOKS_DIR, hooksPathChange, precommitBlock, readPackage, SHELL_MARKERS } from './git.mjs';
 
 const RUNTIMES = ['claude-code', 'codex'];
 const BEGIN = '<!-- void:begin -->';
@@ -53,20 +54,20 @@ const TARGETS = {
 const scriptMarker = (skill, script) => `p.join('.agents','skills','${skill}','scripts','${script}')`;
 
 /** Inserts or refreshes the managed block in the file's own line ending; the text outside it is kept. */
-export function mergeBlock(text, block) {
+export function mergeBlock(text, block, { begin = BEGIN, end = END } = {}) {
   if (text === null) return { text: `${block}\n` };
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const own = block.split('\n').join(eol);
-  const begins = text.split(BEGIN).length - 1;
-  const ends = text.split(END).length - 1;
+  const begins = text.split(begin).length - 1;
+  const ends = text.split(end).length - 1;
   if (begins === 0 && ends === 0) {
     const body = text.replace(/(\r?\n)*$/, '');
     return { text: body === '' ? `${own}${eol}` : `${body}${eol}${eol}${own}${eol}` };
   }
-  const start = text.indexOf(BEGIN);
-  const stop = text.indexOf(END);
+  const start = text.indexOf(begin);
+  const stop = text.indexOf(end);
   if (begins !== 1 || ends !== 1 || stop < start) return { error: 'managed block markers are unbalanced; fix them by hand' };
-  return { text: text.slice(0, start) + own + text.slice(stop + END.length) };
+  return { text: text.slice(0, start) + own + text.slice(stop + end.length) };
 }
 
 /** Key order carries no meaning in settings, so equality ignores it. */
@@ -172,6 +173,21 @@ function hookChange(root, here, runtime, notes) {
   });
 }
 
+function precommitChanges(root, notes) {
+  const pkg = readPackage(root);
+  const block = pkg && typeof pkg === 'object' ? precommitBlock(pkg, readdirSync(root)) : null;
+  if (block === null) {
+    notes.push('There is no lint or typecheck script in package.json, so no Git pre-commit is proposed.');
+    return [];
+  }
+  const manager = existingManager(root);
+  if (manager) return [{ path: HOOK_FILE, action: 'skip', reason: manager }];
+  const hook = textChange(root, HOOK_FILE, (text) => (text === null ? { text: `#!/bin/sh\n${block}\n` } : mergeBlock(text, block, SHELL_MARKERS)));
+  if (hook.action === 'skip') return [hook];
+  notes.push(`core.hooksPath is a local Git setting: each clone runs \`git config core.hooksPath ${HOOKS_DIR}\` once.`);
+  return [{ ...hook, mode: 0o755 }, hooksPathChange(root)];
+}
+
 export function plan(projectRoot, runtimes, here) {
   const root = realpathSync(projectRoot);
   if (!existsSync(join(root, '.git'))) throw new Error('run from the repository root, where .git is');
@@ -185,6 +201,7 @@ export function plan(projectRoot, runtimes, here) {
   if (runtimes.includes('claude-code')) changes.push(textChange(root, 'CLAUDE.md', (text) => mergeBlock(text, CLAUDE_BLOCK)));
   changes.push(textChange(root, 'PROJECT-DOCTRINE.md', (text) => ({ text: text ?? DOCTRINE })));
   for (const runtime of RUNTIMES.filter((name) => runtimes.includes(name))) changes.push(hookChange(root, here, runtime, notes));
+  changes.push(...precommitChanges(root, notes));
   if (runtimes.includes('codex')) notes.push('Codex runs project hooks only in a trusted project, after /hooks review.');
   if (runtimes.includes('claude-code')) notes.push('Claude Code reads new hooks at the next session start.');
   return { root, changes, notes };
@@ -210,12 +227,19 @@ function main() {
   }
   if (write) {
     for (const change of result.changes) {
-      if (change.content === undefined) continue;
-      mkdirSync(dirname(join(result.root, change.path)), { recursive: true });
-      writeFileSync(join(result.root, change.path), change.content);
+      try {
+        if (change.apply) change.apply();
+        if (change.content === undefined) continue;
+        mkdirSync(dirname(join(result.root, change.path)), { recursive: true });
+        writeFileSync(join(result.root, change.path), change.content);
+        if (change.mode) chmodSync(join(result.root, change.path), change.mode);
+      } catch (error) {
+        Object.assign(change, { action: 'failed', reason: error.message });
+        process.exitCode = 1;
+      }
     }
   }
-  const changes = result.changes.map(({ content, ...change }) => change);
+  const changes = result.changes.map(({ content, apply, mode, ...change }) => change);
   process.stdout.write(`${JSON.stringify({ write, changes, notes: result.notes }, null, 2)}\n`);
 }
 

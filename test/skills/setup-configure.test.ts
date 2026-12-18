@@ -5,7 +5,7 @@
  * settings win, and only the harness's own block and hook entries are refreshed.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,8 +25,8 @@ const projects: string[] = [];
 function project(files: Record<string, string> = {}, installed = ['void-security', 'void-setup']): string {
   const dir = mkdtempSync(join(tmpdir(), 'setup-configure-'));
   projects.push(dir);
+  git(dir, 'init', '-q');
   const scripts: Record<string, string> = { 'void-security': 'guard.mjs', 'void-setup': 'version-check.mjs' };
-  files['.git/HEAD'] ??= 'ref: refs/heads/main\n';
   for (const skill of installed) files[`.agents/skills/${skill}/scripts/${scripts[skill]}`] ??= '';
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(join(dir, path, '..'), { recursive: true });
@@ -35,6 +35,11 @@ function project(files: Record<string, string> = {}, installed = ['void-security
   return dir;
 }
 afterEach(() => { for (const dir of projects.splice(0)) rmSync(dir, { recursive: true }); });
+
+function git(dir: string, ...args: string[]) {
+  return spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+}
+const hooksPath = (dir: string) => git(dir, 'config', '--local', '--get', 'core.hooksPath').stdout.trim();
 
 function configure(dir: string, ...args: string[]) {
   const run = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: dir, encoding: 'utf8' });
@@ -230,6 +235,95 @@ describe('void-setup configure', () => {
     const dir = project();
     expect(configure(dir, '--runtimes', 'cursor').stderr).toMatch(/unknown runtime: cursor/);
     expect(configure(dir, '--runtimes').stderr).toMatch(/--runtimes needs a comma-separated value/);
+  });
+});
+
+const PACKAGE = (scripts: Record<string, string>) => JSON.stringify({ name: 'demo', private: true, scripts });
+const HOOK = '.githooks/pre-commit';
+const HOOKS_PATH = 'git config core.hooksPath';
+
+describe('void-setup Git pre-commit', () => {
+  it('runs the project\'s own lint and typecheck through its package manager, then completes without change', () => {
+    const dir = project({ 'package.json': PACKAGE({ lint: 'biome check', typecheck: 'tsc', test: 'vitest' }), 'pnpm-lock.yaml': '' });
+    const preview = configure(dir, '--runtimes', 'codex');
+    expect(actions(preview.out)[HOOK]).toBe('create');
+    expect(actions(preview.out)[HOOKS_PATH]).toBe('create');
+    expect(existsSync(join(dir, HOOK))).toBe(false);
+    expect(hooksPath(dir)).toBe('');
+
+    expect(configure(dir, '--write', '--runtimes', 'codex').status).toBe(0);
+    expect(read(dir, HOOK)).toBe('#!/bin/sh\n# void:begin\n# Managed by void-setup: the project\'s own checks, before each commit.\n'
+      + 'pnpm run lint || exit 1\npnpm run typecheck || exit 1\n# void:end\n');
+    expect(statSync(join(dir, HOOK)).mode & 0o111).not.toBe(0);
+    expect(hooksPath(dir)).toBe('.githooks');
+
+    const again = configure(dir, '--write', '--runtimes', 'codex');
+    expect(actions(again.out)[HOOK]).toBe('unchanged');
+    expect(actions(again.out)[HOOKS_PATH]).toBe('unchanged');
+    expect(again.out.notes.join('\n')).toMatch(/each clone/);
+  });
+
+  it('blocks a commit when a check fails and lets it through when the checks pass', () => {
+    const dir = project({ 'package.json': PACKAGE({ lint: 'node -e "process.exit(Number(process.env.LINT_EXIT))"' }), 'package-lock.json': '{}' });
+    configure(dir, '--write', '--runtimes', 'codex');
+    git(dir, 'add', '-A');
+    const env = (code: string) => ({ ...process.env, LINT_EXIT: code, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' });
+    const refused = spawnSync('git', ['commit', '-q', '-m', 'first'], { cwd: dir, encoding: 'utf8', env: env('1') });
+    expect(refused.status).not.toBe(0);
+    const accepted = spawnSync('git', ['commit', '-q', '-m', 'first'], { cwd: dir, encoding: 'utf8', env: env('0') });
+    expect(accepted.status).toBe(0);
+  });
+
+  it('keeps the person\'s own pre-commit lines and refreshes the checks when the scripts change', () => {
+    const dir = project({ 'package.json': PACKAGE({ lint: 'eslint .' }), 'yarn.lock': '', [HOOK]: '#!/bin/sh\nmake fmt-check || exit 1\n' });
+    configure(dir, '--write', '--runtimes', 'codex');
+    expect(read(dir, HOOK).startsWith('#!/bin/sh\nmake fmt-check || exit 1\n\n# void:begin\n')).toBe(true);
+    expect(read(dir, HOOK)).toContain('yarn run lint || exit 1\n');
+
+    writeFileSync(join(dir, 'package.json'), PACKAGE({ lint: 'eslint .', 'type-check': 'tsc' }));
+    const run = configure(dir, '--write', '--runtimes', 'codex');
+    expect(actions(run.out)[HOOK]).toBe('update');
+    expect(read(dir, HOOK)).toContain('yarn run lint || exit 1\nyarn run type-check || exit 1\n');
+    expect(read(dir, HOOK).startsWith('#!/bin/sh\nmake fmt-check || exit 1\n')).toBe(true);
+  });
+
+  it('leaves Git hooks alone when another tool already runs them', () => {
+    const cases: [Record<string, string>, string | null, RegExp][] = [
+      [{ '.husky/pre-commit': 'pnpm lint\n' }, null, /husky/],
+      [{ 'lefthook.yml': 'pre-commit: {}\n' }, null, /lefthook/],
+      [{ '.pre-commit-config.yaml': 'repos: []\n' }, null, /pre-commit/],
+      [{}, '.config/hooks', /core\.hooksPath/],
+    ];
+    for (const [files, existingPath, reason] of cases) {
+      const dir = project({ 'package.json': PACKAGE({ lint: 'x' }), ...files });
+      if (existingPath) git(dir, 'config', 'core.hooksPath', existingPath);
+      const run = configure(dir, '--write', '--runtimes', 'codex');
+      expect(run.status).toBe(0);
+      expect(actions(run.out)[HOOK]).toBe('skip');
+      expect(run.out.changes.find((change: { path: string }) => change.path === HOOK).reason).toMatch(reason);
+      expect(actions(run.out)[HOOKS_PATH]).toBeUndefined();
+      expect(existsSync(join(dir, HOOK))).toBe(false);
+      expect(hooksPath(dir)).toBe(existingPath ?? '');
+    }
+  });
+
+  it('keeps a hook already active in the repository\'s own hooks folder', () => {
+    const dir = project({ 'package.json': PACKAGE({ lint: 'x' }) });
+    writeFileSync(join(dir, '.git/hooks/pre-commit'), '#!/bin/sh\nexit 0\n');
+    const run = configure(dir, '--write', '--runtimes', 'codex');
+    expect(actions(run.out)[HOOK]).toBe('skip');
+    expect(hooksPath(dir)).toBe('');
+  });
+
+  it('adds nothing when the project has no check to run', () => {
+    for (const files of [{}, { 'package.json': PACKAGE({ test: 'vitest', build: 'tsc' }) }, { 'package.json': '{ broken' }]) {
+      const dir = project(files);
+      const run = configure(dir, '--write', '--runtimes', 'codex');
+      expect(run.status).toBe(0);
+      expect(actions(run.out)[HOOK]).toBeUndefined();
+      expect(run.out.notes.join('\n')).toMatch(/no lint or typecheck script/);
+      expect(hooksPath(dir)).toBe('');
+    }
   });
 });
 

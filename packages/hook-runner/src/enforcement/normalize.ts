@@ -22,10 +22,21 @@ function safeString(value: unknown, label: string, limit = MAX_FIELD_BYTES): str
   return value;
 }
 
+const SHELLS = /^(?:.*\/)?(?:sh|bash|zsh|dash|ksh)$/;
+
 function commandText(value: unknown): string {
-  // An argv item is already one literal argument, not shell source to concatenate.
-  if (Array.isArray(value)) return value.map((part) =>
-    `'${safeString(part, 'command').replaceAll("'", "'\\''")}'`).join(' ');
+  if (Array.isArray(value)) {
+    const parts = value.map((part) => safeString(part, 'command'));
+    // `bash -lc "<script>"` carries shell source: judge the script itself.
+    const flag = parts.findIndex((part, index) => index > 0 && /^-[a-z]*c[a-z]*$/.test(part));
+    const script = parts[flag + 1];
+    if (SHELLS.test(parts[0] ?? '') && flag > 0 && script !== undefined
+      && parts.slice(1, flag).every((part) => part.startsWith('-'))) {
+      return script;
+    }
+    // Any other argv item is already one literal argument, not shell source to concatenate.
+    return parts.map((part) => `'${part.replaceAll("'", "'\\''")}'`).join(' ');
+  }
   return safeString(value, 'command');
 }
 

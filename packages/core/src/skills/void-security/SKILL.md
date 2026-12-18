@@ -137,6 +137,12 @@ The server pack's `no-process-env-in-app` hook refuses direct environment access
 in application source outside env modules. Neither certifies external transfers.
 No gitleaks or eval hook ships. Optional project scanners remain project-owned.
 
+`scripts/guard.mjs` is the agent hook that carries this floor from 9.0. Before a tool
+call, it refuses reading a secret file, writing one, and writing detected secret
+content. Its refusal names the path and line, never the value. `scripts/guard-hooks.json`
+holds the fixed Claude and Codex commands; `void-setup` installs them. When the guard
+refuses, do not work around it: use an example file, or ask the person.
+
 ## Requested audit: Cloudflare method, Void boundaries
 
 1. Start a full audit only for an explicit audit request. Record target, source

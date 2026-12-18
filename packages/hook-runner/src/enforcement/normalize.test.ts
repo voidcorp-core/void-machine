@@ -68,6 +68,22 @@ describe('normalizeToolCall', () => {
     }).edits).toEqual([{ path: 'a.ts', addedContent: "const text = 'value';\n" }]);
   });
 
+  // Codex's shell tool sends `["bash", "-lc", "<script>"]`. Quoting every item
+  // hid the script from every shell rule: `cat .env` and `> .env` passed.
+  it.each([
+    [['bash', '-lc', 'cat .env && echo A=1 > .env.local'], 'cat .env && echo A=1 > .env.local'],
+    [['/bin/zsh', '-c', 'ls src'], 'ls src'],
+    [['sh', '-e', '-c', 'rm -rf build'], 'rm -rf build'],
+  ])('reads the script a shell argv carries: %j', (command, script) => {
+    const call = normalizeToolCall({ tool_name: 'shell', tool_input: { command } });
+    expect(call.command).toBe(script);
+  });
+
+  it('still quotes a plain argv as literal arguments', () => {
+    expect(normalizeToolCall({ tool_name: 'shell', tool_input: { command: ['echo', 'a > b'] } }).command)
+      .toBe("'echo' 'a > b'");
+  });
+
   it('rejects malformed shapes and NUL-bearing strings', () => {
     expect(() => normalizeToolCall(null)).toThrow(/invalid hook input/i);
     expect(() => normalizeToolCall({

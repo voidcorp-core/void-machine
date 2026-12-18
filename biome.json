@@ -21,7 +21,8 @@
       "!**/dist",
       "!**/templates",
       "!**/generated",
-      "!**/*.d.ts"
+      "!**/*.d.ts",
+      "!packages/core/src/skills/void-security/scripts/guard.mjs"
     ]
   },
   "linter": {

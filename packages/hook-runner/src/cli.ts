@@ -1,4 +1,5 @@
 import { RULE_NAMES, withGoverningSkill } from './enforcement/governing-skill.js';
+import { refusal } from './enforcement/refusal.js';
 import {
   discoverProjectRoot,
   evaluateRule,
@@ -59,33 +60,12 @@ function verdictMessage(rule: RuleName, verdict: ReturnType<typeof evaluateRule>
   return `${verdict.code}: ${withGoverningSkill(rule, verdict.message)}${evidence}\n`;
 }
 
-/**
- * Refuse the tool call in the channel the runtime reads. Claude Code takes exit
- * 2 with the reason on stderr. Codex runs a hook through the session shell, and
- * PowerShell, its default on Windows, turns any non-zero native exit into 1,
- * which Codex treats as a failed hook and lets the call through. Exit 0 is the
- * only status every shell carries, so Codex gets its documented PreToolUse
- * denial on stdout instead, escaped to ASCII so no console code page can
- * corrupt it on the way.
- */
+/** Refuse the tool call in the channel the runtime reads; see `refusal`. */
 function refuse(agentRuntime: AgentRuntime, reason: string): void {
-  if (agentRuntime !== 'codex') {
-    process.stderr.write(reason);
-    process.exitCode = 2;
-    return;
-  }
-  const denial = JSON.stringify({
-    hookSpecificOutput: {
-      hookEventName: 'PreToolUse',
-      permissionDecision: 'deny',
-      permissionDecisionReason: reason.trimEnd(),
-    },
-  }).replace(
-    /[\u007f-\uffff]/g,
-    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`,
-  );
-  process.stdout.write(`${denial}\n`);
-  process.exitCode = 0;
+  const output = refusal(agentRuntime, reason);
+  if (output.stderr !== '') process.stderr.write(output.stderr);
+  if (output.stdout !== '') process.stdout.write(output.stdout);
+  process.exitCode = output.exitCode;
 }
 
 function enforcementRuntime(): AgentRuntime {

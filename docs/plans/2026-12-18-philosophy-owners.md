@@ -39,7 +39,6 @@ Le premier propriétaire cité est le principal ; les suivants appliquent la rè
 | Quality bar | Dépendances maintenues, docs de la version résolue | `void-source-driven-development` | 2 |
 | Quality bar | Livrer complet : tests, types, erreurs, chargements, mode sombre | Bloc `AGENTS.md` | 3 |
 | Quality bar | Finition visuelle, mouvement, texte et DX font partie du livrable | `void-ui-review` (mode `polish`), `void-frontend-design` | 2 |
-| Hard rules | Exception projet : doctrine projet avec ADR ; pas de règle universelle sans contrôle | `void-learn`, `void-decide` | 2 |
 | Anti-rustine | Lire la doc de la version installée | `void-source-driven-development`, `void-implement` | 2 |
 | Anti-rustine | Cause racine, pas de rustine, mock fidèle | `void-debug`, `void-tdd`, `void-implement` (passe anti-rustine) | 2 |
 | Hard rules | Logger du projet, pas de console | `void-observability`, linter du projet | 1 |
@@ -48,6 +47,7 @@ Le premier propriétaire cité est le principal ; les suivants appliquent la rè
 | Hard rules | Pas de SQL concaténé, Drizzle | `void-security` | 2 |
 | Hard rules | Better-Auth ou Clerk | `void-security` | 2 |
 | Hard rules | Emplacement des Server Actions | `void-server-action` (pack server) | 2 |
+| Hard rules | Exception projet : doctrine projet avec ADR ; pas de règle universelle sans contrôle | `void-learn`, `void-decide` | 2 |
 | Worktrees | Emplacement, réutilisation, cycle de vie, déplacement | `void-autopilot`, ajouté ; `void-implement` y renvoie | 2 |
 | Mobile-first | Double qualité mobile et bureau | `void-frontend-design`, `void-accessibility`, `void-ui-review` | 2 |
 | Dépendre, ne pas copier | Déclarer un skill externe et vérifier sa présence, ne pas le recopier | `AGENTS.md` du dépôt (sourcing), règle écrite en clair | 2 |

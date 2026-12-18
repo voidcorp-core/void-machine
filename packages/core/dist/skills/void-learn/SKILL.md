@@ -85,7 +85,7 @@ Choose the section by meaning, then place it by what the file already holds (see
 
 ### 4. Confirm in chat
 
-State the file path and section, and note it is active from the next message via the import; remind the user to `git add` that file when ready. Commit as `docs(doctrine):` (never automatically).
+State the file path and section, and note it is active from the next session, or from the next message where the runtime imports the file; remind the user to `git add` that file when ready. Commit as `docs(doctrine):` (never automatically).
 
 ### Section routing
 

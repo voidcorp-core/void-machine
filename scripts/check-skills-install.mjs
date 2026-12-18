@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Does this checkout install cleanly through the skills installer?
 //
-// void-harness 9 distributes skills with `npx skills`: one canonical copy per
+// The 9.0 harness distributes skills with `npx skills`: one canonical copy per
 // skill in .agents/skills, a relative link from .claude/skills, and
 // skills-lock.json pinning each skill. A real probe of skills 1.11.0 showed the
 // installer also links agents nobody selected when `-a` is omitted, and that

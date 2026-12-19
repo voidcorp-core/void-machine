@@ -197,6 +197,7 @@ Source: Folpe operating principle. Translated into mechanical checks via `void-a
 
 Lorsqu'un skill externe couvre mieux un besoin, déclarer cette dépendance et vérifier sa présence.
 Ne pas recopier son contenu. Réécrire seulement les adaptations propres à Void, avec leur provenance.
+Cette règle vaut pour les skills spécialisés d'un domaine. Les skills de méthode restent à Void : on y distille les meilleures idées externes, avec provenance.
 
 ## Harness self-evolution — feedback and requested evaluation (HITL strict)
 

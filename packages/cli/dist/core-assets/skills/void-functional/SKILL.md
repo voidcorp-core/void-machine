@@ -174,13 +174,14 @@ typecheck script actually runs:
 
 ```json
 { "compilerOptions": { "strict": true, "noUncheckedIndexedAccess": true,
-  "exactOptionalPropertyTypes": true, "noImplicitOverride": true,
-  "noImplicitReturns": true, "noFallthroughCasesInSwitch": true,
+  "exactOptionalPropertyTypes": true, "noPropertyAccessFromIndexSignature": true,
+  "noImplicitOverride": true, "noImplicitReturns": true, "noFallthroughCasesInSwitch": true,
   "verbatimModuleSyntax": true, "erasableSyntaxOnly": true } }
 ```
 
 `erasableSyntaxOnly` rejects enums and constructor parameter properties on
-TypeScript 5.8 or later. Use literal unions or `as const` objects for named
+TypeScript 5.8 or later; an older compiler refuses the option itself, so leave it out
+there. `verbatimModuleSyntax` refuses `import` syntax in files emitted as CommonJS. Use literal unions or `as const` objects for named
 choices. Biome `noEnum` alone exempts const and ambient enums.
 
 Reject explicit `any` with the project's syntax-aware linter and implicit `any`

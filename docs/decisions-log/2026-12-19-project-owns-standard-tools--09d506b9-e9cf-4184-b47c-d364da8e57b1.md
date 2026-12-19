@@ -15,9 +15,10 @@ amends:
 La décision 9.0 prévoit que `void-setup` écrive les outils standards : tsconfig strict, règles
 Biome, commitlint, Squawk, dependency-cruiser. Chaque outil géré par le harnais crée une charge
 durable : versions et formats de configuration à suivre, conflits avec la configuration du
-projet, et détection par stack pour le contrôle. `void-setup` branche déjà le pre-commit Git et
-la CI sur les scripts `lint`, `typecheck`, `test` et `build` du projet : un outil que le projet
-ajoute à ces scripts s'applique partout sans code du harnais.
+projet, et détection par stack pour le contrôle. `void-setup` branche déjà le pre-commit Git sur
+les scripts `lint` et `typecheck` du projet, et la CI sur `lint`, `typecheck`, `test` et `build` :
+un outil que le projet ajoute à ces scripts s'applique sans code du harnais. Un outil de message
+de commit (commitlint) demande le hook `commit-msg` du projet ; le skill concerné le nomme.
 
 ## Décision
 

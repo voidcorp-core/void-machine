@@ -304,7 +304,7 @@ describe('a worker stays commit-only', () => {
     commit(wt, 'app.ts', 'export const a = 2;\n', 'feat: a\n\nVoid-Ticket: T-1');
     reviewAndRecord(repo);
     verifyHead(repo, wt);
-    git(wt, 'config', '--worktree', '--unset', 'remote.origin.pushurl');
+    git(wt, 'config', '--worktree', '--add', 'remote.origin.pushurl', join(temp('autopilot-elsewhere-'), 'x.git'));
     expect(land(repo).reason).toMatch(/no longer refuses pushes/);
   });
 

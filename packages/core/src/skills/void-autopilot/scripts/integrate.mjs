@@ -272,12 +272,28 @@ function reviewFor(root, ticket, head, tip) {
   return refuse('no clean verdict holds this head; review it');
 }
 
-/** Each remote of the worker's worktree must still refuse pushes. */
+/**
+ * Each remote of the worker's worktree must still refuse pushes: exactly one push URL, the
+ * refused one, since Git pushes to every value of a multi-valued key, and no URL rewrite.
+ */
 function pushStillRefused(root, branch) {
   const dir = worktreeOf(root, branch);
   if (dir === undefined) return false;
-  return lines(git(dir, ['remote'])).every((remote) => spawnSync('git',
-    ['config', '--worktree', '--get', `remote.${remote}.pushurl`], { cwd: dir, encoding: 'utf8' }).stdout.trim() === PUSH_REFUSED);
+  const values = (key) => lines(spawnSync('git', ['config', '--worktree', '--get-all', key], { cwd: dir, encoding: 'utf8' }).stdout);
+  const rewrites = spawnSync('git', ['config', '--worktree', '--get-regexp', '^url\\.'], { cwd: dir, encoding: 'utf8' }).stdout;
+  return rewrites.trim() === '' && lines(git(dir, ['remote']))
+    .every((remote) => values(`remote.${remote}.pushurl`).join('\n') === PUSH_REFUSED);
+}
+
+/**
+ * Records a step of the chain before the ref moves, so an interruption never leaves the tip
+ * without its step. A record already there must describe the same step.
+ */
+function recordStep(root, step) {
+  const path = state(root, 'landed', `${step.head}.json`);
+  if (writeOnce(path, step)) return true;
+  const existing = readJson(path);
+  return existing?.from === step.from && existing?.kind === step.kind;
 }
 
 export function land(root, flags) {
@@ -302,10 +318,10 @@ export function land(root, flags) {
   if (!shared.ok) return refuse(shared.reason, { changed: shared.changed, pushed: shared.pushed });
   const held = reviewFor(root, ticket, head, tip);
   if (!held.ok) return held;
+  if (!recordStep(root, { schemaVersion: 1, kind: 'land', ticket, from: tip, head, reviewedHead: held.record.head,
+    mode: held.mode, at: new Date().toISOString() })) return refuse(`${head} is already recorded as another step`);
   // Compare-and-swap: Git refuses when the branch no longer points at the tip read above.
   git(root, ['update-ref', '-m', `void-autopilot: land ${ticket}`, `refs/heads/${integration}`, head, tip]);
-  writeOnce(state(root, 'landed', `${head}.json`), { schemaVersion: 1, kind: 'land', ticket, from: tip, head,
-    reviewedHead: held.record.head, mode: held.mode, at: new Date().toISOString() });
   return { ok: true, ticket, head, mode: held.mode, reviewedHead: held.record.head };
 }
 
@@ -321,9 +337,9 @@ export function sync(root, flags) {
   if (merged.status !== 0) return refuse('the base conflicts with the integration branch; a person resolves it', { tip, base: baseSha });
   const commit = git(root, ['commit-tree', merged.stdout.trim().split('\n')[0], '-p', tip, '-p', baseSha,
     '-m', `Merge ${flags.base} into ${integration}`]).trim();
+  if (!recordStep(root, { schemaVersion: 1, kind: 'sync', from: tip, head: commit, base: baseSha,
+    at: new Date().toISOString() })) return refuse(`${commit} is already recorded as another step`);
   git(root, ['update-ref', '-m', `void-autopilot: sync ${flags.base}`, `refs/heads/${integration}`, commit, tip]);
-  writeOnce(state(root, 'landed', `${commit}.json`), { schemaVersion: 1, kind: 'sync', from: tip, head: commit,
-    base: baseSha, at: new Date().toISOString() });
   return { ok: true, tip: commit, synced: true };
 }
 

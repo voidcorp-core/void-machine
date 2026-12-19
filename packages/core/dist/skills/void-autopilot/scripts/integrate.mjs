@@ -17,8 +17,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { after, before, checkBranch, checkTicket, git, main, stateDir, writeOnce } from './fingerprint.mjs';
+import { after, before, checkBranch, checkTicket, git, isEntry, main, stateDir, writeOnce } from './fingerprint.mjs';
 
 /**
  * What the loop never lands itself: what judges a change, what runs it, and what a reviewer
@@ -428,7 +427,7 @@ export function publish(root, { base, integration }) {
 
 const COMMANDS = { start, worker, review, record, verify, land, sync, isolate, frontier, publish };
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isEntry(import.meta.url)) {
   main(process.argv.slice(2), ({ command, flags }) => {
     const run = COMMANDS[command];
     if (run === undefined) throw new Error(`usage: integrate.mjs ${Object.keys(COMMANDS).join('|')} [flags]`);

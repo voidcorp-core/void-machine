@@ -12,7 +12,7 @@
 // Usage: node fingerprint.mjs before|after --ticket <id> [--protect a,b] [--branch <worker>]
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, linkSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, linkSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -191,7 +191,18 @@ export function main(argv, run) {
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+/**
+ * Whether this module is the script Node was asked to run. Both sides are resolved: a skill is
+ * often reached through a link (`.claude/skills`, macOS `/var` -> `/private/var`), and a plain
+ * comparison would then exit 0 having done nothing.
+ */
+export function isEntry(moduleUrl) {
+  if (process.argv[1] === undefined) return false;
+  try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(moduleUrl)); }
+  catch { return false; }
+}
+
+if (isEntry(import.meta.url)) {
   main(process.argv.slice(2), ({ command, flags }) => {
     const root = process.cwd();
     if (command === 'before') {

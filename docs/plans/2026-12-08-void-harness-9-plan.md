@@ -285,8 +285,8 @@ Dépendance : phase 5 adoptée. Garder le harnais publié actif pendant le déve
 |---|---|---|
 | P6.1 | Format projet, verrou et liste de packs | Copie .agents, liens .claude, provenance et version exacte ; résolution native réelle |
 | P6.2 | void-setup : analyse et dialogue | Détection stack, questions utiles, base et packs proposés ; accord avant installation |
-| P6.3 | void-setup : écriture idempotente | AGENTS/CLAUDE/doctrine, outils standards, Git, CI, hooks ; compléter sans écraser |
-| P6.4 | void-setup : contrôle | Remplace doctor ; dépendances externes manquantes, erreurs et commande de réparation exploitables |
+| P6.3 | void-setup : écriture idempotente | AGENTS/CLAUDE/doctrine, Git, CI, hooks ; compléter sans écraser ; aucun outil standard installé (décision du 2026-12-19) |
+| P6.4 | void-setup : contrôle | Remplace doctor ; vérifie ce que setup écrit et les skills externes déclarés absents ; erreurs et commande de réparation exploitables ; aucune détection d'outil par stack |
 | P6.5 | Hook de version | TTL quotidien, borne totale deux secondes, offline silencieux, skips CI/worker/arbre sale |
 | P6.6 | Garde des secrets | Lecture/écriture couvertes sur Claude/Codex ; commandes fixes ; tests adverses et absence de fuite |
 | P6.7 | Merge autopilot | Revue indépendante exacte, checks complets verts, chemins protégés, mutation concurrente refusée |

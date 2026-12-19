@@ -168,12 +168,21 @@ A fallback branch alone is not proof: Biome `useExhaustiveSwitchCases` accepts
 
 ## TypeScript guarantees
 
-Use the strict baseline from `@voidcorp/pack-monorepo/tsconfig.strict.json` when the
-pack is available in the workspace; verify the consumer actually extends it.
-The preset owns compiler options. Its `erasableSyntaxOnly` rejects enums and
-constructor parameter properties on TypeScript 5.8 or later. Use literal unions
-or `as const` objects for named choices. Biome `noEnum` alone exempts const and
-ambient enums; this repository's lint configuration is not installed into consumers.
+The project's `tsconfig.json` owns compiler options; the harness installs none. When
+strictness is missing, propose it as an ordinary change, and verify the compiler the
+typecheck script actually runs:
+
+```json
+{ "compilerOptions": { "strict": true, "noUncheckedIndexedAccess": true,
+  "exactOptionalPropertyTypes": true, "noPropertyAccessFromIndexSignature": true,
+  "noImplicitOverride": true, "noImplicitReturns": true, "noFallthroughCasesInSwitch": true,
+  "verbatimModuleSyntax": true, "erasableSyntaxOnly": true } }
+```
+
+`erasableSyntaxOnly` rejects enums and constructor parameter properties on
+TypeScript 5.8 or later; an older compiler refuses the option itself, so leave it out
+there. `verbatimModuleSyntax` refuses `import` syntax in files emitted as CommonJS. Use literal unions or `as const` objects for named
+choices. Biome `noEnum` alone exempts const and ambient enums.
 
 Reject explicit `any` with the project's syntax-aware linter and implicit `any`
 with strict typechecking. Use `unknown` and narrow before use.

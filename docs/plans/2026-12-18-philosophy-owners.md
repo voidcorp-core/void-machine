@@ -24,7 +24,7 @@ Le premier propriétaire cité est le principal ; les suivants appliquent la rè
 | 1. Safety | Fonctions cohésives, formateur du projet | Formateur et linter du projet, `void-code-review` | 1 |
 | 2. Performance | Esquisser réseau, disque, mémoire, CPU avant un design | Bloc `AGENTS.md` | 3 |
 | 2. Performance | Ressource la plus lente d'abord, lots, plan de contrôle | Agent `performance-engineer` sur demande | 4, conseil générique sans défaut observé |
-| 3. DX | « Toujours dire pourquoi » | commitlint, `void-implement`, `void-decide` | 1 |
+| 3. DX | « Toujours dire pourquoi » | Validation de commit du projet (commitlint), `void-implement`, `void-decide` | 1 |
 | 3. DX | snake_case, unités en suffixe, symétrie des noms, ordre du fichier | Conventions et linter du projet | 4, contredit souvent la convention du dépôt |
 | 3. DX | Commentaires en phrases | `void-code-review` | 4, goût sans défaut observé |
 | 3. DX | Pas de tiret cadratin ni d'emoji décoratif | Bloc `AGENTS.md` | 3 |

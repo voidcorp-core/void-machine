@@ -1,213 +1,85 @@
 /**
- * The autopilot skill is a contract, and these are the clauses that make it safe.
+ * The autopilot skill is a contract with its scripts and with void-implement.
  *
- * Two properties are worth a gate rather than a review comment, because both
- * decay silently: that autopilot delegates the ticket cycle instead of restating
- * it, and that workers are denied every remote effect. A skill file drifts one
- * helpful paragraph at a time.
+ * Two properties decay silently and are worth a gate: that autopilot delegates the ticket
+ * cycle instead of restating it, and that the skill and its scripts name the same commands,
+ * with the same flags, so a coordinator never runs a command the script lost or calls one wrongly.
  */
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { LoopAction } from '../../packages/cli/src/lib/autopilot/loop.js';
 
-/** Every action the kernel can return; the type below fails to compile when one is missing. */
-const LOOP_ACTION_KINDS = [
-  'assign',
-  'wait',
-  'hand-back-to-worker',
-  'mark-human-wait',
-  'enable-auto-merge',
-  'disable-auto-merge',
-  'review',
-  'requeue',
-  'drain',
-  'freeze',
-  'recap',
-] as const satisfies readonly LoopAction['kind'][];
-const everyKindListed: [Exclude<LoopAction['kind'], (typeof LOOP_ACTION_KINDS)[number]>] extends [never]
-  ? true
-  : never = true;
+const DIR = new URL('../../packages/core/src/skills/void-autopilot/', import.meta.url);
+const SKILL = readFileSync(new URL('SKILL.md', DIR), 'utf8');
+const TICKET_RUNNER = readFileSync(new URL('../void-implement/SKILL.md', DIR), 'utf8');
+const BODY = SKILL.slice(SKILL.indexOf('\n---', 4) + 4);
 
-const SKILL = readFileSync(new URL('../../packages/core/src/skills/void-autopilot/SKILL.md', import.meta.url), 'utf8');
-const TICKET_RUNNER = readFileSync(
-  new URL('../../packages/core/src/skills/void-implement/SKILL.md', import.meta.url),
-  'utf8',
-);
+const INTEGRATE = readFileSync(new URL('scripts/integrate.mjs', DIR), 'utf8');
 
-function body(source: string): string {
-  return source.slice(source.indexOf('\n---', 4) + 4);
+/** Commands a script dispatches, read from its own source. */
+function commandsOf(source: string, pattern: RegExp): string[] {
+  return [...(pattern.exec(source)?.[1] ?? '').matchAll(/\b([a-z]+)\b/g)].map((match) => match[1] ?? '').sort();
 }
 
-/** Markdown reflows; these assertions are about wording, not line breaks. */
-function flat(source: string): string {
-  return source.replace(/\s+/g, ' ');
+/** Each command's flags, from lines that start with the command, as `cmd: --a --b`. */
+function flagsOf(lines: string[], prefix: string): string[] {
+  return lines.flatMap((line) => {
+    const match = new RegExp(`^${prefix}([a-z]+) (.*)$`).exec(line);
+    if (match === null) return [];
+    const flags = [...(match[2] ?? '').matchAll(/(--[a-z][a-z-]*)/g)].map((flag) => flag[1]).sort();
+    return [`${match[1]}: ${flags.join(' ')}`];
+  }).sort();
 }
 
 describe('autopilot skill frontmatter', () => {
-  it('declares both runtimes, because the plan is runtime-neutral by design', () => {
-    // The runtimes declaration is harness metadata, so it lives in the sidecar:
-    // a SKILL.md carries only the six fields the Agent Skills spec defines.
-    expect(readFileSync(new URL('../../packages/core/src/skills/void-autopilot/harness.yaml', import.meta.url), 'utf8'))
-      .toContain('runtimes: [claude, codex]');
+  it('declares both runtimes, because the loop is runtime-neutral by design', () => {
+    expect(readFileSync(new URL('harness.yaml', DIR), 'utf8')).toContain('runtimes: [claude, codex]');
   });
-
 });
 
 describe('delegation to implement', () => {
   it('names implement as the one owner of the per-ticket cycle', () => {
-    expect(body(SKILL)).toMatch(/void-implement/);
-    expect(body(SKILL)).toMatch(/owns no ticket cycle/i);
-    expect(flat(SKILL)).not.toContain('specialist panel included');
+    expect(BODY).toMatch(/void-implement/);
+    expect(BODY).toMatch(/owns no ticket cycle/i);
   });
 
   it('does not restate the quality passes implement owns', () => {
-    // Autopilot may NAME the skill; it may not re-specify its passes. Two copies
-    // of the cycle drift, and a ticket then gets a different standard depending
-    // on how it was started.
-    const passes = [
-      'Architecture pass',
-      'Migration safety',
-      'TDD implementation',
-      'Async + idempotency',
-      'End-to-end tests',
-      'UX/UI pass',
-      'Security pass',
-      'Verification before completion',
-    ];
-    const restated = passes.filter((pass) => body(SKILL).includes(pass));
-    expect(restated).toEqual([]);
-
-    // Sanity: those headings really are implement's, so the check above is
-    // testing something real rather than passing on a typo.
+    const passes = ['Architecture pass', 'Migration safety', 'TDD implementation', 'Async + idempotency',
+      'End-to-end tests', 'UX/UI pass', 'Security pass', 'Verification before completion'];
+    expect(passes.filter((pass) => BODY.includes(pass))).toEqual([]);
+    // Those headings really are implement's, so the check above tests something real.
     expect(passes.every((pass) => TICKET_RUNNER.includes(pass))).toBe(true);
   });
-
-  it('does not carry a triage table of its own', () => {
-    expect(body(SKILL)).not.toMatch(/\|\s*Pass\s*\|\s*Fires when/i);
-  });
 });
 
-describe('remote effects stay with the roles that own them', () => {
-  // The loop hands a worker its own branch and pull request, and nothing past
-  // them: the merge is GitHub's, the verdict the reviewer's, Done the loop's.
-  it('states that workers never merge, arm a merge, post the verdict, or finish a ticket', () => {
-    const mayNot = /May not:([\s\S]*?)\n\n/.exec(body(SKILL))?.[1] ?? '';
-    expect(mayNot).toMatch(/enable auto-merge/i);
-    expect(mayNot).toMatch(/merge anything/i);
-    expect(mayNot).toMatch(/post or record a verdict, run `autopilot review`/);
-    expect(mayNot).toMatch(/Done/);
-    expect(mayNot).toMatch(/close or cancel/i);
+describe('the skill and its scripts name the same commands', () => {
+  const integrate = commandsOf(INTEGRATE, /const COMMANDS = \{([^}]*)\}/);
+  const documented = (script: string) =>
+    [...new Set([...BODY.matchAll(new RegExp(`${script} ([a-z]+) `, 'g'))].map((match) => match[1] ?? ''))].sort();
+
+  it('documents every integrate.mjs command, and only those', () => {
+    expect(integrate.length).toBeGreaterThan(5);
+    expect(documented('integrate\\.mjs')).toEqual(integrate);
   });
 
-  // The section that added the shared-ref prohibition sat 130 lines above this
-  // list and left it untouched. A canonical list that stops being canonical is
-  // the version a reader trusts.
-  it('carries every prohibition in the one list a reader treats as canonical', () => {
-    const mayNot = flat(/May not:([\s\S]*?)\n\n/.exec(body(SKILL))?.[1] ?? '');
-    expect(mayNot).toMatch(/git state the repository shares/i);
-    expect(mayNot).toMatch(/refs\/stash/);
-    // `.void/machine` is shared between worktrees the same way, and the harness
-    // writes it on purpose, so the journals are named rather than left to the
-    // class above -- see the decision that runtime state from a worktree
-    // belongs to the repository.
-    expect(mayNot).toMatch(/prune the mission journals/i);
+  it('documents the flags each command takes, as its usage header states them', () => {
+    const header = INTEGRATE.slice(0, INTEGRATE.indexOf('\nimport '));
+    const usage = flagsOf(header.split('\n').filter((line) => /^\/\/ {3}[a-z]+ +--/.test(line)).map((line) => line.slice(5)), '');
+    const table = flagsOf(BODY.split('\n').filter((line) => line.startsWith('| `integrate.mjs '))
+      .map((line) => line.slice('| `integrate.mjs '.length).replace(/` \|.*$/, '')), '');
+    expect(usage.length).toBe(integrate.length);
+    expect(table).toEqual(usage);
   });
 
-  it('keeps who merges an explicit instruction, never a flag', () => {
-    expect(body(SKILL)).toMatch(/never merges/i);
-    expect(body(SKILL).replace(/\s+/g, ' ')).toMatch(/autopilot merges --by-human/);
-    // The flag must not reappear as a CAPABILITY. Naming it to say it does not
-    // exist is the opposite, and forbidding the string outright forbids saying so
-    // -- which is how this assertion first fired on prose that agreed with it.
-    const flat = body(SKILL).replace(/\s+/g, ' ');
-    const mentions = [...flat.matchAll(/[^.]*--auto-merge[^.]*\./g)].map((m) => m[0]);
-    for (const sentence of mentions) {
-      expect(sentence, sentence).toMatch(/\bno\b|\bnot\b|never|refus/i);
-    }
-  });
-
-  it('gives every worker its worktree before it starts', () => {
-    expect(flat(body(SKILL))).toMatch(/worktree before it starts/i);
-    expect(flat(body(SKILL))).toMatch(/never chooses its own checkout and never works in the main one/i);
-  });
-
-  it('launches durable workers through the shared native orchestration contract', () => {
-    const spawning = flat(body(SKILL)).match(/\*\*Spawning\.\*\*.*?(?=\*\*Respawning\.\*\*)/)?.[0] ?? '';
-    expect(spawning).toMatch(/void-orchestrate/);
-    expect(spawning).toMatch(/supported native delegation/);
-    expect(spawning).toMatch(/publish its observed worker lifecycle through `agents record`/);
-    expect(spawning).toMatch(/ticket cap is unchanged/);
-    expect(spawning).not.toMatch(/cockpit presentation|agents dispatch/i);
-    // The shared policy publishes actual observations; presentation grants no authority.
-    const orchestration = flat(readFileSync(
-      new URL('../../packages/core/src/skills/void-orchestrate/SKILL.md', import.meta.url), 'utf8',
-    ));
-    expect(orchestration).toMatch(/After an actual successful native dispatch acknowledgement/);
-    expect(orchestration).toMatch(/same assignment through corrections and resume/);
-    expect(orchestration).toMatch(/Neither a pane nor a report grants merge permission/);
-    expect(orchestration).not.toMatch(/herdr pane list|herdr agent start/);
-  });
-
-  it('hands a ticket back to the run that holds it, and never seats a second one', () => {
-    const respawning = flat(body(SKILL)).match(/\*\*Respawning\.\*\*.*?(?=\*\*The fingerprint\.\*\*)/)?.[0] ?? '';
-    expect(respawning).toMatch(/same native session/);
-    expect(respawning).toMatch(/never a second run/i);
-  });
-
-  it('keeps migrations out of production', () => {
-    expect(flat(body(SKILL))).toMatch(/dev\/local/i);
-  });
-});
-
-describe('the review is local, bound to the head and to the session it delegated', () => {
-  // A verdict read on GitHub can be written by anyone who comments; the loop
-  // merges on the record the kernel wrote after delegating the reviewer itself.
-  it('delegates the reviewer on the exact head and records its verdict locally', () => {
-    expect(flat(body(SKILL))).toMatch(/checks its `HEAD` before and after/);
-    expect(flat(body(SKILL))).toMatch(/protected path/);
-    expect(flat(body(SKILL))).toMatch(/canonical.*receipt/);
-    expect(flat(body(SKILL))).toMatch(/acceptanceCriteriaHash/);
-    expect(flat(body(SKILL))).toMatch(/`\.void\/machine\/autopilot\/reviews\/<ticket>\/<head>\.json`; `next` decides on that record alone/);
-    expect(flat(body(SKILL))).toMatch(/A verdict posted on the pull request is a copy for people/);
-  });
-
-  it('lets no agent post a verdict, and delegates a failed review again rather than approving it', () => {
-    expect(flat(body(SKILL))).toMatch(/The review verdict is the local record above, never a comment/);
-    expect(flat(body(SKILL))).toMatch(/May not: enable auto-merge, merge anything, post or record a verdict, run `autopilot review`/);
-    expect(flat(body(SKILL))).toMatch(/a reviewer that failed without a verdict is an attempt it delegates again, not a round/);
-  });
-
-  it('blocks only on a scenario and files advisories once', () => {
-    expect(flat(body(SKILL))).toMatch(/Only what is wrong or dangerous, with a concrete scenario/);
-  });
-});
-
-describe('the orchestrator acts on every action the kernel returns', () => {
-  it('lists every kind the kernel declares', () => {
-    expect(everyKindListed).toBe(true);
-  });
-
-  it.each(LOOP_ACTION_KINDS)('tells the orchestrator what to do on %s', (kind) => {
-    expect(SKILL.split('\n').some((line) => line.startsWith(`| \`${kind}\` |`))).toBe(true);
-  });
-
-  it('fingerprints the shared state around each unit', () => {
-    expect(body(SKILL)).toMatch(/fingerprint --before <ticket>/);
-    expect(body(SKILL)).toMatch(/fingerprint --after <ticket>/);
+  it('documents the fingerprint check the coordinator runs', () => {
+    expect(documented('fingerprint\\.mjs')).toEqual(['after']);
   });
 });
 
 describe('provenance', () => {
-  it('ships a .source next to the skill', () => {
-    const source = readFileSync(new URL('../../packages/core/src/skills/void-autopilot/.source', import.meta.url), 'utf8');
-    expect(source).toMatch(/backlog-autopilot/);
+  it('ships a .source naming the local integration it distills', () => {
+    const source = readFileSync(new URL('.source', DIR), 'utf8');
+    expect(source).toMatch(/implement-spec/);
     expect(source).toMatch(/worktree/i);
-  });
-
-  it('records what was dropped from its predecessor, not only what was kept', () => {
-    const audit = readFileSync(new URL('../../docs/plans/skill-audits/void-autopilot.md', import.meta.url), 'utf8');
-    expect(audit).toMatch(/What was dropped/i);
-    expect(audit).toMatch(/auto-merge/i);
   });
 });

@@ -190,13 +190,8 @@ receipt (native-context or supported review-artifact provenance). Artifact prove
 stays within the existing project boundary and must match its digest and invocation.
 A central report marked done is never a review receipt. Preserve limitations honestly.
 
-For autopilot, `autopilot review --ticket <id> --pr <n> --head <sha> --round <1|2>
---mission <canonical-id> --worktree <assigned-path>` runs from the coordinator checkout,
-retains its programme and local verdicts there, and checks the target ticket against the existing bounded ticket reader (filename identity
-and frozen content hash) in the assigned checkout, reading the journal from its resolved
-installation root. Missing plans and mismatched subjects refuse before spending an attempt. It then prepares the exact review subject/worktree and, when
-pending, returns awaiting-native-review. ORCH performs the native invocation and
-records its real receipts, then repeats the same command to collect. Do not start a
-new mission to repair a pending attempt. Budgets, protected paths, HEAD drift checks,
-local verdict admission and merge holds remain enforced. In-flight legacy runs are
-collected through their existing transport and journals; never duplicate them.
+For autopilot, `void-autopilot`'s `scripts/integrate.mjs review` prepares a detached
+worktree at the exact head with the diff and the hunks that weaken a proof; the coordinator
+delegates the reviewer there and records its answer with `integrate.mjs record`, which refuses
+a reviewer that is the writer, a verdict that contradicts its findings and a worktree the
+reviewer wrote to. Never duplicate an uncertain reviewer invocation.

@@ -5,7 +5,7 @@
  * proposal and the exact command, and keep the catalogue equal to the packs.
  */
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +15,15 @@ import { installCommand, proposePacks, readSignals } from '../../packages/core/s
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CATALOGUE = JSON.parse(readFileSync(join(ROOT, 'packages/core/src/skills/void-setup/packs.json'), 'utf8'));
-const skillDirs = (dir: string) => readdirSync(join(ROOT, dir)).sort();
+/**
+ * Skill directories: a dot entry such as `.gitkeep` is not a skill and must never reach `-s`.
+ * Every other entry must hold a SKILL.md, so a skill that lost its file fails here.
+ */
+function skillDirs(dir: string): string[] {
+  const names = readdirSync(join(ROOT, dir)).filter((name) => !name.startsWith('.')).sort();
+  for (const name of names) expect(existsSync(join(ROOT, dir, name, 'SKILL.md')), `${dir}/${name}/SKILL.md`).toBe(true);
+  return names;
+}
 
 const projects: string[] = [];
 function project(files: Record<string, string>): string {
@@ -176,13 +184,13 @@ describe('void-setup install command', () => {
       .toThrow('source must be pinned to a release tag');
   });
 
-  it('accepts only a release tag, never a branch name', () => {
+  it('accepts only a stable release tag, as the check and the version hook do', () => {
     const base = { catalogue: { base: ['void-tdd'], packs: {} }, packs: [], runtimes: ['codex'] };
-    for (const ref of ['main', 'develop', 'v9', 'release/9.0']) {
+    for (const ref of ['main', 'develop', 'v9', 'release/9.0', 'v9.1.0-rc.1']) {
       expect(() => installCommand({ ...base, source: { source: 'o/r', ref } }))
         .toThrow('source must be pinned to a release tag');
     }
-    for (const ref of ['v9.0.0', 'v9.1.0-rc.1']) {
+    for (const ref of ['v9.0.0', 'v10.2.3']) {
       expect(installCommand({ ...base, source: { source: 'o/r', ref } })).toContain(`o/r@${ref}`);
     }
   });

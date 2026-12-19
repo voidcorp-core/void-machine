@@ -12,7 +12,7 @@ const RUNTIME_MARKERS = [['claude-code', '.claude'], ['codex', '.codex']];
 const RUNTIMES = RUNTIME_MARKERS.map(([agent]) => agent);
 const INSTRUCTIONS = ['AGENTS.md', 'CLAUDE.md'];
 // A tag the installer pins; a branch name silently installs the default branch.
-const RELEASE_TAG = /^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+const RELEASE_TAG = /^v\d+\.\d+\.\d+$/;
 
 /** Parse a project file, recording it as unreadable instead of failing the analysis. */
 function readProjectJson(root, path, unreadable) {

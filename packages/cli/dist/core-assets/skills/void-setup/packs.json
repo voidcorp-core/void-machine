@@ -1,6 +1,5 @@
 {
   "base": [
-    ".gitkeep",
     "void-accessibility",
     "void-api-and-interface-design",
     "void-async-safety",

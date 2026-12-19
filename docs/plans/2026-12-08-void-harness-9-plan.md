@@ -68,6 +68,7 @@ La cible skills-first ne commande pas une nouvelle publication de CLI par défau
 > Ne pas recopier son contenu. Réécrire seulement les adaptations propres à Void, avec leur provenance.
 
 Folpe a validé cette formulation via void-learn.
+Le 2026-12-19, il l'a limitée aux skills spécialisés d'un domaine : la méthode reste à Void ([décision](../decisions-log/2026-12-19-own-the-method-skills--5c04402c-0f10-4ddb-bc58-905010ad75a1.md)).
 Déclarer Cloudflare security-audit, Anthropic claude-api et impeccable selon les besoins.
 Vérifier leurs sources, licences, versions, installation projet et comportement réel avant intégration.
 Une recommandation externe ne donne aucune autorisation de changer les produits consommateurs.
@@ -330,7 +331,7 @@ Décisions liées :
 et [un catalogue unique remplace les packs](../decisions-log/2026-12-19-single-skill-catalogue--c1f15731-20fa-4c0e-9a3a-c72d787a6829.md).
 La première limite la doctrine « dépendre, ne pas copier » aux skills spécialisés d'un domaine.
 Cloudflare security-audit, Anthropic claude-api et impeccable restent des dépendances déclarées.
-La seconde remplace la liste de packs de P6.1 et P6.2.
+La seconde remplace la liste de packs de P3.7, P6.1 et P6.2.
 
 | Unité | Travail | Acceptation |
 |---|---|---|
@@ -340,7 +341,7 @@ La seconde remplace la liste de packs de P6.1 et P6.2.
 | P6.R3 | Livraison | implement à 8 Ko au plus ; tdd et testing fusionnés ; verify absorbé ; revue avec règles de preuve et second modèle ; orchestrate et autopilot aux cibles de l'audit |
 | P6.R4 | Architecture et standards | Un skill de conception (architecture, domaine, contrat d'erreur) ; functional, observability et source-driven aux cibles de l'audit ; classes d'autorisation dans security ; configs dependency-cruiser et Squawk livrées comme références dans leur skill, preuve de blocage exécutée dans la CI de ce dépôt |
 | P6.R5 | Interface et QA | ui-review fusionné dans frontend-design ; règles statiques ; QA sans navigateur et passe pire cas ; référence de mesure de performance ; contrat d'erreur pour agents dans devex-audit |
-| P6.R6 | Catalogue unique | Packs retirés de setup et du contrôle ; un skill par stack réduit à ses pièges ; table de routage par chemins dans implement et code-review ; `paths` sur Claude ; index de la doc installée écrit par setup |
+| P6.R6 | Catalogue unique | Packs retirés de setup et du contrôle ; un skill par stack réduit à ses pièges ; table de routage par chemins dans implement et code-review ; `paths` sur Claude ; skills de stack comptés dans le budget de P6.R1 sur les deux runtimes ; index de la doc installée écrit par setup |
 | P6.R7 | Agents | Treize rôles ramenés à huit ; remplace la liste conservée de la phase 4 ; fusions avec couverture conservée |
 | P6.R8 | Mesure avant adoption | Candidats au retrait passés au protocole de la phase 5 ; implement et chaîne d'un worker mesurés avant et après |
 
@@ -354,7 +355,7 @@ Concernés : refactor, merge, les deux agents retirés, et la fusion de plan dan
 Si la qualité baisse, revenir en arrière.
 
 Pour P6.7, la collecte de la revue liste au relecteur les hunks qui affaiblissent une preuve : test retiré, ignoré ou focalisé, seuil ou timeout relâché, `--no-verify`, `continue-on-error`, catch vide.
-Le script de merge refuse un head sans aucun check. Après merge, il lit les checks de la base ; une base rouge arrête le merge suivant.
+Le script de merge refuse un head sans aucun check. Avant chaque merge, sans état gardé, il lit les checks du dernier commit de la base ; rouge ou en attente, il refuse.
 
 ## Phase 7 : migration des installations
 

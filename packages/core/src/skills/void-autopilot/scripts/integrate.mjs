@@ -1,6 +1,6 @@
 // Local integration for the autopilot: each ticket lands on a local integration branch by
-// fast-forward, after an independent review bound to its exact commit and green checks on
-// that commit. Nothing here pushes or merges remotely; the run ends with one pull request a
+// fast-forward, after an independent review bound to its exact change and green checks on its
+// exact commit. Nothing here pushes or merges remotely; the run ends with one pull request a
 // person or the merge queue decides. Node and Git only. See adr:559cdd1c.
 //
 // Commands (JSON on stdout; exit 0 ok, 1 refused, 2 usage or Git error):
@@ -10,26 +10,34 @@
 //   record   --ticket <id> --head <sha> --integration-tip <sha> --path <dir> --writer <id> --reviewer <id> --verdict <file>
 //   verify   --path <dir> -- <command...>
 //   land     --ticket <id> --branch <b> --integration <i> --expect-tip <sha>
+//   sync     --integration <i> --base <ref> --expect-tip <sha>
 //   frontier --base <ref> --integration <i>
 //   publish  --base <ref> --integration <i>
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { after, before, checkBranch, checkTicket, git, main, stateDir } from './fingerprint.mjs';
+import { after, before, checkBranch, checkTicket, git, main, stateDir, writeOnce } from './fingerprint.mjs';
 
 /**
  * What the loop never lands itself: what judges a change, what runs it, and what a reviewer
  * loads from the worktree it reads. A ticket touching one goes to a person in its own pull
- * request. `.void/config.json` `autopilot.protectedPaths` adds to this floor; nothing removes.
+ * request. The integration tip's `.void/protected-paths` (one pattern per line) and
+ * `.void/config.json` `autopilot.protectedPaths` add to this floor; nothing removes from it.
+ * Matching ignores case: a case-insensitive file system loads `claude.md` as `CLAUDE.md`.
  */
-export const PROTECTED_FLOOR = ['.github/**', '.gitlab-ci.yml', '.void/**', '.agents/**', '.claude/**', '.codex/**',
-  '.mcp.json', '.githooks/**', '.husky/**', 'AGENTS.md', 'CLAUDE.md'];
+export const PROTECTED_FLOOR = ['.github/**', '.gitlab-ci.yml', '.gitattributes', '.gitmodules', '.void/**',
+  '.agents/**', '.claude/**', '.codex/**', '.mcp.json', '.githooks/**', '.husky/**', '**/AGENTS.md', '**/CLAUDE.md',
+  '**/skills/void-autopilot/**'];
 const SHA = /^[0-9a-f]{40}$/;
 // A transport no helper serves: Git refuses at once, without a network lookup.
 const PUSH_REFUSED = 'autopilot-push-refused::worker-is-commit-only';
+// Diffs read as Git stores them: no external driver, no text conversion, no colour.
+const DIFF = ['diff', '--no-ext-diff', '--no-textconv', '--no-color'];
+const CHAIN_MAX = 10_000;
 
-const rev = (root, ref) => git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]).trim();
+const rev = (root, ref) => git(root, ['rev-parse', '--verify', '--quiet', `${checkBranch(ref)}^{commit}`]).trim();
+const sha = (root, value) => git(root, ['rev-parse', '--verify', '--quiet', `${value}^{commit}`]).trim();
 const isAncestor = (root, older, newer) =>
   spawnSync('git', ['merge-base', '--is-ancestor', older, newer], { cwd: root }).status === 0;
 const lines = (text) => text.split('\n').filter((line) => line !== '');
@@ -38,28 +46,46 @@ const required = (flags, ...names) => {
   for (const name of names) if (typeof flags[name] !== 'string' || flags[name] === '') throw new Error(`--${name} is required`);
 };
 
-/** `**` crosses folders, `*` does not; a pattern without a slash still names a path from the root. */
+/** `**\/` spans zero or more folders, `**` anything, `*` and `?` stay within one folder. */
 export function matches(pattern, path) {
-  const source = pattern.split('**').map((part) => part.split('*')
-    .map((piece) => piece.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')).join('.*');
-  return new RegExp(`^${source}$`).test(path);
-}
-
-/** Files a diff touches; a rename counts by its source and its destination. */
-export function touched(root, from, to) {
-  return [...new Set(lines(git(root, ['diff', '--name-status', '-M', from, to]))
-    .flatMap((line) => line.split('\t').slice(1)))].sort();
-}
-
-/** The floor plus what the integration tip's own config adds: never the worker's copy. */
-function protectedPaths(root, tip) {
-  const shown = spawnSync('git', ['show', `${tip}:.void/config.json`], { cwd: root, encoding: 'utf8' });
-  let added = [];
-  if (shown.status === 0) {
-    const extra = JSON.parse(shown.stdout)?.autopilot?.protectedPaths;
-    if (Array.isArray(extra)) added = extra.filter((item) => typeof item === 'string');
+  let source = '';
+  for (let index = 0; index < pattern.length; index += 1) {
+    const char = pattern[index];
+    if (char === '*' && pattern[index + 1] === '*') {
+      index += 1;
+      if (pattern[index + 1] === '/') { index += 1; source += '(?:.*/)?'; } else source += '.*';
+    } else if (char === '*') source += '[^/]*';
+    else if (char === '?') source += '[^/]';
+    else source += char.replace(/[.+^${}()|[\]\\]/g, '\\$&');
   }
-  return [...PROTECTED_FLOOR, ...added];
+  return new RegExp(`^${source}$`, 'i').test(path);
+}
+
+/** Files a diff touches, read NUL-separated so no path is quoted; a rename counts by both names. */
+export function touched(root, from, to) {
+  const fields = git(root, [...DIFF, '--name-status', '-z', '-M', from, to]).split('\0');
+  const files = new Set();
+  for (let index = 0; index < fields.length && fields[index] !== '';) {
+    const pair = /^[RC]/.test(fields[index]);
+    files.add(fields[index + 1]);
+    if (pair) files.add(fields[index + 2]);
+    index += pair ? 3 : 2;
+  }
+  return [...files].sort();
+}
+
+/** The floor plus what the integration tip adds: never the worker's own copy. */
+function protectedPaths(root, tip) {
+  const show = (file) => {
+    const run = spawnSync('git', ['show', `${tip}:${file}`], { cwd: root, encoding: 'utf8' });
+    return run.status === 0 ? run.stdout : undefined;
+  };
+  const listed = lines(show('.void/protected-paths') ?? '').map((line) => line.trim())
+    .filter((line) => line !== '' && !line.startsWith('#'));
+  const config = show('.void/config.json');
+  const declared = config === undefined ? undefined : JSON.parse(config)?.autopilot?.protectedPaths;
+  const added = Array.isArray(declared) ? declared.filter((item) => typeof item === 'string') : [];
+  return [...PROTECTED_FLOOR, ...listed, ...added];
 }
 
 const protectedHits = (root, tip, files) => {
@@ -69,7 +95,7 @@ const protectedHits = (root, tip, files) => {
 
 /** `--verbatim`: whitespace is code in Python, YAML and Makefiles, so it must change the id. */
 export function patchId(root, from, to) {
-  const diff = git(root, ['diff', '--binary', from, to]);
+  const diff = git(root, [...DIFF, '--binary', '--full-index', from, to]);
   if (diff === '') return 'empty';
   return git(root, ['patch-id', '--verbatim'], diff).split(' ')[0];
 }
@@ -86,11 +112,13 @@ const TEST_FILE = /(?:\.(?:test|spec)\.[a-z]+$|(?:^|\/)(?:__tests__|tests?)\/)/;
 /** Hunks that weaken a proof, listed for the reviewer to judge; a listing, never a verdict. */
 export function weakening(root, from, to) {
   const found = [];
+  let removedFrom = '';
   let file = '';
   let line = 0;
-  for (const text of git(root, ['diff', '-U0', from, to]).split('\n')) {
-    if (text.startsWith('+++ ')) { file = text.slice(4).replace(/^b\//, ''); continue; }
-    if (text.startsWith('--- ')) continue;
+  for (const text of git(root, [...DIFF, '-U0', from, to]).split('\n')) {
+    if (text.startsWith('--- ')) { removedFrom = text.slice(4).replace(/^a\//, ''); continue; }
+    // A deleted file has no new name: its tests are still the ones being removed.
+    if (text.startsWith('+++ ')) { file = text === '+++ /dev/null' ? removedFrom : text.slice(4).replace(/^b\//, ''); continue; }
     const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)/.exec(text);
     if (hunk) { line = Number(hunk[1]); continue; }
     if (text.startsWith('-') && TEST_FILE.test(file) && /\b(?:it|test)\(/.test(text)) {
@@ -116,19 +144,14 @@ function worktreeOf(root, branch) {
 const clean = (dir) => git(dir, ['status', '--porcelain', '--untracked-files=all']) === '';
 const absolute = (dir) => (isAbsolute(dir) ? dir : resolve(dir));
 const state = (root, ...parts) => join(stateDir(root), ...parts);
-
-function writeOnce(path, value) {
-  mkdirSync(join(path, '..'), { recursive: true });
+function readJson(path) {
+  if (!existsSync(path)) return undefined;
   try {
-    writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx' });
-    return true;
-  } catch (error) {
-    if (error.code === 'EEXIST') return false;
-    throw error;
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    return null;
   }
 }
-
-const readJson = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : undefined);
 
 export function start(root, { integration, base }) {
   checkBranch(integration);
@@ -168,8 +191,7 @@ export function review(root, { ticket, branch, integration, path }) {
   if (!existsSync(dir)) git(root, ['worktree', 'add', '--detach', dir, head]);
   if (rev(dir, 'HEAD') !== head) return refuse(`${dir} is not detached at ${head}`);
   const files = touched(root, tip, head);
-  const hits = protectedHits(root, tip, files);
-  return { ok: true, ticket, head, integrationTip: tip, path: dir, files, protected: hits,
+  return { ok: true, ticket, head, integrationTip: tip, path: dir, files, protected: protectedHits(root, tip, files),
     diff: `git diff ${tip} ${head}`, weakening: weakening(root, tip, head) };
 }
 
@@ -187,12 +209,19 @@ export function admitVerdict(value) {
   return { ok: true, clean: blocking.length === 0, blocking: blocking.length };
 }
 
+const reviewsOf = (root, ticket) => {
+  const folder = state(root, 'reviews', ticket);
+  return existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.json'))
+    .map((name) => readJson(join(folder, name))) : [];
+};
+
 export function record(root, flags) {
   required(flags, 'head', 'integration-tip', 'path', 'writer', 'reviewer', 'verdict');
   const ticket = checkTicket(flags.ticket);
   const head = flags.head;
   const tip = flags['integration-tip'];
   if (!SHA.test(head) || !SHA.test(tip)) return refuse('--head and --integration-tip must be full commit ids');
+  if (!isAncestor(root, tip, head)) return refuse('the reviewed head does not contain the integration tip');
   if (flags.writer === flags.reviewer) return refuse('the reviewer must not be the writer');
   const dir = absolute(flags.path);
   if (rev(dir, 'HEAD') !== head) return refuse(`the review worktree moved away from ${head}`);
@@ -205,9 +234,8 @@ export function record(root, flags) {
     verdict, recordedAt: new Date().toISOString() };
   const path = state(root, 'reviews', ticket, `${head}.json`);
   if (!writeOnce(path, value)) return refuse(`a verdict is already recorded for ${ticket} at ${head}; verdicts are immutable`);
-  const reviews = readdirSync(state(root, 'reviews', ticket)).map((name) => readJson(state(root, 'reviews', ticket, name)));
   return { ok: true, ticket, head, clean: admission.clean, blocking: admission.blocking,
-    roundsBlocked: reviews.filter((item) => item.clean === false).length, path };
+    roundsBlocked: reviewsOf(root, ticket).filter((item) => item?.clean === false).length, path };
 }
 
 export function verify(root, flags) {
@@ -217,25 +245,39 @@ export function verify(root, flags) {
   const dir = absolute(flags.path);
   const head = rev(dir, 'HEAD');
   if (!clean(dir)) return refuse('commit or discard changes before verifying');
-  const run = spawnSync(command[0], command.slice(1), { cwd: dir, stdio: 'inherit' });
+  // The command's own output goes to stderr, so stdout stays one JSON line.
+  const run = spawnSync(command[0], command.slice(1), { cwd: dir, stdio: ['ignore', 2, 2] });
   if (rev(dir, 'HEAD') !== head || !clean(dir)) return refuse('the verification changed the worktree; its result proves nothing');
   if (run.status !== 0) return refuse(`the verification failed with status ${run.status}`, { head });
   writeOnce(state(root, 'verifications', `${head}.json`), { schemaVersion: 1, head, command, at: new Date().toISOString() });
   return { ok: true, head };
 }
 
-/** The verdict that holds this head: its own, or one whose change is the same, byte for byte, on an untouched ground. */
+/**
+ * The verdict that holds this head: its own, or the ticket's latest verdict when it is clean,
+ * its change is byte for byte the same, and the integration commits since touched none of its
+ * files. Only the latest counts, so a later blocking verdict can never be stepped over.
+ */
 function reviewFor(root, ticket, head, tip) {
   const own = readJson(state(root, 'reviews', ticket, `${head}.json`));
-  if (own !== undefined) return own.clean ? { ok: true, mode: 'exact', record: own } : refuse('the review of this head blocks');
-  const folder = state(root, 'reviews', ticket);
-  const candidates = existsSync(folder) ? readdirSync(folder).map((name) => readJson(join(folder, name))) : [];
-  const id = patchId(root, tip, head);
-  for (const candidate of candidates.filter((item) => item.clean && item.patchId === id)) {
-    const moved = touched(root, candidate.integrationTip, tip);
-    if (!moved.some((file) => candidate.files.includes(file))) return { ok: true, mode: 'reused', record: candidate };
+  if (own === null) return refuse('the review record of this head is unreadable');
+  if (own !== undefined) return own.clean === true ? { ok: true, mode: 'exact', record: own } : refuse('the review of this head blocks');
+  const reviews = reviewsOf(root, ticket);
+  if (reviews.some((item) => item === null)) return refuse(`a review record of ${ticket} is unreadable`);
+  const latest = reviews.sort((a, b) => String(a.recordedAt).localeCompare(String(b.recordedAt))).at(-1);
+  if (latest?.clean === true && latest.patchId === patchId(root, tip, head)
+    && !touched(root, latest.integrationTip, tip).some((file) => latest.files.includes(file))) {
+    return { ok: true, mode: 'reused', record: latest };
   }
   return refuse('no clean verdict holds this head; review it');
+}
+
+/** Each remote of the worker's worktree must still refuse pushes. */
+function pushStillRefused(root, branch) {
+  const dir = worktreeOf(root, branch);
+  if (dir === undefined) return false;
+  return lines(git(dir, ['remote'])).every((remote) => spawnSync('git',
+    ['config', '--worktree', '--get', `remote.${remote}.pushurl`], { cwd: dir, encoding: 'utf8' }).stdout.trim() === PUSH_REFUSED);
 }
 
 export function land(root, flags) {
@@ -255,45 +297,75 @@ export function land(root, flags) {
   const hits = protectedHits(root, tip, touched(root, tip, head));
   if (hits.length > 0) return refuse('a protected path goes to a person in its own pull request', { protected: hits });
   if (readJson(state(root, 'verifications', `${head}.json`)) === undefined) return refuse('no green verification is recorded for this head');
+  if (!pushStillRefused(root, branch)) return refuse('the worker worktree is gone or no longer refuses pushes');
   const shared = after(root, ticket, branch);
   if (!shared.ok) return refuse(shared.reason, { changed: shared.changed, pushed: shared.pushed });
   const held = reviewFor(root, ticket, head, tip);
   if (!held.ok) return held;
   // Compare-and-swap: Git refuses when the branch no longer points at the tip read above.
   git(root, ['update-ref', '-m', `void-autopilot: land ${ticket}`, `refs/heads/${integration}`, head, tip]);
-  writeOnce(state(root, 'landed', `${ticket}.json`), { schemaVersion: 1, ticket, head, integration,
-    review: held.record.head, mode: held.mode, at: new Date().toISOString() });
+  writeOnce(state(root, 'landed', `${head}.json`), { schemaVersion: 1, kind: 'land', ticket, from: tip, head,
+    reviewedHead: held.record.head, mode: held.mode, at: new Date().toISOString() });
   return { ok: true, ticket, head, mode: held.mode, reviewedHead: held.record.head };
 }
 
-/** The tickets on the integration branch, from the trailers of its own history. */
-export function frontier(root, { base, integration }) {
-  const log = git(root, ['log', '--format=%H%x00%(trailers:key=Void-Ticket,valueonly)%x1e', `${rev(root, base)}..${rev(root, integration)}`]);
-  const tickets = new Map();
-  for (const entry of log.split('\x1e')) {
-    const [sha, trailers = ''] = entry.trim().split('\0');
-    for (const ticket of lines(trailers.trim())) if (!tickets.has(ticket)) tickets.set(ticket, sha);
-  }
-  return { ok: true, tickets: [...tickets].map(([ticket, commit]) => ({ ticket, commit })) };
+/** Takes a base that moved, by a merge commit built without a worktree; a conflict refuses. */
+export function sync(root, flags) {
+  required(flags, 'integration', 'base', 'expect-tip');
+  const integration = checkBranch(flags.integration);
+  const tip = rev(root, integration);
+  if (tip !== flags['expect-tip']) return refuse('the integration branch moved since it was read', { tip });
+  const baseSha = rev(root, flags.base);
+  if (isAncestor(root, baseSha, tip)) return { ok: true, tip, synced: false };
+  const merged = spawnSync('git', ['merge-tree', '--write-tree', '--no-messages', tip, baseSha], { cwd: root, encoding: 'utf8' });
+  if (merged.status !== 0) return refuse('the base conflicts with the integration branch; a person resolves it', { tip, base: baseSha });
+  const commit = git(root, ['commit-tree', merged.stdout.trim().split('\n')[0], '-p', tip, '-p', baseSha,
+    '-m', `Merge ${flags.base} into ${integration}`]).trim();
+  git(root, ['update-ref', '-m', `void-autopilot: sync ${flags.base}`, `refs/heads/${integration}`, commit, tip]);
+  writeOnce(state(root, 'landed', `${commit}.json`), { schemaVersion: 1, kind: 'sync', from: tip, head: commit,
+    base: baseSha, at: new Date().toISOString() });
+  return { ok: true, tip: commit, synced: true };
 }
 
-/** What the final pull request may carry: no protected path, every ticket with its review. */
+/** Walks the integration branch back to the base: every step must be a landing or a sync this loop recorded. */
+function chain(root, baseSha, tip) {
+  const steps = [];
+  let current = tip;
+  while (!isAncestor(root, current, baseSha)) {
+    const step = readJson(state(root, 'landed', `${current}.json`));
+    if (step === undefined || step === null || step.head !== current || !SHA.test(String(step.from)) || steps.length >= CHAIN_MAX) {
+      return refuse(`${current} reached the integration branch without a recorded landing`, { unproven: current });
+    }
+    steps.push(step);
+    current = sha(root, step.from);
+  }
+  return { ok: true, steps: steps.reverse() };
+}
+
+const ticketsOf = (steps) => {
+  const tickets = new Map();
+  for (const step of steps) if (step.kind === 'land') tickets.set(step.ticket, step);
+  return [...tickets.values()].map(({ ticket, head, reviewedHead, mode }) => ({ ticket, head, reviewedHead, mode }));
+};
+
+/** The tickets landed on the integration branch, from the recorded chain of landings. */
+export function frontier(root, { base, integration }) {
+  const walked = chain(root, rev(root, base), rev(root, integration));
+  return walked.ok ? { ok: true, tickets: ticketsOf(walked.steps) } : walked;
+}
+
+/** What the final pull request may carry: no protected path, and only recorded landings. */
 export function publish(root, { base, integration }) {
   const baseSha = rev(root, base);
   const tip = rev(root, integration);
   const mergeBase = git(root, ['merge-base', baseSha, tip]).trim();
   const hits = protectedHits(root, baseSha, touched(root, mergeBase, tip));
   if (hits.length > 0) return refuse('the integration branch touches a protected path', { protected: hits });
-  const tickets = frontier(root, { base, integration }).tickets.map(({ ticket, commit }) => {
-    const landed = readJson(state(root, 'landed', `${checkTicket(ticket)}.json`));
-    return { ticket, commit, reviewedHead: landed?.review, mode: landed?.mode };
-  });
-  const unproven = tickets.filter((item) => item.reviewedHead === undefined).map((item) => item.ticket);
-  if (unproven.length > 0) return refuse('tickets reached the branch without a recorded landing', { unproven });
-  return { ok: true, integration, tip, tickets };
+  const walked = chain(root, baseSha, tip);
+  return walked.ok ? { ok: true, integration, tip, tickets: ticketsOf(walked.steps) } : walked;
 }
 
-const COMMANDS = { start, worker, review, record, verify, land, frontier, publish };
+const COMMANDS = { start, worker, review, record, verify, land, sync, frontier, publish };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   main(process.argv.slice(2), ({ command, flags }) => {

@@ -1,0 +1,34 @@
+# Paths the autopilot never lands itself in this repository: it opens a pull request for a
+# person instead. Read from the integration tip by void-autopilot's integrate.mjs, on top of
+# its own floor (.github, .void, .agents, .claude, .codex, Git hooks, AGENTS.md, CLAUDE.md and
+# the autopilot skill itself). One pattern per line; `**` crosses folders, `*` does not.
+
+# What the CI's required verdict and the enforcement floor run from outside .github.
+scripts/auto-merge-contract.mjs
+scripts/verify.mjs
+packages/core/src/enforce/**
+packages/core/dist/enforce/**
+
+# What judges a publication.
+scripts/prepare-release-artifact.mjs
+scripts/verify-release-publication.mjs
+scripts/release-artifact-contract.mjs
+scripts/release-provenance-contract.mjs
+
+# The hooks, from source to the installed copy.
+packages/core/src/hooks/**
+packages/core/dist/hooks/**
+
+# The chain of judgment still in the CLI until it is removed, and the reviewer's definition.
+packages/cli/src/lib/autopilot/**
+packages/cli/src/commands/autopilot*.ts
+packages/cli/src/commands/agents.ts
+packages/cli/src/lib/config-schema.ts
+packages/void-machine/src/**
+packages/mission-engine/src/specialist/completion.ts
+packages/core/src/agents/independent-code-reviewer.md
+packages/core/dist/agents/independent-code-reviewer.md
+packages/core/src/specialists/independent-code-reviewer.yaml
+packages/core/dist/specialists/independent-code-reviewer.yaml
+packages/cli/dist/core-assets/agents/independent-code-reviewer.md
+packages/cli/dist/core-assets/specialists/independent-code-reviewer.yaml

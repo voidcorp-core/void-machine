@@ -5,7 +5,7 @@
  * (adr:559cdd1c). These tests drive the scripts on real repositories.
  */
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,13 +43,18 @@ function commit(dir: string, file: string, content: string, message = `change ${
 }
 
 /** A repository on develop with an origin, a local integration branch and one worker. */
-function project() {
+function project(files: Record<string, string> = {}) {
   const origin = temp('autopilot-origin-');
   git(origin, 'init', '-q', '--bare', '-b', 'develop');
   const repo = temp('autopilot-repo-');
   git(repo, 'init', '-q', '-b', 'develop');
   commit(repo, 'app.ts', APP(1, 1), 'initial');
   commit(repo, 'other.ts', 'export const b = 1;\n', 'other');
+  for (const [file, content] of Object.entries(files)) {
+    mkdirSync(join(repo, file, '..'), { recursive: true });
+    writeFileSync(join(repo, file), content);
+  }
+  if (Object.keys(files).length > 0) commit(repo, Object.keys(files)[0] ?? '', files[Object.keys(files)[0] ?? ''] ?? '', 'fixtures');
   git(repo, 'remote', 'add', 'origin', origin);
   git(repo, 'push', '-q', 'origin', 'develop');
   expect(integrate(repo, 'start', '--integration', 'autopilot/run', '--base', 'develop').ok).toBe(true);
@@ -91,7 +96,7 @@ describe('a ticket lands on the local integration branch', () => {
     expect(landed, landed.reason).toMatchObject({ ok: true, mode: 'exact' });
     expect(tip(repo)).toBe(head);
     expect(integrate(repo, 'frontier', '--base', 'develop', '--integration', 'autopilot/run').tickets)
-      .toEqual([{ ticket: 'T-1', commit: head }]);
+      .toMatchObject([{ ticket: 'T-1', head }]);
     expect(integrate(repo, 'publish', '--base', 'develop', '--integration', 'autopilot/run'))
       .toMatchObject({ ok: true, tickets: [{ ticket: 'T-1', reviewedHead: head, mode: 'exact' }] });
   });
@@ -119,16 +124,28 @@ describe('a ticket lands on the local integration branch', () => {
     expect(land(repo).reason).toMatch(/Void-Ticket: T-1/);
   });
 
-  it('sends a protected path to a person, from the floor and from the integration tip config', () => {
+  it('sends a protected path from the floor to a person, whatever its case, depth or encoding', () => {
     const { repo, wt } = project();
-    writeFileSync(join(wt, 'AGENTS.md'), 'rules\n');
+    mkdirSync(join(wt, '.github/workflows'), { recursive: true });
+    mkdirSync(join(wt, 'pkg'));
+    writeFileSync(join(wt, '.github/workflows/déploie.yml'), 'on: push\n');
+    writeFileSync(join(wt, 'pkg/agents.md'), 'rules\n');
     commit(wt, 'app.ts', 'export const a = 2;\n', 'feat: a\n\nVoid-Ticket: T-1');
     reviewAndRecord(repo);
     verifyHead(repo, wt);
-    expect(land(repo)).toMatchObject({ ok: false, protected: ['AGENTS.md'] });
+    expect(land(repo)).toMatchObject({ ok: false, protected: ['.github/workflows/déploie.yml', 'pkg/agents.md'] });
   });
 
-  it('refuses when the integration branch moved since the coordinator read it', () => {
+  it('adds the protected paths the integration tip lists', () => {
+    const { repo, wt } = project({ '.void/protected-paths': '# judged by a person\nsecret-zone/**\n' });
+    mkdirSync(join(wt, 'secret-zone'));
+    commit(wt, 'secret-zone/rule.ts', 'export const r = 1;\n', 'feat: r\n\nVoid-Ticket: T-1');
+    reviewAndRecord(repo);
+    verifyHead(repo, wt);
+    expect(land(repo)).toMatchObject({ ok: false, protected: ['secret-zone/rule.ts'] });
+  });
+
+  it('refuses when the integration tip differs from the one the coordinator read', () => {
     const { repo, wt } = project();
     commit(wt, 'app.ts', 'export const a = 2;\n', 'feat: a\n\nVoid-Ticket: T-1');
     reviewAndRecord(repo);
@@ -186,6 +203,22 @@ describe('a verdict follows its change, not its commit', () => {
     expect(land(repo).reason).toMatch(/no clean verdict/);
   });
 
+  it('never steps over a later blocking verdict on the same change', () => {
+    const { repo, wt } = project();
+    commit(wt, 'app.ts', APP(2, 1), 'feat: a\n\nVoid-Ticket: T-1');
+    expect(reviewAndRecord(repo).ok).toBe(true);
+    neighbourLands(repo, wt, 'other.ts');
+    const blocking = { verdict: 'changes-requested', findings: [{ classification: 'blocking', summary: 'clash', consequence: 'b breaks a' }] };
+    expect(reviewAndRecord(repo, blocking)).toMatchObject({ ok: true, clean: false });
+    const read = tip(repo);
+    const side = join(temp('autopilot-side-'), 'side2');
+    git(repo, 'worktree', 'add', '-q', '--detach', side, read);
+    git(repo, 'update-ref', 'refs/heads/autopilot/run', commit(side, 'third.ts', 'export const c = 1;\n'), read);
+    git(wt, 'merge', '-q', '--no-edit', '-m', 'merge integration\n\nVoid-Ticket: T-1', 'autopilot/run');
+    verifyHead(repo, wt);
+    expect(land(repo).reason).toMatch(/no clean verdict/);
+  });
+
   it('asks for a new review when only whitespace changed after the verdict', () => {
     const { repo, wt } = project();
     commit(wt, 'app.ts', 'export const a = 2;\n', 'feat: a\n\nVoid-Ticket: T-1');
@@ -231,6 +264,17 @@ describe('the review record holds only an independent, coherent and untouched re
     const kinds = (prepared.weakening as { kind: string }[]).map((item) => item.kind);
     expect(kinds).toEqual(expect.arrayContaining(['skipped-or-focused', 'empty-catch', 'relaxed-limit']));
   });
+
+  it('lists the tests of a deleted test file as removed', () => {
+    const { repo } = project({ 'old.test.ts': "it('keeps x', () => {});\n" });
+    const wt2 = join(temp('autopilot-wt-'), 'T-2');
+    integrate(repo, 'worker', '--ticket', 'T-2', '--branch', 'feat/t-2', '--integration', 'autopilot/run', '--path', wt2, '--protect', 'develop');
+    git(wt2, 'rm', '-q', 'old.test.ts');
+    git(wt2, 'commit', '-q', '-m', 'drop\n\nVoid-Ticket: T-2');
+    const prepared = integrate(repo, 'review', '--ticket', 'T-2', '--branch', 'feat/t-2', '--integration', 'autopilot/run',
+      '--path', join(temp('autopilot-review-'), 'r'));
+    expect(prepared.weakening).toMatchObject([{ file: 'old.test.ts', kind: 'test-removed' }]);
+  });
 });
 
 describe('a worker stays commit-only', () => {
@@ -250,6 +294,18 @@ describe('a worker stays commit-only', () => {
     git(repo, 'tag', '-d', 'stray');
     git(repo, 'update-ref', 'refs/remotes/origin/feat/t-1', 'feat/t-1');
     expect(land(repo)).toMatchObject({ ok: false, pushed: ['refs/remotes/origin/feat/t-1'] });
+    git(repo, 'update-ref', '-d', 'refs/remotes/origin/feat/t-1');
+    git(repo, 'config', '--worktree', 'core.hooksPath', '/elsewhere');
+    expect(land(repo)).toMatchObject({ ok: false, changed: ['mainWorktree'] });
+  });
+
+  it('blocks the landing when the worker worktree stopped refusing pushes', () => {
+    const { repo, wt } = project();
+    commit(wt, 'app.ts', 'export const a = 2;\n', 'feat: a\n\nVoid-Ticket: T-1');
+    reviewAndRecord(repo);
+    verifyHead(repo, wt);
+    git(wt, 'config', '--worktree', '--unset', 'remote.origin.pushurl');
+    expect(land(repo).reason).toMatch(/no longer refuses pushes/);
   });
 
   it('records the baseline once, so a unit cannot re-record the state it left', () => {
@@ -269,13 +325,33 @@ describe('the final pull request', () => {
       .toMatchObject({ ok: false, protected: ['CLAUDE.md'] });
   });
 
-  it('refuses a ticket that reached the branch without a recorded landing', () => {
-    const { repo } = project();
+  it('refuses a commit that reached the branch without a recorded landing, trailer or not', () => {
+    const { repo, wt } = project();
+    commit(wt, 'app.ts', 'export const a = 2;\n', 'feat: a\n\nVoid-Ticket: T-1');
+    reviewAndRecord(repo);
+    verifyHead(repo, wt);
+    expect(land(repo).ok).toBe(true);
     const side = join(temp('autopilot-side-'), 'side');
     git(repo, 'worktree', 'add', '-q', '--detach', side, tip(repo));
-    const moved = commit(side, 'app.ts', 'export const a = 5;\n', 'feat\n\nVoid-Ticket: T-9');
-    git(repo, 'update-ref', 'refs/heads/autopilot/run', moved);
+    const stray = commit(side, 'other.ts', 'export const b = 5;\n', 'no trailer');
+    git(repo, 'update-ref', 'refs/heads/autopilot/run', stray);
     expect(integrate(repo, 'publish', '--base', 'develop', '--integration', 'autopilot/run'))
-      .toMatchObject({ ok: false, unproven: ['T-9'] });
+      .toMatchObject({ ok: false, unproven: stray });
+  });
+
+  it('takes a base that moved through a recorded merge, and refuses a conflicting one', () => {
+    const { repo, wt } = project();
+    commit(wt, 'app.ts', APP(2, 1), 'feat: a\n\nVoid-Ticket: T-1');
+    reviewAndRecord(repo);
+    verifyHead(repo, wt);
+    expect(land(repo).ok).toBe(true);
+    commit(repo, 'other.ts', 'export const b = 7;\n', 'protected ticket merged by a person');
+    const synced = integrate(repo, 'sync', '--integration', 'autopilot/run', '--base', 'develop', '--expect-tip', tip(repo));
+    expect(synced).toMatchObject({ ok: true, synced: true });
+    expect(integrate(repo, 'publish', '--base', 'develop', '--integration', 'autopilot/run'))
+      .toMatchObject({ ok: true, tickets: [{ ticket: 'T-1' }] });
+    commit(repo, 'app.ts', APP(3, 1), 'clashes with T-1');
+    expect(integrate(repo, 'sync', '--integration', 'autopilot/run', '--base', 'develop', '--expect-tip', tip(repo)).reason)
+      .toMatch(/conflicts/);
   });
 });

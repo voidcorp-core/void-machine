@@ -12,11 +12,13 @@
 // Usage: node fingerprint.mjs before|after --ticket <id> [--protect a,b] [--branch <worker>]
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, linkSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const PARTS = ['config', 'stash', 'tags', 'notes', 'remotes', 'bases', 'replace', 'hooks', 'info'];
+// `mainWorktree`: with per-worktree config on, the coordinator's checkout also reads
+// `<common>/config.worktree`, which `git config --local` leaves out.
+export const PARTS = ['config', 'mainWorktree', 'stash', 'tags', 'notes', 'remotes', 'bases', 'replace', 'hooks', 'info'];
 const TICKET = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const BRANCH = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,254}$/;
 const SHARED_FILES_MAX = 512;
@@ -82,6 +84,7 @@ export function fingerprintOf(root, protectedBranches) {
   const reading = {
     // `--includes`: `--local` alone skips the files `include.path` names.
     config: sharedConfig(git(root, ['config', '--local', '--includes', '--list']), protectedBranches),
+    mainWorktree: existsSync(join(common, 'config.worktree')) ? readFileSync(join(common, 'config.worktree'), 'utf8') : '',
     stash: git(root, ['stash', 'list', '--format=%H']),
     tags: refs('refs/tags'),
     notes: refs('refs/notes'),
@@ -102,25 +105,53 @@ export function pushedRefs(root, branch) {
 
 const recordPath = (root, ticket) => join(stateDir(root), 'fingerprints', `${checkTicket(ticket)}.json`);
 
+/**
+ * Writes a record once and whole: the content goes to a private file first, then a hard link
+ * creates the name atomically. An interrupted write leaves no truncated record behind, and a
+ * second writer gets `false` instead of replacing the first.
+ */
+export function writeOnce(path, value) {
+  mkdirSync(join(path, '..'), { recursive: true });
+  const draft = `${path}.${process.pid}.${Date.now()}.draft`;
+  writeFileSync(draft, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx' });
+  try {
+    linkSync(draft, path);
+    return true;
+  } catch (error) {
+    if (error.code === 'EEXIST') return false;
+    throw error;
+  } finally {
+    unlinkSync(draft);
+  }
+}
+
 /** Records the shared state a unit starts from. Written once: a unit cannot re-record what it left. */
 export function before(root, ticket, protectedBranches) {
-  const path = recordPath(root, ticket);
-  mkdirSync(join(path, '..'), { recursive: true });
+  protectedBranches.forEach(checkBranch);
   const record = { schemaVersion: 1, protectedBranches, digests: fingerprintOf(root, protectedBranches) };
-  try {
-    writeFileSync(path, `${JSON.stringify(record, null, 2)}\n`, { flag: 'wx' });
-  } catch (error) {
-    if (error.code === 'EEXIST') throw new Error(`a baseline is already recorded for ${ticket}`);
-    throw error;
-  }
+  if (!writeOnce(recordPath(root, ticket), record)) throw new Error(`a baseline is already recorded for ${ticket}`);
   return record;
+}
+
+/** A baseline read back is believed only in its exact shape. */
+function admitBaseline(value) {
+  const branches = value?.protectedBranches;
+  return value?.schemaVersion === 1 && Array.isArray(branches) && branches.length > 0
+    && branches.every((name) => typeof name === 'string' && BRANCH.test(name))
+    && PARTS.every((part) => typeof value.digests?.[part] === 'string' && /^[0-9a-f]{64}$/.test(value.digests[part]));
 }
 
 /** What changed since the baseline, and any remote ref the worker's branch reached. */
 export function after(root, ticket, branch) {
   const path = recordPath(root, ticket);
   if (!existsSync(path)) return { ok: false, reason: `no baseline recorded for ${ticket}`, changed: [], pushed: [] };
-  const record = JSON.parse(readFileSync(path, 'utf8'));
+  let record;
+  try {
+    record = JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    record = undefined;
+  }
+  if (!admitBaseline(record)) return { ok: false, reason: `the baseline recorded for ${ticket} is malformed`, changed: [], pushed: [] };
   const now = fingerprintOf(root, record.protectedBranches);
   const changed = PARTS.filter((part) => record.digests[part] !== now[part]);
   const pushed = branch === undefined ? [] : pushedRefs(root, checkBranch(branch));

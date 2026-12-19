@@ -304,7 +304,8 @@ Une proposition de mise à jour ne vaut jamais consentement.
 L'intégration locale refuse l'avance `--ff-only` sur un verdict absent, périmé ou d'un faux auteur indépendant, et sur un chemin protégé.
 Réutiliser un verdict exige `git patch-id --verbatim` identique sur le diff complet, aucun fichier du ticket touché par la nouvelle base et des vérifications vertes.
 Tester la course entre revue, lecture de la tête et avance de la branche d'intégration.
-Conserver la protection de consentement (`schemaVersion: 3`). L'empreinte de l'état Git partagé couvre `refs/remotes` pour rendre un push de worker visible.
+Conserver la protection de consentement (`schemaVersion: 3`). Un hook pre-push du worktree refuse tout push de worker ; l'empreinte de l'état Git partagé couvre aussi `refs/remotes`.
+Un ticket protégé ne compte pas comme intégré avant le merge de sa pull request ; la branche locale intègre ensuite la branche d'intégration du dépôt.
 La reprise reconstruit la frontière depuis les trailers `Void-Ticket` et `Void-Review` de la branche d'intégration.
 La même unité réécrit `AGENTS.md`, `docs/AUTOPILOT-AUTHORITY.md`, `docs/WORKTREES.md` et le skill, et retire `merge-hold.json`.
 Ne pas transformer l'intégration locale en deuxième orchestrateur.
@@ -359,7 +360,7 @@ Concernés : refactor, merge, les deux agents retirés, et la fusion de plan dan
 Si la qualité baisse, revenir en arrière.
 
 Pour P6.7, la collecte de la revue liste au relecteur les hunks qui affaiblissent une preuve : test retiré, ignoré ou focalisé, seuil ou timeout relâché, `--no-verify`, `continue-on-error`, catch vide.
-La pull request finale liste les tickets, les reçus de revue et les chemins protégés touchés. Sa CI, puis une personne ou la file de merge, décident.
+La pull request finale liste les tickets et les reçus de revue, et prouve qu'elle ne touche aucun chemin protégé. Sa CI, puis une personne ou la file de merge, décident.
 Les contrôles de l'audit sur les checks distants deviennent sans objet : l'autopilot ne merge plus à distance.
 
 ## Phase 7 : migration des installations

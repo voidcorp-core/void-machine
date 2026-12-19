@@ -36,8 +36,8 @@ Principe de Folpe, 2026-12-19 : le harness aide au code et ne le freine pas ; il
    - les commits arrivés sur la branche d'intégration ne touchent aucun fichier du ticket ;
    - les vérifications sont vertes sur la nouvelle tête.
    Sinon, une nouvelle revue est requise.
-6. Un ticket qui touche un chemin protégé ne s'intègre pas en local. La machinerie qui juge, la CI et la release en font partie. Le coordinateur ouvre une pull request pour ce ticket seul, et une personne la relit et la merge.
-7. Le coordinateur avance la branche d'intégration en `git merge --ff-only`, un ticket à la fois. Aucun merge distant. Un worker ne pousse rien ; l'empreinte de l'état Git partagé couvre aussi `refs/remotes` et rend un push visible.
+6. Un ticket qui touche un chemin protégé ne s'intègre pas en local. La machinerie qui juge, la CI et la release en font partie. Le coordinateur ouvre une pull request pour ce ticket seul, et une personne la relit et la merge. Ce ticket ne compte pas comme intégré pour la frontière tant que sa pull request n'est pas mergée. Après ce merge, la branche d'intégration locale intègre la branche d'intégration du dépôt.
+7. Le coordinateur avance la branche d'intégration en `git merge --ff-only`, un ticket à la fois. Aucun merge distant. Un worker ne pousse rien : un hook pre-push de son worktree refuse tout push, et l'empreinte de l'état Git partagé couvre aussi `refs/remotes`.
 8. Le dernier commit de chaque ticket intégré porte les trailers `Void-Ticket` et `Void-Review`. La reprise reconstruit la frontière depuis l'historique de la branche d'intégration, sans relancer un worker en double. Le ticket passe en revue dans le tracker à son intégration, et à terminé au merge de la pull request finale.
 9. À la fin, le coordinateur pousse la branche d'intégration et ouvre une seule pull request vers la branche d'intégration du dépôt. Elle liste les tickets et les reçus de revue.
 10. L'autopilot ne merge jamais cette pull request. La CI décide, puis une personne ou la file de merge du dépôt.

@@ -12,7 +12,7 @@
 // Usage: node fingerprint.mjs before|after --ticket <id> [--protect a,b] [--branch <worker>]
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, linkSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, linkSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -131,8 +131,9 @@ export function before(root, ticket, protectedBranches) {
   // A remote-tracking name would read `refs/heads/origin/...`, which does not exist, and leave
   // the local branch it meant unguarded.
   const remotes = git(root, ['remote']).split('\n').filter(Boolean);
-  const tracking = protectedBranches.find((name) => remotes.some((remote) => name.startsWith(`${remote}/`)));
-  if (tracking !== undefined) throw new Error(`${tracking} is a remote-tracking name; --protect takes local branch names`);
+  const tracking = protectedBranches.find((name) => ['refs/', 'heads/', 'remotes/'].some((prefix) => name.startsWith(prefix))
+    || remotes.some((remote) => name.startsWith(`${remote}/`)));
+  if (tracking !== undefined) throw new Error(`${tracking} is not a short local branch name; --protect takes local branch names`);
   const record = { schemaVersion: 1, protectedBranches, digests: fingerprintOf(root, protectedBranches) };
   if (!writeOnce(recordPath(root, ticket), record)) throw new Error(`a baseline is already recorded for ${ticket}`);
   return record;
@@ -190,7 +191,18 @@ export function main(argv, run) {
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+/**
+ * Whether this module is the script Node was asked to run. Both sides are resolved: a skill is
+ * often reached through a link (`.claude/skills`, macOS `/var` -> `/private/var`), and a plain
+ * comparison would then exit 0 having done nothing.
+ */
+export function isEntry(moduleUrl) {
+  if (process.argv[1] === undefined) return false;
+  try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(moduleUrl)); }
+  catch { return false; }
+}
+
+if (isEntry(import.meta.url)) {
   main(process.argv.slice(2), ({ command, flags }) => {
     const root = process.cwd();
     if (command === 'before') {

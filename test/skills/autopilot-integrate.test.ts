@@ -5,7 +5,7 @@
  * (adr:559cdd1c). These tests drive the scripts on real repositories.
  */
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,6 +87,20 @@ function reviewAndRecord(repo: string, verdict: unknown = PASS, reviewer = 'revi
 const verifyHead = (repo: string, wt: string) => integrate(repo, 'verify', '--path', wt, '--', 'node', '-e', 'process.exit(0)');
 const land = (repo: string) =>
   integrate(repo, 'land', '--ticket', 'T-1', '--branch', 'feat/t-1', '--integration', 'autopilot/run', '--expect-tip', tip(repo));
+
+describe('the scripts run however the skill is reached', () => {
+  // Installed skills are often reached through a link (`.claude/skills`, macOS `/var`), and a
+  // script that compared raw paths exited 0 there having done nothing.
+  it('answers through a symlinked folder', () => {
+    const link = join(temp('autopilot-link-'), 'scripts');
+    symlinkSync(SCRIPTS, link, 'dir');
+    for (const name of ['integrate.mjs', 'fingerprint.mjs']) {
+      const run = spawnSync('node', [join(link, name)], { encoding: 'utf8', env: ENV });
+      expect(run.status, name).toBe(2);
+      expect(run.stdout, name).toContain('"ok":false');
+    }
+  });
+});
 
 describe('a ticket lands on the local integration branch', () => {
   it('lands by fast-forward on a clean verdict and a green verification of the exact head', () => {
@@ -335,8 +349,9 @@ describe('a worker stays commit-only', () => {
   it('records the baseline once, so a unit cannot re-record the state it left', () => {
     const { repo } = project();
     expect(script('fingerprint.mjs', repo, 'before', '--ticket', 'T-1', '--protect', 'develop').reason).toMatch(/already recorded/);
-    expect(script('fingerprint.mjs', repo, 'before', '--ticket', 'T-9', '--protect', 'origin/develop').reason)
-      .toMatch(/remote-tracking name/);
+    for (const name of ['origin/develop', 'refs/heads/develop', 'heads/develop', 'remotes/origin/develop']) {
+      expect(script('fingerprint.mjs', repo, 'before', '--ticket', 'T-9', '--protect', name).reason).toMatch(/short local branch name/);
+    }
   });
 });
 

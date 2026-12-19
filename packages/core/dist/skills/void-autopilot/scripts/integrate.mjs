@@ -17,8 +17,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { after, before, checkBranch, checkTicket, git, main, stateDir, writeOnce } from './fingerprint.mjs';
+import { after, before, checkBranch, checkTicket, git, isEntry, main, stateDir, writeOnce } from './fingerprint.mjs';
 
 /**
  * What the loop never lands itself: what judges a change, what runs it, and what a reviewer
@@ -380,6 +379,7 @@ export function isolate(root, flags) {
   if (merged.status !== 0) return mergeFailure(merged, 'the ticket does not apply cleanly on the base; a person resolves it');
   // The worker's last commit is often its merge of the integration tip; name the change instead.
   const subject = git(root, ['log', '-1', '--no-merges', '--format=%s', `${from}..${head}`]).trim();
+  if (subject === '') return refuse('the branch carries no change of its own over the integration branch');
   const commit = git(root, ['commit-tree', merged.stdout.trim().split('\n')[0], '-p', baseSha,
     '-m', `${subject}\n\nVoid-Ticket: ${ticket}`]).trim();
   const created = spawnSync('git', ['update-ref', `refs/heads/${target}`, commit, '0'.repeat(40)], { cwd: root });
@@ -427,7 +427,7 @@ export function publish(root, { base, integration }) {
 
 const COMMANDS = { start, worker, review, record, verify, land, sync, isolate, frontier, publish };
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isEntry(import.meta.url)) {
   main(process.argv.slice(2), ({ command, flags }) => {
     const run = COMMANDS[command];
     if (run === undefined) throw new Error(`usage: integrate.mjs ${Object.keys(COMMANDS).join('|')} [flags]`);

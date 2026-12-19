@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { onTestFinished } from 'vitest';
 
 const project = resolve(import.meta.dirname, '../../..');
-// Same source-loader mechanism as test/autopilot/stdin-process.test.ts.
+// Runs the TypeScript entry through tsx's loader, as a shell would run the built CLI.
 const loader = pathToFileURL(resolve(project, 'packages/cli/node_modules/tsx/dist/loader.mjs')).href;
 const entry = resolve(project, 'packages/void-machine/src/application/cli.ts');
 // Bounds stop a hang; they never measure speed. One generous value for every process, and a

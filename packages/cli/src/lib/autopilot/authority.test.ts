@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import { stringify } from 'yaml';
 import { afterEach, describe, expect, it } from 'vitest';
 import { readAutopilotAuthority } from './authority.js';
-import { loopProgramOf, protectedPathsOf } from './loop.js';
 
 const roots: string[] = [];
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
@@ -77,8 +76,6 @@ describe('explicit config authority after programme retirement', () => {
     const authority = readAutopilotAuthority(root);
     expect(authority?.autopilot).toBeUndefined();
     expect(authority?.autopilotConsentWithheld).toBe(true);
-    if (authority === undefined) throw new Error('fixture authority absent');
-    expect(() => loopProgramOf(authority)).toThrow(/enabled.*false/);
   });
 
   it.each([{ schemaVersion: 1 }, { schemaVersion: 4 }, { schemaVersion: undefined }, { enabled: undefined },
@@ -96,13 +93,4 @@ describe('explicit config authority after programme retirement', () => {
     expect(() => readAutopilotAuthority(root)).toThrow(/could not be read/);
   });
 
-  it('keeps admission owners protected', () => {
-    const root = fixture(); configure(root, declaration());
-    const authority = readAutopilotAuthority(root);
-    if (authority === undefined) throw new Error('fixture authority absent');
-    expect(protectedPathsOf(loopProgramOf(authority).autopilot)).toEqual(expect.arrayContaining([
-      'packages/cli/src/lib/autopilot/authority.ts', 'packages/cli/src/lib/autopilot/config.ts',
-      'packages/cli/src/lib/config-schema.ts', '.void/config.json',
-    ]));
-  });
 });

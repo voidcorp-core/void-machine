@@ -18,7 +18,6 @@ import {
   PRODUCT_COMMAND,
   VOID_MACHINE_DIR,
 } from '@voidcorp/hook-runner';
-import { autopilotPreflight } from '../lib/autopilot/preflight.js';
 import { readAutopilotAuthority } from '../lib/autopilot/authority.js';
 import { packsCoherenceIssues, validateConfig } from '../lib/config-schema.js';
 import { checkGlyph, checkShowsFix } from '../lib/doctor-render.js';
@@ -60,12 +59,28 @@ function enabledPackNames(plugins: Record<string, unknown>): string[] {
     .filter((name) => name.length > 0 && name !== CORE_PLUGIN_NAME);
 }
 
-function declaresAutopilot(root: string): boolean {
+/**
+ * The one autopilot fact doctor can read from disk: whether the project declares consent, and
+ * whether that declaration admits autonomous work. A malformed declaration is a failure with
+ * the parser's own fix, never reported as absent.
+ */
+function autopilotAuthorityCheck(root: string) {
+  const name = 'autopilot authority';
   try {
-    return readAutopilotAuthority(root) !== undefined;
-  } catch {
-    // Ambiguity is still a declaration. The parser owns the actionable error.
-    return true;
+    const authority = readAutopilotAuthority(root);
+    if (authority === undefined) {
+      return { name, ok: true, status: 'pass' as const,
+        message: 'no config.autopilot declaration; historical programmes grant no authority; migrate explicitly to schemaVersion: 3 for autonomous work' };
+    }
+    return { name, ok: true, status: 'pass' as const, message: authority.autopilotConsentWithheld
+      ? 'config.autopilot declares enabled: false; autonomous selection is refused'
+      : 'config.autopilot schemaVersion 3 admits autonomous selection within its progress scope' };
+  } catch (error) {
+    const failure = (error as { failure?: { problem?: unknown; cause?: unknown; fix?: unknown } }).failure;
+    const cause = typeof failure?.cause === 'string' ? `: ${failure.cause}` : '';
+    return { name, ok: false,
+      message: typeof failure?.problem === 'string' ? `${failure.problem}${cause}` : 'config.autopilot is not readable',
+      fix: typeof failure?.fix === 'string' ? failure.fix : 'fix the config.autopilot declaration, then run doctor again' };
   }
 }
 
@@ -271,25 +286,7 @@ export async function doctor(args: readonly string[]): Promise<void> {
   // wrote by hand, beside the ones the harness generates.
   checks.push(judgeProjectSkills(observeIgnoredProjectSkills(root)));
 
-  // Autopilot's preconditions, but only for a project that declares a program:
-  // adding seven checks to every other project would be noise about a feature
-  // they do not use. Non-mutating throughout — doctor must stay safe to run
-  // while a cluster is in flight, so nothing here touches a tracker, a remote
-  // or a git ref, and what it cannot read reports as unknown rather than false.
-  if (declaresAutopilot(root)) {
-    checks.push(...autopilotPreflight(observeAutopilot(root)));
-  } else {
-    // Naming the path, because silence is the one answer a reader cannot tell
-    // from not having looked. A project whose programme sat at another name got
-    // eight autopilot lines at one path and none at the other, and the empty
-    // report read as "no active programme" rather than "I looked over there".
-    checks.push({
-      name: 'autopilot authority',
-      ok: true,
-      status: 'pass',
-      message: 'no config.autopilot declaration; historical programmes grant no authority; migrate explicitly to schemaVersion: 3 for autonomous work',
-    });
-  }
+  checks.push(autopilotAuthorityCheck(root));
 
   banner('doctor');
   blank();
@@ -331,7 +328,7 @@ export async function doctor(args: readonly string[]): Promise<void> {
     unknown > 0 ? `${unknown} unknown` : undefined,
     // Named apart in the summary too, so "2 not probed" never reads as two
     // things left to investigate (#193).
-    unprobed > 0 ? `${unprobed} not probed (proven by autopilot at preflight)` : undefined,
+    unprobed > 0 ? `${unprobed} not probed (see each line)` : undefined,
     advisory > 0 ? `${advisory} advisory` : undefined,
   ].filter((note): note is string => note !== undefined);
   if (blockers === 0) {
@@ -563,75 +560,6 @@ function observeObservedPaths(root: string, insideRepo: boolean): readonly Obser
   });
 }
 
-/**
- * Observe autopilot's preconditions without touching anything.
- *
- * The two remote-backed facts — is the tracker reachable, is the base protected
- * — are deliberately left unprobed. Probing them here would make `doctor` depend
- * on a network and a token, and `--no-remote` promises a fully offline run.
- * Autopilot itself proves both at preflight, before it claims; this reports what
- * can be read from disk.
- *
- * They report as `unprobed`, not `unknown`, so the reason reaches the reader:
- * `unknown` earned a "reconfigure and run it again" fix that no configuration
- * could ever satisfy here, and operators paid for the detour (#193).
- */
-function observeAutopilot(root: string): Parameters<typeof autopilotPreflight>[0] {
-  let program: ReturnType<typeof readAutopilotAuthority>;
-  let malformed: { problem: string; fix: string } | undefined;
-  try {
-    program = readAutopilotAuthority(root);
-  } catch (error) {
-    // A malformed program is reported by the check below as a failure of the
-    // program, not as a crash of doctor — and as malformed, not as absent.
-    // Collapsing both into absence printed "no program" in front of a file
-    // that was right there, and threw away the parser's own verdict, which is
-    // exactly the thing the reader needs (#193).
-    const failure = (error as { failure?: { problem?: unknown; fix?: unknown } }).failure;
-    malformed = {
-      problem: typeof failure?.problem === 'string' ? failure.problem : 'config.autopilot is not readable',
-      fix:
-        typeof failure?.fix === 'string'
-          ? failure.fix
-          : 'fix the config.autopilot declaration, then run doctor again',
-    };
-  }
-
-  return {
-    authority:
-      malformed !== undefined
-        ? { malformed }
-        : program === undefined
-          ? undefined
-          : {
-              status: program.status,
-              source: program.source,
-              autopilotConsentWithheld: program.autopilotConsentWithheld,
-              // Absent means the program opted out, which preflight reports as
-              // such. Reporting an empty block instead would read as consent.
-              ...(program.autopilot === undefined ? {} : {
-                autopilot: {
-                  clusterSize: program.autopilot.clusterSize,
-                  schemaVersion: program.autopilot.schemaVersion,
-                  // Carried so the merge check can name where the loop never
-                  // merges; absent, that is the repository default branch.
-                  // Spread rather than set: under exactOptionalPropertyTypes an
-                  // explicit `undefined` is not the same as an absent key, and
-                  // absent is what "the program did not say" means here.
-                  ...(program.autopilot.deployBranch === undefined
-                    ? {}
-                    : { deployBranch: program.autopilot.deployBranch }),
-                  base: program.autopilot.base,
-                  verifyCommands: program.autopilot.verifyCommands,
-                },
-              }),
-            },
-    adapters: detectedAdapters(root).map((adapter) => adapter.id),
-    trackerConnector: 'unprobed',
-    worktreesUsable: existsSync(join(root, '.git')) ? true : null,
-    baseProtected: 'unprobed',
-  };
-}
 /**
  * Hand-written skills that git no longer sees.
  *

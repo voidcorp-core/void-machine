@@ -94,15 +94,6 @@ export const COMMAND_CATALOG = {
       }
     ]
   },
-  "autopilot": {
-    "aliases": [],
-    "help": [
-      {
-        "signature": "autopilot [sub]",
-        "description": "The kernel of the continuous delivery loop: next \u00b7 stop \u00b7 arm \u00b7 disarm \u00b7 fingerprint \u00b7 judgment; --json for the skill. Reads explicit config.autopilot v3, provider observations on stdin and GitHub; decides, and acts only to arm and disarm."
-      }
-    ]
-  },
   "projects": {
     "aliases": [],
     "help": [

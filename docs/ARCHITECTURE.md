@@ -242,9 +242,11 @@ a caller ([decision](decisions-log/2026-09-21-void-machine-rust-removal-without-
 The private TypeScript package `packages/void-machine/` is the Machine foundation. Only its
 delegation capability reaches users, embedded in the published CLI as `void-machine agents`
 ([decision](decisions-log/2026-09-28-kernel-delegation-ships-in-published-cli--0cfd77e6-1e8e-43e7-9d07-be5f1691b9c7.md));
-the package itself is never published. The autopilot loop's kernel (state rebuilt from the tracker, GitHub and git, the slot
-and collision rules, the shared-state fingerprint and the merge refusals) lives in
-`packages/cli/src/lib/autopilot/`. Other specialties do not require a sibling repository
+the package itself is never published. The autopilot loop runs on its skill's scripts
+(`packages/core/src/skills/void-autopilot/scripts/`, Node and Git only): local integration by
+compare-and-swap fast-forward, the shared-state fingerprint and the landing guards
+([decision](decisions-log/2026-12-19-autopilot-integrates-locally-one-pull-request--559cdd1c-38e3-40d9-a953-5f3db4ce8593.md)).
+The CLI keeps only the consent reader in `packages/cli/src/lib/autopilot/`. Other specialties do not require a sibling repository
 or another engine by default; any physical separation needs a demonstrated boundary.
 
 ## Delegated agent runs
@@ -281,11 +283,8 @@ See [supervision](NATIVE-SUPERVISION.md).
 
 Mission Engine remains the policy authority. Native specialist request/start/completion
 receipts preserve actual opaque context IDs or digest-bound artifact provenance.
-`autopilot review --mission` collects only exact commit/base/acceptance-criteria-bound
-independent receipts after worktree and protected-path checks. Missing evidence stays
-pending under the existing deadline/budget; a report status never authorizes merge.
-Existing legacy attempts keep their collector, while new attempts need no kernel
-transport. The local verdict, merge hold, admission and protected-path gates remain.
+Missing evidence stays pending under the existing deadline/budget; a report status never
+authorizes merge.
 
 Each run keeps the runtime it was dispatched to (`--runtime claude|codex`), and every command
 reaches it through that runtime's port; one runtime that cannot be read never holds another's
@@ -516,11 +515,11 @@ name — the same seam that already holds for `init`, `doctor` and `status`.
 Generated runtime docs load checkpoint and Git observations. Explicit config `autopilot`
 `schemaVersion: 3` with boolean `enabled` is the sole autonomous authority. The native milestone
 located through `progress.provider/scope/states` links the approved plan and owns membership.
-The orchestrator verifies actual tickets, blockers, holds and workers before selection; the
-kernel consumes observations without claiming independent provider verification.
+The orchestrator verifies actual tickets, blockers, holds and workers before selection through
+native tools; the skill's scripts read only Git.
 
-The single reader `autopilot/authority.ts` serves admission, review, fingerprints, publication
-and doctor. V2 remains readable by general configuration for preservation but never admitted;
+The single reader `autopilot/authority.ts` serves doctor; the `void-autopilot` skill reads the
+same declaration before any autonomous selection. V2 remains readable by general configuration for preservation but never admitted;
 no historical fallback or automatic promotion exists. Historical programme files remain
 project-owned and untouched by init/update/packs. See [migration and public API changes](AUTOPILOT-AUTHORITY.md).
 
@@ -1307,13 +1306,6 @@ Unanswered human waits use a persisted virtual-time policy. The recovery reducer
 rollback evidence mandatory for completion. Clock rollback, unsafe permissions, repeated
 hypotheses, and failed rollback are terminal blocked states.
 
-Autopilot specialist panels belong to the orchestrator. The CLI plan marks
-`panelProvider: "orchestrator"` and supplies the selected envelopes; the runtime fans them out in
-fresh contexts before the ticket writer starts. Verdicts retain their `inputHash`, correction
-rounds are bounded at three, and a worker must return the panel record without dispatching one from
-its worktree. Claude's Workflow adapter and Codex's native-subagent adapter consume this same
-contract.
-
 `mission resume` reports `active`, `complete`, `waiting`, `blocked`, or `degraded`. `active` and
 `complete` exit 0; all other recovery states exit 1 because no safe forward action completed.
 Invalid arguments exit 2. Filesystem, schema, and journal failures use the existing structured
@@ -1682,8 +1674,7 @@ Local PreToolUse hooks only enforce the floor on the machine running them — a
 cloud agent, a `--dangerously-skip-permissions` run, or any non-Claude author
 never sees them. The **void-enforce Action** replays the same floor on every PR,
 server-side, so the floor is incontournable regardless of author. It complements
-(does not replace) the server-side branch protection `void-autopilot` already
-requires.
+(does not replace) the server-side branch protection the repository requires.
 
 - `core/enforce/ci-enforce.sh` — the diff driver. Given `--base <ref>`, it walks
   the PR diff (`git diff base...HEAD`), runs the ADDED lines / changed paths

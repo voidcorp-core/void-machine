@@ -11,7 +11,6 @@ import { doctor } from './commands/doctor.js';
 import { hydrate } from './commands/hydrate.js';
 import { check } from './commands/check.js';
 import { update } from './commands/update.js';
-import { autopilot } from './commands/autopilot.js';
 import { status } from './commands/status.js';
 import { projects } from './commands/projects.js';
 import { ui } from './commands/ui.js';
@@ -32,7 +31,7 @@ import { PRODUCT_IDENTITY } from '@voidcorp/hook-runner';
  * failure it prevents is silent: a command missing from it does not lose its
  * help, it MUTATES the project when asked to explain itself.
  */
-const SELF_DOCUMENTING = new Set(['autopilot', 'mission', 'security']);
+const SELF_DOCUMENTING = new Set(['mission', 'security']);
 
 /** Did the caller ask for help rather than for the command to run? */
 export function asksForHelp(cmd: string | undefined, rest: readonly string[]): boolean {
@@ -92,7 +91,6 @@ const HANDLERS = {
   'update': update,
   'hydrate': hydrate,
   'check': check,
-  'autopilot': autopilot,
   'projects': projects,
   'resume': resume,
   'ui': ui,

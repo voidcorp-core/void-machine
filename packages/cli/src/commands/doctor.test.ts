@@ -147,13 +147,13 @@ describe('doctor shares Autopilot authority admission', () => {
         states: { ready: ['Todo'], started: ['Doing'], review: ['Review'], done: ['Done'] } },
     } }));
     const { out } = runDoctor(root);
-    expect(out).toContain('executing, autopilot declared in .void/config.json');
+    expect(out).toContain('config.autopilot schemaVersion 3 admits autonomous selection');
     expect(out).not.toContain('no .void/program.md');
   });
   it('does not invent a permission for absent or malformed config', () => {
     const root = projectRecording(cliVersion());
-    expect(runDoctor(root).out).not.toContain('autopilot program');
+    expect(runDoctor(root).out).toContain('no config.autopilot declaration');
     writeFileSync(join(root, '.void/config.json'), '{ broken');
-    expect(runDoctor(root).out).toContain('Autopilot authority could not be parsed');
+    expect(runDoctor(root).out).toContain('the Autopilot authority could not be established: .void/config.json is not valid JSON');
   });
 });

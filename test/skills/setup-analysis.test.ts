@@ -15,9 +15,15 @@ import { installCommand, proposePacks, readSignals } from '../../packages/core/s
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CATALOGUE = JSON.parse(readFileSync(join(ROOT, 'packages/core/src/skills/void-setup/packs.json'), 'utf8'));
-/** Skill directories only: a placeholder such as `.gitkeep` is not a skill and must never reach `-s`. */
-const skillDirs = (dir: string) =>
-  readdirSync(join(ROOT, dir)).filter((name) => existsSync(join(ROOT, dir, name, 'SKILL.md'))).sort();
+/**
+ * Skill directories: a dot entry such as `.gitkeep` is not a skill and must never reach `-s`.
+ * Every other entry must hold a SKILL.md, so a skill that lost its file fails here.
+ */
+function skillDirs(dir: string): string[] {
+  const names = readdirSync(join(ROOT, dir)).filter((name) => !name.startsWith('.')).sort();
+  for (const name of names) expect(existsSync(join(ROOT, dir, name, 'SKILL.md')), `${dir}/${name}/SKILL.md`).toBe(true);
+  return names;
+}
 
 const projects: string[] = [];
 function project(files: Record<string, string>): string {

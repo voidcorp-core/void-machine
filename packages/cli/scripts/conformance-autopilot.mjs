@@ -8,13 +8,10 @@
 // tarball ships none of it — a source-only success is exactly the false green
 // this script exists to catch.
 //
-// So it receives the exact packed artifact, installs it into a throwaway project, and asks the
-// consumer would: is the skill there for my runtime, is the command routed, does
-// the CLI compute without a network, and is the retired surface really gone. It
-// asserts on the INSTALLED tree, never on this repository.
-//
-// It contacts nothing. `autopilot plan` is pure computation over stdin, which is
-// what makes a consumer-side proof possible at all without a tracker.
+// So it receives the exact packed artifact, installs it into a throwaway project, and asks what
+// the consumer would: is the skill there for my runtime, do its scripts ship and run offline,
+// and is the retired surface really gone. It asserts on the INSTALLED tree, never on this
+// repository. It contacts nothing.
 
 import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -84,58 +81,27 @@ try {
     assertPortableConsumerSkill(skill);
     if (/in construction/i.test(skill)) fail(`${runtime} skill still announces itself as unfinished`);
 
-    // The CLI computes, offline, from the installed package.
-    const help = await runConformanceProcess({
-      command: process.execPath,
-      args: [bin, 'autopilot', '--help'],
-      cwd: fixture,
-      env: environment,
-    });
-    requireConformanceExit(help, 'autopilot --help');
-    if (!help.stdout.includes('autopilot')) fail('autopilot --help printed no usage');
-
-    // The kernel decides offline from the installed package: a judgment piped in
-    // is admitted and rendered without GitHub, the tracker or an agent.
-    const headSha = 'a'.repeat(40);
-    const judged = await runConformanceProcess({
-      command: process.execPath,
-      args: [bin, 'autopilot', 'judgment', 'conflict-class'],
-      cwd: fixture,
-      env: environment,
-      input: JSON.stringify({ headSha, class: 'semantic', reason: 'Both sides changed the grant.' }),
-    });
-    requireConformanceExit(judged, 'autopilot judgment conflict-class');
-    if (!judged.stdout.includes('void-autopilot:conflict-class') || !judged.stdout.includes(headSha)) {
-      fail('autopilot judgment printed no conflict-class block bound to its head');
+    // The loop runs on the skill's own scripts, which must ship with it and run offline from
+    // the installed tree: without arguments they print their usage and exit 2.
+    for (const script of ['integrate.mjs', 'fingerprint.mjs']) {
+      const path = join(fixture, home, 'skills', 'void-autopilot', 'scripts', script);
+      requirePath(path, `${runtime} autopilot ${script}`);
+      const usage = await runConformanceProcess({ command: process.execPath, args: [path], cwd: fixture, env: environment });
+      if (usage.outcome.kind !== 'exited' || usage.outcome.code !== 2 || !usage.stdout.includes('"ok":false')) {
+        fail(`${runtime} ${script} did not answer its usage offline`);
+      }
     }
 
-    // Merging is armed only on a verdict the programme consented to, on the
-    // consumer's machine too: no invocation flag grants it.
-    const armed = await runConformanceProcess({
+    // The kernel that merged remotely was removed, not left reachable under its old name.
+    const kernel = await runConformanceProcess({
       command: process.execPath,
-      args: [bin, 'autopilot', 'next', '--auto-merge'],
+      args: [bin, 'autopilot', 'next'],
       cwd: fixture,
       env: environment,
       input: '{}',
     });
-    // Any failure is not enough: in this fixture `next` has no programme, so it
-    // could fail for that reason alone. The refusal must name the flag.
-    if (armed.outcome.kind !== 'exited' || armed.outcome.code === 0
-      || !armed.stderr.includes('autopilot does not accept --auto-merge')) {
-      fail('the installed CLI did not refuse --auto-merge by name');
-    }
-
-    // The cluster engine was removed, not left reachable under its old names.
-    const clustered = await runConformanceProcess({
-      command: process.execPath,
-      args: [bin, 'autopilot', 'plan', '--json'],
-      cwd: fixture,
-      env: environment,
-      input: '{}',
-    });
-    if (clustered.outcome.kind !== 'exited' || clustered.outcome.code === 0
-      || !clustered.stderr.includes("autopilot has no 'plan' subcommand")) {
-      fail('the installed CLI did not refuse the removed `autopilot plan` as unknown');
+    if (kernel.outcome.kind !== 'exited' || kernel.outcome.code === 0 || !kernel.stderr.includes('unknown command')) {
+      fail('the installed CLI did not refuse the removed `autopilot` command as unknown');
     }
 
     const retired = await runConformanceProcess({

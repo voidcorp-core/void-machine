@@ -131,8 +131,9 @@ export function before(root, ticket, protectedBranches) {
   // A remote-tracking name would read `refs/heads/origin/...`, which does not exist, and leave
   // the local branch it meant unguarded.
   const remotes = git(root, ['remote']).split('\n').filter(Boolean);
-  const tracking = protectedBranches.find((name) => remotes.some((remote) => name.startsWith(`${remote}/`)));
-  if (tracking !== undefined) throw new Error(`${tracking} is a remote-tracking name; --protect takes local branch names`);
+  const tracking = protectedBranches.find((name) => name.startsWith('refs/') || name.startsWith('remotes/')
+    || remotes.some((remote) => name.startsWith(`${remote}/`)));
+  if (tracking !== undefined) throw new Error(`${tracking} is not a short local branch name; --protect takes local branch names`);
   const record = { schemaVersion: 1, protectedBranches, digests: fingerprintOf(root, protectedBranches) };
   if (!writeOnce(recordPath(root, ticket), record)) throw new Error(`a baseline is already recorded for ${ticket}`);
   return record;

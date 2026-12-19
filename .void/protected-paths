@@ -19,9 +19,8 @@ scripts/release-provenance-contract.mjs
 packages/core/src/hooks/**
 packages/core/dist/hooks/**
 
-# The chain of judgment still in the CLI until it is removed, and the reviewer's definition.
+# The consent reader, the delegation that runs the reviewer, and the reviewer's definition.
 packages/cli/src/lib/autopilot/**
-packages/cli/src/commands/autopilot*.ts
 packages/cli/src/commands/agents.ts
 packages/cli/src/lib/config-schema.ts
 packages/void-machine/src/**

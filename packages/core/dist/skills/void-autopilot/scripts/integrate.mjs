@@ -380,6 +380,7 @@ export function isolate(root, flags) {
   if (merged.status !== 0) return mergeFailure(merged, 'the ticket does not apply cleanly on the base; a person resolves it');
   // The worker's last commit is often its merge of the integration tip; name the change instead.
   const subject = git(root, ['log', '-1', '--no-merges', '--format=%s', `${from}..${head}`]).trim();
+  if (subject === '') return refuse('the branch carries no change of its own over the integration branch');
   const commit = git(root, ['commit-tree', merged.stdout.trim().split('\n')[0], '-p', baseSha,
     '-m', `${subject}\n\nVoid-Ticket: ${ticket}`]).trim();
   const created = spawnSync('git', ['update-ref', `refs/heads/${target}`, commit, '0'.repeat(40)], { cwd: root });

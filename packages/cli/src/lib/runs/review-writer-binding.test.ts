@@ -7,7 +7,6 @@ import { amendmentFor, canonicalJsonHash, projectMissionLifecycle, validatedRevi
 import { appendMissionEvent, createMission, inspectMission } from './store.js';
 import { recordReviewWriterBindingLifecycle } from './review-writer-binding.js';
 import { parseMissionRecoveryRequest, recordStoppedMissionRecovery } from './mission-recovery.js';
-import { collectNativeReview } from '../autopilot/native-review.js';
 
 const HASH = `sha256:${'a'.repeat(64)}`;
 const ID = 'mis_writer_binding_12345678';
@@ -76,16 +75,5 @@ it('records only a returned amendment artifact and preserves a failed earlier re
     await writeFile(join(root, 'response.json'), '{}');
     await expect(recordReviewWriterBindingLifecycle(root, ID, 'amendment-completed', responseInput)).rejects.toThrow('bytes changed');
     expect(after.filter(event => event.kind === 'specialist.completed')).toHaveLength(1);
-    const targeted = { ...binding, reviewRound: 2, reviewSubject: observation.reviewSubject,
-      reviewScope: { kind: 'targeted', findingIds: ['blocker'], affectedPaths: ['source.ts'] } };
-    const targetResult = { ...completion, completionId: 'cmp_targeted_12345678', verdict: 'pass', findings: [],
-      review: { ...completion.review, ...observation.reviewSubject, writerId: 'writer:primary', scope: targeted.reviewScope } };
-    for (const [kind, payload] of [['requested', { ...targeted, runtime: 'codex', planHash: HASH }],
-      ['started', { ...targeted, contextId }], ['completed', { ...targeted, contextId, completion: targetResult }]] as const) {
-      await appendMissionEvent(root, ID, { source: kind === 'requested' ? 'void-harness:mission.dispatch' : 'runtime:codex',
-        kind: `specialist.${kind}`, subject: specialist, correlationId: ID, payload });
-    }
-    await expect(collectNativeReview(root, await read(), observation.reviewSubject, 'writer:primary', 2))
-      .rejects.toThrow('actual correction and fresh in-window proof');
   } finally { await rm(root, { recursive: true }); }
 });

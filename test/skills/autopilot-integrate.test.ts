@@ -335,8 +335,9 @@ describe('a worker stays commit-only', () => {
   it('records the baseline once, so a unit cannot re-record the state it left', () => {
     const { repo } = project();
     expect(script('fingerprint.mjs', repo, 'before', '--ticket', 'T-1', '--protect', 'develop').reason).toMatch(/already recorded/);
-    expect(script('fingerprint.mjs', repo, 'before', '--ticket', 'T-9', '--protect', 'origin/develop').reason)
-      .toMatch(/remote-tracking name/);
+    for (const name of ['origin/develop', 'refs/heads/develop', 'remotes/origin/develop']) {
+      expect(script('fingerprint.mjs', repo, 'before', '--ticket', 'T-9', '--protect', name).reason).toMatch(/short local branch name/);
+    }
   });
 });
 

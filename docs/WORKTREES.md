@@ -52,24 +52,16 @@ retains the same identity through corrections and resume. The ticket may live on
 in that checkout under `.void/machine/tickets/`; it need not be copied to the main tree.
 The resolved installation root owns the mission plan and journal.
 
-Run `autopilot review --ticket <id> --pr <n> --head <sha> --round <1|2>
---mission <canonical-id> --worktree <assigned-path>` from the coordinator checkout.
-`--worktree` is optional and defaults to that checkout; a relative path resolves there.
-The assigned tree must belong to the same Git repository and hold the exact candidate
-HEAD and frozen ticket bytes. The coordinator keeps its own programme, review rounds,
-locks and verdict records, which `next` and `merge` read. Review evidence is collected
-in the separate detached checkout at the exact head. Repeat the same arguments while
-awaiting the reviewer; the existing attempt retains its deadline.
-
-Title-only missions remain available for simple work. Controlled dispatch and review
-refuse a missing plan with `MISSION_CONTROLLER_PLAN_MISSING` before starting a review
-attempt. Preserve the existing journal; never fabricate a late plan or create a second
+Title-only missions remain available for simple work. Controlled dispatch refuses a missing
+plan with `MISSION_CONTROLLER_PLAN_MISSING`. Preserve the existing journal; never fabricate a late plan or create a second
 mission to bypass refusal. Invalid plans, changed tickets and stale subjects also refuse.
 
-## Removal after an observed merge
+## Removal after landing
 
-A worktree is removed only once its pull request is observed merged on GitHub: a pull request
-armed, queued or gone from a list is not a merge. Removal is an unforced `git worktree remove`,
+Under the autopilot, a worker worktree is removed once its ticket landed on the local
+integration branch, and a review worktree once its verdict is recorded. Elsewhere, a worktree
+is removed only once its pull request is observed merged on GitHub: a pull request armed,
+queued or gone from a list is not a merge. Removal is an unforced `git worktree remove`,
 so Git itself refuses a tree that became dirty. A worktree with useful ignored evidence keeps that
 evidence first, even when Git reports it clean. An interrupted run leaves its worktrees in place;
 unmerged work is never removed with them, and branches are never deleted by the loop.

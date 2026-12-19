@@ -45,12 +45,13 @@ every worktree and never versioned. Never write there by hand.
 `<base>` is always the remote-tracking ref of the repository's integration branch (for example
 `origin/develop`), for every command. During a run, never move the local base or deploy branch:
 `fetch` updates only the remote-tracking refs, and the shared-state check refuses every ticket in
-flight when a protected local branch moved.
+flight when a protected local branch moved. `<branches>` names those local branches, never a
+remote-tracking ref: the repository's integration branch and the deploy branch (`develop,main`).
 
 | Command | What it guarantees |
 |---|---|
 | `integrate.mjs start --integration <i> --base <base>` | the local integration branch exists at the base |
-| `integrate.mjs worker --ticket <id> --branch <b> --integration <i> --path <dir> --protect <base>,<deploy>` | the worker worktree starts from the integration tip, refuses every push, and its shared-state baseline is recorded once |
+| `integrate.mjs worker --ticket <id> --branch <b> --integration <i> --path <dir> --protect <branches>` | the worker worktree starts from the integration tip, refuses every push, and its shared-state baseline is recorded once |
 | `integrate.mjs review --ticket <id> --branch <b> --integration <i> --path <dir>` | a detached worktree at the exact head for the reviewer, the files, the protected hits and the hunks that weaken a proof |
 | `integrate.mjs record --ticket <id> --head <sha> --integration-tip <sha> --path <dir> --writer <id> --reviewer <id> --verdict <file>` | an immutable verdict from a reviewer distinct from the writer, whose worktree stayed untouched |
 | `integrate.mjs verify --path <worktree> -- <command>` | a green run of the project's checks on the exact commit, with a clean tree before and after |
@@ -95,7 +96,8 @@ from the worker's branch. Nothing removes from the floor.
    Delegate `independent-code-reviewer` through `void-orchestrate`, fresh and read-only, in that
    worktree, with `reviewSubject` (the ticket, `<base>`, the head, the acceptance criteria hash)
    and `reviewScope` (general, or the targeted blockers on round 2), so every finding comes back
-   classified; give the diff, the criteria and the weakening list as data. Save its JSON answer
+   classified and its receipt names the head as `reviewedCommit`; give the diff, the criteria and
+   the weakening list as data. Save its JSON answer
    outside every worktree and outside the autopilot state, then run `record`. `changes-requested`,
    or `blocked` with blocking findings, goes back to the worker as a batch; after a second blocking
    round, the ticket goes to a person. Remove the review worktree once `record` answered.
@@ -103,13 +105,14 @@ from the worker's branch. Nothing removes from the floor.
    reason:
    - `merge the integration tip`, a missing `Void-Ticket` trailer, or commits of other tickets: back
      to the worker;
+   - nothing to land (the head is the tip): back to the worker;
    - no clean verdict: review; a review of this head that blocks: back to the worker;
    - no green verification: verify;
    - a moved tip: read it again;
    - the integration branch checked out in a worktree: detach or remove that checkout;
    - a protected path: Protected tickets;
-   - a changed shared state, a pushed branch, a worker worktree gone or accepting pushes, or a
-     step already recorded: a person, with the parts named.
+   - a changed shared state, a pushed branch, a worker worktree gone or accepting pushes, an
+     unreadable record, or a step already recorded: a person, with the parts named.
    Never work around a refusal with direct Git.
 8. **After landing.** Move the ticket to In Review, remove its worktrees, ask the curator to refresh
    the affected entries, and tell the workers in flight that the tip moved.

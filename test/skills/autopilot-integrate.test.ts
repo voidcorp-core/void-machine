@@ -77,7 +77,9 @@ function reviewAndRecord(repo: string, verdict: unknown = PASS, reviewer = 'revi
   const prepared = integrate(repo, 'review', '--ticket', 'T-1', '--branch', 'feat/t-1', '--integration', 'autopilot/run', '--path', path);
   expect(prepared.ok, prepared.reason).toBe(true);
   const file = join(temp('autopilot-verdict-'), 'verdict.json');
-  writeFileSync(file, JSON.stringify(verdict));
+  const bound = verdict !== null && typeof verdict === 'object' && !('review' in verdict)
+    ? { ...verdict, review: { reviewedCommit: head } } : verdict;
+  writeFileSync(file, JSON.stringify(bound));
   return integrate(repo, 'record', '--ticket', 'T-1', '--head', head, '--integration-tip', String(prepared.integrationTip),
     '--path', path, '--writer', 'writer-1', '--reviewer', reviewer, '--verdict', file);
 }
@@ -249,6 +251,8 @@ describe('the review record holds only an independent, coherent and untouched re
     expect(reviewAndRecord(repo, unclassified).reason).toMatch(/reviewSubject and reviewScope/);
     expect(reviewAndRecord(repo, { verdict: 'degraded', findings: [] }).reason).toMatch(/could not judge/);
     expect(reviewAndRecord(repo, { verdict: 'blocked', findings: [] }).reason).toMatch(/could not judge/);
+    const elsewhere = { ...PASS, review: { reviewedCommit: 'a'.repeat(40) } };
+    expect(reviewAndRecord(repo, elsewhere).reason).toMatch(/reviewedCommit/);
     expect(reviewAndRecord(repo).ok).toBe(true);
     expect(reviewAndRecord(repo).reason).toMatch(/immutable/);
   });
@@ -331,6 +335,8 @@ describe('a worker stays commit-only', () => {
   it('records the baseline once, so a unit cannot re-record the state it left', () => {
     const { repo } = project();
     expect(script('fingerprint.mjs', repo, 'before', '--ticket', 'T-1', '--protect', 'develop').reason).toMatch(/already recorded/);
+    expect(script('fingerprint.mjs', repo, 'before', '--ticket', 'T-9', '--protect', 'origin/develop').reason)
+      .toMatch(/remote-tracking name/);
   });
 });
 
@@ -361,20 +367,22 @@ describe('the final pull request', () => {
 
   it('rebuilds a protected ticket alone on the base, without the tickets already landed', () => {
     const { repo, wt } = project();
+    mkdirSync(join(wt, '.github'));
+    writeFileSync(join(wt, '.github/ci.yml'), 'on: push\n');
+    commit(wt, 'app.ts', APP(2, 1), 'ci: gate\n\nVoid-Ticket: T-1');
     const side = join(temp('autopilot-side-'), 'side');
     git(repo, 'worktree', 'add', '-q', '--detach', side, tip(repo));
     const landed = commit(side, 'other.ts', 'export const b = 9;\n', 'feat: b\n\nVoid-Ticket: T-0');
     git(repo, 'update-ref', 'refs/heads/autopilot/run', landed);
+    // The worker's last commit is its merge of the integration tip, as the loop asks.
     git(wt, 'merge', '-q', '--no-edit', 'autopilot/run');
-    mkdirSync(join(wt, '.github'));
-    writeFileSync(join(wt, '.github/ci.yml'), 'on: push\n');
-    commit(wt, 'app.ts', APP(2, 1), 'ci: gate\n\nVoid-Ticket: T-1');
     const isolate = () => integrate(repo, 'isolate', '--ticket', 'T-1', '--branch', 'feat/t-1', '--integration', 'autopilot/run',
       '--base', 'develop', '--target', 'feat/t-1-protected');
     const built = isolate();
     expect(built, built.reason).toMatchObject({ ok: true, files: ['.github/ci.yml', 'app.ts'] });
     expect(git(repo, 'rev-parse', 'feat/t-1-protected^')).toBe(git(repo, 'rev-parse', 'develop'));
     expect(git(repo, 'log', '-1', '--format=%(trailers:key=Void-Ticket,valueonly)', 'feat/t-1-protected')).toBe('T-1');
+    expect(git(repo, 'log', '-1', '--format=%s', 'feat/t-1-protected')).toBe('ci: gate');
     expect(isolate().reason).toMatch(/already exists/);
   });
 

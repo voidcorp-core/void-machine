@@ -236,6 +236,8 @@ export function record(root, flags) {
   if (rev(dir, 'HEAD') !== head) return refuse(`the review worktree moved away from ${head}`);
   if (!clean(dir)) return refuse('the review worktree was written to; a reviewer reads only');
   const verdict = JSON.parse(readFileSync(flags.verdict, 'utf8'));
+  // The bounded receipt names the commit it read; a verdict on another head is not this one's.
+  if (verdict?.review?.reviewedCommit !== head) return refuse(`the verdict does not name ${head} as its reviewedCommit`);
   const admission = admitVerdict(verdict);
   if (!admission.ok) return admission;
   const value = { schemaVersion: 1, ticket, head, integrationTip: tip, patchId: patchId(root, tip, head),
@@ -346,13 +348,19 @@ export function sync(root, flags) {
   const baseSha = rev(root, flags.base);
   if (isAncestor(root, baseSha, tip)) return { ok: true, tip, synced: false };
   const merged = spawnSync('git', ['merge-tree', '--write-tree', '--no-messages', tip, baseSha], { cwd: root, encoding: 'utf8' });
-  if (merged.status !== 0) return refuse('the base conflicts with the integration branch; a person resolves it', { tip, base: baseSha });
+  if (merged.status !== 0) return mergeFailure(merged, 'the base conflicts with the integration branch; a person resolves it', { tip, base: baseSha });
   const commit = git(root, ['commit-tree', merged.stdout.trim().split('\n')[0], '-p', tip, '-p', baseSha,
     '-m', `Merge ${flags.base} into ${integration}`]).trim();
   if (!recordStep(root, { schemaVersion: 1, kind: 'sync', from: tip, head: commit, base: baseSha,
     at: new Date().toISOString() })) return refuse(`${commit} is already recorded as another step`);
   git(root, ['update-ref', '-m', `void-autopilot: sync ${flags.base}`, `refs/heads/${integration}`, commit, tip]);
   return { ok: true, tip: commit, synced: true };
+}
+
+/** `git merge-tree` exits 1 on a conflict; any other status is a Git failure, not a refusal. */
+function mergeFailure(merged, reason, extra = {}) {
+  if (merged.status === 1) return refuse(reason, extra);
+  throw new Error(`git merge-tree failed: ${String(merged.stderr).trim()}`);
 }
 
 /**
@@ -369,8 +377,9 @@ export function isolate(root, flags) {
   const baseSha = rev(root, flags.base);
   const merged = spawnSync('git', ['merge-tree', '--write-tree', '--no-messages', '--merge-base', from, baseSha, head],
     { cwd: root, encoding: 'utf8' });
-  if (merged.status !== 0) return refuse('the ticket does not apply cleanly on the base; a person resolves it');
-  const subject = git(root, ['log', '-1', '--format=%s', head]).trim();
+  if (merged.status !== 0) return mergeFailure(merged, 'the ticket does not apply cleanly on the base; a person resolves it');
+  // The worker's last commit is often its merge of the integration tip; name the change instead.
+  const subject = git(root, ['log', '-1', '--no-merges', '--format=%s', `${from}..${head}`]).trim();
   const commit = git(root, ['commit-tree', merged.stdout.trim().split('\n')[0], '-p', baseSha,
     '-m', `${subject}\n\nVoid-Ticket: ${ticket}`]).trim();
   const created = spawnSync('git', ['update-ref', `refs/heads/${target}`, commit, '0'.repeat(40)], { cwd: root });

@@ -54,6 +54,11 @@ designer. It reviews hierarchy, information architecture, interaction states, re
 distinctiveness and accessibility against accepted requirements, reporting concrete defects. Missing browser access,
 mobile/desktop or applicable-state captures, current-diff binding, or test proof blocks approval.
 Model judgment alone is never visual certification.
+Assess accessibility separately: no rendered change does not exclude keyboard, focus, names or
+assistive outcomes. The specialist prepares these requirements before implementation and reviews
+current interaction/assistive evidence afterward; captures or static scans alone are insufficient.
+Preparation does not certify an unbuilt UI or replace experience-designer. Non-UI document
+accessibility uses applicable artifact evidence, without irrelevant browser or viewport demands.
 
 ## Refine modes
 
@@ -72,7 +77,7 @@ The live layer — screenshotting the running UI, driving interactions, checking
 ## Composition & boundaries
 
 - **With `void-frontend-design`** — the build-time floor to this audit ceiling; the bans and build specifics live there, this skill checks against them and does not restate them (no > 30% overlap).
-- **With `core:visual-craft-director`** — this skill supplies the rubric; the specialist supplies the independent post-build verdict over evidence captured by `void-qa`.
+- **With `core:visual-craft-director`** — this skill supplies the rubric; the specialist prepares accessible evidence needs before implementation and supplies the independent post-build visual/accessibility verdict. `void-qa` captures browser evidence.
 - **With `void-accessibility`** — the a11y audit dimension composes with it.
 - **Not `void-plan-review`'s Design lens** — that judges a *written plan* before any code exists (does the plan name the states, the responsive intent?); this judges the *shipped UI*. Different artifact, different lifecycle stage.
 - **Not `void-devex-audit`** — that audits a shipped dev-facing surface (the API/CLI/SDK/docs journey: naming, errors, TTHW); this audits the visual/interaction UI. Sibling audit skills, different subject.

@@ -36,3 +36,34 @@ Issue #17 cluster B / B3. A consumer project's Vitest run crashed on import of a
 - [x] `.source` present (Next.js + Vitest docs + the consumer-project friction).
 - [x] Anti-rules + final rule present.
 - [ ] Decision-matrix row added if/when the matrix tracks pack-server testing skills.
+
+
+## 2026-12-09 — P3.6c consolidation into core testing
+
+Current disposition: removed from pack-server; `void-testing` owns the retained guidance.
+The original audit above is historical. Its claim of no overlap and its blanket shared
+alias recommendation are superseded. Consumer issue #17 B3 remains the original provenance.
+
+Estimated overlap is 60–75% by responsibility groups, not measured text similarity or non-use.
+Faithful doubles, isolated logic and separate real-boundary proof already belong to core testing.
+The residual technique is conditional Vitest configuration; no standalone workflow is needed.
+
+| Responsibility | Owner and retained limit |
+| --- | --- |
+| Faithful tests and runtime-independent logic | `void-testing`; preserve actual decision code |
+| Alias resolution | Existing Vitest config and installed documentation; only the failing marker and test project |
+| Marker conditions | React RFC 227; server-only and client-only do not throw under the same condition |
+| Framework isolation | Actual consumer build without test aliases; forbidden import rejected, valid import accepted |
+| Retirement | Existing receipt-backed installer; registry is vocabulary, not ownership or native routing |
+
+Both `testing-server-modules` and `void-testing-server-modules` point directly to `void-testing`.
+The delivery table covers active pack-server on Claude/Codex: intact copy removed; changed
+content or mode preserved and reported; neighbors, checkpoint, surviving skills and replacement
+receipt preserved; repeat installation stable. Existing jobs/webhooks, Drizzle, React and
+monorepo cases remain in that table. No new runtime deletion mechanism is introduced.
+
+Sources and versions are recorded in the [core source](../../../packages/core/src/skills/void-testing/.source).
+Vitest does not alias require calls, and externalized dependencies have resolution limits.
+Next.js owns its marker errors internally; an empty test module is not evidence of that build.
+No SDK, Next application, marker package or new framework probe was installed for this unit.
+Existing harness evidence is not a consumer build. Historical accepted plans and ADRs remain unchanged.

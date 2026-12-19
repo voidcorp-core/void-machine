@@ -16,3 +16,6 @@ Strategy: author + distill. Three deliberate additions over ticket-craft:
 3. Two new slots tie it to the harness: a TDD-mode-per-ticket and a
    "runner passes that apply" declaration, so implement does not
    re-derive the conditional passes. Plus an all-angles sweep before saving.
+   Superseded since: the skill no longer requires a TDD-mode slot or a
+   runner-passes declaration; `void-implement` evaluates the passes from
+   the actual change.

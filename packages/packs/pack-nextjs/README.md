@@ -20,12 +20,12 @@ This pack ships through two channels, and it matters which artifact carries what
 Composes with the `void-async-safety` skill — the canonical verify, dedup, handle, mark pattern.
 
 - **`withWebhookSafety`** — wrap a webhook handler with signature verification, idempotency-key dedup, structured outcome. Order enforced by the wrapper; business handler stays pure.
-- **`withJobSafety`** _(Phase E follow-up)_ — same shape for background jobs (BullMQ / Inngest / Trigger.dev / Vercel Cron).
-- **`withCronSafety`** _(Phase E follow-up)_ — Postgres advisory-lock-based overlap protection.
+Jobs and cron use the consumer's selected provider. `void-async-safety` owns execution,
+retry and concurrency decisions; this pack ships no job or cron wrapper.
 
-### UI primitives (`@voidcorp/pack-nextjs/ui`) — npm
+### UI primitives — not shipped
 
-_(Phase E follow-up)_ — shadcn/Radix-based `@repo/ui` components composing with the `void-accessibility` and `void-frontend-design` skills (mobile-first dual-quality tokens, Tappable helper, Sentry breadcrumbs, axe-core integration, palette tokens with documented WCAG AA contrast).
+This pack exports no UI subpath. The shadcn/Radix-based `@repo/ui` components, the `Tappable` helper and the palette tokens that `void-accessibility` and `void-frontend-design` describe are project-owned.
 
 ### CLAUDE.md / Codex modules (`@voidcorp/pack-nextjs/claude/modules`) — npm
 
@@ -33,7 +33,7 @@ CLAUDE.md / AGENTS.md fragments for Next 16 / RSC / Server Actions / Cache Compo
 
 ### Skills and hooks — marketplace plugin only
 
-Pack-specific skills (extending core skills with Next.js context) and hooks (e.g. axe-precommit) ship with the `harness-nextjs` plugin from the marketplace. They are not in the npm tarball.
+Pack-specific skills (extending core skills with Next.js context) ship with the `harness-nextjs` plugin from the marketplace. This pack ships no hook. They are not in the npm tarball.
 
 ## Install
 
@@ -69,7 +69,8 @@ export async function POST(req: Request) {
 
 ## Status
 
-MVP. `withWebhookSafety` shipped. Job / Cron wrappers, `@repo/ui`, Sentry init, Tailwind preset land in subsequent commits.
+`withWebhookSafety` is shipped. The consumer owns its verifier, durable store and job/cron
+integration. No additional runtime implementation is implied by the guidance.
 
 ## License
 

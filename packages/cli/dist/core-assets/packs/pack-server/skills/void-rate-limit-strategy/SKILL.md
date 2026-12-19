@@ -1,149 +1,69 @@
 ---
 name: void-rate-limit-strategy
-description: Choose rate limit window, max, and key strategy per action class. Per-user for authed, per-IP for public, escalation for auth-adjacent. Default values + when to deviate.
+description: Choose rate-limit identity, action scope, budget, burst, combined limits and provider failure policy. Use for actions, routes or webhooks with the project's existing limiter.
 ---
 
 # rate-limit-strategy
 
-Use when applying a rate limit to a Server Action, route handler, or webhook. Rate limits are mandatory at every trust boundary (per `void-security-guidance`); this skill says HOW to choose the right window/max/key per use case.
+Use the project's existing limiter and its installed provider contract. This skill
+owns policy choices; it does not install a backend or implement counters, lockout
+machinery or proxy parsing. `void-security` owns the boundary's security requirements.
 
-If you're tempted to skip rate limit "because it's internal" — wrong. The trust boundary is the URL. Anything reachable from a browser is rate-limited.
+## Choose what the limit protects
 
-## The 3 parameters
+1. Name the action and constrained resource: request capacity, expensive work,
+   provider quota or product budget. Size the window and budget from legitimate
+   traffic and acceptable cost; there is no universal read/write/auth threshold.
+2. Identify the principal: authenticated user, tenant, API credential or another
+   verified identity. Include the action scope so unrelated work does not silently
+   consume the same budget. Decide deliberately which budgets are shared.
+3. For IP limits, use the deployment's trusted proxy contract and existing framework
+   support. An arbitrary first `X-Forwarded-For` value is not a trusted identity.
+   Define the missing/untrusted-address outcome; do not invent an IP parser.
+   Shared NATs and rotating addresses limit what an IP quota can prove.
+4. Decide acceptable bursts and sustained throughput. Select an algorithm supported
+   by the adopted limiter from its actual semantics, not a universal app-wide default.
+5. For combined limits, name the admission rule. If all limits must allow a request,
+   refuse when any denies it. Verify the provider's counting behavior when one denies;
+   independent limiter calls do not imply one atomic reservation across budgets.
 
-```ts
-{ window: '1 min', max: 10, key: 'user:${user.id}:contact-form' }
-```
+Keep authentication-provider protections with that provider. A customer-facing error
+must not disclose whether an account exists or which credential was valid.
+For webhooks, account for the provider's delivery/retry contract and shared traffic;
+a single source quota can penalize every tenant receiving that source's events.
+`void-async-safety` owns acceptance and recovery semantics.
 
-- `window` — time window (1 min, 1 hour, 24 hours)
-- `max` — number of requests allowed in the window
-- `key` — what gets counted (per user? per IP? per action?)
+## Choose failure behavior explicitly
 
-## Default presets
+Treat quota denial, provider failure and provider timeout as distinct outcomes.
+Decide whether each unavailable-provider case allows work, rejects it or uses an
+existing bounded fallback. Base that decision on the action's cost and availability
+needs; do not silently infer it from a successful-looking SDK response.
 
-Per action class, here are the void-machine defaults. Deviate with explicit justification in a code comment.
+For an adopted Upstash limiter, its documented sliding window is approximate.
+It estimates the previous window's contribution; it does not guarantee no burst.
+Its timeout can return permission to proceed, distinguished by `reason`. Inspect the
+installed SDK's timeout and response semantics before using `success` as the decision.
+Do not treat this documentation example as a requirement to adopt Upstash.
 
-| Action class | Window / Max | Key | Why |
-|---|---|---|---|
-| Standard read (data fetch, list) | 1 min / 100 | `user:${id}` | Generous; reads are cheap |
-| Standard write (create, update) | 1 min / 30 | `user:${id}` | Conservative; writes are expensive |
-| Search / filter | 1 min / 60 | `user:${id}` OR `ip:${ip}` | Mid |
-| Auth: login | 5 min / 5 | `ip:${ip}` + `email:${email}` (BOTH) | Credential stuffing |
-| Auth: password reset | 1 hour / 3 | `ip:${ip}` + `email:${email}` | Account enumeration |
-| Auth: 2FA verify | 5 min / 5 | `user:${id}` | Brute force |
-| Auth: 2FA resend | 5 min / 1 | `user:${id}` | SMS cost |
-| LLM call | 1 hour / 50 | `user:${id}` | Cost control |
-| File upload | 1 hour / 20 | `user:${id}` | Bandwidth + disk |
-| Webhook receiver | 1 min / 1000 | `source:${source}` | Permissive; senders should self-throttle |
-| Public form (contact, signup) | 5 min / 3 | `ip:${ip}` | Anti-spam |
+Expose a stable denial/retry outcome through the transport's contract. HTTP routes
+can use 429 and applicable retry metadata; action results follow their client contract.
+Use `void-observability` for rejection and outage signals without sensitive identities.
 
-These are **starting points**. If your traffic patterns show 1 min / 30 is too tight for a specific write that users do legitimately 50 times/min (e.g., batch import), document the deviation and raise.
+## Verify the local policy and its limits
 
-## Key strategy: `user:` vs `ip:`
+Use `void-testing` at the consumer boundary: allowed then denied, distinct principals,
+combined-limit denial, and the chosen timeout/failure outcomes. Verify denied work
+has no protected effect. Faithful SDK doubles can prove this local decision code;
+they do not prove distributed atomicity or the backend algorithm.
 
-- **Per-user (`user:${id}`)** — for authenticated actions. User is the right scope; one user shouldn't tank another user's quota by sharing an IP (office NAT, mobile carrier CGN).
-- **Per-IP (`ip:${ip}`)** — for unauthenticated actions where user identity doesn't exist yet (login, public form, signup).
-- **Both (`user:${id}` AND `ip:${ip}`)** — for auth-adjacent flows (login, password reset, 2FA). One attacker can rotate emails on one IP; one IP can host one stolen credential. Block on either limit.
+A real backend check requires the adopted provider and an authorized environment.
+State when it was not run. Do not replace it with a new in-memory limiter and call
+that proof of the distributed contract.
 
-When using BOTH, configure the rate limiter to use `Math.max` semantics: the more restrictive limit wins.
+## Composition
 
-## Sliding window vs token bucket vs fixed window
-
-Pick one strategy per app, stick with it. The differences in practice:
-
-- **Fixed window**: simple, off-by-one at boundary (user makes 30 in second 59, then 30 more in second 1 of next window = 60 in 2s). Use for non-security limits.
-- **Sliding window**: smoother, no boundary spike. Use for cost-sensitive limits (LLM, uploads).
-- **Token bucket**: allows burst then refill. Use when "burst is OK but sustained is not" (search-as-you-type, real-time API).
-
-The void-machine default is **sliding window** via Upstash Redis or Vercel KV (`@upstash/ratelimit`). Token bucket only when burst is the intended UX.
-
-## Implementation (Upstash example, no wrapper)
-
-```ts
-// apps/web/src/adapters/ratelimit.ts
-import { Ratelimit } from '@upstash/ratelimit';
-import { Redis } from '@upstash/redis';
-import { env } from '@repo/core';
-
-const redis = Redis.fromEnv();
-
-export const ratelimit = {
-  perUser: new Ratelimit({
-    redis,
-    limiter: Ratelimit.slidingWindow(30, '1 m'),
-    prefix: 'rl:user',
-  }),
-  perIp: new Ratelimit({
-    redis,
-    limiter: Ratelimit.slidingWindow(5, '5 m'),
-    prefix: 'rl:ip',
-  }),
-  auth: new Ratelimit({
-    redis,
-    limiter: Ratelimit.slidingWindow(5, '5 m'),
-    prefix: 'rl:auth',
-  }),
-};
-```
-
-Use in a Server Action:
-
-```ts
-// inside an action handler, after auth resolves session
-const { success } = await ratelimit.perUser.limit(`${session.userId}:note.create`);
-if (!success) return { ok: false as const, error: 'rate-limited' };
-```
-
-For per-IP or composite keys (login: both IP and email):
-
-```ts
-const ip = headers().get('x-forwarded-for')?.split(',')[0] ?? 'unknown';
-const { success: ipOk } = await ratelimit.auth.limit(`ip:${ip}:login`);
-const { success: emailOk } = await ratelimit.auth.limit(`email:${input.email}:login`);
-if (!ipOk || !emailOk) return { ok: false as const, error: 'rate-limited' };
-```
-
-Webhook handlers rate-limit per-source:
-
-```ts
-const { success } = await ratelimit.perUser.limit(`webhook:stripe`);
-if (!success) return NextResponse.json({ error: 'rate-limited' }, { status: 429 });
-```
-
-If you DRY this into a `defineAction` helper (recommended once the pattern repeats), the helper accepts a `rateLimit` option and applies the same primitive under the hood.
-
-## Escalation: progressive lockout
-
-For high-stakes auth flows, ramp the cost of repeated failures:
-
-```ts
-{
-  window: '5 min',
-  max: 5,
-  // After 5 failures, escalate: 1 hour cooldown
-  escalate: { afterFails: 5, lockoutMin: 60 },
-}
-```
-
-Not all limiters support this natively; if your stack doesn't, implement at the service layer: count failures in a separate counter, when threshold crossed, return 403 with a lockout response.
-
-## Anti-patterns
-
-- ✗ **No rate limit on Server Actions because "we'll add it later"** — every action ships with one or doesn't ship
-- ✗ **Same limit for reads and writes** — wastes capacity OR makes writes too easy to abuse
-- ✗ **IP-only limit on authed actions** — office NAT or carrier CGN punishes legit users; use user key
-- ✗ **No rate limit on webhook receivers** — a buggy sender can flood you
-- ✗ **Rate limit at the database query level** — too late; the request already consumed compute. Rate limit at the boundary.
-- ✗ **Identical message for "rate limited" and "denied"** — leaks "your credentials are valid, just slow down" (info disclosure). For auth flows, return a generic 429.
-
-## Monitoring
-
-Surface 429 responses in your dashboard. Sudden spikes = either an attack OR a UX bug (unintended retries from the client). Both need attention.
-
-## Composition (informational)
-
-- `void-security-guidance` — rate limit is a security control; Zod is the schema control; both at every boundary.
-- `void-async-safety` — webhook + background-job retry semantics interact with rate limits.
-- `void-server-action` — actions apply rate limit before service call (layer 3 of 5).
-- `void-webhook-handler-pattern` — webhook rate limits use a per-source key.
-- `void-llm-cost-discipline` — LLM call rate limits are cost-control, more conservative than CPU-control limits.
+- `void-security`: trust, authorization and safe errors.
+- `void-api-and-interface-design`: response and retry contracts.
+- `void-async-safety`: provider delivery, durable acceptance and retries.
+- `void-llm-cost-discipline`: measured usage and model/provider budgets.

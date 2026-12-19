@@ -38,7 +38,7 @@ describe('native orchestration executable contract', () => {
     expect(selection).not.toContain('herdr pane list');
   });
 
-  it.each(['void-brainstorm', 'void-plan', 'void-implement', 'void-autopilot', 'void-context'])(
+  it.each(['void-brainstorm', 'void-plan', 'void-implement', 'void-autopilot', 'void-checkpoint'])(
     '%s composes the single delegation policy', (skill) => {
       const text = readFileSync(new URL(`../../packages/core/src/skills/${skill}/SKILL.md`, import.meta.url), 'utf8');
       expect(text).toContain('void-orchestrate');

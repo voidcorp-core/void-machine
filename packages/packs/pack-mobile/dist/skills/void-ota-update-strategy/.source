@@ -1,7 +1,18 @@
-Sources for `void-ota-update-strategy` skill (see `docs/plans/skill-audits/void-ota-update-strategy.md` for the full audit):
+Strategy: distill the compatibility and release decisions; remove duplicated
+SDK tables, publication recipes and the dangerous production-channel preview.
+P3.1a audit: docs/plans/skill-audits/void-ota-update-strategy.md (2026-12-08).
+The 2026-06-01 audit had no precise URL; this replaces that provenance gap.
 
-- EAS Update official documentation — no URL recorded in the audit — distilled the runtime-version model (fingerprint vs appVersion policy), the JS-only-vs-rebuild boundary, channels, and rollback into a change-type table plus an explicit "what CAN'T go in OTA" list, with a strong recommendation toward the fingerprint policy.
+Official documentation read 2026-12-08; mutable pages, not pinned consumer inputs:
+- https://docs.expo.dev/versions/latest/sdk/updates/ (SDK 58, Updates ~58.0.23)
+- https://docs.expo.dev/eas-update/runtime-versions/ (revision 2026-11-02)
+- https://docs.expo.dev/eas-update/preview/ (revision 2026-11-02)
+- https://docs.expo.dev/eas-update/deployment/ (revision 2026-11-02)
+- https://docs.expo.dev/eas-update/rollbacks/ (revision 2026-11-02)
+- https://docs.expo.dev/eas/cli/ (28.2.0, revision 2026-12-06)
 
-No external skill ships this verbatim; authored by distilling the official EAS Update docs into the void-machine "when can I OTA vs when do I rebuild" decision.
-
-Strategy: distill. Surface the quiet runtime-version footgun explicitly rather than leave it scattered across the docs.
+Adaptation: runtime selection is not a compatibility test. appVersion remains
+supported; failing to advance it can admit incompatible code. Preview on an
+isolated channel/runtime, preserve release authorization and choose recovery
+from device and persisted-data state. Do not equate publication with adoption.
+No OTA command was executed. Native behavior still requires app-specific evidence.

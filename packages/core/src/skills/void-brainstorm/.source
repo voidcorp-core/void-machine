@@ -12,3 +12,9 @@ Strategy: distill. Three deliberate changes from superpowers:
 3. No trigger filter on activation (per Section 0bis hedge resolution)
 
 No companion hooks; the gate is a process discipline enforced via void-code-review flags downstream.
+
+P4.6 retirement of product-challenger (2026-12-09): retain its user-evidence provenance here.
+- YC, How to Talk to Users: https://www.ycombinator.com/library/6g-how-to-talk-to-users
+The existing raw-idea pressure-test owns user evidence and smallest useful scope.
+Planning preserves accepted intent; plan-review critiques it only within its mandate.
+No compulsory product panel is added. Comparison: docs/plans/skill-audits/product-challenger.md.

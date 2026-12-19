@@ -20,3 +20,23 @@ audit_date: 2026-06-01
 **Why not in core.** Turborepo-specific tooling and config. Single-app build tools (Vite, Next.js standalone) have different pipelines.
 
 **Sources.** Turborepo docs, Vercel best-practices guide, distilled by repeated stumbles on real monorepos.
+
+
+## P3.2b correction, 2026-12-09
+
+The original tutorial above is historical. The reduced skill retains task graph,
+cache input and artifact judgment, grounded in the official Turbo 2.11.14
+configuration and run references linked in its .source.
+
+Omitted outputs and an empty array both cache no files. Configured inputs replace
+default behavior; $TURBO_DEFAULT$ preserves it when extending. Bare tasks name the
+same package, whereas package#task names another. Persistent tasks cannot be
+dependencies; with runs companions without proving application readiness.
+The documented diagnostics are --verbosity=2 or -vv, and --summarize describes
+an actual run. Test reports may need declared outputs. Source exports depend on
+a capable consumer; compiled exports require their own artifacts.
+
+The remote-cache thresholds, numeric speed claims and deterministic symptom/fix
+table are removed. A dry graph or cache-hit log alone does not prove compilation,
+input invalidation or artifact restoration. This repository still uses its
+existing pnpm build. No Turbo installation or execution is claimed.

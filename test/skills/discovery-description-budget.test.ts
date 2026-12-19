@@ -105,42 +105,20 @@ afterEach(() => {
 });
 
 describe('discovery description budget', () => {
-  it('accepts the 250-character target without a note', () => {
-    const { result } = runGate('skill', 250);
-    const output = `${result.stdout}${result.stderr}`;
+  describe.each<DescriptionOwner>(['skill', 'pack', 'agent', 'specialist'])('%s boundary', (owner) => {
+    it('accepts 250 characters without a note', () => {
+      const { result } = runGate(owner, 250);
+      expect(result.status).toBe(0);
+      expect(`${result.stdout}${result.stderr}`).not.toContain('NOTE:');
+    });
 
-    expect(result.status).toBe(0);
-    expect(output).toContain('target 250 chars, hard cap 500 chars');
-    expect(output).not.toContain('NOTE:');
-  });
-
-  it.each([251, 500])('accepts %i characters with a non-blocking note', (descriptionLength) => {
-    const { result } = runGate('skill', descriptionLength);
-    const output = `${result.stdout}${result.stderr}`;
-
-    expect(result.status).toBe(0);
-    expect(output).toContain(
-      `NOTE: packages/core/src/skills/void-example/SKILL.md description is ${descriptionLength} chars ` +
-        '(target 250, cap 500)',
-    );
-  });
-
-  it('rejects a 501-character skill description', () => {
-    const { result } = runGate('skill', 501);
-    const output = `${result.stdout}${result.stderr}`;
-
-    expect(result.status).toBe(1);
-    expect(output).toContain(
-      'FAIL: packages/core/src/skills/void-example/SKILL.md description is 501 chars (cap 500)',
-    );
-  });
-
-  it('rejects a 501-character agent description', () => {
-    const { result } = runGate('agent', 501);
-    const output = `${result.stdout}${result.stderr}`;
-
-    expect(result.status).toBe(1);
-    expect(output).toContain('FAIL: packages/core/src/agents/example-agent.md description is 501 chars (cap 500)');
+    it.each([251, 500])('rejects %i characters', (length) => {
+      const { relativePath, result } = runGate(owner, length);
+      expect(result.status).toBe(1);
+      expect(`${result.stdout}${result.stderr}`).toContain(
+        `FAIL: ${relativePath} description is ${length} chars (cap 250)`,
+      );
+    });
   });
 
   it('rejects an agent without a tools allowlist', () => {
@@ -173,42 +151,16 @@ describe('discovery description budget', () => {
     );
   });
 
-  it.each([251, 501])('enforces %i characters for a pack skill', (descriptionLength) => {
-    const { relativePath, result } = runGate('pack', descriptionLength);
-    const output = `${result.stdout}${result.stderr}`;
-
-    expect(result.status).toBe(descriptionLength === 501 ? 1 : 0);
-    expect(output).toContain(
-      `${descriptionLength === 501 ? 'FAIL' : 'NOTE'}: ${relativePath} description is ${descriptionLength} chars`,
-    );
-  });
-
-  it.each([500, 501])('measures the resolved value of a %i-character folded scalar', (descriptionLength) => {
-    const { relativePath, result } = runGate('skill', descriptionLength, 'folded');
-    const output = `${result.stdout}${result.stderr}`;
-
-    expect(result.status).toBe(descriptionLength === 501 ? 1 : 0);
-    expect(output).toContain(
-      `${descriptionLength === 501 ? 'FAIL' : 'NOTE'}: ${relativePath} description is ${descriptionLength} chars`,
-    );
-  });
-
-  it('measures a quoted scalar by its resolved 500-character value', () => {
-    const { relativePath, result } = runGate('skill', 500, 'quoted');
-    const output = `${result.stdout}${result.stderr}`;
-
-    expect(result.status).toBe(0);
-    expect(output).toContain(`NOTE: ${relativePath} description is 500 chars`);
-  });
-
-  it.each([251, 501])('enforces %i characters at the canonical specialist boundary', (descriptionLength) => {
-    const { relativePath, result } = runGate('specialist', descriptionLength);
-    const output = `${result.stdout}${result.stderr}`;
-
-    expect(result.status).toBe(descriptionLength === 501 ? 1 : 0);
-    expect(output).toContain(
-      `${descriptionLength === 501 ? 'FAIL' : 'NOTE'}: ${relativePath} description is ${descriptionLength} chars`,
-    );
+  describe.each<ScalarStyle>(['folded', 'quoted'])('%s YAML scalar', (style) => {
+    it.each([250, 251])('measures the resolved %i-character value', (length) => {
+      const { relativePath, result } = runGate('skill', length, style);
+      expect(result.status).toBe(length === 250 ? 0 : 1);
+      if (length === 251) {
+        expect(`${result.stdout}${result.stderr}`).toContain(
+          `FAIL: ${relativePath} description is 251 chars (cap 250)`,
+        );
+      }
+    });
   });
 
   it.each([

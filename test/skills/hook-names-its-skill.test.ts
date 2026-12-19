@@ -55,7 +55,7 @@ describe('every enforcement rule names the doctrine it enforces', () => {
       env: { ...process.env, VOID_PROJECT_ROOT: root },
     });
     expect(run.status).toBe(2);
-    expect(run.stderr).toContain('security-guidance');
+    expect(run.stderr).toContain('void-security skill');
     expect(existsSync(join(root, '.void', 'machine', 'runs'))).toBe(true);
   });
 });

@@ -128,3 +128,39 @@ The discipline is uniform. Table size dictates the depth of analysis (a 1k-row t
 - **Dev branch provisioning**: who runs the migrations on the dev branch — CI on every PR? On-demand via CLI? Lean CI on every PR touching migrations.
 - **Migration squashing**: when to squash old migrations (after years of history)? Lean: never squash automatically. Document a manual annual squash procedure in `pack-monorepo` later.
 - **Banned-pattern allowlist mechanism**: file-level `// migration-allow: <reason>` is simple. Per-statement granularity may be needed for complex migrations. Defer until first false positive.
+
+
+## 2026-12-09 — P3.6a consolidation and corrected proof boundary
+
+This section records the current owner. Earlier sections retain the historical design;
+their proposed hooks and tactical claims are not the current runtime contract.
+`void-migrations` absorbs the pack-server Drizzle guidance. The overlap estimate is
+85–95% across compatibility, constraints, indexes, backfill, rollout, validation and
+production ownership. It is not a text-similarity measurement or an absence-of-use claim.
+
+The core recipe also needed correction: `CONCURRENTLY` is illegal inside a transaction,
+even when only the migrator introduces that transaction. Separate SQL files do not prove
+separate transactions for constraint validation. The owner now requires the actual installed
+ORM/Kit/driver/migrator contract and an approved nontransactional path before concurrent
+index creation. It adds no runner. Types must describe readable data during rollout.
+Old readers and writers must drain before contraction; a fixed number of deployments is
+not evidence of that condition. Backfills remain bounded, restartable and reconciled with
+concurrent writes. Dev/local application precedes tests; production remains human-gated CI.
+
+The copied driver-dependent backfill and test pseudo-code is replaced by behavioral checks
+against the consumer's existing API. No new SQL tutorial or uncompiled adapter is shipped.
+PostgreSQL 17 references ground the index and foreign-key transaction/lock distinctions.
+Drizzle's ORM 0.31.0/Kit 0.22.0+ API and ORM/Kit 1.0.0-rc.6 removal are explicitly separated.
+These historical versions are not upgrade or downgrade recommendations.
+
+Sources: [ORM 0.31.0](https://orm.drizzle.team/docs/latest-releases/drizzle-orm-v0310),
+[ORM/Kit 1.0.0-rc.6](https://orm.drizzle.team/docs/latest-releases/drizzle-orm-v1rc6),
+[PostgreSQL 17 indexes](https://www.postgresql.org/docs/17/sql-createindex.html),
+[PostgreSQL 17 ALTER TABLE](https://www.postgresql.org/docs/17/sql-altertable.html),
+[Squawk 2.75.0](https://github.com/sbdchd/squawk/tree/v2.75.0).
+
+Previously observed Squawk 2.75.0 probes are reused, not repeated. They establish static SQL
+diagnostics only. They do not prove a runner's transaction behavior, a real lock, a backfill,
+or simultaneous application-version compatibility. No Drizzle/PostgreSQL installation or
+migration execution occurred for this consolidation. Consumer execution remains to be
+verified on its own installed versions and authorized dev database.

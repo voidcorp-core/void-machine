@@ -33,6 +33,37 @@ function shippedSkills(): ReadonlySet<string> {
 }
 
 describe('the retired-name register', () => {
+  it.each([
+    ['context-management', 'void-checkpoint'],
+    ['context', 'void-checkpoint'],
+    ['void-context', 'void-checkpoint'],
+    ['typescript-strict', 'void-functional'],
+    ['void-typescript-strict', 'void-functional'],
+    ['commit-discipline', 'void-implement'],
+    ['void-commit-discipline', 'void-implement'],
+    ['security-guidance', 'void-security'],
+    ['security-audit', 'void-security'],
+    ['void-security-guidance', 'void-security'],
+    ['void-security-audit', 'void-security'],
+    ['accessibility-check', 'void-accessibility'],
+    ['void-accessibility-check', 'void-accessibility'],
+    ['service-package', 'void-package-extraction'],
+    ['void-service-package', 'void-package-extraction'],
+    ['drizzle-migration-safe', 'void-migrations'],
+    ['void-drizzle-migration-safe', 'void-migrations'],
+    ['background-job-pattern', 'void-async-safety'],
+    ['void-background-job-pattern', 'void-async-safety'],
+    ['webhook-handler-pattern', 'void-async-safety'],
+    ['void-webhook-handler-pattern', 'void-async-safety'],
+    ['testing-server-modules', 'void-testing'],
+    ['void-testing-server-modules', 'void-testing'],
+  ])(
+    'resolves %s directly to %s', (name, replacement) => {
+      expect(wasEverOurs(name)).toBe(true);
+      expect(RETIRED_SKILLS[name]).toBe(replacement);
+    },
+  );
+
   it('points every retired name at a skill that is still shipped', () => {
     // The register rots the day a replacement is itself renamed, and it rots in
     // silence: the check would go on printing a remedy naming a skill nobody can

@@ -1,6 +1,6 @@
 # `@voidcorp/pack-monorepo`
 
-Turborepo monorepo conventions for the [void-machine](https://github.com/voidcorp-core/void-machine).
+Workspace package guidance for the [void-machine](https://github.com/voidcorp-core/void-machine).
 
 ## What this pack provides
 
@@ -12,7 +12,7 @@ Turborepo monorepo conventions for the [void-machine](https://github.com/voidcor
 
 ### Shared configs
 
-- **`tsconfig.strict.json`** — the strict TypeScript baseline mandated by the `void-typescript-strict` skill (strict + noUncheckedIndexedAccess + exactOptionalPropertyTypes + verbatimModuleSyntax). Extend it in your consumer `tsconfig.json`.
+- **`tsconfig.strict.json`** — the strict TypeScript baseline used by `void-functional` (strict + noUncheckedIndexedAccess + exactOptionalPropertyTypes + verbatimModuleSyntax + erasableSyntaxOnly). Extend it in your consumer `tsconfig.json`.
 
 No shared Biome configuration is shipped by this pack. Configure and verify the
 required rules in the consumer's existing linter; the root repository config does
@@ -20,9 +20,8 @@ not become consumer enforcement through `init`.
 
 ### Claude / Codex modules (`@voidcorp/pack-monorepo/claude/*`)
 
-- **`modules/`** — CLAUDE.md / AGENTS.md fragments that explain the harness-monorepo conventions to the agent (Turbo task graph, workspace layout, `@repo/*` package boundaries, ADR workflow, 5+5 service layout).
-- **`skills/`** — pack-specific skills that EXTEND core skills with monorepo conventions (e.g., declared workspace dependencies and domain-owned ports).
-- **`hooks/`** — pack-installed hooks (commitlint, gitleaks, etc.) that the consumer's lefthook.yml composes.
+- **`modules/`** — CLAUDE.md / AGENTS.md fragments that route package-boundary decisions to their owners without imposing a topology or file scaffold.
+- **`skills/`** — three pack-specific skills: `void-package-extraction` judges package boundaries, `void-dependency-direction` judges workspace imports, and `void-turbo-pipeline-tuning` covers existing Turbo task graphs.
 
 ## Install
 
@@ -57,14 +56,19 @@ In TS configs:
 }
 ```
 
-This example compiles and emits under TypeScript 5.0 through 7.0, and
-`src/tsconfig-strict.test.ts` proves it against each of them. Two lines are the consumer's to
-keep, because the shared file cannot carry them:
+This baseline requires TypeScript 5.8 or later. The example compiles and emits under
+TypeScript 5.8.3, 5.9.3, 6.0.3 and 7.0.2; `src/tsconfig-strict.test.ts` tests those versions.
+Two lines are the consumer's to keep, because the shared file cannot carry them:
 
 - `rootDir`: since TypeScript 6 an `outDir` without it is an error (TS5011). A `rootDir` in the
   shared file would resolve against the pack, not against your project.
 - `types`: since TypeScript 6 a project no longer loads every installed `@types/*` package. Keep
   `"node"` for a Node project; a project without Node globals drops the line.
+
+`erasableSyntaxOnly` rejects syntax that needs TypeScript-specific runtime generation,
+including enums and constructor parameter properties. Use `as const` objects and
+explicit property assignments instead. The compiler tests reject both constructs
+and accept those alternatives on every tested version.
 
 ## Status
 

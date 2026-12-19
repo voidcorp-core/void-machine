@@ -22,11 +22,46 @@ function safeString(value: unknown, label: string, limit = MAX_FIELD_BYTES): str
   return value;
 }
 
+const SHELLS = /^(?:.*\/)?(?:sh|bash|zsh|dash|ksh)$/;
+
+const quoted = (parts: readonly string[]): string =>
+  parts.map((part) => `'${part.replaceAll("'", "'\\''")}'`).join(' ');
+
+/**
+ * `bash -lc "<script>"` carries shell source: judge the script itself. Options
+ * may sit on either side of -c and `--` ends them; the first operand is the
+ * script. Later operands become $0, $1... inside it, so they are judged as read
+ * targets too: a secret path passed positionally is refused, never dropped.
+ */
+function shellScript(parts: readonly string[]): string | undefined {
+  if (!SHELLS.test(parts[0] ?? '')) return undefined;
+  let index = 1;
+  let command = false;
+  for (; index < parts.length; index += 1) {
+    const part = parts[index] ?? '';
+    if (part === '--') { index += 1; break; }
+    if (!part.startsWith('-')) break;
+    if (/^-[a-z]*c[a-z]*$/.test(part)) command = true;
+  }
+  const script = parts[index];
+  if (!command || script === undefined) return undefined;
+  const operands = parts.slice(index + 1);
+  return operands.length === 0 ? script : `${script}\ncat ${quoted(operands)}`;
+}
+
 function commandText(value: unknown): string {
-  // An argv item is already one literal argument, not shell source to concatenate.
-  if (Array.isArray(value)) return value.map((part) =>
-    `'${safeString(part, 'command').replaceAll("'", "'\\''")}'`).join(' ');
+  if (Array.isArray(value)) {
+    const parts = value.map((part) => safeString(part, 'command'));
+    // Any other argv item is already one literal argument, not shell source to concatenate.
+    return shellScript(parts) ?? quoted(parts);
+  }
   return safeString(value, 'command');
+}
+
+/** Claude's MultiEdit carries its new text in `edits[].new_string`. */
+function editsText(value: unknown, limit: number): string | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return value.map((edit) => safeString(record(edit)?.['new_string'], 'edit content', limit)).join('\n');
 }
 
 function patchText(input: Record<string, unknown>): string {
@@ -87,7 +122,8 @@ export function normalizeToolCall(value: unknown, contentLimit = MAX_FIELD_BYTES
   if (file !== '') {
     edits = [{
       path: file,
-      addedContent: safeString(input['content'] ?? input['new_string'], 'edit content', contentLimit),
+      addedContent: editsText(input['edits'], contentLimit)
+        ?? safeString(input['content'] ?? input['new_string'], 'edit content', contentLimit),
     }];
   } else {
     edits = parsePatchEdits(patchText(input));

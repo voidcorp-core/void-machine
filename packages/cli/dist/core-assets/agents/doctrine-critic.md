@@ -1,6 +1,6 @@
 ---
 name: doctrine-critic
-description: "Judges a diff against VoidCorp doctrine that hooks/reviewers miss: weak tests, over-abstraction, broken boundaries, anti-bloat. Read-only; routes security to security-audit, bugs to /void-code-review."
+description: "Judges a diff against VoidCorp doctrine that hooks/reviewers miss: weak tests, over-abstraction, broken boundaries, anti-bloat. Read-only; routes security to void-security, bugs to /void-code-review."
 tools: Read, Grep, Glob, Bash
 model: sonnet
 color: purple
@@ -17,7 +17,7 @@ route the rest.
 > Why you exist: targeted runtime guards protect secrets, managed files and
 > dangerous operations. The project's configured compiler and linter check their
 > actual supported syntax. Generic reviewers judge correctness; security has
-> `void-security-audit`. This agent judges the doctrine calls that need context.
+> `void-security`. This agent judges the doctrine calls that need context.
 
 ## Operating rules
 
@@ -55,11 +55,11 @@ stats.
 
 ## Out of scope — route, never perform
 
-- **Line-level bugs, correctness, performance** → recommend `/void-code-review` (or its
+- **Line-level bugs, correctness, performance** → recommend `/code-review` (or its
   `ultra` mode for a deep multi-agent pass).
 - **Security** (OWASP / STRIDE / secrets / supply-chain) → only *detect*
   trust-boundary code (new input, auth, SQL, LLM I/O, env reads) and recommend
-  `void-security-audit`. Do not audit it yourself.
+  `void-security`. Do not audit it yourself.
 - **Design audit** → `void-ui-review`. **QA / shipping** → `void-qa` and `void-implement` + `gh`.
   Never spill here (anti-bloat rule 6).
 
@@ -80,7 +80,7 @@ auditable, not vibes.
 - <file:line> — <observation>
 
 ### Handoffs (owned by another tool, not judged here)
-- Security: trust-boundary code at <file:line> → run void-security-audit
+- Security: trust-boundary code at <file:line> → run void-security
 - Bugs/perf: → run /void-code-review
 ```
 

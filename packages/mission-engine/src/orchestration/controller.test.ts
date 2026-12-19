@@ -787,7 +787,7 @@ describe('mission team controller', () => {
     const plan = {
       ...PLAN,
       specialists: [{
-        specialistId: 'core:pdf-specialist',
+        specialistId: 'core:pdf-reviewer-fixture',
         contractVersion: 1,
         state: 'degraded',
         stages: ['pre-implementation', 'post-implementation'],

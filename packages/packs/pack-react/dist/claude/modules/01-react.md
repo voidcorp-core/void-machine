@@ -1,50 +1,33 @@
-# React 19 conventions (`@voidcorp/pack-react`)
+# React conventions (`@voidcorp/pack-react`)
 
-This pack covers React component conventions independent of the framework (Next.js, Vite, Expo). For Next-specific layout see `@voidcorp/pack-nextjs`; for mobile-specific touch/safe-area see `@voidcorp/pack-mobile`.
+The pack guides React component boundaries, forms and state. RSC requires a compatible framework;
+React alone does not make an unmarked module server-only. Follow `void-client-vs-server-component` for that distinction.
 
-## Components are pure UI
+## Project UI layer
 
-```
-apps/<app>/src/components/
-```
+Keep `apps/<app>/src/components/` focused on presentation and interaction.
+Receive prepared data through props; route data access and mutations through project services and endpoints.
+This is the project's layer convention, not a ban on React Server Components loading data through services.
+Keep confidential environment access and Server Actions in their server-owned modules, outside reusable UI.
+Use effects for necessary external synchronization, not as the default data-loading architecture.
 
-Components MUST:
-- Receive data via props (never query DB)
-- Defer side effects to event handlers or actions
-- Use design tokens from `@repo/ui`, never inline hex/px
-- Honor accessibility from the first render (composes with `void-accessibility`)
+The `no-db-in-components` hook checks selected import text under the component path.
+It does not traverse dependencies or certify RSC isolation. The framework build owns that technical boundary.
 
-Components MUST NOT:
-- `import { db } from '@/...'` — enforced by `no-db-in-components` hook
-- Inline `fetch` to external APIs — go through a service
-- `process.env.*` — use `@repo/core/env`
-- Use `'use server'` — Server Actions live in `app/(actions)/`, not in `components/`
+## Web primitives and design system
 
-## Touch targets
+Use the project's `@repo/ui` primitives and existing tokens, with Radix-backed composites.
+The pack supplies guidance, not a component library, token palette or `Tappable` implementation.
+When a primitive is missing, put its reusable contract in the design system instead of copying it across apps.
 
-Minimum 44×44 px (iOS HIG) / 48×48 dp (Material). Use `<Tappable>` from `@repo/ui` which enforces this automatically. Composes with `void-accessibility`.
+`void-accessibility` owns semantics, labels, keyboard, focus, contrast, movement and the house 44 CSS px target floor.
+Design and verify both mobile and desktop. `void-frontend-design` owns layout and visual choices.
+The `require-img-alt` hook checks limited edit text; rendered accessibility and useful alternative text need their own evidence.
 
-## Dual-quality mobile-first
+## Framework and platform composition
 
-Design tokens express both "mobile baseline" and "desktop enhancement":
-
-```ts
-// @repo/ui/tokens.ts
-export const space = { sm: 8, md: 16, lg: 24 } as const;       // baseline
-export const spaceLg = { sm: 12, md: 24, lg: 40 } as const;    // desktop enhancement
-```
-
-Components default to baseline; opt into the enhancement via media query.
-
-## shadcn/Radix primitives
-
-- `@repo/ui` exports shadcn-style components built on Radix.
-- Variants via `class-variance-authority`, never ad-hoc `if (variant === ...)` walls.
-- Compose primitives; do not fork. If a primitive is missing, add it to `@repo/ui`, do not duplicate in apps.
-
-## Composition
-
-- `harness-nextjs` — App Router puts components in `apps/<app>/src/components/`.
-- `harness-mobile` — React Native shares the same primitive contract (Tappable, tokens).
-- `void-frontend-design` — anti AI-slop, sober palette, real density.
-- `void-accessibility` — keyboard, screen reader, color contrast, touch targets.
+- `void-form-pattern` owns form validation, submission errors and recovery.
+- `void-state-architecture` owns authority, lifetime and navigation state.
+- `harness-nextjs` supplies the applicable App Router conventions.
+- `harness-mobile` owns React Native semantics, native dimensions and safe areas.
+  Shared design intent does not make DOM/Radix contracts or CSS pixels equivalent to native primitives and units.

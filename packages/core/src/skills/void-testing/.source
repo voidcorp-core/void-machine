@@ -13,7 +13,14 @@ Sources for `void-testing` skill (see `docs/plans/skill-audits/void-testing.md` 
 - MSW (Mock Service Worker) — https://mswjs.io — HTTP boundary mocking
 - pglite — https://pglite.dev — in-memory Postgres for fast integration tests
 
-Strategy: distill. Author from sources; framework specifics live in packs. Use faithful boundary doubles, isolated setup and reviewed snapshots without lexical companion gates. Focused/skipped tests are checked by the existing validation tooling before accepting test evidence. Test-name quality remains review guidance rather than a lexical write gate.
+Strategy: distill. Author from sources; framework configuration stays with its existing project owner. Use faithful boundary doubles, isolated setup and reviewed snapshots without lexical companion gates. Focused/skipped tests are checked by the existing validation tooling before accepting test evidence. Test-name quality remains review guidance rather than a lexical write gate.
 
 DEV-444 adaptation: Testing Library's role-first principle is extended to keyboard input and explicit
 applicable-state coverage without moving TDD cycle ownership into this skill.
+
+P3.6c consolidation (2026-12-09): absorbs void-testing-server-modules. The predecessor came
+from consumer issue #17 B3; keep its unit-test/build distinction, not its global double alias.
+- Vitest alias reference — https://vitest.dev/config/alias — test scope, require and externalization limits; local Vitest 5.0.1, consulted 2026-12-09.
+- React RFC 227 — https://github.com/reactjs/rfcs/blob/main/text/0227-server-module-conventions.md — asymmetric react-server exports, not a consumer build proof.
+- Next.js server/client components — https://nextjs.org/docs/app/getting-started/server-and-client-components — framework-owned boundary errors; page displayed 16.5.1, consulted 2026-12-09.
+These are conditional references, not imposed consumer versions or newly executed framework probes.

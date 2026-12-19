@@ -105,18 +105,9 @@ If the request describes multiple independent subsystems ("build a platform with
 
 Each sub-project gets its own spec → plan → implementation cycle. Brainstorm the first sub-project through the normal flow.
 
-### Step 3 — Visual companion offer (optional, opt-in)
+### Step 3 — Visual content (optional)
 
-If upcoming questions will involve visual content (mockups, layouts, diagrams), offer the browser-based companion ONCE for consent. The offer is its OWN message — do not combine with clarifying questions.
-
-```
-"Some of what we are working on might be easier to explain if I can show it
-to you in a web browser. I can put together mockups, diagrams, comparisons.
-This feature is new and can be token-intensive. Want to try it? (Requires
-opening a local URL.)"
-```
-
-Wait for the user's response. If they decline, proceed in text-only.
+No browser companion ships with this harness. When a question involves visual content (mockups, layouts, diagrams), show it in text (an ASCII layout or a Mermaid diagram) or with a visual tool the runtime already offers. Ask before producing anything token-intensive.
 
 ### Step 4 — Ask clarifying questions
 

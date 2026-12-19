@@ -29,6 +29,8 @@ function lint(path: string, source: string, packageManifest?: object): { status:
 
 it.each([
   ['packages/example/src/value.ts', 'export type Value = any;', 'noExplicitAny'],
+  ['packages/example/src/state.ts', 'export enum State { Ready = "ready", Failed = "failed" }', 'noEnum'],
+  ['packages/example/src/state.ts', "export function rank(state: 'ready' | 'failed') { switch (state) { case 'ready': return 1; } return 0; }", 'useExhaustiveSwitchCases'],
   ['apps/example/src/main.ts', 'console.error("failed");', 'noConsole'],
   ['packages/example/test/case.test.ts', 'test.only("case", () => {});', 'noFocusedTests'],
   ['packages/core/src/hooks/case.test.ts', 'test.skip("case", () => {});', 'noSkippedTests'],
@@ -43,6 +45,8 @@ it.each([
 it.each([
   ['packages/example/src/value.ts', 'export const note = "any console.log test.only";'],
   ['packages/example/src/value.ts', 'export const state = { kind: "ready" } as const;'],
+  ['packages/example/src/state.ts', "export function rank(state: 'ready' | 'failed') { switch (state) { case 'ready': return 1; case 'failed': return 0; } }"],
+  ['packages/example/src/state.ts', "export function rank(state: 'ready' | 'failed') { switch (state) { case 'ready': return 1; default: return 0; } }"],
   ['packages/example/src/dependency.ts', 'export { value } from "declared";'],
   ['packages/example/src/dependency.ts', 'export { value } from "@/local";'],
   ['packages/example/src/dependency.ts', 'export { value } from "#local";'],

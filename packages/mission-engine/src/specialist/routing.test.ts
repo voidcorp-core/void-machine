@@ -42,7 +42,7 @@ describe('routeSpecialists', () => {
     const decisions = routeSpecialists([
       contract('data-migration-engineer', ['migration', 'profile-sql']),
       contract('frontend-engineer', ['ux-ui', 'profile-react']),
-      contract('pdf-specialist', ['pdf']),
+      contract('pdf-reviewer-fixture', ['pdf']),
     ], {
       signals: new Set(['ux-ui']),
       profiles: [profile('react', 'applicable', ['component-change'])],
@@ -53,7 +53,7 @@ describe('routeSpecialists', () => {
     expect(decisions.map((decision) => [decision.specialistId, decision.state])).toEqual([
       ['core:data-migration-engineer', 'not-applicable'],
       ['core:frontend-engineer', 'applicable'],
-      ['core:pdf-specialist', 'not-applicable'],
+      ['core:pdf-reviewer-fixture', 'not-applicable'],
     ]);
     expect(decisions[0]?.proof).toMatchObject({
       predicateId: 'specialist:data-migration-engineer:applies-when',

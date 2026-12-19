@@ -1,7 +1,7 @@
 {
   "name": "harness-pwa",
   "version": "8.0.1",
-  "description": "Progressive Web App conventions for Void Machine: manifest.webmanifest, service worker registration, offline-first data patterns, install prompt UX, capture-queue + sync (Solaar-grade). Stack-agnostic.",
+  "description": "PWA guidance for supported browsers: served manifests, installation UX, offline mutation recovery, account isolation and service-worker updates. Reuse the project tools and verify real browser behavior.",
   "author": {
     "name": "VoidCorp",
     "email": "florent.pellegrin@voidcorp.io"

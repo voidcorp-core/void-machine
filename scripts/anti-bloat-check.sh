@@ -11,7 +11,7 @@ set -euo pipefail
 
 FAILED=0
 DESCRIPTION_TARGET=250
-DESCRIPTION_CAP=500
+DESCRIPTION_CAP=250
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
 echo "anti-bloat-check"

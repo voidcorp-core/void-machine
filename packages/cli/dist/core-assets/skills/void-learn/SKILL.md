@@ -1,6 +1,6 @@
 ---
 name: void-learn
-description: Capture a lesson when it appears — a stated project rule, a recurring/deja-vu fix, an end-of-cycle pattern, or a harness gap. Routes to PROJECT-DOCTRINE, a GitHub issue, or nothing. HITL strict. Also the single door for harness feedback. Fires on "the harness should have X", "this hook is a false positive", "that skill is missing", a DX papercut worth filing, or any explicit request to send feedback about the harness itself.
+description: Use when a project rule, recurring failure or harness gap needs capture. Route to project doctrine, a harness issue or no action; propose wording and obtain explicit agreement before writing.
 ---
 
 # learn — voidcorp craftsman edition
@@ -34,7 +34,7 @@ Then decide the scope with one question: **"If I started a new unrelated project
 
 | Answer | Scope | Destination | Branch |
 |---|---|---|---|
-| No — only this codebase | Project rule | `.void/PROJECT-DOCTRINE.md` | **A** |
+| No — only this codebase | Project rule | the project doctrine file | **A** |
 | Yes — every voidcorp project | Harness gap | GitHub issue on `voidcorp-core/void-machine` | **B** |
 | True but trivial / one-off | Disposable | nowhere | drop |
 
@@ -42,7 +42,7 @@ Then decide the scope with one question: **"If I started a new unrelated project
 
 ```
 This could go two places:
-  1. .void/PROJECT-DOCTRINE.md (this project only)
+  1. the project doctrine (this project only)
   2. the harness itself (universal — a GitHub issue on void-machine)
 Which scope did you mean?
 ```
@@ -51,15 +51,15 @@ Wait for the answer. A universal rule must never land in a project doctrine, and
 
 ---
 
-## Branch A — Project rule → `.void/PROJECT-DOCTRINE.md` (HITL strict)
+## Branch A — Project rule → project doctrine (HITL strict)
 
-`PROJECT-DOCTRINE.md` is imported into every session via `@.void/PROJECT-DOCTRINE.md` in `CLAUDE.md`, so a captured rule takes effect on the next message. **Never write the file before confirmation.**
+The project doctrine is `PROJECT-DOCTRINE.md` at the project root. An installation that still has `.void/PROJECT-DOCTRINE.md` keeps that file until its migration; write there, never to both. The instructions file loads or names it at session start, so a captured rule takes effect in the next session, or on the next message where the runtime imports it. **Never write the file before confirmation.**
 
 ### 1. Propose the wording in chat
 
 ```
 Proposed rule capture:
-  Target file: .void/PROJECT-DOCTRINE.md
+  Target file: <PROJECT-DOCTRINE.md or .void/PROJECT-DOCTRINE.md>
   Section:     <the heading it goes under, verbatim; "new: <table name>" if created>
   Wording:     <verbatim rule, imperative present>
   Why:         <the user's reason, quoted; skip if none given>
@@ -73,7 +73,7 @@ Accept `yes / ok / go / vas-y / confirme / c'est ça`. Anything else — a quest
 
 ### 3. Write
 
-Append to the correct section of `.void/PROJECT-DOCTRINE.md`:
+Append to the correct section of the project doctrine file:
 
 ```markdown
 - **<rule subject>**: <verbatim wording>.
@@ -85,7 +85,7 @@ Choose the section by meaning, then place it by what the file already holds (see
 
 ### 4. Confirm in chat
 
-State the file path and section, and note it is active from the next message via the import; remind the user to `git add .void/PROJECT-DOCTRINE.md` when ready. Commit as `docs(doctrine):` (never automatically).
+State the file path and section, and note it is active from the next session, or from the next message where the runtime imports the file; remind the user to `git add` that file when ready. Commit as `docs(doctrine):` (never automatically).
 
 ### Section routing
 
@@ -182,14 +182,14 @@ A clean doctrine is the asset. Every entry earns its place by changing what happ
 
 - Nothing is written to `PROJECT-DOCTRINE.md` or filed as an issue without an explicit human yes.
 - This skill OPENS issues/PRs; it never merges them.
-- Usage telemetry is LOCAL only (`.void/runs/*/events.jsonl`); no network call sends it anywhere.
+- Usage telemetry is LOCAL only (`.void/machine/runs/*/events.jsonl`); no network call sends it anywhere.
 
 ---
 
 ## Anti-rules
 
 - MUST NOT write to `PROJECT-DOCTRINE.md` before confirmation, or capture a one-off instruction as a persistent rule.
-- MUST NOT add a project rule that contradicts `PHILOSOPHY.md` (that is an ADR, written through the `void-decide` skill, not a doctrine entry).
+- MUST NOT add a project rule that contradicts a harness skill or the harness-managed block of `AGENTS.md` (that is an ADR, written through the `void-decide` skill, not a doctrine entry).
 - MUST NOT open or promote a harness PR without confirmation, or auto-merge one.
 - MUST NOT capitalize a trivial/one-off instance, or run the ritual on an unfinished cycle.
 - MUST NOT send usage data anywhere outside the machine.
@@ -199,7 +199,7 @@ A clean doctrine is the asset. Every entry earns its place by changing what happ
 ## Composition with other skills
 
 - **`void-verify`** — upstream: a cycle is not "closed" until the work is verified.
-- **`void-commit-discipline`** — a captured project rule commits as `docs(doctrine):`; a recurring review finding is a strong deja-vu signal.
+- **Commit rationale** — a captured project rule commits as `docs(doctrine):`; a recurring review finding is a strong deja-vu signal.
 - **`void-code-review`** — a finding that recurs across PRs wants capturing; the reviewer flags PRs violating a fresh rule.
 - **`void-claude-md`** — governs the doc a rule lands in.
 - **`void-decide`** — a structural decision with a rejected alternative is a short Markdown ADR with light frontmatter. Ordinary record corrections use normal Git commits; a material change links a new decision to its predecessor. Neither replaces the human agreement required here for doctrine updates.

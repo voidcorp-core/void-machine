@@ -73,6 +73,19 @@ describe('validateHarnessManifest', () => {
     expect(problemsOf(text)).toEqual([]);
   });
 
+  it('accepts a Claude execution block that forks the skill, with or without an agent', () => {
+    expect(problemsOf(`${VALID}claude:\n  context: fork\n`)).toEqual([]);
+    expect(problemsOf(`${VALID}claude:\n  context: fork\n  agent: Explore\n`)).toEqual([]);
+  });
+
+  it.each([
+    ['an agent without a fork', 'claude:\n  agent: Explore\n', 'claude.context: required'],
+    ['a context other than fork', 'claude:\n  context: inline\n', 'claude.context: Invalid input: expected "fork"'],
+    ['a Claude field this harness does not carry', 'claude:\n  context: fork\n  model: opus\n', 'claude: unrecognized key "model"'],
+  ])('refuses %s in the Claude execution block', (_label, block, problem) => {
+    expect(problemsOf(`${VALID}${block}`)).toEqual([problem]);
+  });
+
   it('refuses an unknown top-level key, naming it', () => {
     expect(problemsOf(`${VALID}runtime: [claude]\n`)).toEqual(['(root): unrecognized key "runtime"']);
   });

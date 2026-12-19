@@ -150,6 +150,95 @@ const SURFACES = [
   'packages/packs',
 ];
 
+/** Runtime instructions, including assembled mirrors; archives are not instructions. */
+function liveMarkdownSurfaces() {
+  const core = ['packages/core/src', 'packages/core/dist', 'packages/cli/dist/core-assets'];
+  const cliPacks = 'packages/cli/dist/core-assets/packs';
+  const packs = children(resolve(ROOT, 'packages/packs')).flatMap((pack) =>
+    ['src', 'dist'].map((delivery) => `packages/packs/${pack}/${delivery}`));
+  return [
+    'AGENTS.md', 'CLAUDE.md', 'README.md', 'CONTRIBUTING.md', 'docs/CHEATSHEET.md',
+    ...core.flatMap((root) => ['PHILOSOPHY.md', 'PROJECT-DOCTRINE.template.md',
+      'skills', 'agents', 'commands', 'modules'].map((part) => `${root}/${part}`)),
+    ...children(resolve(ROOT, cliPacks)).map((pack) => `${cliPacks}/${pack}/skills`),
+    ...packs.flatMap((root) => ['skills', 'agents', 'commands', 'claude/modules']
+      .map((part) => `${root}/${part}`)),
+  ];
+}
+
+/**
+ * Reuse the token owner; a branch or ordinary path is not a skill reference.
+ * A skills/<name>/SKILL.md path explicitly is, including Markdown link targets.
+ * The retirement register only permits history in code, never live instructions.
+ */
+function markdownReferences(text) {
+  const instructions = text.replace(/(?:[\w.@~-]+\/)+[\w.@~-]+/g,
+    (path) => skillDirectorySegments(path).length > 0 ? path : '');
+  return prefixedTokens(instructions);
+}
+
+/**
+ * A hook name as skills write it: a suffix that only hooks carry in this
+ * harness, optionally with its script extension.
+ */
+const HOOK_NAME = /(?<![\w./-])([a-z0-9]+(?:-[a-z0-9]+)*-(?:precommit|grep|lint|gate|template))(?:\.sh)?(?![\w-])/g;
+const BACKTICKED_SCRIPT = /`([a-z0-9][a-z0-9-]*)\.sh`/g;
+
+/**
+ * Every hook this text names, once each, sorted. A backticked name counts
+ * anywhere; a bare one only on a line that speaks of hooks, because prose such
+ * as "a human-gate flag" shares the suffixes without naming a hook.
+ */
+export function citedHooks(text) {
+  const found = new Set();
+  for (const line of text.split('\n')) {
+    const speaksOfHooks = /hook/i.test(line);
+    for (const match of line.matchAll(HOOK_NAME)) {
+      const backticked = line[(match.index ?? 0) - 1] === '`';
+      if (backticked || speaksOfHooks) found.add(match[1]);
+    }
+    for (const match of line.matchAll(BACKTICKED_SCRIPT)) found.add(match[1]);
+  }
+  return [...found].sort();
+}
+
+/**
+ * The scripts plugin manifests actually run, by basename without extension. A
+ * hook file nobody wires guards nothing, so only a wired hook may be promised.
+ */
+export function wiredHooks(manifests) {
+  const wired = new Set();
+  for (const manifest of manifests) {
+    const commands = JSON.stringify(manifest?.hooks ?? {}).match(/hooks\/[\w.-]+\.(?:sh|mjs)/g) ?? [];
+    for (const command of commands) wired.add(basename(command).replace(/\.(?:sh|mjs)$/, ''));
+  }
+  return wired;
+}
+
+const PACKAGE_SPECIFIER = /@voidcorp\/[a-z0-9-]+(?:\/[\w.*-]+)*/g;
+
+/** Every `@voidcorp/` specifier this text names, once each, sorted. */
+export function citedPackages(text) {
+  return [...new Set(text.match(PACKAGE_SPECIFIER) ?? [])].sort();
+}
+
+/**
+ * The specifiers no workspace package resolves. `packages` maps each package
+ * name to its export keys, empty when it declares no `exports`.
+ */
+export function unresolvedPackages(specifiers, packages) {
+  return [...new Set(specifiers)].filter((specifier) => {
+    const [scope, name, ...rest] = specifier.split('/');
+    const exports = packages.get(`${scope}/${name}`);
+    if (exports === undefined) return true;
+    if (rest.length === 0 || exports.length === 0) return false;
+    const subpath = `./${rest.join('/')}`;
+    return !exports.some((key) => key === subpath
+      || (key.endsWith('*') && subpath.startsWith(key.slice(0, -1)))
+      || (subpath.endsWith('*') && key.startsWith(subpath.slice(0, -1))));
+  }).sort();
+}
+
 /** Every namespaced name written in this text, sorted for a stable report. */
 export function extractReferences(text) {
   const found = new Set();
@@ -255,35 +344,112 @@ function codeReferences(known) {
   return missing;
 }
 
+/** Skill-facing prose where a promised hook or package teaches the agent to rely on it. */
+const COMPANION_SURFACES = [
+  'packages/core/src/PHILOSOPHY.md',
+  'packages/core/src/skills',
+  'packages/core/src/agents',
+  'packages/core/src/commands',
+  'packages/packs',
+];
+
+/** Workspace packages by name, each with its export keys. */
+/** The entries of a directory, or none when it does not exist. */
+function children(path) {
+  try {
+    return readdirSync(path);
+  } catch {
+    return [];
+  }
+}
+
+function workspacePackages() {
+  const packages = new Map();
+  // A pack without a package.json is still named `@voidcorp/<pack>` in its
+  // modules. The bare label resolves; no subpath does, since nothing exports one.
+  for (const pack of children(resolve(ROOT, 'packages/packs'))) packages.set(`@voidcorp/${pack}`, ['.']);
+  const roots = ['packages', 'packages/packs', 'apps'];
+  for (const root of roots) {
+    for (const child of children(resolve(ROOT, root))) {
+      let manifest;
+      try {
+        manifest = JSON.parse(readFileSync(resolve(ROOT, root, child, 'package.json'), 'utf8'));
+      } catch {
+        continue;
+      }
+      if (typeof manifest.name !== 'string') continue;
+      const exports = manifest.exports && typeof manifest.exports === 'object' ? Object.keys(manifest.exports) : [];
+      packages.set(manifest.name, exports);
+    }
+  }
+  return packages;
+}
+
+/** Plugin manifests whose `hooks` say what actually runs. */
+function pluginManifests() {
+  const manifests = [];
+  for (const file of walk(resolve(ROOT, 'packages/core/src')).concat(walk(resolve(ROOT, 'packages/packs')))) {
+    if (basename(file) === 'plugin.json') manifests.push(JSON.parse(readFileSync(file, 'utf8')));
+  }
+  return manifests;
+}
+
+/** Hooks and packages promised by skill prose that nothing provides. */
+function companionReferences() {
+  const wired = wiredHooks(pluginManifests());
+  const packages = workspacePackages();
+  const missing = [];
+  for (const surface of COMPANION_SURFACES) {
+    for (const file of walk(resolve(ROOT, surface))) {
+      if (basename(file) === 'plugin.json') continue;
+      const contents = readFileSync(file, 'utf8');
+      const hooks = citedHooks(contents).filter((name) => !wired.has(name));
+      const imports = unresolvedPackages(citedPackages(contents), packages);
+      if (hooks.length > 0 || imports.length > 0) missing.push({ file: relative(ROOT, file), hooks, imports });
+    }
+  }
+  return missing;
+}
+
 function main() {
   const known = knownNames();
   const codeMissing = codeReferences(known);
+  const companionMissing = companionReferences();
   const namespaced = [];
   const dangling = [];
   const pluginMissing = [];
-  for (const surface of SURFACES) {
-    for (const file of walk(resolve(ROOT, surface))) {
-      const contents = readFileSync(file, 'utf8');
-      const plugin = basename(file) === 'plugin.json';
-      const text = plugin ? JSON.parse(contents)?.description : contents;
-      if (typeof text !== 'string') continue;
-      if (plugin) {
-        const missing = danglingReferences(extractPluginReferences(text), known);
-        if (missing.length > 0) pluginMissing.push({ file: file.slice(ROOT.length + 1), names: missing });
-      }
-      const found = extractReferences(text);
-      if (found.length === 0) continue;
-      const relative = file.slice(ROOT.length + 1);
-      namespaced.push({ file: relative, names: found });
-      // A namespaced name that also names nothing is worth saying separately:
-      // dropping the namespace would not save it.
-      const missing = danglingReferences(found, known);
-      if (missing.length > 0) dangling.push({ file: relative, names: missing });
+  const markdownMissing = [];
+  const markdownFiles = new Set(liveMarkdownSurfaces()
+    .flatMap((surface) => walk(resolve(ROOT, surface))).filter((file) => file.endsWith('.md')));
+  const markdownKnown = new Set([...known, ...DECLARED.map((entry) => entry.name),
+    PRODUCT_IDENTITY.commands.primary, ...PRODUCT_IDENTITY.commands.deprecated]);
+  const files = new Set([...SURFACES.flatMap((surface) => walk(resolve(ROOT, surface))), ...markdownFiles]);
+  for (const file of files) {
+    const contents = readFileSync(file, 'utf8');
+    const plugin = basename(file) === 'plugin.json';
+    const text = plugin ? JSON.parse(contents)?.description : contents;
+    if (typeof text !== 'string') continue;
+    if (markdownFiles.has(file)) {
+      const missing = danglingReferences(markdownReferences(text), markdownKnown);
+      if (missing.length > 0) markdownMissing.push({ file: relative(ROOT, file), names: missing });
     }
+    if (plugin) {
+      const missing = danglingReferences(extractPluginReferences(text), known);
+      if (missing.length > 0) pluginMissing.push({ file: file.slice(ROOT.length + 1), names: missing });
+    }
+    const found = extractReferences(text);
+    if (found.length === 0) continue;
+    const rel = relative(ROOT, file);
+    namespaced.push({ file: rel, names: found });
+    // A namespaced name that also names nothing is worth saying separately:
+    // dropping the namespace would not save it.
+    const missing = danglingReferences(found, known);
+    if (missing.length > 0) dangling.push({ file: rel, names: missing });
   }
-  if (namespaced.length === 0 && pluginMissing.length === 0 && codeMissing.length === 0) {
+  if (namespaced.length === 0 && pluginMissing.length === 0 && codeMissing.length === 0
+    && companionMissing.length === 0 && markdownMissing.length === 0) {
     process.stdout.write(
-      `check-skill-references: code references, live surfaces and plugin descriptions resolve (${String(known.size)} known names).\n`,
+      `check-skill-references: code references, live surfaces, plugin descriptions, hooks and packages resolve (${String(known.size)} known names).\n`,
     );
     return;
   }
@@ -302,12 +468,23 @@ function main() {
   for (const { file, names } of pluginMissing) {
     process.stderr.write(`${file}: ${names.join(', ')} names no live skill; correct the plugin description.\n`);
   }
+  for (const { file, names } of markdownMissing) {
+    process.stderr.write(`${file}: ${names.join(', ')} names no live skill; correct the runtime instruction.\n`);
+  }
   for (const { file, names, bare } of codeMissing) {
     if (names.length > 0) {
       process.stderr.write(`${file}: ${names.join(', ')} resolves to no skill, retirement or declared identifier.\n`);
     }
     for (const name of bare) {
       process.stderr.write(`${file}: skills/${name}/SKILL.md names an unprefixed skill directory.\n`);
+    }
+  }
+  for (const { file, hooks, imports } of companionMissing) {
+    if (hooks.length > 0) {
+      process.stderr.write(`${file}: ${hooks.join(', ')} names no hook a plugin manifest runs.\n`);
+    }
+    if (imports.length > 0) {
+      process.stderr.write(`${file}: ${imports.join(', ')} resolves to no workspace package export.\n`);
     }
   }
   process.exitCode = 1;

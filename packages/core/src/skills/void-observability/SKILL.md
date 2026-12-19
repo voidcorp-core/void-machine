@@ -58,7 +58,7 @@ logger.error({ err, orderId }, 'payment_failed');
 A user request crosses HTTP → service → DB → external API → response. The trace ID follows.
 
 ```typescript
-// in pack-nextjs Server Action wrapper
+// a wrapper your project owns; no pack ships `withTraceContext`
 import { withTraceContext } from '@repo/observability';
 
 export const checkoutAction = withTraceContext(async (input: CheckoutInput) => {
@@ -142,13 +142,13 @@ The cost is small. The benefit during investigation is "I can filter to the exac
 | Queue depth / lag (jobs, webhooks) | Backlog detection |
 | Cost per business event (LLM tokens, third-party calls) | Composes with `void-llm-cost-discipline` |
 
-The skill mandates WHAT. The pack (`pack-nextjs`) provides HOW (Vercel Analytics + Sentry + custom emitters).
+The skill mandates WHAT. The project chooses HOW (for example Vercel Analytics, Sentry or custom emitters); no pack installs one.
 
 ---
 
 ## Sentry integration (default)
 
-Provided by `pack-nextjs`. Defaults:
+No pack installs or configures Sentry. When a project uses it, configure these defaults (`void-instrumentation-setup` in `pack-nextjs` shows the Next.js wiring):
 
 - `Sentry.setUser({ id: hash(userId) })` — anonymized scope
 - `Sentry.addBreadcrumb` at every business event
@@ -156,11 +156,11 @@ Provided by `pack-nextjs`. Defaults:
 - Fingerprinting by error class + message hash (deduplicates noise)
 - Performance monitoring at 10% sampling (head-based) in prod, 100% in dev
 
-Switch via `voidcorp.config.json` if a project chooses Highlight / OpenObserve / vendor X.
+A project that chooses another vendor records that choice through `void-decide`.
 
 ---
 
-## No PII, no secrets, ever (composes with `void-security-guidance`)
+## No PII, no secrets, ever (composes with `void-security`)
 
 ```typescript
 // banned
@@ -172,7 +172,7 @@ logger.info({ userId: user.id, event: 'sign_in_success' });
 
 ### Logger config redacts at serialization
 
-`pack-monorepo` provides:
+Configure the project logger to redact at serialization. No pack ships this configuration; with pino:
 
 ```typescript
 const logger = pino({
@@ -187,7 +187,7 @@ Defense in depth. The discipline says "don't log it." The config says "even if y
 ## What NOT to log
 
 - Full request bodies (PII / secrets / massive payloads). Log specific fields with explicit allowlist.
-- Passwords, tokens, API keys, authentication session IDs/cookies, JWTs (composes with `void-security-guidance`)
+- Passwords, tokens, API keys, authentication session IDs/cookies, JWTs (composes with `void-security`)
 - Email addresses unredacted in production logs (consider hashing or partial redaction depending on compliance)
 - Full database rows (PII risk)
 - LLM full prompts / responses (PII + cost) — log token counts and structural metadata, not content
@@ -197,13 +197,13 @@ Defense in depth. The discipline says "don't log it." The config says "even if y
 
 ## Composition with other skills
 
-- **With `void-security-guidance`**: PII / secret redaction at log time. Logger config layer is defense in depth.
+- **With `void-security`**: PII / secret redaction at log time. Logger config layer is defense in depth.
 - **With `void-debug`**: if visibility is the gap, FIX IT FIRST — add the missing logs / traces — then debug with real signal.
 - **With `void-async-safety`**: trace propagation across job / webhook / queue boundaries.
 - **With `void-hexagonal-architecture`**: error boundaries live at adapter boundaries; structured logging at use-case entry/exit.
-- **With `void-llm-cost-discipline`**: token counts logged at every LLM call site. Cache hit rate logged.
+- **With `void-llm-cost-discipline`**: record available token, latency, model and cache signals without prompt or response content.
 - **With `void-code-review`**: flags missing observability (no log at use-case entry, no breadcrumb at business event, error swallowing).
-- **With `void-commit-discipline`**: `feat:` commits adding business logic mention the observability surface added.
+- **Commit rationale**: `feat:` commits adding business logic mention the observability surface added.
 
 ---
 

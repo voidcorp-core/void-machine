@@ -1,7 +1,7 @@
 ---
 skill: service-package
 pack: harness-monorepo
-status: shipped
+status: retired
 strategy: native
 target_loc: 200
 phase: F
@@ -47,3 +47,14 @@ This skill is **native** — no external source. It distills the existing `01-mo
 ## Open questions
 
 - Should `package.json` template be a separate file (`templates/package.json`) consumers can copy? For now it's inlined in the SKILL.md. Decision deferred until we have 3+ consumer-built packages to compare.
+
+
+## P3.2b retirement, 2026-12-09
+
+This file preserves the historical design and rejected alternatives above.
+Its scaffold, topology and hook guarantees no longer describe active guidance.
+`void-package-extraction` now owns the useful package-boundary judgment.
+The [survivor audit](void-package-extraction.md#p32b-consolidation-2026-12-09)
+records the six responsibility groups, replacement owners and overlap estimate.
+The source SKILL.md, harness.yaml and .source are removed together; their former
+provenance is retained here and linked from the survivor's .source.

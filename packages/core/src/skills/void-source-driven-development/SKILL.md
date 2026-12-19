@@ -19,7 +19,7 @@ When you configure or call a third-party tool (framework, library, CLI, API, bui
 
 1. **Find the installed version.** Read the lockfile (`pnpm-lock.yaml`, `package-lock.json`, `Cargo.lock`) or the resolved entry, not just the `^x` range in `package.json`. Options change between majors; the range lies about what is actually resolved.
 2. **Read the docs for that version.** Pin the docs to the resolved major/minor. Latest-docs for an older installed version is a silent mismatch.
-3. **Prefer a clean read.** Use the `defuddle` skill (or WebFetch) on the official docs. Strip nav and ads to the load-bearing prose. Distrust third-party tutorials, blog posts, and Stack Overflow answers: they are dated by construction and rarely say which version they target.
+3. **Prefer a clean read.** Use the runtime's web fetch tool on the official docs (this harness ships no reader skill). Strip nav and ads to the load-bearing prose. Distrust third-party tutorials, blog posts, and Stack Overflow answers: they are dated by construction and rarely say which version they target.
 4. **Cite when it helps.** For a non-obvious choice, put the URL + section (or doc path) in the commit body, the PR, or a comment next to the config, so the next reader can re-derive it. A missing citation never blocks on its own.
 
 Memory proposes; docs dispose.
@@ -41,7 +41,7 @@ When the docs and a working example genuinely conflict and you cannot resolve it
 
 ## What "cite the reference" looks like
 
-In a commit (composes with `void-commit-discipline` — the "why" carries the source):
+In a commit, the rationale carries the source:
 
 ```
 chore(build): set vite `build.target` to es2022
@@ -82,7 +82,7 @@ What verifies a config line is the read of the version-matched docs, not the pre
 
 Some runs have no egress: a sandboxed autonomous worker, an air-gapped CI step. You still must not write config from memory. Two moves keep the rule intact without opening the network:
 
-1. **Inject the doc, do not fetch it.** Treat the version-matched reference as an *input*, not a side effect: pass the doc text (or a curated, version-pinned excerpt committed to the repo) into the decision as a parameter — a port — and validate its shape at the boundary with Zod before you trust it (e.g. assert the option you are about to set actually appears in the supplied reference). This is functional core / imperative shell: fetching is an adapter concern, the choice logic takes the doc as data. It composes with `void-hexagonal-architecture` and `void-security-guidance` (untrusted input is validated at the edge).
+1. **Inject the doc, do not fetch it.** Treat the version-matched reference as an *input*, not a side effect: pass the doc text (or a curated, version-pinned excerpt committed to the repo) into the decision as a parameter — a port — and validate its shape at the boundary with Zod before you trust it (e.g. assert the option you are about to set actually appears in the supplied reference). This is functional core / imperative shell: fetching is an adapter concern, the choice logic takes the doc as data. It composes with `void-hexagonal-architecture` and `void-security` (untrusted input is validated at the edge).
 
 2. **If no version-matched doc is reachable and the semantics you are writing are genuinely uncertain, incur a `source-debt`.** A missing citation is not a source-debt. A `source-debt` is a short, honest note, in the commit body or the PR, naming exactly which `tool@version` option was authored offline and what remains uncertain about it. It is the alternative to guessing silently, not a mandatory field: a label or checkbox may carry it if the project uses one, but neither is the authority.
 
@@ -95,7 +95,7 @@ This widens egress by **zero** (decision A3): offline work defers the verificati
 ## Composition
 
 - **Upstream of `void-plan`** — stack decisions in a plan must be grounded in current official docs, not remembered defaults. A plan step that pins a library cites the doc that justifies the choice.
-- **With `void-commit-discipline`** — the mandatory "why" in the commit body is where the source citation lives. The git log becomes the audit trail of *why this config*, traceable to a versioned doc.
+- **Commit rationale** — the mandatory "why" in the commit body is where the source citation lives. The git log becomes the audit trail of *why this config*, traceable to a versioned doc.
 - **With `void-decide`** (pack-monorepo) — a structural tool choice becomes an ADR whose "Alternatives considered" cites the official docs of each option, not folklore.
 - **Contrast with memory-driven work** — the failure mode this skill replaces is writing config from training recall and only checking docs when it breaks. Invert that order.
 
@@ -120,7 +120,7 @@ This widens egress by **zero** (decision A3): offline work defers the verificati
 The work is not done until the source check is done. Before marking any third-party config or usage complete:
 
 - [ ] Installed version identified from the lockfile (not the `package.json` range).
-- [ ] Official docs for **that** version read (via `/defuddle` / WebFetch, not memory or a tutorial).
+- [ ] Official docs for **that** version read (via the runtime's web fetch tool, not memory or a tutorial).
 - [ ] Every non-obvious option checked against that doc; cited briefly where it helps the next reader (never blocking on its own).
 - [ ] Any memory-vs-docs conflict resolved in favor of the docs, or surfaced as an open question if irresolvable.
 

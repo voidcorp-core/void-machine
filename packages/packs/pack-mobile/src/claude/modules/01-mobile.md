@@ -1,50 +1,42 @@
 # Mobile conventions (`@voidcorp/pack-mobile`)
 
-Expo + React Native conventions. Composes with `@voidcorp/pack-react` for component primitives (Tappable, tokens, accessibility).
+This pack guides Expo and React Native projects. Read the project's resolved SDK
+and library versions; preserve its native-project ownership and architecture.
+The pack supplies guidance, not native components, libraries or automatic checks.
 
-## Stack
+## Decision owners
 
-- **Expo SDK** (latest LTS), managed workflow by default; eject only with explicit justification.
-- **EAS Build** for binaries, **EAS Update** for OTA JS bundle updates.
-- **expo-router** for filesystem routing (mirrors Next.js App Router conventions).
+- `void-expo-config-plugins` owns native-project ownership, static/dynamic config,
+  compatible libraries and the choice between plugins and native modules.
+- `void-expo-router-pattern` owns navigation when the app uses Expo Router.
+  Follow its SDK conventions, not an assumed Next.js-equivalent application tree.
+- `void-eas-build-profile` owns build variants, environments and distribution.
+  Its offline configuration check does not prove a native build.
+- `void-ota-update-strategy` owns runtime compatibility, isolated previews,
+  authorized publication and recovery. No production destination is implied.
 
-## Layout
+## Native interface
 
-```
-apps/<app>/
-├── app/                         # expo-router routes (mirrors Next.js conventions)
-│   ├── (tabs)/                  # Tab navigation root
-│   ├── (modal)/                 # Modal screens
-│   └── _layout.tsx
-├── components/                  # See harness-react (same purity rules)
-├── services/                    # Domain logic (shared with web if monorepo)
-├── adapters/                    # Native module wrappers
-└── app.config.ts                # Expo config (NEVER app.json — config.ts is typed)
-```
+Follow the installed SDK's [safe-area guidance](https://docs.expo.dev/develop/user-interface/safe-areas/)
+for content around system bars, cutouts and navigation. Use actual insets rather
+than hard-coded notch padding; account for what the navigator already handles.
 
-## Safe-area
+Use the project's native primitives and design tokens. Keep touch targets at least
+44×44 pt on iOS and 48×48 dp on Android, following [Apple](https://developer.apple.com/design/human-interface-guidelines/buttons)
+and [Android](https://developer.android.com/guide/topics/ui/accessibility/apps) guidance.
+Verify labels, roles, focus order and text scaling with the supported platforms'
+accessibility tools, including VoiceOver and TalkBack. The installed
+[React Native accessibility APIs](https://reactnative.dev/docs/accessibility) own implementation.
 
-- Wrap every screen root in `<SafeAreaView>` from `react-native-safe-area-context`.
-- Never hard-code top padding to "skip the notch" — that breaks on devices without one.
+`void-accessibility` owns the shared accessibility intent and web checks;
+`void-frontend-design` owns layout and visual choices. DOM/Radix primitives,
+CSS pixel targets and web checks do not certify a native interface.
 
-## Touch targets
+## Shared application boundaries
 
-44×44 baseline (iOS) / 48×48 (Material). The `<Tappable>` primitive from `@repo/ui` enforces this on both web and native via platform-aware sizing.
-
-## Native modules
-
-- Prefer Expo modules (`expo-camera`, `expo-haptics`, …) over bare RN modules.
-- If a native module is needed that Expo doesn't provide, build it as an Expo Module (typed, autolinked) — not as a config plugin patch.
-- Document the dependency in `app.config.ts` plugins array with a comment explaining the WHY.
-
-## OTA updates (EAS Update)
-
-- Critical fixes can ship as JS-only via `eas update --branch production`.
-- Native binary changes (new module, native config) require a new build.
-- The `app/_runtime-version.ts` file declares the minimum runtime version; bump it when shipping a native binary so older OTA bundles don't run on the new binary.
-
-## Composition
-
-- `harness-react` — same component purity, same primitives (Tappable, tokens).
-- `void-accessibility` — VoiceOver/TalkBack labels, focus order, dynamic type.
-- `harness-server` — mobile app talks to the same Server Actions as the web app; share the action schemas via `@repo/api-types`.
+Compose with `harness-react` for presentation, forms and state decisions where applicable.
+It supplies no cross-platform `Tappable` or other component implementation.
+Keep data access behind the project's supported mobile API and server authorization.
+`void-api-and-interface-design` owns that interface contract. Shared schemas do not
+establish a transport; use Server Actions only with explicit framework support
+and integration evidence for the actual mobile client.

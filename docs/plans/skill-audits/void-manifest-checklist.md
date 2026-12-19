@@ -1,20 +1,39 @@
 ---
-skill: manifest-checklist
+skill: void-manifest-checklist
 pack: harness-pwa
 status: shipped
-strategy: native
-target_loc: 250
-audit_date: 2026-06-01
+strategy: distill
+audit_date: 2026-12-09
 ---
 
-# Audit: harness-pwa:manifest-checklist
+# Audit: void-manifest-checklist
 
-**Need.** Manifests fail silently — installability gone with no error visible to dev. Maskable icon trap, name vs short_name confusion, missing fields all cause "install prompt never appears". This skill ships a field-by-field checklist with the WHY for each.
+The skill retains application identity, intended launch, navigation scope and icon design decisions.
+The served resource and target browser own interpretation. Framework types check generated input, not HTTP output.
 
-**Wins.** Concrete JSON template. Field-by-field with motivation. Anti-pattern list catches the 6 common failures. Optional-fields-worth-adding section (categories, screenshots, shortcuts).
+| Removed guidance | Better owner or evidence |
+| --- | --- |
+| Full manifest template and mandatory optional members | W3C member semantics, existing framework type and supported platform criteria |
+| Four separate icons, forced extension and blanket relative/query URL bans | Actual response, decoded icons and native URL/member interpretation |
+| Lighthouse PWA score 100 | Retired in Lighthouse 12; inspect the served manifest and target browser diagnostics |
+| Manifest scope as SW scope; SW as universal install prerequisite | Separate browser contracts and the installation/worker skills |
 
-**Loses to.** Non-PWA web apps (no install goal). Mobile apps (different manifests — Expo handles).
+## Evidence and limits
 
-**Composes with.** `harness-pwa:install-prompt-ux` (installability requires valid manifest). `harness-pwa:service-worker-strategy` (manifest + SW = installable). `harness-react:accessibility-check` (lang + dir are a11y signals). `harness:frontend-design` (theme_color + icon design).
+The existing probe used Chrome for Testing 159.0.8154.59 with CDP protocol 1.3.
+The positive served manifest preserved standalone display and its launch query.
+Unknown display produced a noncritical diagnostic; truncated JSON produced a critical diagnostic.
+The initial assertion expected `standalone`, but CDP returned `kStandalone`.
+The corrected verifier passed against the same three saved responses, without a browser rerun.
 
-**Why not in core.** PWA-specific artifact.
+This experimental Chromium API is not a universal gate. Parsing does not establish installation,
+icon usability, offline behavior, Safari support or complete W3C conformance.
+No browser probe was repeated for this editorial adoption.
+The local preparation evidence is `.void/machine/p3-pwa-tool-probes/REPORT.md` in the integration worktree.
+Sources and dated drafts are listed in the skill's `.source`; they do not prescribe a consumer upgrade.
+
+## History
+
+The June 2026 native audit praised a concrete template and optional-field checklist.
+Those examples are superseded because browser contracts and native diagnostics cover the deterministic parts more accurately.
+The PWA-specific judgment remains. This change uses no absence-of-use inference.

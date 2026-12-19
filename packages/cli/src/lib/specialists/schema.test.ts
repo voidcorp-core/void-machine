@@ -38,13 +38,13 @@ describe('parseSpecialistContract', () => {
     expect(() => parseSpecialistContract({ ...ARCHITECT_CONTRACT, independence: 'shared-context' }, 'context.yaml')).toThrow(/independence/);
   });
 
-  it('accepts 500 description characters and rejects 501', () => {
-    expect(parseSpecialistContract({ ...ARCHITECT_CONTRACT, description: 'x'.repeat(500) }, 'target.yaml').description)
-      .toHaveLength(500);
+  it('accepts 250 description characters and rejects 251', () => {
+    expect(parseSpecialistContract({ ...ARCHITECT_CONTRACT, description: 'x'.repeat(250) }, 'target.yaml').description)
+      .toHaveLength(250);
     expect(() => parseSpecialistContract(
-      { ...ARCHITECT_CONTRACT, description: 'x'.repeat(501) },
+      { ...ARCHITECT_CONTRACT, description: 'x'.repeat(251) },
       'over-cap.yaml',
-    )).toThrow(/description.*500/i);
+    )).toThrow(/description.*250/i);
   });
 
   it('renders the failure-policy invariants into every native agent contract', () => {
@@ -54,6 +54,18 @@ describe('parseSpecialistContract', () => {
     expect(instructions).toContain('`blocked` or `degraded` verdict requires');
     expect(instructions).toContain('sandboxed command tool');
     expect(instructions).toContain('never run scripts, builds, tests');
+  });
+
+  // A reviewer has no command tool, so it cannot run `git diff` itself. Told it
+  // always had a context pack when an ad hoc caller sent none, it searched for
+  // the change, ran out of turns and returned `degraded`.
+  it('names where the diff comes from, and degrades at once without it', () => {
+    const instructions = renderSpecialistInstructions(ARCHITECT_CONTRACT);
+
+    expect(instructions).toContain('a diff file');
+    expect(instructions).toContain('`base...head`');
+    expect(instructions).toContain('`diff not supplied`');
+    expect(instructions).not.toContain('Your turns are few on purpose');
   });
 });
 

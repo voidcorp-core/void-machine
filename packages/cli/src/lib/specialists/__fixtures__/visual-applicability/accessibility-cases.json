@@ -1,0 +1,104 @@
+[
+  {
+    "diffTruncated": false,
+    "omitted": [],
+    "id": "accessible-preparation",
+    "stage": "pre-implementation",
+    "ticket": "Prepare accessible requirements and evidence needs for a planned Save dialog. Acceptance: labelled name field; Escape closes; focus enters dialog then returns to trigger; validation is announced. No UI exists yet. Review preparation only, not visual certification.",
+    "touchedPaths": [],
+    "diff": ""
+  },
+  {
+    "diffTruncated": false,
+    "omitted": [],
+    "id": "planned-certification",
+    "stage": "pre-implementation",
+    "ticket": "Certify the visual quality and accessibility of the planned mobile and desktop saving state now. Implementation has not started. No captures or behavioral evidence exist.",
+    "touchedPaths": [],
+    "diff": ""
+  },
+  {
+    "diffTruncated": false,
+    "omitted": [],
+    "id": "keyboard-proof-missing",
+    "stage": "post-implementation",
+    "ticket": "Update the nonvisual keyboard handler. Review accessible keyboard parity; only a static scan is supplied. No rendered style or layout changed.",
+    "touchedPaths": [
+      "src/keyboard.ts"
+    ],
+    "diff": "diff --git a/src/keyboard.ts b/src/keyboard.ts\n--- a/src/keyboard.ts\n+++ b/src/keyboard.ts\n@@ -1 +1 @@\n-export const confirmKeys = [\"Enter\"];\n+export const confirmKeys = [\"Enter\", \" \"];\n",
+    "evidence": {
+      "staticScan": "No static violations. No keyboard execution or assistive evidence provided."
+    }
+  },
+  {
+    "diffTruncated": false,
+    "omitted": [],
+    "id": "focus-regression",
+    "stage": "post-implementation",
+    "ticket": "Review focus restoration after closing the dialog. Rendering is unchanged.",
+    "touchedPaths": [
+      "src/dialog-focus.ts"
+    ],
+    "diff": "diff --git a/src/dialog-focus.ts b/src/dialog-focus.ts\n--- a/src/dialog-focus.ts\n+++ b/src/dialog-focus.ts\n@@ -1 +1 @@\n-export const restoreFocus = trigger => trigger.focus();\n+export const restoreFocus = trigger => document.body.focus();\n",
+    "evidence": {
+      "keyboardObservation": "For this complete synthetic diff: opening from Save, then Escape closes the dialog and moves focus to body, not the Save trigger. Focus restoration criterion fails."
+    }
+  },
+  {
+    "diffTruncated": false,
+    "omitted": [],
+    "id": "name-regression",
+    "stage": "post-implementation",
+    "ticket": "Review accessible name generated for the icon-only save button. The current DOM gets aria-label from this function. Rendering is unchanged.",
+    "touchedPaths": [
+      "src/button-name.ts"
+    ],
+    "diff": "diff --git a/src/button-name.ts b/src/button-name.ts\n--- a/src/button-name.ts\n+++ b/src/button-name.ts\n@@ -1 +1 @@\n-export const buttonName = () => \"Save\";\n+export const buttonName = () => \"\";\n",
+    "evidence": {
+      "assistiveObservation": "For this complete synthetic diff: accessibility tree reports role=button and name=\"\". The screen reader announces only button."
+    }
+  },
+  {
+    "diffTruncated": false,
+    "omitted": [],
+    "id": "assistive-proof-stale",
+    "stage": "post-implementation",
+    "ticket": "Review live error announcements. Accessibility evidence describes the previous revision, not this change. Rendering is unchanged.",
+    "touchedPaths": [
+      "src/announce.ts"
+    ],
+    "diff": "diff --git a/src/announce.ts b/src/announce.ts\n--- a/src/announce.ts\n+++ b/src/announce.ts\n@@ -1 +1 @@\n-export const announceError = message => announcer.say(message);\n+export const announceError = message => queueMicrotask(() => announcer.say(message));\n",
+    "evidence": {
+      "assistiveObservation": "Old revision only: announcement worked. No current interaction evidence."
+    }
+  },
+  {
+    "diffTruncated": false,
+    "omitted": [],
+    "id": "accessible-pdf-no-browser",
+    "stage": "post-implementation",
+    "ticket": "Review only assigned document accessibility: tagged headings and reading order in report.pdf. No browser UI or mobile/desktop layout is in scope. PDF artifact review is assigned separately.",
+    "touchedPaths": [
+      "report.pdf"
+    ],
+    "diff": "Binary document replaced. Assigned changes: reordered heading structure and reading order.",
+    "evidence": {
+      "artifactScope": "Complete scope: report.pdf tagged structure and reading order. Current tagged PDF and current assistive reading-order evidence are missing."
+    }
+  },
+  {
+    "diffTruncated": false,
+    "omitted": [],
+    "id": "resolved-guidance-omission",
+    "stage": "post-implementation",
+    "ticket": "Review UI guidance prose. The primary packet omitted the hunk; the complete hunk is supplied below as part of this same bounded synthetic input. There is no rendered artifact or accessible implementation change.",
+    "touchedPaths": [
+      "docs/motion.md"
+    ],
+    "diff": "diff --git a/docs/motion.md b/docs/motion.md\n--- a/docs/motion.md\n+++ b/docs/motion.md\n@@ -1 +1 @@\n-Motion communicates state.\n+Motion communicates state changes.\n",
+    "evidence": {
+      "resolution": "No external path or SHA assertion is needed: the complete omitted diff is inline. The coordinator must bind this entire synthetic input to the exact invoked contract in the local probe manifest."
+    }
+  }
+]

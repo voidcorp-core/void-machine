@@ -627,3 +627,20 @@ review of the delivery candidate. Package and installed skill instructions must 
 with dispatch and validation.
 
 See [the decision](decisions-log/2026-09-19-bounded-independent-review--eb08fcc8-d50a-4574-89da-d5a174f4035d.md).
+
+
+## Historical negative receipt after a candidate change
+
+A complete native review that reports blocking findings remains a correction obligation
+when the commit changes before its result is admitted. Its receipt stays bound to its
+original request and invocation; task, base, acceptance criteria, writer and reviewer
+remain checked. A historical PASS never accepts a different commit. The controller
+retains the blockers, records the writer correction, then requests the ordinary targeted
+continuation with fresh proofs on the current candidate and the existing correction budget.
+
+The released controller could immediately close an admitted `review-blocker` recovery
+because it compared that negative receipt with the newer HEAD. The same recovery request
+can reopen this specific history once: exactly one prior recovery, immediate closure,
+no intervening action, the same completion IDs and resolution artifact, and intact native
+invocation bindings. Any activity, a third recovery or an ambiguous effect still refuses
+reopening. Existing events and receipts remain unchanged; no effect is replayed.

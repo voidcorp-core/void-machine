@@ -15,11 +15,11 @@ Brand identity (palette, typography stack, motion language) lives in the consume
 
 ## Mobile-first dual-quality
 
-Every UI is designed mobile-first AND must reach first-class quality on both viewports simultaneously. (Folpe rule, `.void/PHILOSOPHY.md`.)
+Every UI is designed mobile-first AND must reach first-class quality on both viewports simultaneously. (Folpe rule.)
 
 - **Layout starts at 360–390px** (iPhone 12 mini → 15 Pro range), progressively enhanced wider.
 - **Never the reverse.** No "desktop-first then squeeze for mobile."
-- **Both viewports screenshot-reviewed before merge** — inspect actual captures; the optional `viewport-screenshot-gate` script only checks PR text.
+- **Both viewports screenshot-reviewed before merge** — inspect actual captures; no installed hook checks them.
 - **No mobile-only / desktop-only features** without an explicit decision recorded through the `void-decide` skill.
 - **Performance budget enforced for both**: LCP < 2.5s on slow 4G mobile AND on desktop fiber (measure with the project's perf tooling — Lighthouse CI, WebPageTest, bundlesize).
 
@@ -46,7 +46,7 @@ does not self-approve the post-build result.
 - "Transform your workflow"
 - Generic CTA: "Get Started Free Forever"
 
-These signal "vibe coded" and lose user trust before the content is read. The companion hook `anti-ai-slop-grep` warns on these patterns in staged copy. Override per-string with explicit code review approval — the discipline is heuristic, the writer is final.
+These signal "vibe coded" and lose user trust before the content is read. No installed hook detects these patterns; catch them in review. The discipline is heuristic, the writer is final.
 
 ### Banned visual patterns by default
 
@@ -123,7 +123,7 @@ Generic AI output over-uses whitespace ("looks clean!") and under-uses density. 
 
 ## Type hierarchy: 3 sizes max + weight + color
 
-The design system tokens (in `pack-nextjs`) expose exactly 3 type sizes:
+The project's design system tokens expose exactly 3 type sizes:
 
 | Token | Use |
 |---|---|
@@ -178,7 +178,7 @@ Motion communicates state change. Not entertainment. Reserve for:
 - Affordance feedback (button press)
 - State transition (success, error)
 
-Duration: < 250ms. Easing: `ease-out` for entry, `ease-in` for exit. The design system (`pack-nextjs`) provides default tokens.
+Duration: < 250ms. Easing: `ease-out` for entry, `ease-in` for exit. The project's design system holds the default tokens.
 
 `prefers-reduced-motion` respected — composes with `void-accessibility`. The design system handles by default.
 
@@ -215,16 +215,16 @@ import { Button } from '@repo/ui';
 <Button variant="primary" onClick={...}>Submit</Button>
 ```
 
-`@repo/ui` is shadcn-style — Radix base + Tailwind tokens + design system extension. Provided by `pack-nextjs`.
+`@repo/ui` is shadcn-style — Radix base + Tailwind tokens + design system extension. The project owns it.
 
 ---
 
 ## Composition with other skills
 
-- **With `void-accessibility`**: a11y is a precondition. Shared mobile-first dual-quality invariant. Shared `viewport-screenshot-gate` hook.
-- **With `void-typescript-strict`**: component props strongly typed; discriminated unions for variants; no `any` in UI.
+- **With `void-accessibility`**: a11y is a precondition. Shared mobile-first dual-quality invariant.
+- **With `void-functional`**: component props strongly typed; discriminated unions for variants; no `any` in UI.
 - **With `void-code-review`**: dimensions `readability` and `correctness` include UI quality flags.
-- **With `pack-nextjs`**: provides `@repo/ui` + design system tokens + Tailwind config + shadcn preset matching this discipline.
+- **With `pack-react`**: component conventions for a project-owned `@repo/ui`, design system tokens and Tailwind config. No pack ships these files.
 - **With `void-ui-review`**: the audit/critique ceiling to this build-time floor — it catches on an existing UI what this skill prevents while building. Downstream.
 - **With `core:experience-designer`**: the read-only pre-build brief upstream; this skill implements it without absorbing product or audit ownership.
 - **With `DESIGN.md`**: the brand contract (palette, type, motion, decisions) is UPSTREAM; this skill consumes it. The file is produced by `impeccable document`/`init` or authored by hand — the schema is the interface, not a gstack workflow.
@@ -232,12 +232,9 @@ import { Button } from '@repo/ui';
 
 ---
 
-## Companion hooks
+## Enforcement
 
-- `viewport-screenshot-gate` (pre-PR on UI changes, shared with `void-accessibility`) — optional PR-text heuristic, not a wired native/CI gate or image validation. Review actual captures.
-- `anti-ai-slop-grep` (pre-commit) — warns on banned copy patterns. Initial list of ~10; grows from `void-learn` harness-gap feedback.
-
-See `../../hooks/`.
+No design hook is installed. Captures at both viewports and the review of copy against the banned patterns are the evidence.
 
 ---
 

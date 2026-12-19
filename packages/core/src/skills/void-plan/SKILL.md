@@ -136,10 +136,10 @@ After writing the plan, scan for:
 
 1. **Placeholders** — any TBD / TODO / vague steps? Fix.
 2. **Missing verification gates** — every step has one? Fix.
-4. **Unrealistic dependencies** — does step N actually need step N-1, or could they parallelize?
-5. **Missing execution handoff** — a standalone plan has a correct resume point; a tracker-backed program has the complete stable order/dependency table?
-6. **Source of authority** — links to the approved spec when present, otherwise records the explicit request?
-7. **Executability gate** (vendored from gstack `/spec`) — can an unfamiliar implementer understand the goal, constraints, dependencies and observable acceptance? Resolve consequential ambiguity; routine implementation choices and investigation stay with the writer.
+3. **Unrealistic dependencies** — does step N actually need step N-1, or could they parallelize?
+4. **Missing execution handoff** — a standalone plan has a correct resume point; a tracker-backed program has the complete stable order/dependency table?
+5. **Source of authority** — links to the approved spec when present, otherwise records the explicit request?
+6. **Executability gate** (vendored from gstack `/spec`) — can an unfamiliar implementer understand the goal, constraints, dependencies and observable acceptance? Resolve consequential ambiguity; routine implementation choices and investigation stay with the writer.
 
 Fix inline. Then user-review gate.
 
@@ -178,7 +178,7 @@ Set `high_risk: true` when the plan touches:
 - Authentication / authorization changes
 - Production data migration (composes with `void-migrations`)
 - Security-sensitive code (secrets, auth tokens, PII)
-- LLM call sites with user-controlled input (composes with `void-security-guidance` LLM section)
+- LLM call sites with user-controlled input (composes with `void-security` LLM section)
 
 ---
 
@@ -192,7 +192,7 @@ Set `high_risk: true` when the plan touches:
 - **With `void-code-review`**: review checkpoints declared in the plan are honored.
 - **With `void-verify`**: the plan's "Done" criteria feed the completion checklist.
 - **With `void-plan-review`**: optional multi-lens review for high-risk plans (downstream of this skill, upstream of implementation).
-- **With `void-commit-discipline`**: each step states the expected conventional-commit message.
+- **Commit intent**: each step states the expected conventional-commit message.
 
 ---
 

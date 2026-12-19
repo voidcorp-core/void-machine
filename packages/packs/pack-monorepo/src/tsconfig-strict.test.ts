@@ -14,14 +14,14 @@ import { dirname, join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 
 // The README promises that a consumer can extend `tsconfig.strict.json` with the
-// configuration it shows, whatever TypeScript it runs from 5.0 onwards. That
+// configuration it shows, whatever TypeScript it runs from 5.8 onwards. That
 // promise is only as good as the example, so the example itself is what gets
 // compiled here, read out of the README rather than restated in this file.
 
 const PACK = dirname(import.meta.dirname);
 const resolve = createRequire(import.meta.url).resolve;
 const COMPILERS = [
-	{ label: 'TypeScript 5.0 (floor)', packageName: 'typescript-5.0' },
+	{ label: 'TypeScript 5.8 (floor)', packageName: 'typescript-5.8' },
 	{ label: 'TypeScript 5.9', packageName: 'typescript-5.9' },
 	{ label: 'TypeScript 6.0', packageName: 'typescript-6.0' },
 	{ label: 'TypeScript 7', packageName: 'typescript' },
@@ -77,6 +77,28 @@ describe.each(COMPILERS)('the documented tsconfig under $label', ({ packageName 
 		expect(result.status).toBe(0);
 		expect(existsSync(join(root, 'dist/index.js'))).toBe(true);
 		expect(existsSync(join(root, 'dist/index.d.ts'))).toBe(true);
+	});
+
+	it.each([
+		['enum', 'export enum State { Ready = "ready", Failed = "failed" }\n'],
+		['parameter property', 'export class Box { constructor(public value: string) {} }\n'],
+	])('rejects a runtime-generating %s', (_kind, source) => {
+		const result = compile(packageName, consumerProject(source));
+
+		expect(result.status).not.toBe(0);
+		expect(result.output).toContain('TS1294');
+	});
+
+	it('accepts ordinary JavaScript with erasable types', () => {
+		const root = consumerProject([
+			'export const states = { ready: "ready", failed: "failed" } as const;',
+			'export type State = typeof states[keyof typeof states];',
+			'export class Box { value: State; constructor(value: State) { this.value = value; } }',
+		].join('\n'));
+		const result = compile(packageName, root);
+
+		expect(result.output).toBe('');
+		expect(result.status).toBe(0);
 	});
 
 	it('enforces the strict options it inherits', () => {

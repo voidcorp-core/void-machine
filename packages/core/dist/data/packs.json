@@ -1,0 +1,62 @@
+[
+  {
+    "name": "harness-monorepo",
+    "label": "harness-monorepo",
+    "description": "Turborepo monorepo conventions",
+    "signals": {
+      "rootFiles": ["turbo.json", "pnpm-workspace.yaml"],
+      "workspaceFiles": [],
+      "dependencies": ["^(turbo|@turbo/)", "^bun$"]
+    }
+  },
+  {
+    "name": "harness-react",
+    "label": "harness-react",
+    "description": "React 19 + shadcn/Radix + accessibility",
+    "signals": {
+      "rootFiles": [],
+      "workspaceFiles": [],
+      "dependencies": ["^(react|react-dom)$"]
+    }
+  },
+  {
+    "name": "harness-nextjs",
+    "label": "harness-nextjs",
+    "description": "Next.js 16 App Router conventions",
+    "signals": {
+      "rootFiles": [],
+      "workspaceFiles": [],
+      "dependencies": ["^next$"]
+    }
+  },
+  {
+    "name": "harness-server",
+    "label": "harness-server",
+    "description": "Server Actions, webhooks, Drizzle, Zod boundaries",
+    "signals": {
+      "rootFiles": [],
+      "workspaceFiles": ["drizzle.config.ts", "drizzle.config.js"],
+      "dependencies": ["^next$", "^(hono|@hono/)", "^drizzle-orm$"]
+    }
+  },
+  {
+    "name": "harness-pwa",
+    "label": "harness-pwa",
+    "description": "PWA manifest, service worker, offline-first",
+    "signals": {
+      "rootFiles": [],
+      "workspaceFiles": ["public/manifest.webmanifest", "public/manifest.json"],
+      "dependencies": ["(next-pwa|workbox-window|@serwist/|serwist)"]
+    }
+  },
+  {
+    "name": "harness-mobile",
+    "label": "harness-mobile",
+    "description": "Expo + React Native + native modules",
+    "signals": {
+      "rootFiles": [],
+      "workspaceFiles": ["app.config.ts", "app.json"],
+      "dependencies": ["^(expo|react-native)$"]
+    }
+  }
+]

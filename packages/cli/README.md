@@ -171,6 +171,24 @@ covers the Node requirement, doctrine-path migration and command removals.
 Generated `cheatsheet` exports are removed; use the workflow guide and native
 skill discovery. Existing exported files remain yours.
 
+### Unwired hook removal
+
+Eight optional shell scripts are removed from the core and CLI packages. Native
+manifest hooks remain active. Manual Git hooks or scripts may still call the removed
+files; inspect those calls and preserve custom copies before upgrading. No consumer
+or global cleanup is supplied here. See the [retirement evidence and migration limits](https://github.com/voidcorp-core/void-machine/blob/main/docs/UNWIRED-HOOK-RETIREMENT.md).
+
+### Security skill consolidation
+
+`void-security-guidance` and `void-security-audit` are replaced by `void-security`.
+Invoke the new name after reloading the runtime. Both daily security defaults and
+Void audit safeguards live there; full audits require Cloudflare's separately
+available `security-audit` dependency. The declaration does not install or verify it.
+Update removes unchanged receipt-owned predecessor files, preserves modified or
+unowned files, and installs the new skill. Review any preserved old custom copy
+before invoking it. The external bare name belongs to its provider, not to Void's
+historical name register. The `security scan` CLI remains available and unchanged.
+
 ### Decision records: breaking command removal
 
 `decisions new`, `decisions check` and `decisions render` are removed. Remove calls

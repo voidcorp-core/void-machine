@@ -45,6 +45,11 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Validate pull request title
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
       # Collect the small independent group, then refuse expensive dependent work.
       - name: Skill references
         id: references
@@ -125,6 +130,9 @@ jobs:
       - name: Build before dependent checks
         if: ${{ needs.consumer-artifact.outputs.docs != 'true' }}
         run: pnpm build
+      - name: Package boundaries
+        if: ${{ needs.consumer-artifact.outputs.docs != 'true' }}
+        run: pnpm boundaries:check
       - name: Compile and inspect the isolated self-host
         if: ${{ needs.consumer-artifact.outputs.docs != 'true' }}
         run: |

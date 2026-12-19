@@ -27,6 +27,22 @@ pointer, touch). `data-testid` is useful when semantic queries do not express th
 applicable loading, empty, error, success and partial states. Focused regressions identify the
 broken contract; broad E2E does not replace them.
 
+## Server and client import boundaries
+
+Test runtime-independent logic directly. When a framework marker blocks a unit test at import,
+inspect the actual import chain and installed versions before changing the existing test config.
+For Vitest, limit `test.alias` to the offending marker and affected test project; an empty module
+can stand in for that marker. Do not prescribe global aliases for both `server-only` and
+`client-only`. React's conditional exports are asymmetric: `server-only` throws by default and
+is empty under `react-server`; `client-only` throws under `react-server`.
+
+Vitest merges test aliases with `resolve.alias`, but does not alias `require` calls. Externalized
+dependencies have different resolution limits; check the installed runner's documentation.
+Keep this substitution confined to unit tests. It neither supplies framework APIs nor proves
+server/client isolation. Verify that boundary separately with the real framework build, without
+test aliases: a forbidden client import must fail and the valid import path must pass.
+A green unit test or a text search for a marker cannot establish those build outcomes.
+
 ## Isolation and readable data
 
 Keep scenario-relevant data near the assertion. Local setup or simple factories often read best;
@@ -73,5 +89,5 @@ defaults. No retry-on-failure, quarantine, skip, or assertion-timeout inflation 
 Use focused units for decisions, integration tests for seams and E2E for critical journeys. Select
 by risk and cost, not a universal ratio. `void-tdd` applies project coverage requirements and actual
 RED/GREEN evidence. Mutation testing is useful for concrete uncertainty or explicit requirements;
-tool presence alone is not an obligation. `void-typescript-strict`, `void-migrations` and
+tool presence alone is not an obligation. `void-functional`, `void-migrations` and
 `void-hexagonal-architecture` own their respective type, migration and boundary contracts.

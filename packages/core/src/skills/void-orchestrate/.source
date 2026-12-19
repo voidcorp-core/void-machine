@@ -14,3 +14,9 @@ Adaptive delegation, researched 2026-10-13 (distilled, no upstream code copied):
 - OpenClaw responsibilities: https://docs.openclaw.ai/concepts/parallel-specialist-lanes
 - Hermes delegation: https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation
 - Hermes task selection: https://hermes-agent.nousresearch.com/docs/guides/delegation-patterns
+
+P4.6 retirement of code-explorer (2026-12-09): retain its context-isolation provenance here.
+- HumanLayer, Advanced Context Engineering: https://www.humanlayer.dev/blog/advanced-context-engineering
+- Anthropic research-agent demo: https://github.com/anthropics/claude-agent-sdk-demos
+Existing bounded research briefs and summary collection cover the mapper's responsibility.
+No fixed map template or new published role is needed. Comparison: docs/plans/skill-audits/code-explorer.md.

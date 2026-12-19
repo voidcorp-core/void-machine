@@ -90,9 +90,9 @@ const SPECIALISTS: readonly SpecialistRoutingContract[] = [
     appliesWhen: { any: ['ux-ui', 'profile-react'] },
   },
   {
-    id: 'core:pdf-specialist',
+    id: 'core:pdf-reviewer-fixture',
     version: 1,
-    name: 'pdf-specialist',
+    name: 'pdf-reviewer-fixture',
     stages: ['pre-implementation', 'post-implementation'],
     appliesWhen: { any: ['pdf'] },
   },
@@ -218,7 +218,7 @@ describe('compileMissionPlan', () => {
     expect(plan.specialists).toEqual([
       expect.objectContaining({ specialistId: 'core:data-migration-engineer', state: 'not-applicable' }),
       expect.objectContaining({ specialistId: 'core:frontend-engineer', state: 'not-applicable' }),
-      expect.objectContaining({ specialistId: 'core:pdf-specialist', state: 'not-applicable' }),
+      expect.objectContaining({ specialistId: 'core:pdf-reviewer-fixture', state: 'not-applicable' }),
     ]);
   });
 
@@ -241,7 +241,7 @@ describe('compileMissionPlan', () => {
     expect(schema.specialists.find((item) => item.specialistId === 'core:data-migration-engineer')?.state).toBe('applicable');
     expect(css.specialists.find((item) => item.specialistId === 'core:data-migration-engineer')?.state).toBe('not-applicable');
     expect(css.specialists.find((item) => item.specialistId === 'core:frontend-engineer')?.state).toBe('applicable');
-    expect(pdf.specialists.find((item) => item.specialistId === 'core:pdf-specialist')?.state).toBe('applicable');
+    expect(pdf.specialists.find((item) => item.specialistId === 'core:pdf-reviewer-fixture')?.state).toBe('applicable');
   });
 
   it('routes baseline QA and security policies into accountable specialist reviews', () => {

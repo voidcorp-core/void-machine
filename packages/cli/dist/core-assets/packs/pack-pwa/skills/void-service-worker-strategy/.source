@@ -1,5 +1,16 @@
-Sources for `void-service-worker-strategy` skill (see `docs/plans/skill-audits/void-service-worker-strategy.md` for the full audit):
+Sources for `void-service-worker-strategy`
 
-- No external source table in the audit — skill distilled into the canonical per-resource-class strategy table, cache versioning rule, update activation patterns, and a Serwist-based config + DevTools debug section.
+Strategy: retain resource, account and activation judgment; use installed library types, plugins and application tests instead of a copied worker configuration.
 
-Strategy: distill. The audit lists no external "Sources audited" table; recorded honestly here.
+- Service worker lifecycle and cache ownership: https://web.dev/articles/service-worker-lifecycle
+- Serwist 9.5.12 source and defaults: https://github.com/serwist/serwist/blob/serwist%409.5.12/packages/core/src/Serwist.ts
+- Expiration: https://serwist.pages.dev/docs/serwist/runtime-caching/plugins/expiration-plugin
+- Precache revisions: https://serwist.pages.dev/docs/serwist/guide/precaching
+- Request replay: https://serwist.pages.dev/docs/serwist/runtime-caching/plugins/background-sync-plugin
+- Workbox Background Sync and fallback limits: https://developer.chrome.com/docs/workbox/modules/workbox-background-sync
+- Cache API semantics: https://developer.mozilla.org/en-US/docs/Web/API/Cache
+
+Adaptation: an expiration comment does not configure a limit. Precache revisions and custom runtime cache cleanup have different owners. Cleanup stays within the application's namespace. Preserve work when activating waiting workers; refresh, skipWaiting and clientsClaim do not replace already loaded code. POST replay is distinct from Cache API storage and server idempotence.
+
+History: the June 2026 audit provided no external source table for its canonical Serwist recipe. The December 2026 audit removes that recipe, universal cache naming, broad personalized caching and aggressive takeover defaults. Serwist 9.5.12 has skipWaiting and clientsClaim false by default. This is a versioned observation, not an instruction to install or upgrade it. No worker behavior was executed by this audit.
+Audit: docs/plans/skill-audits/void-service-worker-strategy.md.

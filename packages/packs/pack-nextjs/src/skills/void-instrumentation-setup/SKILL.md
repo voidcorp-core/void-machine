@@ -1,161 +1,31 @@
 ---
 name: void-instrumentation-setup
-description: Wire instrumentation.ts in Next.js 16 — Sentry, pino logger, OpenTelemetry traces. Edge vs Node runtime split. The single place observability is bootstrapped.
+description: Wire Next server and browser instrumentation for the installed runtime and provider. Use native callbacks, compatible SDK imports and observed error delivery.
 ---
 
 # instrumentation-setup
 
-Use when setting up observability in a fresh Next.js app, OR when adding a new instrumentation tool (Sentry → +OTel, +Datadog, etc.). The pattern: ONE `instrumentation.ts` at the project root, conditionally initializes per runtime.
+Use when wiring observability into a Next application. Select the installed Next version, deployment
+runtime and observability provider before configuring it.
 
-Composes with `void-observability` (the doctrine: pino, structured logs, Sentry user scope). This skill is the Next-specific wiring.
+Place `instrumentation.ts` at the application root, or beside `app` inside `src` when that is the
+application layout. `register` initializes each server instance; runtime-specific modules are
+ordinary explicit imports. Branch on `NEXT_RUNTIME` before importing incompatible SDKs.
 
-## File location
+NodeSDK requires Node. Do not infer that all OpenTelemetry implementations have the same Edge
+restrictions. Cache Components has its own runtime constraints; check the installed version. Do not
+introduce a second provider or SDK without an actual destination and need.
 
-```
-apps/<app>/
-├── instrumentation.ts              # the bootstrap
-├── instrumentation-node.ts         # Node-runtime-specific
-├── instrumentation-edge.ts         # Edge-runtime-specific (optional)
-└── src/
-```
+Use Next's `Instrumentation.onRequestError` contract for server errors and `instrumentation-client`
+for early browser setup when available. Choose correlation and capture ownership to avoid duplicate
+reports. `void-observability` owns event content, privacy and sampling; do not copy vendor
+initialization recipes here.
 
-Next 16 auto-loads `instrumentation.ts` at server startup (both runtimes). `instrumentation-{node,edge}.ts` are convention-driven splits.
+Compile against the chosen SDK types and build the actual application for its runtime. When wiring
+changes, provoke one affected error and observe its arrival and permitted payload at the real or
+locally controlled receiver. A matching callback type does not prove delivery, and one boot does not
+prove one initialization across a deployment.
 
-## Canonical bootstrap
-
-```ts
-// apps/web/instrumentation.ts
-export async function register() {
-  if (process.env.NEXT_RUNTIME === 'nodejs') {
-    await import('./instrumentation-node');
-  }
-  if (process.env.NEXT_RUNTIME === 'edge') {
-    await import('./instrumentation-edge');
-  }
-}
-```
-
-The dynamic imports keep edge bundles slim (Sentry's Node SDK doesn't ship to Edge runtime).
-
-## Node runtime setup
-
-```ts
-// apps/web/instrumentation-node.ts
-import * as Sentry from '@sentry/nextjs';
-import { trace } from '@opentelemetry/api';
-import { NodeSDK } from '@opentelemetry/sdk-node';
-import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
-import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
-import { logger, env } from '@repo/core';
-
-// 1. Sentry
-Sentry.init({
-  dsn: env.SENTRY_DSN,
-  environment: env.NODE_ENV,
-  tracesSampleRate: env.NODE_ENV === 'production' ? 0.1 : 1.0,
-  beforeSend: (event) => {
-    if (event.user?.id) event.user.id = hash(event.user.id);   // anonymize
-    return event;
-  },
-});
-
-// 2. OpenTelemetry (if you ship traces outside Sentry)
-if (env.OTEL_EXPORTER_OTLP_ENDPOINT) {
-  const sdk = new NodeSDK({
-    traceExporter: new OTLPTraceExporter({
-      url: env.OTEL_EXPORTER_OTLP_ENDPOINT,
-    }),
-    instrumentations: [getNodeAutoInstrumentations()],
-  });
-  sdk.start();
-}
-
-// 3. pino is initialized eagerly in @repo/core/logger — nothing to do here.
-
-logger.info({ event: 'app.boot', runtime: 'nodejs' });
-```
-
-## Edge runtime setup
-
-```ts
-// apps/web/instrumentation-edge.ts
-import * as Sentry from '@sentry/nextjs';
-import { env } from '@repo/core';
-
-Sentry.init({
-  dsn: env.SENTRY_DSN,
-  environment: env.NODE_ENV,
-  tracesSampleRate: 0.1,
-  transportOptions: { fetchOptions: { keepalive: true } },   // Edge fetch quirk
-});
-
-// No OTel, no pino — Edge runtime doesn't support them.
-// Use Sentry.captureMessage / addBreadcrumb for structured-ish logs.
-```
-
-Edge can't `fs.write`, can't load native modules, can't use Node `Buffer` outside polyfills. Keep instrumentation minimal.
-
-## What lives where (decision table)
-
-| Concern | Where |
-|---|---|
-| Sentry init | `instrumentation-node.ts` AND `instrumentation-edge.ts` |
-| OpenTelemetry | `instrumentation-node.ts` only |
-| pino logger | `@repo/core/logger` (auto-initialized on import) |
-| Sentry user scope per-request | Server Action / Route handler wrapper (`withTraceContext`) |
-| Request-level traces | OTel auto-instrumentation (Node) |
-| Client-side errors | `app/global-error.tsx` + `Sentry.init` in a `'use client'` provider |
-
-## Client-side Sentry
-
-Server `instrumentation.ts` does NOT cover the browser. For client errors, add a separate provider:
-
-```tsx
-// apps/web/src/app/sentry-provider.tsx
-'use client';
-
-import * as Sentry from '@sentry/nextjs';
-import { useEffect } from 'react';
-
-let initialized = false;
-
-export function SentryProvider({ children }: { children: React.ReactNode }) {
-  useEffect(() => {
-    if (initialized) return;
-    initialized = true;
-    Sentry.init({
-      dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
-      tracesSampleRate: 0.1,
-      replaysSessionSampleRate: 0.1,
-    });
-  }, []);
-  return <>{children}</>;
-}
-```
-
-Wire in `app/layout.tsx`. The `NEXT_PUBLIC_*` env is the only secret-ish value that's safe in the bundle.
-
-## Anti-patterns
-
-- ✗ **Calling `Sentry.init` inside route handlers** — re-inits every request, leaks event listeners
-- ✗ **Same Sentry sample rate in dev and prod** — at 1.0 prod you'll exhaust your event quota
-- ✗ **Logging PII raw** — `beforeSend` should redact user.id, email, etc. Hash or strip.
-- ✗ **OTel auto-instrumentation in Edge** — silently fails because Edge can't load Node native bindings
-- ✗ **One instrumentation.ts that branches on runtime inline** — the dynamic-import pattern keeps bundles clean
-
-## Verification checklist
-
-After setup, in dev:
-
-1. Throw in a Server Component — should surface in Sentry
-2. Throw in a Server Action — should surface
-3. Throw in a Client Component — should surface (client-side init)
-4. Check that user ID is hashed in Sentry events
-5. Check that NODE_ENV-conditional behavior (sample rate) actually differs
-
-## Composition
-
-- `void-observability` — pino + Sentry doctrine (this skill is the Next wiring).
-- `void-security-guidance` — Sentry user scope MUST be hashed; no PII in event payloads.
-- `void-env-validation` — `SENTRY_DSN`, `OTEL_EXPORTER_OTLP_ENDPOINT` validated via Zod in `@repo/core/env`.
-- `void-loading-error-boundaries` — `error.tsx` uses Sentry.captureException; this skill ensures Sentry is initialized when that fires.
+Reference inspected: [Next.js
+16.5.0](https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/instrumentation.mdx).
+Recheck the installed version before using its API.

@@ -13,3 +13,5 @@ Observed RED/GREEN evidence carries the TDD practice; no sibling-file or declara
 
 DEV-444 adaptation: frontend RED now targets component/hook/store/a11y/state behavior, requires a
 keyboard regression before E2E for interactive controls, and binds proof to the current diff.
+
+Shape revision (2026-12-08): conditional material moved to references/ (stack-glue.md, rationalizations.md); the obvious GREEN sample and the checklist that restated the body were removed. The Gotchas section cites recorded failures: #221 and f22426fa (guard routed around via sed, false exploratory marker), 55805f62 / 9d0b5431 / 6c71c513 / bb777265 and a96a19b6 (declaration taken for RED), a692dd4a (mutation demanded without a runner), 9a551321 / PR #504 (commit-by-phase ritual).

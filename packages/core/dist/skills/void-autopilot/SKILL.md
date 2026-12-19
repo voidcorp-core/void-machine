@@ -45,7 +45,7 @@ counts by its source and its destination. Config adds paths through
 
 It never closes, cancels or deletes a ticket, and it never touches `main` or repository settings.
 Autopilot consent alone never authorizes credential operations: these require separate explicit
-scope under `void-security-guidance`. Role restrictions, including read-only reviewers, remain binding.
+scope under `void-security`. Role restrictions, including read-only reviewers, remain binding.
 
 ## Consent and target
 
@@ -163,13 +163,25 @@ A pull request observed merged has no action: move its ticket to Done, clean its
 in `recent`, and ask the curator to re-rank. `refusals` name judgments the kernel would not admit:
 send each back to the agent that produced it.
 
-**Spawning.** Every worker gets its worktree before it starts, at the durable location the
-doctrine's worktree rule names, reused when its branch already has one. A worker never chooses its
-own checkout and never works in the main one. Compose `void-orchestrate` to choose supported
+**Spawning.** Every worker gets its worktree before it starts, placed and reused as the worktree
+rule below says. A worker never chooses its own checkout and never works in the main one. Compose `void-orchestrate` to choose supported
 native delegation and publish its observed worker lifecycle through `agents record`
 under the canonical mission, as `void-orchestrate` defines. Count writers,
 researchers and reviewers against available dispatch capacity; the ticket cap is unchanged.
 An assigned worker executes the unit once, without recursively delegating the complete cycle.
+
+**Worktree placement and lifetime.** A working worktree lives in
+`${VOID_WORKTREES:-${XDG_DATA_HOME:-$HOME/.local/share}/git-worktrees}/<repository>/<branch>`. Never
+place it under `/tmp` or another system temporary path, which a reboot purges with uncommitted work,
+nor inside the repository, where tools that walk the tree see every file twice. Check
+`git worktree list` first and reuse the branch's worktree; Git refusing a second one is a normal
+state. The worktree belongs to the ticket: remove it with `git worktree remove` once the ticket is
+merged, never leave it to the system. An interrupted run keeps it, so uncommitted work stays safe.
+Move a misplaced worktree with `git worktree move`, never by recreating it, and clear references to
+vanished directories with `git worktree prune`. Closing a session, terminal or editor removes no
+worktree and prunes no reference, and freeing disk space never justifies deleting uncommitted work or
+an unmerged worktree. Clean only the temporary fixtures the task created, after keeping the proofs it
+needs. No path names a multiplexer or editor; such tools discover worktrees with `git worktree list`.
 `liveWorkers` reflects reconciled actual sessions and current evidence, never stale pane hints.
 No permission is widened. Collect results before closure; uncertainty requires reconciliation.
 

@@ -115,4 +115,4 @@ de la branche locale.
 - **Amont — `void-implement`** ouvre les PR que cette skill draine ; **`void-autopilot`** lui laisse celles qu'il
   rend à une personne (chemin protégé, verdict non prouvé, branche qui déploie).
 - **Avec `void-verify`** : après le dernier merge, la base se prouve, elle ne se suppose pas.
-- **Avec `void-commit-discipline`** : un commit de merge dit pourquoi il a lieu, comme les autres.
+- **Raison du commit** : un commit de merge dit pourquoi il a lieu, comme les autres.

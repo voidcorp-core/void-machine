@@ -8,6 +8,39 @@ Sources for `void-async-safety` skill (see `docs/plans/skill-audits/void-async-s
 - GitHub webhook redelivery docs — https://docs.github.com/en/webhooks
 - n8n / BullMQ / Inngest docs — tactical references for queue / job patterns
 
-Strategy: distill. Principles from Stripe + Outbox + Pat Helland. Stack-specific implementations (BullMQ vs Inngest vs Trigger.dev) live in packs (pack-monorepo / pack-nextjs-pwa).
+Strategy: distill. Principles from Stripe + Outbox + Pat Helland. Provider SDKs, durable stores,
+job/cron integration and outbox dispatch belong to the consumer, not a harness backend.
 
-Companion: pack wrappers (withWebhookSafety, withJobSafety, withCronSafety). domain_events outbox table schema in pack-monorepo. No new core hooks; code-review flags surface violations.
+Companion: the shipped pack-nextjs withWebhookSafety contract and its canonical tested example.
+No job/cron wrappers, outbox table or dispatcher are shipped. No new core hook.
+
+2026-12-09 P3.6b consolidation:
+- Retired server background-job-pattern provenance: native taxonomy distillation, no external
+  source skill audited or copied. Original tooling references: Inngest, Trigger.dev,
+  Cloudflare Queues and Vercel Cron. Keep its historical audit, not the SDK recipes.
+- Retired server webhook-handler-pattern provenance: provider contracts reviewed 2026-10-30;
+  Stripe replay policy and GitHub failed deliveries. No provider code was vendored.
+- Estimated 65–80% overlap by responsibility groups with this owner, not invocation counts.
+- Preserve deadline/trigger/responsibility/concurrency/recovery judgment and conditional
+  provider distinctions. Remove universal timing thresholds and unshipped wrappers.
+- Canonical executable webhook example and withWebhookSafety source/tests remain unchanged.
+
+Official references consulted 2026-12-09 (web documentation, not installed consumer versions):
+- Stripe raw-body verification, signed delivery freshness, live/sandbox retries:
+  https://docs.stripe.com/webhooks
+- GitHub has no automatic failed-delivery retry:
+  https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries
+- Resend or Svix verification requires the raw body:
+  https://resend.com/docs/webhooks/verify-webhooks-requests
+- Inngest event/function admission versus effect idempotence:
+  https://www.inngest.com/docs/durable-execution/guides-and-advanced/idempotency
+- Cloudflare Queues acknowledgment/retry and configurable dead-letter retention:
+  https://developers.cloudflare.com/queues/configuration/batching-retries/
+  https://developers.cloudflare.com/queues/configuration/dead-letter-queues/
+- Trigger.dev retry, abort and failed-run recovery:
+  https://trigger.dev/docs/errors-retrying
+- Vercel Cron concurrency, authentication and failed invocation behavior:
+  https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs
+
+These references guide decisions only. No provider SDK, remote delivery or durable backend
+was added or certified; changed adapters require their own version-specific behavioral proof.

@@ -1,6 +1,16 @@
-Sources for `void-rate-limit-strategy` skill (see `docs/plans/skill-audits/void-rate-limit-strategy.md` for the full audit):
+Sources for `void-rate-limit-strategy`; current audit: docs/plans/skill-audits/void-rate-limit-strategy.md.
 
-- No external source audited — native distillation of the void-machine rate-limit presets per action class.
-- Doctrine referenced (not vendored): `void-security-guidance` ("rate limit at every boundary"); this skill supplies the HOW (window / max / key).
+Documentation consulted in the P3.6 research on 2026-12-08:
+- Upstash TypeScript algorithms: https://upstash.com/docs/redis/sdks/ratelimit-ts/algorithms
+- Upstash timeout and response behavior: https://upstash.com/docs/redis/sdks/ratelimit-ts/features
+- MDN proxy trust: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For
+- Next.js 16.5.1 async request APIs: https://nextjs.org/docs/app/guides/upgrading/version-16
 
-Strategy: native. Presets and key strategies authored for void-machine; no upstream skill was copied.
+Strategy: native policy choices; no SDK recipe or upstream content copied.
+Keep identity/proxy trust, action scope, budget, burst, combined limits and failure policy.
+Remove universal presets, the untrusted first-IP recipe and the homemade lockout proposal.
+The adopted limiter owns counting and algorithm semantics. Upstash sliding windows are
+approximate, and timeout can allow work; the consumer must inspect its installed contract.
+Core security, API, async safety, observability and testing own their respective controls.
+Upstash/MDN pages are dated consultations, not immutable SDK patch specifications.
+No Redis/backend request, auth operation or consumer quota certification was performed.

@@ -119,7 +119,7 @@ guessed windows. The handler does not invoke `/clear`, `/compact`, or a semantic
 ### Secret environment reads
 
 The runtime-secret policy in
-[`void-security-guidance`](../packages/core/src/skills/void-security-guidance/SKILL.md)
+[`void-security`](../packages/core/src/skills/void-security/SKILL.md)
 uses the project's adopted manager for runtime injection and preserves protected legacy `.env`
 setups. The [server onboarding guide](../packages/packs/pack-server/src/skills/void-env-validation/SKILL.md)
 documents configuration without requiring a plaintext secret file.

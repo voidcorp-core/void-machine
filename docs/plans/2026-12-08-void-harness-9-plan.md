@@ -290,7 +290,7 @@ Dépendance : phase 5 adoptée. Garder le harnais publié actif pendant le déve
 | P6.4 | void-setup : contrôle | Remplace doctor ; vérifie ce que setup écrit et les skills externes déclarés absents ; erreurs et commande de réparation exploitables ; aucune détection d'outil par stack |
 | P6.5 | Hook de version | TTL quotidien, borne totale deux secondes, offline silencieux, skips CI/worker/arbre sale |
 | P6.6 | Garde des secrets | Lecture/écriture couvertes sur Claude/Codex ; commandes fixes ; tests adverses et absence de fuite |
-| P6.7 | Intégration locale et pull request unique | Worker parti de la tête d'intégration ; revue indépendante liée au SHA, verdict gardé seulement à patch-id identique ; avance en `--ff-only` local, un ticket à la fois ; une seule pull request finale, jamais mergée par l'autopilot ; code de merge distant retiré ; compléments ci-dessous |
+| P6.7 | Intégration locale et pull request unique | Worker parti de la tête d'intégration ; revue indépendante liée au SHA, verdict gardé seulement aux conditions de la décision ; chemin protégé confié à une personne ; avance en `--ff-only` local, un ticket à la fois ; une seule pull request finale, jamais mergée par l'autopilot ; code de merge distant retiré ; compléments ci-dessous |
 | P6.8 | Conformance de la nouvelle distribution | Installation, mise à jour, réparation, clone frais, symlinks, conflits de noms et approbations vérifiés |
 | P6.9 | Mesurer le reste du CLI et des moteurs | Inventaire appels, consommateurs, risques uniques et recouvrement des remplaçants |
 | P6.10 | Déplacer chaque comportement utile unique | Script de skill testé, contrat préservé, branchement réel avant retrait |
@@ -301,10 +301,13 @@ Dépendance : phase 5 adoptée. Garder le harnais publié actif pendant le déve
 
 Le hook de version doit borner réseau, reprises et concurrence. Tester cache frais/périmé, horloge et échec réseau.
 Une proposition de mise à jour ne vaut jamais consentement.
-Le script de merge refuse verdict absent, périmé, faux auteur indépendant, checks manquants ou en attente et chemin protégé.
-Conserver les protections de consentement et de branche de déploiement utiles lors de l'extraction.
-Tester la course entre revue, lecture du head et commande de merge.
-Ne pas transformer le script de merge en deuxième orchestrateur.
+L'intégration locale refuse l'avance `--ff-only` sur un verdict absent, périmé ou d'un faux auteur indépendant, et sur un chemin protégé.
+Réutiliser un verdict exige `git patch-id --verbatim` identique sur le diff complet, aucun fichier du ticket touché par la nouvelle base et des vérifications vertes.
+Tester la course entre revue, lecture de la tête et avance de la branche d'intégration.
+Conserver la protection de consentement (`schemaVersion: 3`). L'empreinte de l'état Git partagé couvre `refs/remotes` pour rendre un push de worker visible.
+La reprise reconstruit la frontière depuis les trailers `Void-Ticket` et `Void-Review` de la branche d'intégration.
+La même unité réécrit `AGENTS.md`, `docs/AUTOPILOT-AUTHORITY.md`, `docs/WORKTREES.md` et le skill, et retire `merge-hold.json`.
+Ne pas transformer l'intégration locale en deuxième orchestrateur.
 
 Les builders actuels refusent les symlinks distribués : adapter explicitement la nouvelle frontière, avec tests.
 Ne pas supposer que le paquet peut transporter les liens projet tels quels.

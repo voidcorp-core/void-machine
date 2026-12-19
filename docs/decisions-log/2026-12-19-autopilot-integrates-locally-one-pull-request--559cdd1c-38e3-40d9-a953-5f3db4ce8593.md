@@ -31,19 +31,30 @@ Principe de Folpe, 2026-12-19 : le harness aide au code et ne le freine pas ; il
 2. Chaque worker part de la tête de cette branche, exécute `void-implement` dans son worktree et reste commit-only.
 3. Avant l'intégration d'un ticket, le worker merge la tête courante de la branche d'intégration dans sa branche et relance ses vérifications.
 4. Un relecteur indépendant, en contexte neuf et en lecture seule, juge le diff exact entre la tête d'intégration et la tête du worker. La collecte lui liste les hunks qui affaiblissent une preuve.
-5. Le verdict est lié au SHA jugé. Il reste valable pour une nouvelle tête seulement si le diff à intégrer garde le même patch-id.
-6. Le coordinateur avance la branche d'intégration en `git merge --ff-only`, un ticket à la fois. Aucun push de worker, aucun merge distant.
-7. À la fin, le coordinateur pousse la branche d'intégration et ouvre une seule pull request vers la branche d'intégration du dépôt. Elle liste les tickets, les reçus de revue et les chemins protégés touchés.
-8. L'autopilot ne merge jamais cette pull request. La CI décide, puis une personne ou la file de merge du dépôt.
-9. Le consentement à la sélection autonome reste le bloc `autopilot` de `adr:938d6f52-228d-4013-ac65-f156090416a7`. Il ne donne plus aucun droit de merge.
+5. Le verdict est lié au SHA jugé. Une nouvelle tête garde le verdict seulement si trois conditions tiennent :
+   - `git patch-id --verbatim` est identique sur le diff complet entre la tête d'intégration et la tête du worker ;
+   - les commits arrivés sur la branche d'intégration ne touchent aucun fichier du ticket ;
+   - les vérifications sont vertes sur la nouvelle tête.
+   Sinon, une nouvelle revue est requise.
+6. Un ticket qui touche un chemin protégé ne s'intègre pas en local. La machinerie qui juge, la CI et la release en font partie. Le coordinateur ouvre une pull request pour ce ticket seul, et une personne la relit et la merge.
+7. Le coordinateur avance la branche d'intégration en `git merge --ff-only`, un ticket à la fois. Aucun merge distant. Un worker ne pousse rien ; l'empreinte de l'état Git partagé couvre aussi `refs/remotes` et rend un push visible.
+8. Le dernier commit de chaque ticket intégré porte les trailers `Void-Ticket` et `Void-Review`. La reprise reconstruit la frontière depuis l'historique de la branche d'intégration, sans relancer un worker en double. Le ticket passe en revue dans le tracker à son intégration, et à terminé au merge de la pull request finale.
+9. À la fin, le coordinateur pousse la branche d'intégration et ouvre une seule pull request vers la branche d'intégration du dépôt. Elle liste les tickets et les reçus de revue.
+10. L'autopilot ne merge jamais cette pull request. La CI décide, puis une personne ou la file de merge du dépôt.
+11. Le consentement à la sélection autonome reste celui de `docs/AUTOPILOT-AUTHORITY.md` : un bloc `autopilot` avec `schemaVersion: 3` et un booléen `enabled`. Il ne donne plus aucun droit de merge.
+
+Cette décision prend effet quand P6.7 arrive sur develop. Jusque-là, le code, `AGENTS.md` et `docs/AUTOPILOT-AUTHORITY.md` restent en vigueur. P6.7 les réécrit dans la même unité et retire `merge-hold.json`.
 
 Disparaissent : `autopilot merge`, `arm`, `disarm`, `merges --by-human` et `--automatic`, le hold, `update-branch`, la lecture des checks de la base et la règle de la branche qui déploie.
 Les deux contrôles de l'audit sur les checks distants deviennent sans objet ; la CI de la pull request finale les porte.
 
 ## Risque résiduel accepté
 
+Un worker désobéissant, sur la machine du propriétaire, pourrait écrire un faux verdict local.
+Ses bornes : le lien au SHA et au patch-id verbatim, les chemins protégés relus par une personne, l'empreinte de l'état Git partagé, la CI et le merge humain ou en file de la pull request finale, et la promotion humaine vers la branche qui déploie.
+
 La pull request finale est plus grosse qu'une pull request par ticket.
-Chaque ticket qu'elle contient a déjà sa revue indépendante ; la personne juge la fonctionnalité, pas chaque ligne.
+Chaque ticket qu'elle contient a déjà sa revue indépendante ; la personne juge la fonctionnalité. Les hunks protégés n'y arrivent pas sans relecture humaine, par le point 6.
 Un échec de CI arrive plus tard ; il se corrige sur la branche d'intégration, avec `void-debug`.
 Le compte de tickets bloqués du tracker baisse seulement à la fermeture ; le coordinateur calcule donc la frontière depuis les tickets déjà intégrés en local.
 

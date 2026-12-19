@@ -58,9 +58,3 @@ export function readAutopilotAuthority(root: string): AutopilotAuthority | undef
     autopilotConsentWithheld: !enabled, ...(enabled ? { autopilot: settings } : {}),
   };
 }
-
-export function requireAutopilotAuthority(root: string): AutopilotAuthority {
-  const authority = readAutopilotAuthority(root);
-  if (authority === undefined) refuse('config.autopilot is absent; historical programmes do not declare authority');
-  return authority;
-}

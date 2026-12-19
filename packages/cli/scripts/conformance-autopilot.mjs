@@ -37,7 +37,6 @@ function requirePath(path, label) {
 
 const temporary = await mkdtemp(join(tmpdir(), 'void-autopilot-conformance-'));
 
-
 try {
   const { manifest, tarball } = await conformanceArtifactFromEnvironment();
 

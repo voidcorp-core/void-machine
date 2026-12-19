@@ -328,7 +328,7 @@ export async function doctor(args: readonly string[]): Promise<void> {
     unknown > 0 ? `${unknown} unknown` : undefined,
     // Named apart in the summary too, so "2 not probed" never reads as two
     // things left to investigate (#193).
-    unprobed > 0 ? `${unprobed} not probed (proven by autopilot at preflight)` : undefined,
+    unprobed > 0 ? `${unprobed} not probed (see each line)` : undefined,
     advisory > 0 ? `${advisory} advisory` : undefined,
   ].filter((note): note is string => note !== undefined);
   if (blockers === 0) {

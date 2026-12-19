@@ -304,9 +304,9 @@ Une proposition de mise à jour ne vaut jamais consentement.
 L'intégration locale refuse l'avance `--ff-only` sur un verdict absent, périmé ou d'un faux auteur indépendant, et sur un chemin protégé.
 Réutiliser un verdict exige `git patch-id --verbatim` identique sur le diff complet, aucun fichier du ticket touché par la nouvelle base et des vérifications vertes.
 Tester la course entre revue, lecture de la tête et avance de la branche d'intégration.
-Conserver la protection de consentement (`schemaVersion: 3`). Un hook pre-push du worktree refuse tout push de worker ; l'empreinte de l'état Git partagé couvre aussi `refs/remotes`.
+Conserver la protection de consentement (`schemaVersion: 3`). Le worktree d'un worker refuse tout push par une URL de push propre au worktree ; une ref distante de sa branche refuse l'intégration.
 Un ticket protégé ne compte pas comme intégré avant le merge de sa pull request ; la branche locale intègre ensuite la branche d'intégration du dépôt.
-La reprise reconstruit la frontière depuis les trailers `Void-Ticket` et `Void-Review` de la branche d'intégration.
+La reprise reconstruit la frontière depuis les trailers `Void-Ticket` de la branche d'intégration et les enregistrements d'intégration.
 La même unité réécrit `AGENTS.md`, `docs/AUTOPILOT-AUTHORITY.md`, `docs/WORKTREES.md` et le skill, et retire `merge-hold.json`.
 Ne pas transformer l'intégration locale en deuxième orchestrateur.
 

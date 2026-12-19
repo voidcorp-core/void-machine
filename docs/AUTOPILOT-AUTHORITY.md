@@ -35,6 +35,15 @@ Human holds, additive protected paths, the deployment-branch ban, sequential own
 bound to exact head/base remain unchanged. Nothing in the checkpoint grants permission or proves
 fresh completion; read the full checkpoint and verify current remote/Git/worker observations.
 
+## Protected paths for local integration
+
+The local integration of `adr:559cdd1c` never lands a protected path itself; such a ticket goes
+to a person in its own pull request. `void-autopilot`'s `integrate.mjs` carries the floor and adds
+what the integration tip declares: `.void/protected-paths`, one pattern per line (`#` starts a
+comment, `**` crosses folders, `*` does not, case ignored), and `autopilot.protectedPaths` in
+`.void/config.json`. Both are read from the integration tip, never from a worker's branch, and
+both sit under `.void/**`, which the floor protects. Nothing removes from the floor.
+
 ## Explicit migration example
 
 After a human approves migration, copy the effective legacy values into the new

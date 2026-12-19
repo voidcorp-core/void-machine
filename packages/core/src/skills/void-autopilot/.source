@@ -19,3 +19,12 @@ Sources for `void-autopilot` (see `docs/plans/skill-audits/void-autopilot.md` fo
 - Codex subagents (native) — workers when no cockpit surface is available. Subagents share
   filesystem access, so the isolation comes from the pre-created worktrees and explicit workdirs,
   never from an assumed sandbox.
+- Matt Pocock, `implement-spec` (https://github.com/mattpocock/skills, commit 6634aff) — each
+  implementer merges the integration tip into its own branch, so landing is a fast-forward on a
+  local integration branch, and the run ends with at most one pull request. Adapted
+  (adr:559cdd1c): the fast-forward is a compare-and-swap of the branch ref, it requires an
+  independent verdict bound to the exact change (verbatim patch-id) and a green verification of
+  the exact commit, and a protected path goes to a person in its own pull request.
+- gstack `land-and-deploy` (https://github.com/garrytan/gstack, commit 919b0d5) — an agent never
+  arms auto-merge or joins a queue on its own judgment; the evidence that moved the merge to a
+  person.

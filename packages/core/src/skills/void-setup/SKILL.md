@@ -98,7 +98,8 @@ Running it again completes what is missing and changes nothing else.
 ## 6. Check
 
 When the person asks whether the harness is wired, after an install or an update, or when a rule
-that should have fired did not, run from the repository root with the runtimes agreed at step 3:
+that should have fired did not, run from the repository root. Without `--runtimes` it checks the
+runtimes the project shows (`.claude` or `CLAUDE.md`, `.codex`); name them when in doubt:
 
 ```sh
 node <skill-directory>/scripts/check.mjs --runtimes claude-code,codex
@@ -107,7 +108,8 @@ node <skill-directory>/scripts/check.mjs --runtimes claude-code,codex
 It writes nothing and exits 1 when something is wrong. Each entry of `findings` is a `problem`
 with its `repair` command: `configure.mjs --write` for a project file setup would write,
 `npx skills add` pinned to the locked source for a skill in `skills-lock.json` that is not
-installed, or a fix by hand. A pre-commit or a workflow the person owns is a note, not a finding.
+installed, or a fix by hand. A guard entry left in the settings after `void-security` went away is
+a finding, because it refuses every tool call. A pre-commit or a workflow the person owns is a note.
 Give the person the broken items with their repair commands, then healthy in one line. Never run
 a repair without their yes. Standard tools stay the project's: check does not look for them.
 

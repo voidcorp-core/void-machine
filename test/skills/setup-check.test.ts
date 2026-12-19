@@ -141,6 +141,54 @@ describe('void-setup control mode', () => {
     expect(result.out.findings[0].repair).toMatch(/by hand/);
   });
 
+  it('finds a guard entry left behind once void-security is gone, which refuses every call', () => {
+    const dir = installed(HARNESS, { 'package.json': PACKAGE });
+    run(CONFIGURE, dir, '--write');
+    rmSync(join(dir, '.agents/skills/void-security'), { recursive: true });
+    rmSync(join(dir, '.claude/skills/void-security'));
+    const { 'void-security': _gone, ...rest } = HARNESS;
+    writeFileSync(join(dir, 'skills-lock.json'), LOCK(rest));
+
+    const result = check(dir);
+    expect(result.status).toBe(1);
+    const guard = result.out.findings.find((finding: Finding) => /guard/.test(finding.problem));
+    expect(guard.problem).toMatch(/\.claude\/settings\.json and \.codex\/hooks\.json/);
+    expect(guard.repair).toBe('npx skills add acme/harness@v9.0.0 -s void-security -a claude-code codex -y');
+  });
+
+  it('checks the runtimes the project shows when none are named', () => {
+    const dir = installed(HARNESS, { 'package.json': PACKAGE });
+    rmSync(join(dir, '.claude'), { recursive: true });
+    run(CONFIGURE, dir, '--runtimes', 'codex', '--write');
+    expect(check(dir).out.findings).toEqual([]);
+
+    const unknown = spawnSync(process.execPath, [CHECK, '--runtimes', 'cursor'], { cwd: dir, encoding: 'utf8', env: ENV });
+    expect(unknown.status).toBe(1);
+    expect(unknown.stderr).toMatch(/unknown runtime: cursor/);
+  });
+
+  it('accepts a skill installed from a source it cannot rebuild a command for', () => {
+    const local = { source: './vendor/skills', sourceType: 'local' };
+    const dir = installed({ ...HARNESS, 'house-style': local }, { 'package.json': PACKAGE });
+    run(CONFIGURE, dir, '--write');
+    expect(check(dir).out.findings).toEqual([]);
+
+    rmSync(join(dir, '.agents/skills/house-style'), { recursive: true });
+    const finding = check(dir).out.findings[0];
+    expect(finding.problem).toMatch(/"house-style"/);
+    expect(finding.repair).not.toMatch(/^npx/);
+  });
+
+  it('does not report a managed workflow checked out with CRLF line endings', () => {
+    const dir = installed(HARNESS, { 'package.json': PACKAGE, 'package-lock.json': '{}' });
+    git(dir, 'remote', 'add', 'origin', 'https://github.com/acme/demo.git');
+    git(dir, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/trunk');
+    run(CONFIGURE, dir, '--write');
+    const workflow = join(dir, '.github/workflows/checks.yml');
+    writeFileSync(workflow, readFileSync(workflow, 'utf8').replace(/\n/g, '\r\n'));
+    expect(check(dir).out.findings).toEqual([]);
+  });
+
   it('stops on an earlier harness, whose migration is a separate step', () => {
     const dir = installed(HARNESS, { 'package.json': PACKAGE, '.void/config.json': '{}' });
     const result = check(dir);

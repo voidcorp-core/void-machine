@@ -47,12 +47,12 @@ const HOOKS = [
   { skill: 'void-setup', script: 'version-check.mjs', declarations: 'version-hooks.json', failsClosed: false },
 ];
 
-const TARGETS = {
+export const TARGETS = {
   'claude-code': { path: '.claude/settings.json', key: 'claude' },
   codex: { path: '.codex/hooks.json', key: 'codex' },
 };
 
-const scriptMarker = (skill, script) => `p.join('.agents','skills','${skill}','scripts','${script}')`;
+export const scriptMarker = (skill, script) => `p.join('.agents','skills','${skill}','scripts','${script}')`;
 
 /** Inserts or refreshes the managed block in the file's own line ending; the text outside it is kept. */
 export function mergeBlock(text, block, { begin = BEGIN, end = END } = {}) {
@@ -208,7 +208,12 @@ function ciChanges(root, notes) {
     return [];
   }
   const owned = `exists without its first ${MANAGED} line, so it belongs to the person`;
-  const change = textChange(root, WORKFLOW_FILE, (text) => (text === null || text.startsWith(MANAGED) ? { text: proposed.text } : { error: owned }));
+  // A checkout with core.autocrlf turns the managed file to CRLF; that is not a change.
+  const same = (text) => text.replace(/\r\n/g, '\n') === proposed.text;
+  const change = textChange(root, WORKFLOW_FILE, (text) => {
+    if (text !== null && !text.startsWith(MANAGED)) return { error: owned };
+    return { text: text !== null && same(text) ? text : proposed.text };
+  });
   return [change.reason === owned ? { ...change, kept: true } : change];
 }
 

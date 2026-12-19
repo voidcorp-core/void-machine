@@ -42,6 +42,11 @@ Two scripts in this skill's `scripts/` folder, Node and Git only, each printing 
 checkout. Their state lives in `$(git rev-parse --git-common-dir)/void-autopilot/`, shared by
 every worktree and never versioned. Never write there by hand.
 
+`<base>` is always the remote-tracking ref of the repository's integration branch (for example
+`origin/develop`), for every command. During a run, never move the local base or deploy branch:
+`fetch` updates only the remote-tracking refs, and the shared-state check refuses every ticket in
+flight when a protected local branch moved.
+
 | Command | What it guarantees |
 |---|---|
 | `integrate.mjs start --integration <i> --base <base>` | the local integration branch exists at the base |
@@ -51,12 +56,14 @@ every worktree and never versioned. Never write there by hand.
 | `integrate.mjs verify --path <worktree> -- <command>` | a green run of the project's checks on the exact commit, with a clean tree before and after |
 | `integrate.mjs land --ticket <id> --branch <b> --integration <i> --expect-tip <sha>` | fast-forward by compare-and-swap, only with every guard below |
 | `integrate.mjs frontier --base <base> --integration <i>` | the tickets already landed, from their `Void-Ticket` trailers |
-| `integrate.mjs sync --integration <i> --base <ref> --expect-tip <sha>` | the integration branch takes a base that moved, by a merge commit built without a worktree; a conflict refuses |
+| `integrate.mjs sync --integration <i> --base <base> --expect-tip <sha>` | the integration branch takes a base that moved, by a merge commit built without a worktree; a conflict refuses |
+| `integrate.mjs isolate --ticket <id> --branch <b> --integration <i> --base <base> --target <branch>` | a new branch holding this ticket's change alone on the base, for a protected ticket's pull request |
 | `integrate.mjs publish --base <base> --integration <i>` | the final branch touches no protected path and every ticket on it has a recorded landing |
 | `fingerprint.mjs after --ticket <id> --branch <b>` | the shared Git state is the baseline and the branch reached no remote |
 
 `land` refuses unless all hold: the head contains the integration tip read with `--expect-tip`;
-its last commit carries `Void-Ticket: <id>`; no protected path is touched; a green verification
+a commit of the branch carries `Void-Ticket: <id>` and none names another ticket; no protected
+path is touched; a green verification
 of that exact head is recorded; the shared Git state is unchanged and the branch reached no
 remote; and a clean verdict holds the head. A verdict recorded on an earlier head still holds
 only when the change is byte for byte the same (`git patch-id --verbatim`) and the integration
@@ -70,7 +77,7 @@ from the worker's branch. Nothing removes from the floor.
 ## The loop
 
 1. **Start.** Read consent and scope. Name the integration branch `autopilot/<milestone>` and run
-   `start` with the repository's integration branch as base. On resume, read `frontier` first.
+   `start` with `<base>`. On resume, read `frontier` first.
 2. **Select.** The curator ranks at most sixteen ready entries from the approved plan, each with a
    footprint (the files and areas it will touch). A vague ticket goes through `void-ticket` first.
    Preserve human priorities and assignments.
@@ -80,19 +87,30 @@ from the worker's branch. Nothing removes from the floor.
    worktree and its branch.
 4. **Implement.** The worker runs `void-implement` whole in its worktree. It is commit-only: no
    push, no pull request, no tracker move past In Progress, nothing written to the Git state the
-   repository shares (stash, tags, notes, remotes, config). Its last commit carries
-   `Void-Ticket: <id>`. Before returning, it merges the current integration tip into its branch
-   and re-runs its checks.
+   repository shares (stash, tags, notes, remotes, config). Each of its commits carries the
+   trailer `Void-Ticket: <id>`. Before returning, it merges the current integration tip into its
+   branch (`git merge --no-edit <i>`) and re-runs its checks.
 5. **Verify.** Run `verify` on the worker worktree with the command that mirrors the project's CI.
-6. **Review.** Run `review`. Delegate `independent-code-reviewer` through `void-orchestrate`, fresh
-   and read-only, in the review worktree, with the diff, the acceptance criteria and the weakening
-   list as data. Save its JSON answer to a file and run `record`. A blocking verdict goes back to
-   the worker as a batch; after a second blocking round, the ticket goes to a person.
+6. **Review.** Run `review` with a path per head, `<worker path>-review-<first 12 of head>`.
+   Delegate `independent-code-reviewer` through `void-orchestrate`, fresh and read-only, in that
+   worktree, with `reviewSubject` (the ticket, `<base>`, the head, the acceptance criteria hash)
+   and `reviewScope` (general, or the targeted blockers on round 2), so every finding comes back
+   classified; give the diff, the criteria and the weakening list as data. Save its JSON answer
+   outside every worktree and outside the autopilot state, then run `record`. `changes-requested`,
+   or `blocked` with blocking findings, goes back to the worker as a batch; after a second blocking
+   round, the ticket goes to a person. Remove the review worktree once `record` answered.
 7. **Land.** Read the integration tip, then run `land --expect-tip` with it. On refusal, act on its
-   reason: `merge the integration tip` goes back to the worker; `no clean verdict` means review;
-   `no green verification` means verify; a moved tip means read it again; a protected path follows
-   Protected tickets; a changed shared state or a pushed branch goes to a person with the parts
-   named. Never work around a refusal with direct Git.
+   reason:
+   - `merge the integration tip`, a missing `Void-Ticket` trailer, or commits of other tickets: back
+     to the worker;
+   - no clean verdict: review; a review of this head that blocks: back to the worker;
+   - no green verification: verify;
+   - a moved tip: read it again;
+   - the integration branch checked out in a worktree: detach or remove that checkout;
+   - a protected path: Protected tickets;
+   - a changed shared state, a pushed branch, a worker worktree gone or accepting pushes, or a
+     step already recorded: a person, with the parts named.
+   Never work around a refusal with direct Git.
 8. **After landing.** Move the ticket to In Review, remove its worktrees, ask the curator to refresh
    the affected entries, and tell the workers in flight that the tip moved.
 9. **Finish.** When nothing is ready or a person asks to stop, let the tickets in flight land or
@@ -103,9 +121,11 @@ from the worker's branch. Nothing removes from the floor.
 
 ## Protected tickets
 
-A ticket whose change touches a protected path does not land. Push its branch from the
-coordinator checkout and open a pull request for it alone, naming the protected files; a person
-reviews and merges it. It does not count as landed, so tickets that depend on it wait. Once it is
+A ticket whose change touches a protected path does not land. Its branch started from the local
+integration tip and carries every ticket already landed, so never push it. Run `isolate` with a
+target such as `<branch>-protected`, push that branch from the coordinator checkout and open a
+pull request for it alone, naming the protected files; a person reviews and merges it. A ticket
+that does not apply on the base goes to a person. It does not count as landed, so tickets that depend on it wait. Once it is
 merged, fetch, read the integration tip and run `sync` with the updated base, then tell the
 workers in flight that the tip moved.
 
@@ -120,8 +140,9 @@ the ticket landed, never earlier, and never to free disk space. An interrupted r
 
 `independent-code-reviewer`, in a fresh context, read-only, on the exact head. Only what is wrong or
 dangerous blocks, with a location, a concrete consequence and a correction; everything else is
-advisory. A verdict that contradicts its findings, or a reviewer that could not judge, is no
-verdict: delegate once more, then hand the ticket to a person. Round 2 checks round 1's blocking
+advisory. A verdict that contradicts its findings, an unclassified finding, or a reviewer
+that could not judge (`degraded`, or `blocked` on limitations alone) is no verdict: delegate once
+more, then hand the ticket to a person. Round 2 checks round 1's blocking
 findings and what the correction touched; it opens no new general reading. Advisories stay in the
 recap and the final pull request; they create no ticket on their own.
 

@@ -3,7 +3,7 @@
  *
  * Two properties decay silently and are worth a gate: that autopilot delegates the ticket
  * cycle instead of restating it, and that the skill and its scripts name the same commands,
- * so a coordinator never runs a command the script lost or misses a guard it gained.
+ * with the same flags, so a coordinator never runs a command the script lost or calls one wrongly.
  */
 
 import { readFileSync } from 'node:fs';
@@ -14,10 +14,21 @@ const SKILL = readFileSync(new URL('SKILL.md', DIR), 'utf8');
 const TICKET_RUNNER = readFileSync(new URL('../void-implement/SKILL.md', DIR), 'utf8');
 const BODY = SKILL.slice(SKILL.indexOf('\n---', 4) + 4);
 
+const INTEGRATE = readFileSync(new URL('scripts/integrate.mjs', DIR), 'utf8');
+
 /** Commands a script dispatches, read from its own source. */
-function commandsOf(script: string, pattern: RegExp): string[] {
-  const source = readFileSync(new URL(`scripts/${script}`, DIR), 'utf8');
+function commandsOf(source: string, pattern: RegExp): string[] {
   return [...(pattern.exec(source)?.[1] ?? '').matchAll(/\b([a-z]+)\b/g)].map((match) => match[1] ?? '').sort();
+}
+
+/** Each command's flags, from lines that start with the command, as `cmd: --a --b`. */
+function flagsOf(lines: string[], prefix: string): string[] {
+  return lines.flatMap((line) => {
+    const match = new RegExp(`^${prefix}([a-z]+) (.*)$`).exec(line);
+    if (match === null) return [];
+    const flags = [...(match[2] ?? '').matchAll(/(--[a-z][a-z-]*)/g)].map((flag) => flag[1]).sort();
+    return [`${match[1]}: ${flags.join(' ')}`];
+  }).sort();
 }
 
 describe('autopilot skill frontmatter', () => {
@@ -42,13 +53,22 @@ describe('delegation to implement', () => {
 });
 
 describe('the skill and its scripts name the same commands', () => {
-  const integrate = commandsOf('integrate.mjs', /const COMMANDS = \{([^}]*)\}/);
+  const integrate = commandsOf(INTEGRATE, /const COMMANDS = \{([^}]*)\}/);
   const documented = (script: string) =>
     [...new Set([...BODY.matchAll(new RegExp(`${script} ([a-z]+) `, 'g'))].map((match) => match[1] ?? ''))].sort();
 
   it('documents every integrate.mjs command, and only those', () => {
     expect(integrate.length).toBeGreaterThan(5);
     expect(documented('integrate\\.mjs')).toEqual(integrate);
+  });
+
+  it('documents the flags each command takes, as its usage header states them', () => {
+    const header = INTEGRATE.slice(0, INTEGRATE.indexOf('\nimport '));
+    const usage = flagsOf(header.split('\n').filter((line) => /^\/\/ {3}[a-z]+ +--/.test(line)).map((line) => line.slice(5)), '');
+    const table = flagsOf(BODY.split('\n').filter((line) => line.startsWith('| `integrate.mjs '))
+      .map((line) => line.slice('| `integrate.mjs '.length).replace(/` \|.*$/, '')), '');
+    expect(usage.length).toBe(integrate.length);
+    expect(table).toEqual(usage);
   });
 
   it('documents the fingerprint check the coordinator runs', () => {

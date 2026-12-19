@@ -11,6 +11,7 @@
 //   verify   --path <dir> -- <command...>
 //   land     --ticket <id> --branch <b> --integration <i> --expect-tip <sha>
 //   sync     --integration <i> --base <ref> --expect-tip <sha>
+//   isolate  --ticket <id> --branch <b> --integration <i> --base <ref> --target <branch>
 //   frontier --base <ref> --integration <i>
 //   publish  --base <ref> --integration <i>
 import { spawnSync } from 'node:child_process';
@@ -195,17 +196,25 @@ export function review(root, { ticket, branch, integration, path }) {
     diff: `git diff ${tip} ${head}`, weakening: weakening(root, tip, head) };
 }
 
-/** Admits the reviewer's answer: a verdict must agree with its own findings. */
+/**
+ * Admits the reviewer's bounded answer (dispatched with reviewSubject and reviewScope, so each
+ * finding is classified). `pass` holds no blocking finding; `changes-requested` and `blocked`
+ * hold at least one, each with a summary and a concrete consequence, and go back to the worker.
+ * `degraded`, or `blocked` on limitations alone, is a reviewer that could not judge: no verdict.
+ */
 export function admitVerdict(value) {
   if (value === null || typeof value !== 'object' || !Array.isArray(value.findings)) return refuse('the verdict carries no findings list');
-  if (!['pass', 'changes-requested'].includes(value.verdict)) return refuse('the reviewer gave no verdict');
-  const blocking = value.findings.filter((finding) => finding?.classification === 'blocking');
+  if (!['pass', 'changes-requested', 'blocked'].includes(value.verdict)) return refuse('the reviewer could not judge; no verdict');
+  if (value.findings.some((finding) => !['blocking', 'advisory'].includes(finding?.classification))) {
+    return refuse('every finding must be classified blocking or advisory; dispatch the reviewer with reviewSubject and reviewScope');
+  }
+  const blocking = value.findings.filter((finding) => finding.classification === 'blocking');
   if (blocking.some((finding) => typeof finding.summary !== 'string' || typeof finding.consequence !== 'string'
     || finding.summary === '' || finding.consequence === '')) {
     return refuse('a blocking finding needs a summary and a concrete consequence');
   }
   if (value.verdict === 'pass' && blocking.length > 0) return refuse('the verdict passes but lists blocking findings');
-  if (value.verdict === 'changes-requested' && blocking.length === 0) return refuse('the verdict asks for changes but lists none');
+  if (value.verdict !== 'pass' && blocking.length === 0) return refuse('the reviewer could not judge; no verdict');
   return { ok: true, clean: blocking.length === 0, blocking: blocking.length };
 }
 
@@ -308,8 +317,11 @@ export function land(root, flags) {
   if (head === tip) return refuse('the branch carries nothing to land');
   const holder = worktreeOf(root, integration);
   if (holder !== undefined) return refuse(`${integration} is checked out in ${holder}; landing would leave that worktree behind`);
-  const trailer = git(root, ['log', '-1', '--format=%(trailers:key=Void-Ticket,valueonly)', head]).trim();
-  if (!lines(trailer).includes(ticket)) return refuse(`the last commit must carry the trailer Void-Ticket: ${ticket}`);
+  // The worker's own commits name the ticket; a merge of the integration tip may or may not.
+  const named = new Set(lines(git(root, ['log', '--format=%(trailers:key=Void-Ticket,valueonly)', `${tip}..${head}`])));
+  if (!named.has(ticket)) return refuse(`no commit of the branch carries the trailer Void-Ticket: ${ticket}`);
+  const others = [...named].filter((id) => id !== ticket);
+  if (others.length > 0) return refuse('the branch carries commits of other tickets', { tickets: others });
   const hits = protectedHits(root, tip, touched(root, tip, head));
   if (hits.length > 0) return refuse('a protected path goes to a person in its own pull request', { protected: hits });
   if (readJson(state(root, 'verifications', `${head}.json`)) === undefined) return refuse('no green verification is recorded for this head');
@@ -341,6 +353,29 @@ export function sync(root, flags) {
     at: new Date().toISOString() })) return refuse(`${commit} is already recorded as another step`);
   git(root, ['update-ref', '-m', `void-autopilot: sync ${flags.base}`, `refs/heads/${integration}`, commit, tip]);
   return { ok: true, tip: commit, synced: true };
+}
+
+/**
+ * Rebuilds a ticket's change alone on the base, for the pull request a person reviews: its
+ * branch started from the local integration tip, so pushing it would carry every ticket
+ * already landed. The change is the diff from the integration commit it contains to its head.
+ */
+export function isolate(root, flags) {
+  required(flags, 'branch', 'integration', 'base', 'target');
+  const ticket = checkTicket(flags.ticket);
+  const target = checkBranch(flags.target);
+  const head = rev(root, flags.branch);
+  const from = git(root, ['merge-base', head, rev(root, flags.integration)]).trim();
+  const baseSha = rev(root, flags.base);
+  const merged = spawnSync('git', ['merge-tree', '--write-tree', '--no-messages', '--merge-base', from, baseSha, head],
+    { cwd: root, encoding: 'utf8' });
+  if (merged.status !== 0) return refuse('the ticket does not apply cleanly on the base; a person resolves it');
+  const subject = git(root, ['log', '-1', '--format=%s', head]).trim();
+  const commit = git(root, ['commit-tree', merged.stdout.trim().split('\n')[0], '-p', baseSha,
+    '-m', `${subject}\n\nVoid-Ticket: ${ticket}`]).trim();
+  const created = spawnSync('git', ['update-ref', `refs/heads/${target}`, commit, '0'.repeat(40)], { cwd: root });
+  if (created.status !== 0) return refuse(`${target} already exists`);
+  return { ok: true, ticket, branch: target, commit, files: touched(root, baseSha, commit) };
 }
 
 /** Walks the integration branch back to the base: every step must be a landing or a sync this loop recorded. */
@@ -381,7 +416,7 @@ export function publish(root, { base, integration }) {
   return walked.ok ? { ok: true, integration, tip, tickets: ticketsOf(walked.steps) } : walked;
 }
 
-const COMMANDS = { start, worker, review, record, verify, land, sync, frontier, publish };
+const COMMANDS = { start, worker, review, record, verify, land, sync, isolate, frontier, publish };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   main(process.argv.slice(2), ({ command, flags }) => {

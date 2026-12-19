@@ -289,7 +289,7 @@ Dépendance : phase 5 adoptée. Garder le harnais publié actif pendant le déve
 | P6.4 | void-setup : contrôle | Remplace doctor ; vérifie ce que setup écrit et les skills externes déclarés absents ; erreurs et commande de réparation exploitables ; aucune détection d'outil par stack |
 | P6.5 | Hook de version | TTL quotidien, borne totale deux secondes, offline silencieux, skips CI/worker/arbre sale |
 | P6.6 | Garde des secrets | Lecture/écriture couvertes sur Claude/Codex ; commandes fixes ; tests adverses et absence de fuite |
-| P6.7 | Merge autopilot | Revue indépendante exacte, checks complets verts, chemins protégés, mutation concurrente refusée ; hunks qui affaiblissent une preuve signalés au relecteur ; head sans check refusé ; base vérifiée après merge |
+| P6.7 | Merge autopilot | Revue indépendante exacte, checks complets verts, chemins protégés, mutation concurrente refusée ; compléments de l'audit ci-dessous |
 | P6.8 | Conformance de la nouvelle distribution | Installation, mise à jour, réparation, clone frais, symlinks, conflits de noms et approbations vérifiés |
 | P6.9 | Mesurer le reste du CLI et des moteurs | Inventaire appels, consommateurs, risques uniques et recouvrement des remplaçants |
 | P6.10 | Déplacer chaque comportement utile unique | Script de skill testé, contrat préservé, branchement réel avant retrait |
@@ -325,24 +325,36 @@ Ce jalon ne prescrit pas une publication de CLI. Aucun consommateur ne migre ver
 
 Source : [audit comparatif Void, Matt Pocock et gstack](skill-audits/2026-12-19-comparaison-matt-pocock-gstack.md).
 Folpe a approuvé ces unités le 2026-12-19. Ordre : P6.R0, puis P6.7, puis P6.R1 à P6.R8, avant P6.8.
-On garde nos skills et on distille le meilleur des deux dépôts, avec provenance. Aucun des deux n'est installé.
-Les dépendances Cloudflare security-audit, Anthropic claude-api et impeccable restent déclarées.
+Décisions liées :
+[Void possède ses skills de méthode](../decisions-log/2026-12-19-own-the-method-skills--5c04402c-0f10-4ddb-bc58-905010ad75a1.md)
+et [un catalogue unique remplace les packs](../decisions-log/2026-12-19-single-skill-catalogue--c1f15731-20fa-4c0e-9a3a-c72d787a6829.md).
+La première limite la doctrine « dépendre, ne pas copier » aux skills spécialisés d'un domaine.
+Cloudflare security-audit, Anthropic claude-api et impeccable restent des dépendances déclarées.
+La seconde remplace la liste de packs de P6.1 et P6.2.
 
 | Unité | Travail | Acceptation |
 |---|---|---|
-| P6.R0 | Corriger les défauts relevés par l'audit | `.gitkeep` hors de la base ; préversions traitées pareil par analyse, contrôle et version ; frontmatter de void-doctor ; relecture complète de void-plan ; contradiction pack-nextjs retirée |
-| P6.R1 | Gouvernance du catalogue | Registre généré (charge passive, charge invoquée, statut) ; budget agrégé dans anti-bloat ; hors périmètre et coupes listés ; skills humains hors liste du modèle sur Claude et Codex après vérification des chaînes |
-| P6.R2 | Réflexion et suivi | brainstorm, plan, ticket, checkpoint, learn, claude-md réécrits selon l'audit ; plan-review retiré ; contrat lu par l'autopilot préservé |
-| P6.R3 | Livraison | implement réduit ; tdd et testing fusionnés ; debug, refactor, verify et merge absorbés ou retirés ; revue avec règles de preuve et second modèle ; orchestrate et autopilot réduits |
-| P6.R4 | Architecture et standards | Un skill de conception (architecture, domaine, contrat d'erreur) ; functional, observability et source-driven réduits ; classes d'autorisation dans security ; configs dependency-cruiser et Squawk |
+| P6.R0 | Corriger les défauts relevés par l'audit | `.gitkeep` hors de la base ; tags stables seulement, refusés de la même façon par analyse, contrôle et version ; frontmatter de void-doctor ; relecture complète de void-plan ; contradiction pack-nextjs retirée |
+| P6.R1 | Gouvernance et déclenchement | Registre généré (charge passive, charge invoquée, statut) ; budget agrégé dans anti-bloat ; règles de nom et de description tirées des docs Anthropic et OpenAI ; skills humains hors liste du modèle sur Claude et Codex après vérification des chaînes ; évaluation de déclenchement reproductible, signal hors CI |
+| P6.R2 | Réflexion et suivi | brainstorm, plan, ticket, checkpoint, learn et claude-md réécrits aux cibles de taille de l'audit ; contrat lu par l'autopilot préservé |
+| P6.R3 | Livraison | implement à 8 Ko au plus ; tdd et testing fusionnés ; verify absorbé ; revue avec règles de preuve et second modèle ; orchestrate et autopilot aux cibles de l'audit |
+| P6.R4 | Architecture et standards | Un skill de conception (architecture, domaine, contrat d'erreur) ; functional, observability et source-driven aux cibles de l'audit ; classes d'autorisation dans security ; configs dependency-cruiser et Squawk livrées comme références dans leur skill, preuve de blocage exécutée dans la CI de ce dépôt |
 | P6.R5 | Interface et QA | ui-review fusionné dans frontend-design ; règles statiques ; QA sans navigateur et passe pire cas ; référence de mesure de performance ; contrat d'erreur pour agents dans devex-audit |
-| P6.R6 | Distribution des skills de stack | Forme décidée par Folpe (packs ou catalogue unique) ; skills de stack réduits à leurs pièges ; void-setup aligné |
-| P6.R7 | Agents | Treize rôles ramenés à huit ; fusions et retraits avec couverture conservée |
-| P6.R8 | Mesure avant adoption | Coupes sans preuve externe passées au protocole de la phase 5 ; implement et chaîne d'un worker mesurés avant et après |
+| P6.R6 | Catalogue unique | Packs retirés de setup et du contrôle ; un skill par stack réduit à ses pièges ; table de routage par chemins dans implement et code-review ; `paths` sur Claude ; index de la doc installée écrit par setup |
+| P6.R7 | Agents | Treize rôles ramenés à huit ; remplace la liste conservée de la phase 4 ; fusions avec couverture conservée |
+| P6.R8 | Mesure avant adoption | Candidats au retrait passés au protocole de la phase 5 ; implement et chaîne d'un worker mesurés avant et après |
 
 Chaque réécriture garde le contrat observable du skill et cite ses emprunts dans `.source`.
-Une mesure externe de gstack suffit pour retirer debug, plan-review et la méthode d'audit de sécurité propre.
-Une coupe fondée sur un jugement attend P6.R8. Si la qualité baisse, revenir en arrière.
+Chaque retrait reste soumis à I3 : PR avec risque, cas, limites et estimation du recouvrement.
+Les mesures de gstack sont des entrées de I3, pas un substitut. Elles portent sur des skills gstack, publiées par gstack.
+Elles appuient le cas 2 pour debug et pour la méthode d'audit de sécurité propre.
+Pour plan-review, seul l'angle CEO est mesuré ; les autres angles attendent P6.R8.
+Les retraits fondés sur un jugement sont préparés comme candidats réversibles et adoptés seulement par P6.R8.
+Concernés : refactor, merge, les deux agents retirés, et la fusion de plan dans ticket.
+Si la qualité baisse, revenir en arrière.
+
+Pour P6.7, la collecte de la revue liste au relecteur les hunks qui affaiblissent une preuve : test retiré, ignoré ou focalisé, seuil ou timeout relâché, `--no-verify`, `continue-on-error`, catch vide.
+Le script de merge refuse un head sans aucun check. Après merge, il lit les checks de la base ; une base rouge arrête le merge suivant.
 
 ## Phase 7 : migration des installations
 

@@ -16,7 +16,7 @@ plan: ../2026-12-08-void-harness-9-plan.md
 
 1. Garder nos skills. Les améliorer, les simplifier et combler les manques en distillant le meilleur des deux dépôts.
 2. Ne pas installer ces dépôts et ne pas en dépendre. Citer chaque emprunt dans le `.source` du skill (licences MIT).
-3. Garder les dépendances déclarées Cloudflare security-audit, Anthropic claude-api et impeccable (doctrine « dépendre, ne pas copier »).
+3. Garder les dépendances déclarées Cloudflare security-audit, Anthropic claude-api et impeccable. La doctrine « dépendre, ne pas copier » vaut pour les skills spécialisés d'un domaine ; la méthode reste à Void (décision du 2026-12-19).
 4. Garder la même qualité. Une coupe sans preuve externe passe le protocole de la phase 5 avant adoption.
 
 ## Méthode
@@ -29,7 +29,7 @@ Un verdict « un prompt simple suffit » sur nos skills reste un jugement, sauf 
 ## Verdict global
 
 - Void gagne sur la sûreté de production et l'outillage déterministe : merge autopilot lié au SHA exact, `void-async-safety`, `void-migrations`, garde des secrets, installation projet verrouillée, contrôle de `void-setup`.
-- Matt gagne sur la réflexion et l'architecture : skills de 2 à 6 Ko contre 10 à 15 Ko chez nous, frontières par « deux adaptateurs = vraie frontière ».
+- Matt gagne sur la réflexion et l'architecture : skills de 2 à 6 Ko contre souvent 10 à 15 Ko chez nous, frontières par « deux adaptateurs = vraie frontière ».
 - gstack gagne sur la mesure : coupe d'un skill battu par un prompt simple, revue au gain mesuré (78,9 % des bugs plantés contre 42,2 %).
 - Le modèle d'installation de gstack (global, Bun, hooks globaux) est incompatible avec l'architecture 9.0.
 - Le gist de Karpathy décrit un wiki personnel. Il relève de Cortex. Seule idée reprise : contrôle périodique des contradictions et liens morts du journal de décisions.
@@ -38,9 +38,9 @@ Un verdict « un prompt simple suffit » sur nos skills reste un jugement, sauf 
 
 | Skill gstack | Mesure | Effet chez nous |
 |---|---|---|
-| `/investigate` (debug) | +2,8 points, intervalle -5,8 à +11,4 ; +43 % de coût par correction | `void-debug` en dérive : retrait |
-| `/cso` (audit sécurité) | 8 failles sur 51 contre 12 sur 51 avec un prompt simple | Méthode d'audit propre retirée ; couche Cloudflare gardée |
-| plan-ceo-review | Aucune différence ; procédure non suivie | `void-plan-review` : retrait |
+| `/investigate` (debug) | +2,8 points, intervalle -5,8 à +11,4 ; +43 % de coût par correction | `void-debug` en dérive : retrait proposé, preuve I3 requise |
+| `/cso` (audit sécurité) | 8 failles sur 51 contre 12 sur 51 avec un prompt simple | Méthode d'audit propre : retrait proposé ; couche Cloudflare gardée |
+| plan-ceo-review | Aucune différence ; procédure non suivie | Angle CEO de `void-plan-review` : retrait proposé ; autres angles en P6.R8 |
 | `/review` panel | 78,9 % contre 42,2 % ; second modèle +14,4 points | Règles de preuve et second modèle importés |
 | Workflow ship sur Codex | Modèle seul égal sur 12 tâches sur 12, coût 7 à 11 fois | Réduire implement et la chaîne d'un worker |
 
@@ -96,11 +96,12 @@ Retirer : experience-designer, devex-docs-engineer.
 
 ## Packs
 
-Garder les pièges réels : server-action, env-validation, rate-limit, turbo, cache-component, client/server, state, les quatre skills Expo.
+Garder les pièges réels (11) : server-action, env-validation, rate-limit-strategy, turbo-pipeline-tuning, cache-component-pattern, client-vs-server-component, state-architecture, eas-build-profile, expo-config-plugins, expo-router-pattern, ota-update-strategy.
 Fusionner : package-extraction, instrumentation-setup, loading-error-boundaries, form-pattern.
 Retirer : parallel-routes-slots, route-group-decision, install-prompt-ux, manifest-checklist.
 Remplacer dependency-direction par une config dependency-cruiser.
-La forme de distribution (packs ou catalogue unique) relève de l'unité P6.R6.
+Geler service-worker-strategy et offline-first-mutation : la PWA est hors de la stack actuelle.
+Folpe a choisi le catalogue unique : les packs disparaissent (unité P6.R6).
 
 ## Défauts trouvés
 

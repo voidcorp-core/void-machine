@@ -290,7 +290,7 @@ Dépendance : phase 5 adoptée. Garder le harnais publié actif pendant le déve
 | P6.4 | void-setup : contrôle | Remplace doctor ; vérifie ce que setup écrit et les skills externes déclarés absents ; erreurs et commande de réparation exploitables ; aucune détection d'outil par stack |
 | P6.5 | Hook de version | TTL quotidien, borne totale deux secondes, offline silencieux, skips CI/worker/arbre sale |
 | P6.6 | Garde des secrets | Lecture/écriture couvertes sur Claude/Codex ; commandes fixes ; tests adverses et absence de fuite |
-| P6.7 | Merge autopilot | Revue indépendante exacte, checks complets verts, chemins protégés, mutation concurrente refusée ; compléments de l'audit ci-dessous |
+| P6.7 | Intégration locale et pull request unique | Worker parti de la tête d'intégration ; revue indépendante liée au SHA, verdict gardé seulement à patch-id identique ; avance en `--ff-only` local, un ticket à la fois ; une seule pull request finale, jamais mergée par l'autopilot ; code de merge distant retiré ; compléments ci-dessous |
 | P6.8 | Conformance de la nouvelle distribution | Installation, mise à jour, réparation, clone frais, symlinks, conflits de noms et approbations vérifiés |
 | P6.9 | Mesurer le reste du CLI et des moteurs | Inventaire appels, consommateurs, risques uniques et recouvrement des remplaçants |
 | P6.10 | Déplacer chaque comportement utile unique | Script de skill testé, contrat préservé, branchement réel avant retrait |
@@ -329,6 +329,7 @@ Folpe a approuvé ces unités le 2026-12-19. Ordre : P6.R0, puis P6.7, puis P6.R
 Décisions liées :
 [Void possède ses skills de méthode](../decisions-log/2026-12-19-own-the-method-skills--5c04402c-0f10-4ddb-bc58-905010ad75a1.md)
 et [un catalogue unique remplace les packs](../decisions-log/2026-12-19-single-skill-catalogue--c1f15731-20fa-4c0e-9a3a-c72d787a6829.md).
+P6.7 suit [l'intégration locale avec une seule pull request](../decisions-log/2026-12-19-autopilot-integrates-locally-one-pull-request--559cdd1c-38e3-40d9-a953-5f3db4ce8593.md), qui remplace le merge distant sur verdict local.
 La première limite la doctrine « dépendre, ne pas copier » aux skills spécialisés d'un domaine.
 Cloudflare security-audit, Anthropic claude-api et impeccable restent des dépendances déclarées.
 La seconde remplace la liste de packs de P3.7, P6.1 et P6.2.
@@ -355,7 +356,8 @@ Concernés : refactor, merge, les deux agents retirés, et la fusion de plan dan
 Si la qualité baisse, revenir en arrière.
 
 Pour P6.7, la collecte de la revue liste au relecteur les hunks qui affaiblissent une preuve : test retiré, ignoré ou focalisé, seuil ou timeout relâché, `--no-verify`, `continue-on-error`, catch vide.
-Le script de merge refuse un head sans aucun check. Avant chaque merge, sans état gardé, il lit les checks du dernier commit de la base ; rouge ou en attente, il refuse.
+La pull request finale liste les tickets, les reçus de revue et les chemins protégés touchés. Sa CI, puis une personne ou la file de merge, décident.
+Les contrôles de l'audit sur les checks distants deviennent sans objet : l'autopilot ne merge plus à distance.
 
 ## Phase 7 : migration des installations
 

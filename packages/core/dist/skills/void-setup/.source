@@ -38,3 +38,9 @@ repository's .github/workflows/ci.yml runs, and test/skills/setup-ci.test.ts hol
 the consumer pins follow this repository's updates. Inputs follow the actions/setup-node README
 (node-version-file, cache, package manager installed before cache: pnpm) and the pnpm/action-setup
 README (version read from packageManager when omitted), both read 2026-12-18.
+
+scripts/check.mjs is the control mode that replaces `void-machine doctor` (P6.4). It reuses
+configure.mjs's plan without writing, and restores missing skills with the `npx skills add` form
+analyze.mjs and version-check.mjs already use. Adapted from the void-doctor skill's report rule:
+every finding carries its repair command, and nothing is repaired without a yes. Per the decision of
+2026-12-19, it does not look for standard tools.

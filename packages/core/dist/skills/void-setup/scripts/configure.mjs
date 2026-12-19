@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { MANAGED, WORKFLOW_FILE, workflow } from './ci.mjs';
 import { EMPTY_BLOCK, existingManager, HOOK_FILE, HOOKS_DIR, hooksPathChange, precommitBlock, readPackage, SHELL_MARKERS } from './git.mjs';
 
-const RUNTIMES = ['claude-code', 'codex'];
+export const RUNTIMES = ['claude-code', 'codex'];
 const BEGIN = '<!-- void:begin -->';
 const END = '<!-- void:end -->';
 
@@ -47,12 +47,12 @@ const HOOKS = [
   { skill: 'void-setup', script: 'version-check.mjs', declarations: 'version-hooks.json', failsClosed: false },
 ];
 
-const TARGETS = {
+export const TARGETS = {
   'claude-code': { path: '.claude/settings.json', key: 'claude' },
   codex: { path: '.codex/hooks.json', key: 'codex' },
 };
 
-const scriptMarker = (skill, script) => `p.join('.agents','skills','${skill}','scripts','${script}')`;
+export const scriptMarker = (skill, script) => `p.join('.agents','skills','${skill}','scripts','${script}')`;
 
 /** Inserts or refreshes the managed block in the file's own line ending; the text outside it is kept. */
 export function mergeBlock(text, block, { begin = BEGIN, end = END } = {}) {
@@ -187,7 +187,7 @@ function precommitChanges(root, notes) {
     return [];
   }
   const manager = existingManager(root, pkg);
-  if (manager) return [{ path: HOOK_FILE, action: 'skip', reason: manager }];
+  if (manager) return [{ path: HOOK_FILE, action: 'skip', reason: manager, kept: true }];
   let hook = textChange(root, HOOK_FILE, (text) => (text === null ? { text: `#!/bin/sh\n${block}\n` } : mergeBlock(text, block, SHELL_MARKERS)));
   if (hook.action === 'skip') return [hook];
   if (hook.action === 'unchanged' && (statSync(join(root, HOOK_FILE)).mode & 0o111) === 0) hook = { path: HOOK_FILE, action: 'update' };
@@ -207,9 +207,14 @@ function ciChanges(root, notes) {
     notes.push(proposed.reason);
     return [];
   }
-  return [textChange(root, WORKFLOW_FILE, (text) => (text === null || text.startsWith(MANAGED)
-    ? { text: proposed.text }
-    : { error: `exists without its first ${MANAGED} line, so it belongs to the person` }))];
+  const owned = `exists without its first ${MANAGED} line, so it belongs to the person`;
+  // A checkout with core.autocrlf turns the managed file to CRLF; that is not a change.
+  const same = (text) => text.replace(/\r\n/g, '\n') === proposed.text;
+  const change = textChange(root, WORKFLOW_FILE, (text) => {
+    if (text !== null && !text.startsWith(MANAGED)) return { error: owned };
+    return { text: text !== null && same(text) ? text : proposed.text };
+  });
+  return [change.reason === owned ? { ...change, kept: true } : change];
 }
 
 export function plan(projectRoot, runtimes, here) {
@@ -232,7 +237,7 @@ export function plan(projectRoot, runtimes, here) {
   return { root, changes, notes };
 }
 
-function option(name) {
+export function option(name) {
   const at = process.argv.indexOf(name);
   if (at === -1) return null;
   const value = process.argv[at + 1];

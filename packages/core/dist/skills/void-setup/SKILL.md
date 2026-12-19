@@ -1,6 +1,6 @@
 ---
 name: void-setup
-description: "Use to install or complete the harness in a project: analyse the repository, propose the base and stack packs with their evidence, give the pinned install command, then write instructions, doctrine and hooks after agreement."
+description: "Use to install, complete or check the harness in a project: propose the packs the repository's evidence supports, give the pinned install command, write instructions, doctrine and hooks after agreement, and report gaps with their repair."
 ---
 
 # setup
@@ -94,6 +94,22 @@ wired only when `void-security` is installed, because its loader refuses every c
 Relay the `notes`: Codex runs project hooks only in a trusted project, after `/hooks` review, and
 `core.hooksPath` is local, so each clone sets it once.
 Running it again completes what is missing and changes nothing else.
+
+## 6. Check
+
+When the person asks whether the harness is wired, after an install or an update, or when a rule
+that should have fired did not, run from the repository root with the runtimes agreed at step 3:
+
+```sh
+node <skill-directory>/scripts/check.mjs --runtimes claude-code,codex
+```
+
+It writes nothing and exits 1 when something is wrong. Each entry of `findings` is a `problem`
+with its `repair` command: `configure.mjs --write` for a project file setup would write,
+`npx skills add` pinned to the locked source for a skill in `skills-lock.json` that is not
+installed, or a fix by hand. A pre-commit or a workflow the person owns is a note, not a finding.
+Give the person the broken items with their repair commands, then healthy in one line. Never run
+a repair without their yes. Standard tools stay the project's: check does not look for them.
 
 ## Composition
 

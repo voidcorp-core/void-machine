@@ -14,7 +14,7 @@ Answer one question: is this project's harness actually wired, or does it only l
 
 ## When it fires
 
-Only when a human asks. `disable-model-invocation: true` is deliberate: a health check that
+Only when a human asks, as its description says. Staying out of automatic use is deliberate: a health check that
 fires on its own turns a session into a diagnostic, and its findings arrive when nobody asked
 for them and nobody acts on them.
 

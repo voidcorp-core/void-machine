@@ -136,10 +136,10 @@ After writing the plan, scan for:
 
 1. **Placeholders** — any TBD / TODO / vague steps? Fix.
 2. **Missing verification gates** — every step has one? Fix.
-4. **Unrealistic dependencies** — does step N actually need step N-1, or could they parallelize?
-5. **Missing execution handoff** — a standalone plan has a correct resume point; a tracker-backed program has the complete stable order/dependency table?
-6. **Source of authority** — links to the approved spec when present, otherwise records the explicit request?
-7. **Executability gate** (vendored from gstack `/spec`) — can an unfamiliar implementer understand the goal, constraints, dependencies and observable acceptance? Resolve consequential ambiguity; routine implementation choices and investigation stay with the writer.
+3. **Unrealistic dependencies** — does step N actually need step N-1, or could they parallelize?
+4. **Missing execution handoff** — a standalone plan has a correct resume point; a tracker-backed program has the complete stable order/dependency table?
+5. **Source of authority** — links to the approved spec when present, otherwise records the explicit request?
+6. **Executability gate** (vendored from gstack `/spec`) — can an unfamiliar implementer understand the goal, constraints, dependencies and observable acceptance? Resolve consequential ambiguity; routine implementation choices and investigation stay with the writer.
 
 Fix inline. Then user-review gate.
 

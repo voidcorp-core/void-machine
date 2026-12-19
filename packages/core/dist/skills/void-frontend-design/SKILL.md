@@ -123,7 +123,7 @@ Generic AI output over-uses whitespace ("looks clean!") and under-uses density. 
 
 ## Type hierarchy: 3 sizes max + weight + color
 
-The design system tokens (in `pack-nextjs`) expose exactly 3 type sizes:
+The project's design system tokens expose exactly 3 type sizes:
 
 | Token | Use |
 |---|---|
@@ -178,7 +178,7 @@ Motion communicates state change. Not entertainment. Reserve for:
 - Affordance feedback (button press)
 - State transition (success, error)
 
-Duration: < 250ms. Easing: `ease-out` for entry, `ease-in` for exit. The design system (`pack-nextjs`) provides default tokens.
+Duration: < 250ms. Easing: `ease-out` for entry, `ease-in` for exit. The project's design system holds the default tokens.
 
 `prefers-reduced-motion` respected — composes with `void-accessibility`. The design system handles by default.
 
@@ -215,7 +215,7 @@ import { Button } from '@repo/ui';
 <Button variant="primary" onClick={...}>Submit</Button>
 ```
 
-`@repo/ui` is shadcn-style — Radix base + Tailwind tokens + design system extension. Provided by `pack-nextjs`.
+`@repo/ui` is shadcn-style — Radix base + Tailwind tokens + design system extension. The project owns it.
 
 ---
 

@@ -30,16 +30,18 @@ existing runtime sessions reload instructions without restart.
 
 ## One worktree per ticket
 
-When `autopilot next` answers `assign`, the orchestrator creates the ticket's worktree at the
-durable location the invariant names, or reuses the one `git worktree list` already shows for
-that branch, before the worker starts. The worker never chooses its location. A worker relaunched
+When the autopilot seats a ticket, `void-autopilot`'s `scripts/integrate.mjs worker` creates the
+ticket's worktree at the durable location the invariant names, from the local integration tip, or
+reuses the one `git worktree list` already shows for that branch, before the worker starts.
+That worktree refuses every push through its own per-worktree config. The worker never chooses its location. A worker relaunched
 on the same ticket gets the same worktree; when the worktree is gone, it is recreated from the
 branch, because the branch and its commits are the record.
 
 A worktree isolates the working tree, the index and `HEAD`, and nothing else. What the repository
 shares across its worktrees (the config and its includes, `refs/stash`, tags, notes, remotes, the
-local base and deploy branches, hooks) is what a unit must not touch, and
-`autopilot fingerprint --before` and `--after` around each unit prove it did not.
+local base and deploy branches, hooks) is what a unit must not touch. `scripts/integrate.mjs
+worker` records the baseline once, and `land` refuses the ticket when `scripts/fingerprint.mjs`
+finds it changed or the worker's branch reached a remote.
 
 ## Controlled mission and review roots
 

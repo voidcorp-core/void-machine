@@ -259,12 +259,12 @@ operational command directly. Graph and usage audit commands are retired; see
 
 ## Parallel fan-out
 
-Codex has no `Workflow` tool, and the autopilot loop does not need one. Its
-kernel, `void-machine autopilot next`, decides every slot from the tracker,
-GitHub and git, and the skill acts on those actions with whatever the runtime
-offers: Codex spawns a worker per `assign` through its **native subagents**,
-Claude through its own delegation. Neither runtime decides anything the kernel
-did not, so the two cannot drift into deciding different things.
+Codex has no `Workflow` tool, and the autopilot loop does not need one. The
+coordinator seats each ticket with the skill's `scripts/integrate.mjs worker`,
+then delegates it with whatever the runtime offers: Codex through its **native
+subagents**, Claude through its own delegation. Every landing goes through the
+same script guards on both runtimes, so the two cannot drift into accepting
+different things.
 
 A coordinator on either runtime can also delegate one agent to Codex with
 `void-machine agents dispatch --runtime codex`: the run is a thread of Codex's

@@ -10,3 +10,12 @@ Sources for `void-observability` skill (see `docs/plans/skill-audits/void-observ
 Strategy: distill. No pack ships integration code; `void-instrumentation-setup` (pack-nextjs) documents the Next.js wiring. Skill mandates the discipline.
 
 Console validation belongs to the existing project linter; the application uses its own logger.
+
+Rewrite (2026-12-20, P6.R4): 9.8 KB to about 2.8 KB, under the 3 KB target of the 2026-12-19
+comparison audit ("outils et config exacts"). Exact tools are now named: the Biome
+`suspicious/noConsole` rule this repository enforces (biome.json) and ESLint `no-console`, W3C
+TraceContext, pino `redact`, Sentry `beforeSend` and `setUser`. Kept: structured logs through the
+project logger, standard levels, high-cardinality context, end-to-end trace ids, error handling at
+the owning boundary without swallowing, the never-log list with serialization redaction, the
+metrics set, and alerting and retention left to operations. Folded: code samples, composition
+list, stuck table and final rule.

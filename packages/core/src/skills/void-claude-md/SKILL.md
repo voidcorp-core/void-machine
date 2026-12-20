@@ -3,181 +3,74 @@ name: void-claude-md
 description: Author a lean, runnable CLAUDE.md (or AGENTS.md). Only universal instructions; defer detail to docs; push style to linters and certainties to hooks. Use when writing or auditing a project CLAUDE.md.
 ---
 
-# claude-md
+# void-claude-md
 
-A CLAUDE.md is not free documentation. Claude Code delivers it as a user message after the system prompt: context the model weighs, not enforced configuration. The system prompt and tools already spend attention before your lines arrive. Every line you add competes for the model's attention with every other line, so a bloated CLAUDE.md does not make the agent more careful — it dilutes the few instructions that actually matter and quietly buries them. This skill governs how the harness writes the CLAUDE.md files it ships into consumer projects: minimal, universal, runnable, with detail deferred and certainties mechanized.
+CLAUDE.md and AGENTS.md reach the model as context it weighs, not configuration it obeys. Every
+line competes with every other line on every turn, so each one must earn its place. Official
+guidance: under 200 lines per file; aim near 60. Attribution: `.source`.
 
-**Attribution**: see `.source` in this directory.
+## What it holds
 
----
+- How to run the project: install, build, test, dev, and the one command that proves a change.
+- The architecture in one or two sentences, enough to orient.
+- Project invariants that no tool enforces yet.
+- Pointers to the docs that hold the detail.
 
-## The load-bearing insight
+## Route each instruction to its strongest enforcer
 
-Claude Code delivers CLAUDE.md as a user message after the system prompt, and treats it as context, not enforced configuration (official memory documentation). That is the whole game:
+| Instruction | Home |
+|---|---|
+| Style, formatting, naming, import order | Formatter and linter config |
+| Must happen every time | A hook |
+| Permissions, attribution, environment | `settings.json` |
+| Example code | A `path:line` reference to the real code |
+| Long process, runbook, deep architecture | A doc reached by a pointer |
+| One area of the repo | A path-scoped `.claude/rules/` file with `paths:`, or a nested `AGENTS.md` for Codex |
+| Facts the environment states (scripts, config, layout, `--help`) | Nowhere: the agent looks them up |
 
-- It is **not** a contract the model must obey. It is context the model weighs.
-- Attention is finite and shared. A 400-line CLAUDE.md does not give you 400 enforced rules; it gives you 400 things competing to be the one the model attends to this turn.
-- So the question for every line is never "is this true?" but **"does this earn a slot against everything else here?"**
+Keep in the file what the agent cannot find by looking: an unwritten convention, the reason
+behind a choice, a gotcha no config confesses.
 
-The official guidance is under 200 lines per CLAUDE.md file: longer files consume more context and reduce adherence. Aim well below that; ~60 lines is a useful field target. If you are past it, you are not documenting — you are hoping.
+## Pointers
 
----
-
-## What belongs in CLAUDE.md
-
-Only the **universal** and the **load-bearing**:
-
-- How to run the project: build, test, dev server, the one command that proves the agent's change works.
-- Repo-wide architecture in one or two sentences (where domain lives, where infra lives) — enough to orient, not a tour.
-- Project-wide invariants that have no mechanical enforcer yet (a boundary no linter checks, a domain rule).
-- Pointers to the docs that hold the detail (progressive disclosure, below).
-
-That is most of it. A good CLAUDE.md is short because almost everything else has a better home.
-
----
-
-## What does NOT belong (and where it goes)
-
-| Tempting to inline | Why it does not earn its slot | Where it belongs |
-|---|---|---|
-| Code style, formatting, naming, import order | An LLM is a probabilistic stylist; a linter is deterministic. Never send an LLM to do a linter's job. | hooks / formatter / linter config |
-| Code snippets / example implementations | They rot the moment the referenced code changes, and lie silently after. | a `file:line` reference to the real code |
-| Anything that must happen 100% of the time | An instruction is obeyed *probabilistically*; a hook fires *always*. | a hook |
-| Deterministic config: permissions, tool attribution, env | CLAUDE.md is read by a fallible reader; settings is read by the runtime. | `settings.json` |
-| Long process docs, runbooks, deep architecture | Burns the budget for content needed only occasionally. | `agent_docs/…` or `.void/…`, referenced on demand |
-| Per-feature or per-subdir specifics | Not universal; pollutes every unrelated task. | a nested `CLAUDE.md` in that subdir, or a doc |
-
-The pattern is one rule: **route each instruction to its strongest enforcer.** The strongest enforcer is almost never the CLAUDE.md.
-
----
-
-## Progressive disclosure
-
-Do not inline detail you need only sometimes. State the pointer, not the payload:
+A pointer names the material and the condition for reading it:
 
 ```markdown
-Database migrations follow a strict expand/contract protocol.
-Read `agent_docs/migrations.md` before touching any migration.
+Read `docs/migrations.md` before touching a migration.
 ```
 
-The agent reads the doc when the task calls for it and pays zero budget when it does not. This is how a 60-line CLAUDE.md governs a large codebase: it is an index into deeper docs, not the docs themselves.
+Lead with the word that triggers it, one trigger per case. When the agent misses the material,
+sharpen the pointer's wording first; inline the material only if sharpening fails.
 
-For genuinely conditional guidance, use a path-scoped rule in `.claude/rules/`. It loads only when Claude reads or edits a matching file:
+## Add or change a line
 
-```markdown
----
-paths:
-  - "packages/billing/**"
----
+Stop at the first step that handles the change:
 
-Money is integer cents, never floats. See `agent_docs/money.md`.
-```
+1. **Fix it below the file**: a check, a hook, a clearer error or a script.
+2. **Earn its place**: if a fresh session already does it right without the line, add nothing.
+3. **Edit, do not append**: change the line that already covers the idea.
+4. **Pick its home** from the table above.
+5. **Rule, not story**: one positive rule; the incident goes in the commit message.
 
-Codex has no path-scoped rules; put the same guidance in a nested `AGENTS.md` in that directory. A wide pattern is just an always-on instruction wearing a costume.
+Keep two or three safety lines inline for each risky area: writes, data leaving the machine,
+paid spend.
 
----
+## Write each line
 
-## Runnable, not aspirational
+- **Positive**: state the behavior wanted ("write one-line comments"). A prohibition makes the
+  forbidden behavior more available; keep one only as a hard guardrail, paired with its
+  positive target.
+- **Not a no-op**: a line the model already follows by default says nothing. Test it against the
+  default by running the file, not by debate; delete the whole sentence. A word too weak to beat
+  the default (*be careful*) needs a stronger word, not more words.
+- **Runnable**: every command succeeds on the first try from a clean checkout. An aspirational
+  command teaches the agent to distrust the whole file.
 
-A CLAUDE.md is correct only if it is **runnable**: an agent that reads "run the tests with `pnpm test`" and runs it must succeed on the first try, in a clean checkout. The same goes for build and dev commands.
+## Audit
 
-- A command that needs an undocumented setup step is a broken instruction, not a terse one.
-- Test the CLAUDE.md the way you would test code: fresh clone, follow it literally, see if it works.
-- An aspirational CLAUDE.md ("we lint with X" — but the lint script is missing) teaches the agent to distrust the whole file.
+For each line ask: would removing it cause an error? If not, delete it. Then route each survivor
+by the table, check every command from a clean checkout, and prune what went stale. An `/init`
+draft is a draft: generate, then cut hard. A healthy file gets shorter over time.
 
----
-
-## Auditing an existing CLAUDE.md
-
-The harness must be able to prune its own and its consumers' files. Walk every line with one question:
-
-**"Would removing this line cause the agent to make an error?"** If not, cut it.
-
-Pruning checklist:
-
-- [ ] **Style/format rules** → move to linter/formatter, delete from CLAUDE.md.
-- [ ] **Certainties** ("always run X after Y") → convert to a hook, delete the instruction.
-- [ ] **Code snippets** → replace with a `file:line` reference.
-- [ ] **Deep/occasional detail** → extract to `agent_docs/…` or `.void/…`, leave a pointer.
-- [ ] **Non-universal specifics** → move to a nested `CLAUDE.md` or a doc.
-- [ ] **Deterministic config** → move to `settings.json`.
-- [ ] **Vague/decorative lines** ("write clean code", "be careful") → delete; they cost a slot and enforce nothing.
-- [ ] **Unconditional lines that apply only sometimes** → move to a path-scoped `.claude/rules/` file or a nested `CLAUDE.md` / `AGENTS.md`.
-- [ ] **Stale commands** → verify each is runnable from a clean checkout; fix or remove.
-
-A CLAUDE.md gets *shorter* over a healthy project's life, not longer. Growth without pruning is the default failure.
-
----
-
-## Composition with other skills
-
-- **`void-checkpoint`**: the foundation. Context is the constraint; CLAUDE.md spends from the same budget every task pays. This skill is that principle applied to the always-on prompt.
-- **`void-source-driven-development`**: when CLAUDE.md points at a deferred doc, that doc grounds tool config in version-matched official sources rather than inlining remembered config into the prompt.
-- **`void-learn`**: the harness *produces* CLAUDE.md files for consumer projects; this skill is the doctrine those generated files must obey. A "the harness should add X to CLAUDE.md" gap (Branch B) is judged against this skill before it lands. When a user states a *project-specific* rule, learn (Branch A) routes it; this skill answers *where it lands* — universal certainty → hook; deterministic → settings; project invariant with no enforcer → a lean CLAUDE.md line; deep detail → a deferred doc.
-
----
-
-## Rationalizations
-
-| Rationalization | Reality |
-|---|---|
-| "More instructions make the agent more careful." | More instructions dilute attention; the rule that mattered is now buried among forty that did not. Fewer, sharper lines win. |
-| "I'll inline the style rules so it always formats right." | It will *not* always format right — instructions are probabilistic. A formatter is deterministic. Send the linter, not the LLM. |
-| "A short code example makes it concrete." | The example rots when the code moves and then lies. A `file:line` pointer stays true. |
-| "This is important, so it has to live in CLAUDE.md." | If it must happen every time, it is a hook, not an instruction. CLAUDE.md cannot guarantee 'every time.' |
-| "Better to over-document than miss something." | Over-documenting is how you miss something: the signal drowns. Pruning is documentation. |
-| "I'll just let `/init` generate it." | Auto-generated CLAUDE.md is bloated by default — it inlines style, snippets, and obvious facts. Generate, then prune hard against the audit checklist. |
-| "It's only a few extra lines." | Every line evicts attention from the others. There is no free line in an always-on prompt. |
-
----
-
-## Verification
-
-Before shipping or approving a CLAUDE.md:
-
-- [ ] Under the official 200-line limit, and near the ~60-line target.
-- [ ] No code-style/format/naming rules (those live in linter/formatter config).
-- [ ] No code snippets that can rot — references are `file:line`.
-- [ ] Every "must happen every time" certainty is a hook, not an instruction.
-- [ ] Deterministic config (permissions, attribution, env) is in `settings.json`, not here.
-- [ ] Deep/occasional detail is deferred to `agent_docs/…` or `.void/…` with an explicit "read it when…" pointer.
-- [ ] Conditional guidance lives in a path-scoped `.claude/rules/` file or a nested file, not an always-on line.
-- [ ] Every line survives "would removing it cause an error?" — no decorative or vague filler.
-- [ ] Runnable: build/test/dev commands succeed from a clean checkout on the first try.
-
-If any box is unchecked, the file is spending attention budget it has not earned.
-
----
-
-## Anti-rules
-
-- MUST NOT put code-style, formatting, or naming rules in CLAUDE.md — those are a linter's job.
-- MUST NOT inline code snippets — reference `file:line` so they cannot rot.
-- MUST NOT encode an every-time certainty as an instruction — make it a hook.
-- MUST NOT inline deterministic config (permissions, attribution, env) — put it in `settings.json`.
-- MUST NOT add non-universal or decorative lines — every line must earn its attention slot.
-- MUST NOT ship an auto-generated CLAUDE.md unpruned — generate, then audit it down.
-- MUST NOT leave an unrunnable command in the file — verify from a clean checkout.
-
----
-
-## When you are stuck
-
-| Problem | Solution |
-|---|---|
-| Unsure if a line belongs | Ask "would removing it cause an error?" No → cut it. |
-| The file keeps growing | You are adding without pruning. Run the audit checklist; route each line to its strongest enforcer. |
-| Want a rule enforced 100% of the time | That is a hook, not a CLAUDE.md line. |
-| Need a lot of detail somewhere | Defer it to `agent_docs/…` / `.void/…` and leave a one-line pointer. |
-| A rule applies only to one area | A path-scoped `.claude/rules/` file, or a nested `CLAUDE.md` / `AGENTS.md` in that subdir. |
-| `/init` produced something huge | Treat it as a draft; prune hard against the audit checklist before shipping. |
-
----
-
-## Final rule
-
-```
-CLAUDE.md → only universal, load-bearing, runnable lines; style to linters,
-certainties to hooks, config to settings, detail to deferred docs.
-Otherwise → it spends attention budget it never earned, and buries the rules that mattered.
-```
+The harness writes the CLAUDE.md files it ships under this skill; `void-learn` decides whether a
+lesson becomes a line, a check or a doc.

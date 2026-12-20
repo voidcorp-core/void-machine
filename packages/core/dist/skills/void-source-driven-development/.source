@@ -11,7 +11,7 @@ Composition: upstream of plan (stack decisions grounded in current docs); with c
 
 Companion hooks: none in v1 (citation is prose-level discipline; a future post-commit grep for an unsourced config diff is an open question in the audit note).
 
-Rewrite (2026-12-20, P6.R4): 9.8 KB to about 1.5 KB, the target of the 2026-12-19 comparison
+Rewrite (2026-12-20, P6.R4): 9.8 KB to about 1.7 KB, near the 1.5 KB target of the 2026-12-19 comparison
 audit, which adds "types and docs of the installed package first": the installed types, README
 and CHANGELOG are read before the versioned web docs because they cannot drift from what runs.
 Kept: lockfile version, version-matched official docs, conflict resolution toward the source,

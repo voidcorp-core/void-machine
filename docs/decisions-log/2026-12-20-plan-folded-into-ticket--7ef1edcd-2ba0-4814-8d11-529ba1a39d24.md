@@ -25,8 +25,8 @@ milestone vers le fichier de plan et l'appartenance des tickets au milestone. Le
 contract, fichier `docs/plans/YYYY-MM-DD-<topic>-plan.md` avec sa frontmatter et sa table
 `Execution handoff`, point de reprise sans tracker, recommandation de `void-plan-review` si
 `high_risk`. Le ticket décrit un comportement, pas une procédure, avec une section hors
-périmètre. `void-plan` est retiré ; `retired-skills.ts` renvoie `void-plan`, `plan` et
-`writing-plans` vers `void-ticket`.
+périmètre. `void-plan` est retiré ; `retired-skills.ts` enregistre `void-plan`, `plan` et
+`writing-plans` avec `void-ticket` comme successeur, pour le contrôle des références.
 
 ## Alternative rejetée
 
@@ -35,6 +35,8 @@ chevauchement relevé par l'audit, et deux descriptions qui dérivent.
 
 ## Conséquences
 
-Le nom public `/void-plan` disparaît ; un utilisateur qui le tape reçoit le renvoi. Les fichiers
+Le nom public `/void-plan` disparaît. Aucun renvoi n'existe à l'exécution : le registre des noms
+retirés sert seulement au contrôle des références. La description de `void-ticket` couvre le plan
+et le découpage, ce qui le fait trouver par la découverte native. Les fichiers
 de plan existants restent valides, au même emplacement et au même format. Accord de Folpe le
 2026-12-20.

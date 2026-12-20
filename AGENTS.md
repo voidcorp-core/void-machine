@@ -131,10 +131,9 @@ Before this, the floor ran in every consumer project and in none of ours — whi
 | Task | Tool / Pattern |
 |---|---|
 | Brainstorming the next feature | `void-brainstorm` skill (loads natively in Codex) |
-| Slicing approved work into a plan and tickets | `void-ticket` skill |
 | Reviewing a written plan (pre-execution) | `void-plan-review` skill (lenses CEO/Eng/Design/DevEx, or `all`) |
 | Implementing a ticket / feature | `void-implement` skill (one unit, ready→shipped: TDD, UX, security, review, verify) |
-| Decomposing work into tickets | `void-ticket` skill |
+| Planning approved work and decomposing it into tickets | `void-ticket` skill |
 | Draining independent tickets in parallel | `void-autopilot` skill (one worker per ticket → independent review → local integration → one final PR a person merges) |
 | Adding a skill | Author the SKILL.md by hand, run skill-test suite in `test/`; the naming rule applies: `kind: action` takes the bare verb, `kind: standard` the subject it governs |
 | Building or auditing a UI | `void-frontend-design` (build) + `void-ui-review` (audit/critique/polish) skills |

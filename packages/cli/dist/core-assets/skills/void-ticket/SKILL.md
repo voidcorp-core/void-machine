@@ -1,13 +1,14 @@
 ---
 name: void-ticket
-description: Use when approved work becomes tracker tickets. Slices a spec, plan or decision into tickets with dependencies, writes the plan file when units depend on each other, searches the tracker first, then creates and links.
+description: Use to plan or slice approved work. Writes the plan for several units, cuts tickets with dependencies, searches the tracker first, then creates and links. Also for a single ticket from a spec or decision.
 ---
 
 # void-ticket
 
 Turn decided work into tickets an agent can execute without asking. Record decisions already
-made; never invent scope. Downstream, `void-implement` runs one ticket and `void-autopilot`
-drains a milestone. Attribution: `.source`.
+made; never invent scope. This skill stops once the plan and tickets exist: it never starts
+implementation, and research it delegates approves nothing. Downstream, `void-implement` runs one
+ticket and `void-autopilot` drains a milestone. Attribution: `.source`.
 
 Not a prerequisite: an explicit user request with clear acceptance criteria goes straight to
 `void-implement`. Create tracker work only when asked or required by the authorized scope. For an
@@ -16,7 +17,8 @@ new consequential choice, a wider scope or a declared human gate.
 
 ## Ingest
 
-Read, in order: the approved spec, brainstorm decisions, this conversation, the applicable ADRs.
+Read, in order: the approved spec, the approved plan, brainstorm decisions, this conversation,
+the applicable ADRs.
 A spec with `source: forge` is ready: ingest its variables, design and critique; list what a
 partial one lacks as open questions. A missing load-bearing decision goes back to
 `void-brainstorm`; do not guess it.
@@ -28,16 +30,17 @@ on its own and small enough for one fresh context. Prefactoring comes first. A w
 change runs expand, migrate in batches, contract, each batch its own ticket blocked by the expand.
 Give each ticket its blockers; a ticket with none can start now.
 
-When units depend on each other, write the plan at `docs/plans/YYYY-MM-DD-<topic>-plan.md`:
+Whenever the work has several units, dependencies or a continuity need, write the plan at
+`docs/plans/YYYY-MM-DD-<topic>-plan.md`, independent units included:
 
 ```yaml
 ---
 title: <topic>
 date: YYYY-MM-DD
 status: in-progress  # in-progress, executing, done
-spec: docs/specs/YYYY-MM-DD-<topic>.md
+spec: docs/specs/YYYY-MM-DD-<topic>.md  # or quote the explicit request when there is no spec
 ticket: <tracker id once created>
-high_risk: false  # payment, auth, production data migration, secrets, LLM with user input
+high_risk: false  # payment, auth, production data migration, secrets or PII, LLM with user input
 ---
 ```
 
@@ -51,8 +54,9 @@ instead. With `high_risk: true`, recommend `void-plan-review` before execution.
 Query on the **subject**, never on the title you are about to write: DEV-591 "unstable test suite" and
 DEV-561 "test contention" shared no word and the same question. Try several phrasings and include
 closed tickets. Read an overlapping ticket in full, since its reasoning is the value: DEV-591
-recommended what DEV-561 had forbidden. Then either enrich it, or create a linked ticket naming
-the difference in one sentence. Never merge two tickets on your own. Say what you searched. If the
+recommended what DEV-561 had forbidden. Then either enrich it when the subject is the same, or,
+only when the scope is deliberately disjoint, create a linked ticket naming the difference in one
+sentence. Never merge two tickets on your own. Say what you searched. If the
 tracker is unreachable, say so and keep writing.
 
 ## Admit findings
@@ -72,7 +76,7 @@ investigation and local choices to the implementer.
 
 Close the link both ways: the ticket opens with the spec and plan paths, and their `ticket:`
 field gets the new id in the same change. The reasoning stays in the repository, the state in the
-tracker. With no tracker, say so and stop.
+tracker. With no tracker, say so and stop after the plan and its resume point.
 
 Use native fields: the team's T-shirt estimate, existing type labels, project and milestone,
 `blockedBy` dependencies, priority. Split oversized work. Never change workspace configuration or

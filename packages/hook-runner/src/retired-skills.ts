@@ -26,6 +26,7 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   'verification-before-completion': 'void-verify',
   'void-backlog-loop': 'void-autopilot',
   'void-feedback': 'void-learn',
+  'void-orchestrate': 'void-implement',
   'void-graph': undefined,
   'void-audit': undefined,
   'writing-plans': 'void-plan',

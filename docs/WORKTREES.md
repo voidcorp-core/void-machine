@@ -45,6 +45,9 @@ finds it changed or the worker's branch reached a remote.
 
 ## Controlled mission and review roots
 
+> Legacy path (`adr:564003c3`): `void-implement` no longer drives the `mission` CLI. This
+> section describes missions already started, until P6.11 retires the CLI.
+
 The coordinator creates the controlled mission once, from the assigned checkout:
 `void-machine mission start --title <ticket-id> --ticket <full-frozen-ticket> --json`.
 It hands the returned ID to the writer, which runs `mission dispatch` there and

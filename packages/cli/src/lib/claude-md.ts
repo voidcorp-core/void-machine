@@ -48,7 +48,7 @@ export function harnessBlock(input: ClaudeMdBlockInputs, runtime: Runtime = 'cla
   const captureLine = 'To capture a new rule, just say it ("ajoute la règle…", "always X here", "never Y"). The `void-learn` workflow classifies project-specific vs universal, proposes the wording, waits for your confirmation, then writes. Never silent.';
   const ticketRunner = '`void-implement`';
   const invocationLine = 'Every skill is invoked by its name. Codex uses `$void-implement`, `$void-tdd`. Claude Code uses `/void-implement`, `/void-tdd` for local installs; marketplace plugins use `/harness:void-implement`, `/harness:void-tdd`. A skill that composes another names it the same way; use the syntax of the active runtime and installation channel.';
-  const delegationLine = 'Use `void-orchestrate` to delegate independent research and substantial implementation when native capabilities permit. Keep intent and decisions with the coordinator; an already delegated writer executes its unit once. Publish observed worker lifecycle events for external presentation tools. Preserve existing permissions, independent review and real invocation evidence.';
+  const delegationLine = 'Delegate independent research and substantial implementation to native agents when the runtime permits, as `void-implement` describes. Keep intent and decisions with the coordinator; an already delegated writer executes its unit once. Preserve existing permissions, independent review and real invocation evidence.';
   return [
     MARKERS.current.begin,
     '',

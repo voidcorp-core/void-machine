@@ -23,7 +23,8 @@ describe('harnessBlock', () => {
     expect(common).toContain('An authorized merge includes routine local synchronization');
     expect(common).toContain('git merge --ff-only');
     expect(common).toContain('Runtime sandbox and approval controls still apply');
-    expect(common).toContain('Publish observed worker lifecycle events');
+    expect(common).toContain('as `void-implement` describes');
+    expect(common).not.toContain('Publish observed worker lifecycle events');
     expect(common).toContain('already delegated writer');
   });
 });

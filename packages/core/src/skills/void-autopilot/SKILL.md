@@ -85,8 +85,8 @@ from the worker's branch. Nothing removes from the floor.
    Preserve human priorities and assignments.
 3. **Seat.** Up to four tickets in flight. Disjoint footprints run in parallel; colliding ones,
    lockfiles and migrations run in sequence. For each seat: claim the ticket (In Progress,
-   assigned), run `worker`, then delegate through `void-orchestrate` with the complete ticket, its
-   worktree and its branch.
+   assigned), run `worker`, then delegate a native agent in a fresh context with the complete ticket, its
+   worktree and its branch, as the delegation rules of `void-implement` say.
 4. **Implement.** The worker runs `void-implement` whole in its worktree. It is commit-only: no
    push, no pull request, no tracker move past In Progress, nothing written to the Git state the
    repository shares (stash, tags, notes, remotes, config). Each of its commits carries the
@@ -94,7 +94,7 @@ from the worker's branch. Nothing removes from the floor.
    branch (`git merge --no-edit <i>`) and re-runs its checks.
 5. **Verify.** Run `verify` on the worker worktree with the command that mirrors the project's CI.
 6. **Review.** Run `review` with a path per head, `<worker path>-review-<first 12 of head>`.
-   Delegate `independent-code-reviewer` through `void-orchestrate`, fresh and read-only, in that
+   Delegate `independent-code-reviewer` as a native agent, fresh and read-only, in that
    worktree, with `reviewSubject` (the ticket, `<base>`, the head, the acceptance criteria hash)
    and `reviewScope` (general, or the targeted blockers on round 2), so every finding comes back
    classified and its receipt names the head as `reviewedCommit`; give the diff, the criteria and
@@ -186,6 +186,6 @@ and the time each ticket took, written from observed state.
 ## Composition
 
 Upstream: `void-ticket` writes and enriches tickets and their milestone links. Per ticket:
-`void-implement`, whole, in the worker's worktree. Delegation: `void-orchestrate`. Review:
+`void-implement`, whole, in the worker's worktree, which also owns the delegation rules. Review:
 `independent-code-reviewer`. The final merge and the promotion to the branch that deploys belong
 to people.

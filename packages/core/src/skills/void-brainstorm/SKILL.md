@@ -13,8 +13,9 @@ Use this skill when intent, behavior or a consequential boundary remains undecid
 
 ## Delegated investigation
 
-For substantial independent research or codebase exploration, invoke `void-orchestrate`
-to delegate bounded questions before synthesizing the options. The coordinator keeps
+For substantial independent research or codebase exploration, delegate bounded questions to
+native agents in fresh contexts before synthesizing the options; ask for conclusions,
+sources and open questions, not logs. The coordinator keeps
 the user conversation, source evaluation, design decisions and the approval gate.
 Research results do not authorize implementation.
 

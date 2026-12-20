@@ -25,7 +25,7 @@ Autonomous selection requires an explicit `.void/config.json` `autopilot` declar
 
 An authorized merge includes routine local synchronization by the coordinator without asking for confirmation again. Verify the branch, remote, and verified merged commit, then fetch and advance the clean local target branch with `git merge --ff-only` to that commit. Stop on local changes, divergence, or an unexpected remote tip; preserve the work. This does not authorize another remote merge, deployment, history rewrite, or changes to shared Git state by commit-only workers. Runtime sandbox and approval controls still apply; never bypass them.
 
-Use `void-orchestrate` to delegate independent research and substantial implementation when native capabilities permit. Keep intent and decisions with the coordinator; an already delegated writer executes its unit once. Publish observed worker lifecycle events for external presentation tools. Preserve existing permissions, independent review and real invocation evidence.
+Delegate independent research and substantial implementation to native agents when the runtime permits, as `void-implement` describes. Keep intent and decisions with the coordinator; an already delegated writer executes its unit once. Preserve existing permissions, independent review and real invocation evidence.
 
 Run `void-machine doctor` to verify the install.
 
@@ -68,13 +68,13 @@ owns ticket membership. The checkpoint preserves local observations and planned 
 Follow the managed bootstrap above and `void-autopilot` for bounded selection and reconciliation.
 Historical programmes remain project-owned files and are not read or rewritten by the runtime.
 
-## Visible mission workspace
+## Delegated work
 
-For delegated work, follow `void-orchestrate` and `docs/NATIVE-SUPERVISION.md`.
-Publish actual worker observations using the contract in `docs/WORKER-LIFECYCLE.md`.
-Native runtimes own execution; external plugins own presentation. Preserve real
-identities, reports, review receipts, permissions and merge gates. Never duplicate
-an agent for display or control an existing surface from the harness.
+Delegate through the runtime's native agents, following the delegation rules of
+`void-implement`. Native runtimes own execution; external plugins own presentation and
+read Git and the runtime, never a harness journal (`adr:564003c3`). Preserve real identities,
+reports, review receipts, permissions and merge gates. Never duplicate an agent for
+display or control an existing surface from the harness.
 
 ## Anti-bloat discipline
 

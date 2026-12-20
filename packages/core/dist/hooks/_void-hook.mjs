@@ -11363,7 +11363,7 @@ function executeHerdrMetadata(raw, root, env, runtime3, run = runCommand) {
       return { status: "ok", details: { host: "herdr", mission: "absent" }, output: { hookSpecificOutput: {
         hookEventName: "SessionStart",
         additionalContext: `Validated Herdr caller: ${paneId}. No Orchestra mission selected.
-Herdr is optional. Use void-orchestrate for native delegation. Revalidate the target before Herdr operations; this hook never launches workers.`
+Herdr is optional. Delegate through native agents. Revalidate the target before Herdr operations; this hook never launches workers.`
       } } };
     }
     const workspace = snapshot.coordinator ? record2(record2(JSON.parse(call("herdr", ["workspace", "get", snapshot.pane.workspace_id])))?.["result"]) : void 0;

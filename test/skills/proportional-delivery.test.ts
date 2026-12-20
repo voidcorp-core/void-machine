@@ -17,7 +17,7 @@ describe('proportional delivery preserves quality without improvement loops', ()
     const implement = skill('void-implement');
     expect(implement).toMatch(/Stop when.*acceptance.*proofs.*review/i);
     expect(implement).toMatch(/optional improvements.*never.*cycle/i);
-    expect(implement).toContain('Maximum two correction batches');
+    expect(implement).toContain('At most two correction batches');
     expect(implement).toContain('author-owned evidence obligations');
   });
 

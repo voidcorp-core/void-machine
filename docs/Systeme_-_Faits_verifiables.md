@@ -28,7 +28,7 @@ Les faits relatifs aux agents ci-dessous reflètent le retrait P4.6 du 9 décemb
 - `data-migration-engineer` v2 produit les plans de migration et examine leurs preuves. `migration-planner` n’est plus livré.
 - `visual-craft-director` v5 prépare l’accessibilité puis examine séparément les preuves accessibles et visuelles. `accessibility-specialist` n’est plus livré.
 - `void-make-pdf` porte les entrées et artefacts PDF ; `pdf-specialist` n’est plus livré.
-- `code-explorer` est retiré : `void-orchestrate` porte les briefs de recherche, `void-checkpoint` la reprise.
+- `code-explorer` est retiré : les briefs de recherche passent aux agents natifs selon les règles de délégation de `void-implement` (`adr:564003c3`), `void-checkpoint` la reprise.
 - `product-challenger` est retiré : `void-brainstorm`, `void-plan` et `void-plan-review` gardent leurs périmètres respectifs.
 - Sources : `packages/core/src/agents/`, `packages/core/src/specialists/` ; projection livrée : `packages/core/dist/agents/`.
 

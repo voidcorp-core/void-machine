@@ -1,5 +1,9 @@
 # Bounded reviews
 
+> The live cycle is the section "Delegation and the review cycle" of `void-implement`
+> (`adr:564003c3`). The `mission` commands below serve missions already started, until
+> P6.11 retires the CLI.
+
 ## Contract
 
 The orchestrator coordinates; the implementer owns and edits the worktree. Risk-relevant

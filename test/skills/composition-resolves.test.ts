@@ -16,14 +16,14 @@ describe('implement reaches what it composes', () => {
     expect(prefixedReferences(IMPLEMENT)).toEqual([]);
   });
 
-  it('dispatches the canonical plan instead of naming a fixed specialist trio or missing workflow', () => {
+  it('delegates natively instead of naming a fixed specialist trio, a missing workflow or the mission CLI', () => {
     const orchestration = IMPLEMENT.slice(
-      IMPLEMENT.indexOf('## Canonical team orchestration'),
+      IMPLEMENT.indexOf('## Delegation and the review cycle'),
       IMPLEMENT.indexOf('## When to invoke'),
     );
 
-    expect(orchestration).toContain('mission dispatch');
-    expect(orchestration).toContain('mission specialist-event');
+    expect(orchestration).toContain('native agents');
+    expect(orchestration).not.toMatch(/\bmission (dispatch|specialist-event)\b/);
     expect(orchestration).not.toContain('workflows/implement.workflow.yaml');
     expect(orchestration).not.toMatch(/solution-architect.*security-engineer.*test-qa-engineer/s);
   });

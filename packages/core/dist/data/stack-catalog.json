@@ -166,13 +166,6 @@
         ]
       },
       {
-        "name": "void-orchestrate",
-        "runtimes": [
-          "claude",
-          "codex"
-        ]
-      },
-      {
         "name": "void-plan",
         "runtimes": [
           "claude",

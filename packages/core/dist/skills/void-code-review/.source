@@ -14,3 +14,15 @@ Tool repoint (DEV-399, 2026-07-10): the enumeration engine was gstack `/code-rev
 Companion hooks: none shipped. The review-evidence, large-change and blocker-count hooks this note once listed were never built.
 
 Shape revision (2026-12-08): the native command name is restored to `/code-review` (the void- prefix pass of 1d6d21bd had renamed it). Repeated rules (banned list, anti-rules, stuck table, final rule) were folded into the body. The Gotchas section cites #324, #535/#539, #456, #612 and #389.
+
+Evidence and second-model revision (2026-12-20, P6.R3): the skill is cut to about 3.5 KB after the
+2026-12-19 comparison audit. gstack `/review` (https://github.com/garrytan/gstack/tree/main/review)
+measured 78.9 % of planted bugs found against 42.2 % for a plain prompt, and +14.4 points with a
+second model. Distilled from it: the four-part blocker bar (`path:line`, quoted line, reachable
+trigger and trace, no guard prevents it) from `references/blocker-gate.md`; the read of hunks that
+weaken a proof from `gate-integrity.md` (RH-1 to RH-15); the pre-clean checks and "one root cause
+is one finding" from `SKILL.md.tmpl`. Not imported: confidence scores, the precision gate binary,
+the review log and the specialist army. The second model is the other runtime (Codex from Claude
+Code, Claude Code from Codex), read-only, in strict mode only, by Folpe's decision of 2026-12-20.
+The native `/code-review` composition, the six-dimension walkthrough and the mode table were
+folded; gotcha #389 is now the bounded correction rule.

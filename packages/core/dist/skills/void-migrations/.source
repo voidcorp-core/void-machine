@@ -30,3 +30,13 @@ version. No Drizzle/PostgreSQL runtime is installed or certified by this skill. 
 cannot observe transactions introduced outside the SQL, live locks or backfill completion.
 The removed pack's native .source cited these same migration principles without an
 external audit; its audit remains in docs/plans/skill-audits/void-drizzle-migration-safe.md.
+
+2026-12-20, P6.R4: the 2026-12-19 comparison audit keeps this skill and hands banned DDL to
+Squawk. references/squawk.toml is the shipped reference, written from the Squawk 2.75.0 CLI
+documentation (https://github.com/sbdchd/squawk/blob/v2.75.0/docs/docs/cli.md) and the rule
+pages for require-lock-timeout, require-statement-timeout and prefer-robust-stmts. Squawk's
+default rules already cover the banned patterns, so the reference only sets pg_version and
+assume_in_transaction. squawk-cli 2.75.0 is a pinned devDependency of this repository: its
+platform binaries come through optionalDependencies with no install script, so CI's
+--ignore-scripts install still runs it. test/skills/migrations-squawk-reference.test.ts
+proves the reference fails unsafe SQL and passes safe SQL in pnpm test.

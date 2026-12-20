@@ -1,0 +1,16 @@
+# Reference Squawk 2.75.0 configuration, shipped by void-migrations.
+# Copy it to the repository root as .squawk.toml and lint the SQL that deploys, in CI:
+#   squawk 'drizzle/*.sql'
+# Squawk's default rules already ban the unsafe DDL listed in void-migrations: a blocking
+# index, a rename, a required column added in place, a type change, missing timeouts.
+# Keep every default rule; silence one statement with a `-- squawk-ignore <rule>` comment
+# that says why, never by excluding the rule here.
+
+# The PostgreSQL major version production runs.
+pg_version = "17.0"
+
+# How the real migrator runs each file. Drizzle's PostgreSQL migrator applies migrations
+# inside a transaction, so `CREATE INDEX CONCURRENTLY` is reported, except when it is the
+# only statement in the file: Squawk 2.75.0 skips that case. Review a one-statement
+# concurrent index by hand. Verify your migrator first.
+assume_in_transaction = true

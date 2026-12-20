@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8').toLowerCase();
 
-const testing = read('packages/core/src/skills/void-testing/SKILL.md');
+const testing = read('packages/core/src/skills/void-tdd/references/test-technique.md');
 const next = read('packages/packs/pack-nextjs/src/claude/modules/01-nextjs.md');
 const server = read('packages/packs/pack-server/src/claude/modules/01-server.md');
 

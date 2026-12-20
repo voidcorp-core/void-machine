@@ -18,8 +18,8 @@ Explicit project requirements take precedence over these defaults.
 - Real-I/O integration tests: `Name.integration.test.ts`
 - E2E Playwright: `<config.paths.e2e>` (e.g. `apps/*/tests/e2e/*.spec.ts`)
 
-The `void-testing` skill owns the technique catalog (isolated setup, readable fixtures,
-behavior-first naming, reviewed snapshots).
+The skill body and `test-technique.md` own the technique catalog (isolated setup, readable
+fixtures, behavior-first naming, reviewed snapshots).
 
 ## Schema contracts at trust boundaries
 
@@ -44,4 +44,4 @@ edit invalidates the proof instead of inheriting green.
 
 Mocking them to make a test pass breaks at the next refactor without protecting anything. Prefer
 integration tests (pglite / dev DB branch) or invoking the action directly. Full anti-mock-business
-rationale: the `void-testing` skill.
+rationale: the skill body, "A test worth having".

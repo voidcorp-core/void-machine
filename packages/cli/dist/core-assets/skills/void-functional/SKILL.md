@@ -300,8 +300,7 @@ scan cannot establish those properties.
 
 - **`void-hexagonal-architecture`**: the boundary is the same. Functional core = pure domain inside hex. Imperative shell = adapters at the edge.
 - **`void-domain-driven-design`**: value objects as branded types + smart constructors returning `Result`. Aggregates as discriminated unions for stateful workflows. Always-valid domain.
-- **`void-tdd`**: pure functions are trivially testable. RED writes a property-style or example-based test; GREEN implements pure.
-- **`void-testing`**: pure functions need no mocks. Sociable tests by default.
+- **`void-tdd`**: pure functions are trivially testable and need no mocks. RED writes a property-style or example-based test; GREEN implements pure. Sociable tests by default.
 - **`void-refactor`**: common moves — Replace Loop with Pipeline, Replace Conditional with Polymorphism (via discriminated-union dispatch), Replace Throw with Result, Extract Pure Function.
 - **`void-security`**: pure validation at trust boundaries returning `Result<Validated, ValidationError>`.
 
@@ -312,7 +311,7 @@ scan cannot establish those properties.
 - MUST NOT impose Effect-TS / fp-ts / monad transformers / point-free style as defaults.
 - MUST NOT decide where the functional / imperative split sits — that is `void-hexagonal-architecture`'s call.
 - MUST NOT decide what an aggregate is — that is `void-domain-driven-design`'s call.
-- MUST NOT decide test ergonomics — that is `void-testing`'s call.
+- MUST NOT decide test ergonomics — that is `void-tdd`'s call.
 - MUST NOT silently allow side effects in supposedly-pure functions.
 
 ---

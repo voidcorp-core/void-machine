@@ -1,31 +1,6 @@
----
-name: void-testing
-description: Write meaningful behavioral tests with faithful boundaries, isolated setup, readable assertions and honest evidence. Use when writing or modifying tests.
----
+# Test technique
 
-# Testing
-
-`void-tdd` owns when to test; this skill owns meaningful assertions and faithful boundaries.
-**Attribution**: see `.source`.
-
-## Observable behavior
-
-Assert what a user or consumer can observe, using actual decision and authorization code.
-Calls, counts, arguments and ordering are valid when they express an observable boundary contract:
-zero unauthorized commands, no duplicate charge, bounded retries. Avoid assertions on private
-implementation sequences that can change without changing behavior. Describe behavior in names;
-lexical prefixes such as `should` never decide quality.
-
-Use real collaborators where practical. Double external infrastructure at the lowest faithful
-boundary and verify important integration contracts against the real system. Use the project's
-existing tools; MSW, pglite, temporary directories, fake timers and seeded randomness are examples,
-not required vendors. A lightweight fake must preserve the contract being proved. Do not mock away
-business decisions or use an incompatible database substitute as proof of production SQL behavior.
-
-For UI, prefer accessible roles and labels and exercise the actual input contract (keyboard,
-pointer, touch). `data-testid` is useful when semantic queries do not express the target. Cover
-applicable loading, empty, error, success and partial states. Focused regressions identify the
-broken contract; broad E2E does not replace them.
+Conditional material of `void-tdd`. Read the section the change touches.
 
 ## Server and client import boundaries
 
@@ -83,11 +58,3 @@ directory, never in source control.
 Test-only security overrides are typed, bounded, and paired with independent proof of production
 defaults and denial behavior. A malformed or out-of-range override falls back to safe production
 defaults. No retry-on-failure, quarantine, skip, or assertion-timeout inflation is a flake fix.
-
-## Coverage and composition
-
-Use focused units for decisions, integration tests for seams and E2E for critical journeys. Select
-by risk and cost, not a universal ratio. `void-tdd` applies project coverage requirements and actual
-RED/GREEN evidence. Mutation testing is useful for concrete uncertainty or explicit requirements;
-tool presence alone is not an obligation. `void-functional`, `void-migrations` and
-`void-hexagonal-architecture` own their respective type, migration and boundary contracts.

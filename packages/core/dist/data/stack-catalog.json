@@ -229,13 +229,6 @@
         ]
       },
       {
-        "name": "void-testing",
-        "runtimes": [
-          "claude",
-          "codex"
-        ]
-      },
-      {
         "name": "void-ticket",
         "runtimes": [
           "claude",

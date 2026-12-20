@@ -57,7 +57,7 @@ data or navigates, and make the client behavior match that choice.
 
 ## Verify the consumer boundary
 
-Under `void-testing`, cover invalid input, missing permission, another tenant's resource,
+Under `void-tdd`, cover invalid input, missing permission, another tenant's resource,
 applicable limit denial and success. Refused requests must not perform the effect.
 Cover public access when intended, repeated fields when present, and the selected
 result/navigation/invalidation behavior. Existing service tests own domain rules.
@@ -71,4 +71,4 @@ protocol. State checks not executed; do not construct a fictitious app to certif
 - `void-security`: trust boundary and business authorization.
 - `void-async-safety`: idempotence when action effects can be repeated.
 - `void-hexagonal-architecture`: services and external adapters behind the action.
-- `void-testing`: faithful tests and real boundary evidence.
+- `void-tdd`: faithful tests and real boundary evidence.

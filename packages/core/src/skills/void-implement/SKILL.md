@@ -83,7 +83,7 @@ false against the actual change; a ticket's declared passes may add one, never c
    `api-integration-engineer`, `data-migration-engineer`, `frontend-engineer`...), as a native
    agent, at most four at once; collect its actual response before code. Keep
    author-owned evidence obligations. Advice never replaces the final review.
-6. **TDD implementation** (ALWAYS). `void-tdd` + `void-testing`: red, green, refactor. A draft
+6. **TDD implementation** (ALWAYS). `void-tdd`: red, green, refactor. A draft
    PR may track the branch; run focused checks, not full CI per iteration.
 7. **Async + idempotency** (IF email, external side effect, job or single-use token).
    `void-async-safety`.

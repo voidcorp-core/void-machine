@@ -1000,13 +1000,14 @@ See the [consolidation audit](plans/skill-audits/void-async-safety.md#2026-12-09
 
 ## Server-module testing guidance ownership
 
-Core `void-testing` owns faithful doubles, isolated logic and distinct integration evidence.
+Core `void-tdd` owns faithful doubles, isolated logic and distinct integration evidence; it absorbed
+`void-testing` on 2026-12-20, and its server/client import rules live in `references/test-technique.md`.
 Its conditional server/client section replaces the server pack's testing tutorial. Vitest owns
 alias resolution; React documents asymmetric marker exports; the actual framework build owns
 server/client isolation. A test alias is restricted to the failing marker and affected test
 project. It never certifies a framework build or enables a global double alias by default.
 
-Both historical testing-server-modules names point directly to `void-testing` in the reference
+Both historical testing-server-modules names point directly to `void-tdd` in the reference
 register. The existing receipt-backed installer removes unchanged owned copies with pack-server
 active. Modified content or permissions survive and are reported; neighbors and checkpoints
 remain intact. Claude and Codex receive core testing and the three surviving server skills,

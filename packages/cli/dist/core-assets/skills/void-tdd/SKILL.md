@@ -1,46 +1,34 @@
 ---
 name: void-tdd
-description: Use before writing or changing production behavior (feature, bugfix, behavior-changing refactor). Picks strict/souple/exploratory; strict requires a failing test first. Test technique is void-testing.
+description: Use before writing or changing production behavior or its tests. Picks strict/souple/exploratory mode; strict requires a failing test first. Also how to write a meaningful test with faithful boundaries.
 ---
 
-# tdd — voidcorp craftsman edition
+# tdd
 
 TDD is an engineering practice proved by observed test results. This skill owns *when* a test is
-written and *that* it fails first. How to write a good test is the `void-testing` skill.
+written, *that* it fails first, and *what* makes it worth having. **Attribution**: see `.source`.
 
-**Attribution**: see `.source` in this directory.
-
-## Files in this skill
+References, read when useful:
 
 - `references/stack-glue.md`: test commands from `.void/config.json`, file conventions, schema
-  contracts, frontend behavior (strict), DB and Server Action mocking. Read it before the first
-  test run in a project, or when the change touches a schema or a UI.
-- `references/rationalizations.md`: the usual excuses for skipping test-first, with answers, and
-  what to do when a test is hard to write. Read it when anyone argues for an exception.
-
----
+  contracts, frontend behavior, DB and Server Action mocking. Before the first run in a project.
+- `references/test-technique.md`: server/client import boundaries, release E2E on the shipped
+  artifact, snapshots, test output. When the change touches one of them.
+- `references/rationalizations.md`: excuses for skipping test-first, and recorded gotchas.
+  When anyone argues for an exception.
 
 ## Modes
 
-Choose the mode from the actual behavior and project configuration. Ask only when a material
-trade-off needs the user.
-
 | Mode | When | Posture |
 |---|---|---|
-| **strict** | New behavior on production code, hotfix on a paying surface, refactor that changes observable behavior, DB integration that affects business invariants | Iron Law + observed RED/GREEN evidence + behavior/risk coverage + mutation testing when required or justified |
-| **souple** | Integration glue tested at a higher level (E2E + handler covers the chain), framework wiring, config | RED-GREEN-REFACTOR, project coverage thresholds, no mutation gate |
-| **exploratory** | Documented spike, throwaway POC, scripts marked as such | No TDD obligation. The file declares throwaway status and a deletion date in a header comment. Code that survives the spike moves to strict before merging to prod. |
+| **strict** | New production behavior, hotfix on a paying surface, behavior-changing refactor, DB integration with business invariants | Iron Law, observed RED/GREEN, risk coverage, mutation only when required or justified |
+| **souple** | Glue tested at a higher level, framework wiring, config | RED-GREEN-REFACTOR, project coverage thresholds |
+| **exploratory** | Documented spike or throwaway POC | No TDD obligation; header declares throwaway status and a deletion date. Surviving code goes strict before prod. |
 
-Without an explicit marker, resolve from `.void/config.json` paths:
-
-- `<config.paths.business>`, outside `<config.paths.spikes>` and `docs/` → **strict**
-- `<config.paths.spikes>`, draft folder, scaffolds → **exploratory**
-- `<config.paths.serverActions>` whose pure logic lives in strictly tested `services/` → **souple**
-  on the handler, **strict** on the service
-- Otherwise → **souple** for wiring, **strict** for new behavior
-
-The user overrides with a prompt marker ("in strict mode"), a header comment
-(`// tdd-mode: strict`), or `.void/config.json` → `{ "modes": { "tdd": "strict" } }`.
+Without a marker, resolve from `.void/config.json`: `paths.business` is strict, `paths.spikes`
+exploratory, a `paths.serverActions` handler souple over a strict service; otherwise souple for
+wiring, strict for new behavior. Override with a prompt marker, `// tdd-mode: strict`, or
+`{ "modes": { "tdd": "strict" } }`.
 
 ## Iron Law (strict)
 
@@ -48,68 +36,60 @@ The user overrides with a prompt marker ("in strict mode"), a header comment
 ZERO LINE OF PRODUCTION CODE WITHOUT A FAILING TEST THAT REQUESTED IT.
 ```
 
-No exception without explicit permission from the human. If you wrote code before its test:
-stop, say so, and reproduce the intended behavior against the unchanged base before continuing.
-Preserve unrelated work. Never fabricate test chronology.
+No exception without the human's explicit permission. Code written before its test: stop, say
+so, reproduce the behavior against the unchanged base. Never fabricate test chronology.
 
 ## Cycle
 
 ```
 strict:      RED → verify RED → GREEN → verify GREEN → [MUTATE → kill survivors] → REFACTOR
 souple:      RED → GREEN → REFACTOR (if it has value)
-exploratory: code → does the demo prove the idea? → move to strict before merge, or delete
+exploratory: code → does the demo prove the idea? → strict before merge, or delete
 ```
 
-- **RED**: one behavior, a name that states it, real code. Assert the observable outcome,
-  including calls or counts when they are the boundary effect (bounded retries, no duplicate
-  payment). Before finalizing, scan the mutator rules (boundaries, boolean combinations,
-  equality, arithmetic, array/string ops, optional chaining, side effects) so a mutant could
-  not survive the test.
-- **Verify RED** (strict: never skip): the test fails, the message is the one you expect, and it
-  fails because the behavior is missing, not because of a typo or a wrong expected value.
-- **GREEN**: the minimal code. No speculative option, no refactor during GREEN.
-- **Verify GREEN**: the test and the rest of the suite pass; no unhandled error, leaked resource
-  or sensitive output.
-- **MUTATE**: only when the project requires it, the user asks, or critical behavior leaves real
-  doubt about assertion strength, and only with a configured runner. A clear survivor gets a
-  test; an ambiguous one (business judgment) goes to the user before patching.
-- **REFACTOR**: only what keeps the changed code clear and correctly bounded. Stop once
-  behavior, proofs and design hold. `void-refactor` owns behavior-preserving changes.
+- **RED**: one behavior, named, real code. Assert the observable outcome; calls or counts only
+  when they are the boundary effect (bounded retries, no duplicate payment). Write it so a
+  mutant on boundaries, booleans, equality or side effects could not survive.
+- **Verify RED** (strict): it fails, with the expected message, because the behavior is missing.
+- **GREEN**: the minimal code; no speculative option, no refactor.
+- **Verify GREEN**: the suite passes; no unhandled error, leaked resource or sensitive output.
+- **MUTATE**: only when required, asked, or critical behavior leaves doubt, with a configured
+  runner. A clear survivor gets a test; an ambiguous one goes to the user.
+- **REFACTOR**: what keeps the changed code clear. `void-refactor` owns behavior-preserving work.
 
-A bug fix starts with a failing test that reproduces the bug. `void-debug` owns the root cause.
+A bug fix starts with a failing test that reproduces it; `void-debug` owns the root cause.
 
 ## Evidence (strict)
 
 Observe a failing test before changing production behavior. Keep the RED command and result
-from before the implementation, why it failed, then the GREEN
-command and result after it. Bind them to the tested source state so a later change invalidates
-the affected proof. Record the real runner output, not a checklist. Missing evidence is unknown,
-never reconstructed from memory.
+from before the implementation, why it failed, then the GREEN command and result. Bind them to
+the tested source state. Missing evidence is unknown, never reconstructed from memory. Separate
+RED and GREEN commits are not required; keep commits logical and bisectable.
 
-Coverage: the project's configured coverage thresholds remain binding; never lower them to get green. Cover the
-changed invariants, error paths and boundaries. Cite a real higher-level proof rather than
-duplicate it. A safety-critical gap still blocks.
+The project's configured coverage thresholds remain binding; never lower them to get green.
+Cover the changed invariants, error paths and boundaries. Cite a real higher-level proof rather
+than duplicate it.
+
+## A test worth having
+
+- **Observable behavior.** Assert what a user or consumer observes, through the real decision
+  and authorization code. Never assert private sequences that can change without behavior.
+- **Faithful boundaries.** Real collaborators where practical; double external infrastructure
+  at the lowest faithful boundary, preserving its contract. Never mock away a business decision
+  or prove production SQL on an incompatible substitute.
+- **UI.** Accessible roles and labels, the real input contract (keyboard, pointer, touch), and
+  the applicable loading, empty, error, success and partial states.
+- **Readable and isolated.** Scenario data near the assertion; fresh state per test. Build
+  control characters in fixtures from their code point, never type them raw.
+- **Composition.** Units for decisions, integration for seams, E2E for critical journeys, by
+  risk and cost. A focused run is not evidence for the whole suite; run the project's
+  focused/skipped-test validation before accepting evidence.
+
+No retry, quarantine, skip or assertion-timeout inflation is a flake fix.
 
 ## Red flags (strict)
 
-Stop, name the missing proof, and restore test-first without destroying unrelated work, when you
-see: code before the test; a test that passes immediately; a failure you cannot explain; tests
-"later"; "just this once"; "I tested it manually"; "keep it as reference"; sunk cost; "this
-case is different"; mocking everything to pass; `as any` to avoid modeling. A test that is hard
-to write is a design that is hard to use.
-
-## Gotchas
-
-- **A sibling test file or a coverage declaration is not RED evidence.** Agents repeatedly
-  satisfied a file-layout check with a `tdd-cover` header or an existing test, with no failing
-  run behind it. Only an observed failure before the change counts.
-- **Do not route around a TDD guard.** When a guard blocked an export-only barrel, an agent
-  pushed the edit through `sed` outside the traced tools, and a false
-  `// tdd-mode: exploratory` was proposed as the escape. If a guard is wrong, report it through
-  `void-learn`; exploratory never means "tested elsewhere".
-- **Mutation testing needs a runner.** A rule once demanded mutation runs the project could not
-  execute. `commands.mutation` declares capability, not an obligation; never install a tool or
-  launch a campaign because this skill loaded. Report a required proof that could not run.
-- **Separate RED and GREEN commits are not required.** Commit-by-phase was enforced as a ritual
-  and produced noise. The requirement is an observed failing test; keep final commits logical
-  and bisectable.
+Stop and restore test-first, without destroying unrelated work, on: code before the test; a test
+that passes immediately; a failure you cannot explain; tests "later"; "I tested it manually";
+mocking everything to pass; `as any` to avoid modeling. A test that is hard to write is a design
+that is hard to use.

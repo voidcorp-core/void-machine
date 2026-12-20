@@ -54,5 +54,5 @@ exports under `void-security`.
 ## Composition
 
 - `void-security`: secrets, manager injection and scoped credential operations.
-- `void-testing`: schema behavior and separate proof at the real framework boundary.
+- `void-tdd`: schema behavior and separate proof at the real framework boundary.
 - `void-server-action`: actions import the server configuration through that boundary.

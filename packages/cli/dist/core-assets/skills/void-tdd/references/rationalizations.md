@@ -26,3 +26,19 @@ skipping test-first. Each excuse has already been tried; here is why it fails.
 | Test too complex | Design too complex. Simplify the API. |
 | Must mock everything | Code too coupled. Use parameter injection (`void-hexagonal-architecture`). |
 | Huge test setup | Extract helpers. Still complex? Rethink the design. |
+
+## Gotchas
+
+- **A sibling test file or a coverage declaration is not RED evidence.** Agents repeatedly
+  satisfied a file-layout check with a `tdd-cover` header or an existing test, with no failing
+  run behind it. Only an observed failure before the change counts.
+- **Do not route around a TDD guard.** When a guard blocked an export-only barrel, an agent
+  pushed the edit through `sed` outside the traced tools, and a false
+  `// tdd-mode: exploratory` was proposed as the escape. If a guard is wrong, report it through
+  `void-learn`; exploratory never means "tested elsewhere".
+- **Mutation testing needs a runner.** A rule once demanded mutation runs the project could not
+  execute. `commands.mutation` declares capability, not an obligation; never install a tool or
+  launch a campaign because this skill loaded. Report a required proof that could not run.
+- **Separate RED and GREEN commits are not required.** Commit-by-phase was enforced as a ritual
+  and produced noise. The requirement is an observed failing test; keep final commits logical
+  and bisectable.

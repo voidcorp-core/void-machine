@@ -257,7 +257,7 @@ A retained SDK example must compile against the selected version; no unshipped w
 - `void-security` owns input validation, authorization and secret handling.
 - `void-functional` owns typed states and errors; `void-hexagonal-architecture` owns adapter boundaries.
 - `void-migrations` owns the consumer's inbox/outbox schema rollout.
-- `void-tdd` and `void-testing` own behavioral proofs; `void-code-review` checks async failure windows.
+- `void-tdd` owns behavioral proofs; `void-code-review` checks async failure windows.
 - `void-observability` owns structured lifecycle events and trace propagation without sensitive payloads.
 
 No new core hook, queue dependency, storage backend or retry engine is introduced here.

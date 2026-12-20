@@ -52,7 +52,7 @@ Use `void-observability` for rejection and outage signals without sensitive iden
 
 ## Verify the local policy and its limits
 
-Use `void-testing` at the consumer boundary: allowed then denied, distinct principals,
+Use `void-tdd` at the consumer boundary: allowed then denied, distinct principals,
 combined-limit denial, and the chosen timeout/failure outcomes. Verify denied work
 has no protected effect. Faithful SDK doubles can prove this local decision code;
 they do not prove distributed atomicity or the backend algorithm.

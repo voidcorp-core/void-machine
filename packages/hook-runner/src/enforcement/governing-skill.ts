@@ -19,8 +19,8 @@ import type { RuleName } from './runner.js';
  */
 const GOVERNING_SKILL = {
   // The remedy the refusal teaches -- build the byte rather than type it -- is a
-  // fixture practice, and void-testing is the only skill that already carries it.
-  'control-character': 'void-testing',
+  // fixture practice, and void-tdd is the skill that carries it.
+  'control-character': 'void-tdd',
   'dangerous-command': 'void-security',
   'protected-file': 'void-security',
   'secret-content': 'void-security',

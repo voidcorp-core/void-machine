@@ -12,6 +12,6 @@ Remove the mixed module/cast tutorial: a runtime branch is not a bundle boundary
 and parsing on import is not proof of startup execution. Next public values use static
 build incorporation; Edge capabilities depend on deployment, not a public-only rule.
 The consumer's Zod schema and real framework build own executable checks.
-`void-security` owns manager injection and secret authorization; `void-testing` owns proofs.
+`void-security` owns manager injection and secret authorization; `void-tdd` owns proofs.
 Documentation versions are research context, not installed consumer versions or activation evidence.
 No new consumer build or runtime-secret operation was executed for this prose reduction.

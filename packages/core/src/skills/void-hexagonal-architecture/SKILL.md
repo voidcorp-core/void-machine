@@ -19,7 +19,7 @@ The domain decides; the world translates. Ports are interfaces the domain owns. 
 | **Port** | An interface owned by the domain that describes what the domain needs from the outside. Named by behavior (`OrdersPort.save`), not technology (`PostgresOrders` is an adapter). |
 | **Adapter** | An implementation of a port at the edge. Translates domain types to/from the external API. Thin. |
 | **Use-case** (application layer) | A thin function orchestrating ports for a specific user goal. Pure-by-default (no I/O), side effects via injected ports. Lives in `services/` (per `pack-monorepo` convention). |
-| **In-memory adapter** | A port adapter that runs in memory, owned by the domain test fixtures. Used by unit tests. Composes with `void-testing` skill's nullable infrastructure pattern. |
+| **In-memory adapter** | A port adapter that runs in memory, owned by the domain test fixtures. Used by unit tests. Composes with `void-tdd` skill's nullable infrastructure pattern. |
 
 ---
 
@@ -73,7 +73,7 @@ const deps: CheckoutDeps = {
 const result = await checkoutCart(deps, { cartId, userId });
 ```
 
-Tests use in-memory adapters with the same shape — see `void-testing` skill nullable infrastructure pattern.
+Tests use in-memory adapters with the same shape — see the faithful boundaries of `void-tdd`.
 
 ### No DI containers (tsyringe, awilix, inversify)
 
@@ -192,7 +192,7 @@ test('checkout confirms the cart', async () => {
 });
 ```
 
-No mocking framework. The shape of in-memory matches the shape of production. Composes with `void-testing` skill's nullable infrastructure pattern.
+No mocking framework. The shape of in-memory matches the shape of production. Composes with `void-tdd` skill's nullable infrastructure pattern.
 
 ---
 
@@ -200,8 +200,7 @@ No mocking framework. The shape of in-memory matches the shape of production. Co
 
 - **`void-domain-driven-design`**: decides bounded contexts, aggregates, ubiquitous language. This skill decides where the boundaries sit physically. Repository ports per aggregate; preserve meaningful domain brands in their interfaces.
 - **`void-functional`**: ports return `Result<T, E>`. Use-cases are pure functions. Functional core / imperative shell IS the hex boundary, viewed through a different lens.
-- **`void-tdd`**: hex makes the domain testable in isolation; RED writes a use-case test with in-memory adapters; GREEN implements.
-- **`void-testing`**: nullable infrastructure pattern (Shore) IS the in-memory-adapter pattern at the port level. Co-evolved.
+- **`void-tdd`**: hex makes the domain testable in isolation; RED writes a use-case test with in-memory adapters; GREEN implements. Nullable infrastructure (Shore) IS the in-memory-adapter pattern at the port level.
 - **`void-security`**: trust boundary = adapter ingress. Zod validation of external input happens at the adapter.
 - **`void-refactor`**: cross-boundary moves (Move from `services/` to `adapters/`, or vice versa) — this skill decides target placement; refactor executes the move.
 

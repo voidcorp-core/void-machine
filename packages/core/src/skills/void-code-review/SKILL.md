@@ -38,7 +38,7 @@ cross-file defects (a service changed without its repository, a schema without i
 in a linear walk.
 
 1. **Correctness**: claims, edge cases, error paths. With `void-tdd` and `void-debug`.
-2. **Tests**: a failing test before the code, real code over mocks, behavior names. With `void-testing`.
+2. **Tests**: a failing test before the code, real code over mocks, behavior names. With `void-tdd`.
 3. **Security**: trust-boundary validation, secrets, SQL, untrusted LLM input. With `void-security`.
 4. **Structure**: boundaries, layering. With `void-hexagonal-architecture`, `void-domain-driven-design`, `void-refactor`, the `doctrine-critic` agent.
 5. **Readability**: names, exhaustive switches, `any`, `as`. With `void-functional`.

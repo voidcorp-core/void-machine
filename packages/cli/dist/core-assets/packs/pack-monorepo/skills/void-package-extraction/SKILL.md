@@ -35,7 +35,7 @@ through `void-decide`.
   consumers determine whether exports expose TypeScript source or compiled files.
   Source exports require a consumer that can process them; compiled exports require
   their own build artifacts. Turbo orchestrates tasks; it does not compile code.
-- `void-tdd` and `void-testing` own behavioral proof. Verify the public contract from
+- `void-tdd` owns behavioral proof. Verify the public contract from
   its actual consumers, including the selected source or compiled export path.
 
 A manifest or dependency graph can check declared or resolved imports. Neither

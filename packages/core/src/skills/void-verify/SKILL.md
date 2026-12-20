@@ -45,7 +45,7 @@ must stay explicit. Never reuse a stale subject or downgrade a project's require
 
 | Concern | Evidence when applicable |
 | --- | --- |
-| Behavior | Actual RED before production behavior, then relevant tests GREEN; `void-tdd` + `void-testing` |
+| Behavior | Actual RED before production behavior, then relevant tests GREEN; `void-tdd` |
 | Types and static checks | Configured typecheck/lint for affected packages; no invented commands |
 | Coverage | Changed invariants, boundaries and errors; configured thresholds remain binding |
 | Hooks | Actual required hook result for the edit or staged set, not merely installed configuration |

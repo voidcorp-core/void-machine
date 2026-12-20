@@ -5,6 +5,8 @@
 # The SKILL.md beside it stays portable and validates against the official six fields.
 kind: standard
 activation: always
+triggers:
+  globs: ["**/*.test.ts", "**/*.spec.ts"]
 owner: folpe
 runtimes: [claude, codex]
 enforcement:

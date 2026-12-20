@@ -10,7 +10,7 @@ Turbo adoption. A TypeScript alias does not grant access to a private dependency
   checks. The pack installs no consumer linter or dependency graph configuration.
 - `void-hexagonal-architecture` and `void-domain-driven-design` own domain ports,
   adapter composition and language. `void-functional` owns pure logic and errors.
-- `void-tdd` and `void-testing` own behavioral verification; project configuration
+- `void-tdd` owns behavioral verification; project configuration
   supplies paths and commands. `void-observability` and `void-security` own logging
   and environment boundaries.
 - `void-turbo-pipeline-tuning` applies only to an existing Turbo task graph.

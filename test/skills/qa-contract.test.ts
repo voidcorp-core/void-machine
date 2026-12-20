@@ -31,6 +31,8 @@ describe('qa tests with or without a browser, and with worst-case data', () => {
       'A session without one has no browser pass;',
       'use the contract map instead and say so.',
       'Permissions are per site.',
+      'A submit that changes state follows the contract map\'s isolation rule below: never production or shared data, never a real payment, email or outbound webhook;',
+      'without an isolated setup, ask.',
       'On a refusal, stop, name the site to allow and never retry the denied call.',
       'Redact credentials.',
       'Read every screenshot and show each one to the user;',
@@ -79,7 +81,7 @@ describe('qa tests with or without a browser, and with worst-case data', () => {
   it('submits forms and scores only on request, with a fixed rubric', () => {
     expect(prose(section('Browser pass (claude-in-chrome)'))).toContain('fill and submit forms with empty, invalid, edge and overflow input');
     expect(prose(section('Browser pass (claude-in-chrome)'))).toContain(
-      'starts at 100, minus 25, 15, 8 or 3 per critical, high, medium or low issue;',
+      'starts at 100, minus 25, 15, 8 or 3 per critical, high, medium or low issue, never below 0;',
     );
   });
 

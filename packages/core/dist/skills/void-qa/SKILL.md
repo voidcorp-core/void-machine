@@ -42,6 +42,8 @@ Load the tools in one ToolSearch call: `tabs_context_mcp`, `tabs_create_mcp`, `n
 - It drives the user's real Chrome. A session without one has no browser pass; use the contract
   map instead and say so.
 - After 2 or 3 failed calls, a page that will not load or an unexpected tangent, stop and ask.
+- A submit that changes state follows the contract map's isolation rule below: never production
+  or shared data, never a real payment, email or outbound webhook; without an isolated setup, ask.
 
 1. Orient: screenshot, read the page, check the console, note the framework.
 2. Explore the selected scope: click, fill and submit forms with empty, invalid, edge and overflow input,
@@ -60,7 +62,7 @@ Load the tools in one ToolSearch call: `tabs_context_mcp`, `tabs_create_mcp`, `n
    captures, report the UI pass blocked.
 5. Health score, only for a requested full audit or scored baseline: each category (console,
    links, visual, functional, UX, performance, content, accessibility) starts at 100, minus 25,
-   15, 8 or 3 per critical, high, medium or low issue; report the weighted average.
+   15, 8 or 3 per critical, high, medium or low issue, never below 0; report the weighted average.
 
 ## Without a browser: the contract map
 

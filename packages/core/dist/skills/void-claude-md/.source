@@ -12,6 +12,17 @@ Sources for `void-claude-md` skill (see `docs/plans/skill-audits/void-claude-md.
 
 Strategy: distill. The HumanLayer articles supply the principles; this skill rewrites them as enforceable harness doctrine for the CLAUDE.md files the harness PRODUCES in consumer projects, adds an "Auditing an existing CLAUDE.md" pruning checklist, and the harness-standard Rationalizations + Verification sections. No verbatim vendoring.
 
-Composition: context (context is the constraint), source-driven-development (deferred docs ground config in version-matched sources), harness-evolution (the harness generates consumer CLAUDE.md files this skill governs), capture-rule (where a stated project rule lands — hook / settings / lean CLAUDE.md line / deferred doc).
+Composition: void-learn decides whether a lesson becomes a line, a check or a doc; this skill decides where a line lands and how it is written.
 
 Companion hooks: none in v1. A future informational lint (e.g. claude-md-length / snippet-detector) is an open question in the audit note, not a v1 deliverable.
+
+Rewrite (2026-12-20, P6.R2): 11 KB to about 3.5 KB, under the 4 KB target of the 2026-12-19
+comparison audit. From Matt Pocock's writing-for-agents (https://github.com/mattpocock/skills,
+skills/productivity/writing-for-agents): pointers that name the condition and are sharpened
+before material is inlined, positive prompting over negation, the no-op test settled by running
+the file, environment facts left to lookup. From gstack write-skill
+(https://github.com/garrytan/gstack, write-skill/SKILL.md.tmpl): the edit ladder (fix below
+the file, earn its place, edit do not append, pick the level, rule not story) and inline safety
+lines for risky areas. Kept: the 200-line official limit and 60-line target, the enforcer table,
+path-scoped rules and nested AGENTS.md for Codex, runnable commands, the deletion audit. Folded:
+the rationalizations, verification, anti-rules and stuck tables, which restated the body.

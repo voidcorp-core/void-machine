@@ -15,7 +15,7 @@ Companion hooks: none shipped. The review-evidence, large-change and blocker-cou
 
 Shape revision (2026-12-08): the native command name is restored to `/code-review` (the void- prefix pass of 1d6d21bd had renamed it). Repeated rules (banned list, anti-rules, stuck table, final rule) were folded into the body. The Gotchas section cites #324, #535/#539, #456, #612 and #389.
 
-Evidence and second-model revision (2026-12-20, P6.R3): the skill is cut to about 3.5 KB after the
+Evidence and second-model revision (2026-12-20, P6.R3): the skill is cut to about 4.2 KB after the
 2026-12-19 comparison audit. gstack `/review` (https://github.com/garrytan/gstack/tree/main/review)
 measured 78.9 % of planted bugs found against 42.2 % for a plain prompt, and +14.4 points with a
 second model. Distilled from it: the four-part blocker bar (`path:line`, quoted line, reachable

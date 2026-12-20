@@ -6,15 +6,17 @@ description: Use when a diff, branch or PR needs review before merge, or a chang
 # void-code-review
 
 One independent review of the committed result, bound to its acceptance criteria, exact commit
-and base. The reviewer never edits and never decides whether to ship. Attribution: `.source`.
+and base. The reviewer never edits and never decides whether to ship. The output is a receipt:
+reviewer identity, subject, findings with their proofs, and each blocker's resolution.
+Attribution: `.source`.
 
 ## Scope, then quality
 
 Map each criterion to fulfilled, missing (incomplete or unproven) or exceeded. A missing
 requirement and unauthorized behavior both block; necessary implementation details are not scope
-expansion. A structural problem larger than the diff is a question plus a follow-up issue. Then
-read the whole diff by dimension, not by file: correctness, tests, security, structure,
-readability, performance.
+expansion. A structural problem larger than the diff is a question plus a follow-up issue. Judge
+quality only once the candidate conforms: read the whole diff by dimension, not by file:
+correctness, tests, security, structure, readability, performance.
 
 Read each hunk that weakens a proof: a test removed, skipped or focused; a snapshot regenerated
 without its test; a placeholder; a test that cannot fail; acceptance text edited to match; product
@@ -39,20 +41,25 @@ Before reporting clean, check falsy values, side effects, call order before thro
 ## Reviewers
 
 Use a fresh read-only reviewer in a worktree at the exact head, given the `base...head` diff as
-data and both SHAs; check its `HEAD` before and after. Never present self-review as independent.
+data and both SHAs; check its `HEAD` and a clean `git status` before and after. Verify the real
+invocation, its read-only mode and its identity; a missing identity is a recorded limitation.
+Never present self-review as independent.
 
-**Strict mode** adds a second model from the other runtime, read-only, on the same head:
-`codex exec --sandbox read-only` from Claude Code, `claude -p --permission-mode plan` from Codex.
-Strict mode is the final pass before a PR to `develop`, `main` or a release branch, and any diff
-touching security, a migration or a protected path; under `void-autopilot`, only the latter.
-Its blockers meet the same bar in the same round. If the other runtime is absent, report the
-limitation. Disagreements are surfaced, never averaged; the human decides.
+**Strict mode** is the final pass before a PR to `develop`, `main` or a release branch, and any
+diff touching security, a migration or a protected path; under `void-autopilot`, only such diffs.
+It needs the head built and its required tests seen passing. It adds a second model from the
+other runtime in the same worktree: `codex exec --sandbox read-only -C <worktree>` from Claude
+Code, `claude -p --permission-mode plan` from Codex. Run it on the subscription login, with no API
+key variable in its environment. Its blockers meet the same bar in the same round. If the other
+runtime is absent, report the limitation. Disagreements are surfaced, never averaged; the human
+decides.
 
 ## Corrections
 
 The author fixes each blocker or records a reasoned disagreement. Recheck only the corrections and
 the affected behavior; a new blocker shows a correction regression or a defect in the original
-scope. At most two correction batches; two review rounds under `void-autopilot`.
+scope. At most two correction batches; two review rounds under `void-autopilot`
+(`docs/BOUNDED-REVIEWS.md`: a resumption or transport repair uses none).
 Advisory findings never start a correction cycle. At the limit, report each open defect with its
 cause and next action.
 

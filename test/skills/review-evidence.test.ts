@@ -24,10 +24,19 @@ describe('code review keeps an evidence bar and a cross-runtime second model', (
   });
 
   it('runs the other runtime read-only as the second model in strict mode only', () => {
-    expect(review).toContain('`codex exec --sandbox read-only` from Claude Code');
+    expect(review).toContain('`codex exec --sandbox read-only -C <worktree>` from Claude Code');
     expect(review).toContain('`claude -p --permission-mode plan` from Codex');
-    expect(review).toMatch(/Strict mode is the final pass before a PR/);
+    expect(review).toMatch(/Strict mode\*\* is the final pass before a PR/);
+    expect(review).toMatch(/subscription login, with no API key variable in its environment/);
     expect(review).toMatch(/other runtime is absent, report the limitation/);
+  });
+
+  it('keeps strict preconditions, scope gating, provenance and the receipt', () => {
+    expect(review).toMatch(/needs the head built and its required tests seen passing/);
+    expect(review).toMatch(/Judge quality only once the candidate conforms/);
+    expect(review).toMatch(/clean `git status` before and after/);
+    expect(review).toMatch(/a missing identity is a recorded limitation/);
+    expect(review).toMatch(/The output is a receipt: reviewer identity, subject, findings with their proofs/);
   });
 
   it('keeps corrections bounded', () => {

@@ -10,6 +10,10 @@ const section = implement
   .replace(/\s+/g, ' ');
 
 describe('void-implement owns delegation and the bounded review cycle', () => {
+  it('stays at 8 KiB or less, the size the 9.0 plan set for the delivery skill', () => {
+    expect(Buffer.byteLength(implement)).toBeLessThanOrEqual(8192);
+  });
+
   it('keeps one writer per unit, without recursive delegation or silent fallback', () => {
     expect(section).toContain('keeps the unit through every correction and never delegates the whole cycle again');
     expect(section).toContain('Without native agents, work in sequence and say so');

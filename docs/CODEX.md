@@ -319,7 +319,7 @@ plainly is the point — this is the only place where "prerequisite" keeps meani
 
 | Not available on Codex | Why | Affects |
 | --- | --- | --- |
-| claude-in-chrome MCP | a Claude-bound browser extension | `void-qa`, `void-ui-review` live browser passes |
+| claude-in-chrome MCP | a Claude-bound browser extension | `void-qa` live browser passes |
 | `@voidcorp/make-pdf` | package not published | the `void-make-pdf` skill |
 | enforced specialist read-only isolation | parent sandbox overrides and no per-agent process allowlist | native agents work, but team mode stays degraded |
 

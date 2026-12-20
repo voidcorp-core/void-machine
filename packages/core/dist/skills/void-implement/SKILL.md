@@ -84,7 +84,7 @@ false against the actual change; a ticket's declared passes may add one, never c
 8. **End-to-end tests** (IF a changed journey crosses boundaries focused tests cannot prove).
    Extend the existing journey; never duplicate one.
 9. **UX/UI pass** (IF a UI contract changes). `void-frontend-design`, `void-accessibility` on the
-   affected controls, states and viewports, checked with `void-qa`. `void-ui-review` only for a
+   affected controls, states and viewports, checked with `void-qa`. Its full review pass only for a
    new or redesigned journey.
 10. **Security pass** (ALWAYS inspect; focused IF a trust boundary changes). `void-security`
     while designing; a final security review does not replace safe boundaries.

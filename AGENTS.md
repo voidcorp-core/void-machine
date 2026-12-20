@@ -136,7 +136,7 @@ Before this, the floor ran in every consumer project and in none of ours — whi
 | Planning approved work and decomposing it into tickets | `void-ticket` skill |
 | Draining independent tickets in parallel | `void-autopilot` skill (one worker per ticket → independent review → local integration → one final PR a person merges) |
 | Adding a skill | Author the SKILL.md by hand, run skill-test suite in `test/`; the naming rule applies: `kind: action` takes the bare verb, `kind: standard` the subject it governs |
-| Building or auditing a UI | `void-frontend-design` (build) + `void-ui-review` (audit/critique/polish) skills |
+| Building, reviewing or polishing a UI | `void-frontend-design` skill (build, review, scoped refine) |
 | Auditing a live dev surface (API/CLI/SDK/docs) | `void-devex-audit` skill (measured TTHW, error-path tracing, evidence-backed DX scorecard) |
 | Live browser QA of a running web app | `void-qa` skill (claude-in-chrome MCP: explore, states, atomic fix loop, report; `--report-only` for no-fix) |
 | Periodic engineering retrospective | `void-retrospective` skill (window signals → improvement decisions → learn) |
@@ -145,7 +145,7 @@ Before this, the floor ran in every consumer project and in none of ours — whi
 
 ## On gstack and superpowers (Codex perspective)
 
-- The gstack runtime was removed by DEV-395. QA, design, browser, and shipping use the harness-native paths (`void-qa`, `void-ui-review`/`void-frontend-design`, claude-in-chrome, `void-implement` + `gh`). Historical provenance remains in the coverage matrix and decision log; no shipped path depends on gstack.
+- The gstack runtime was removed by DEV-395. QA, design, browser, and shipping use the harness-native paths (`void-qa`, `void-frontend-design`, claude-in-chrome, `void-implement` + `gh`). Historical provenance remains in the coverage matrix and decision log; no shipped path depends on gstack.
 - **superpowers** is a Claude Code-specific skill bundle. Codex consumers don't interact with it directly; the harness's adapted equivalents (`void-brainstorm`, `void-tdd`, `void-debug`, plus `void-implement`/`void-ticket`) target both runtimes and are preferred over the superpowers originals (see the routing table). Document the adaptation in `docs/plans/skill-audits/`.
 
 ## Self-evolution principle

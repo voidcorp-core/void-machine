@@ -39,5 +39,5 @@ behavior, not subjective plan-versus-live ratings.
 
 Make scoped fixes in the agreed area: quickstart, errors, docs, upgrade or types. Retain meaningful
 behavioral and integration proofs and independent review where applicable. Do not redesign the
-contract or expand scope merely to improve an audit score. `void-ui-review` owns visual craft;
+contract or expand scope merely to improve an audit score. `void-frontend-design` owns visual craft;
 `void-qa` supplies live interaction evidence when needed.

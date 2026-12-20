@@ -240,7 +240,7 @@ Source: Kieran Klaassen (EveryInc/compound-engineering-plugin), Boris Cherny ("h
 The harness does **not** govern:
 
 - Product strategy or roadmap decisions (a written plan's premise/ambition is reviewed by `void-plan-review`'s CEO lens; a raw idea's demand pressure-test lives in `void-brainstorm`)
-- Visual design system choices (the `DESIGN.md` contract; build via `void-frontend-design`, audit via `void-ui-review`)
+- Visual design system choices (the `DESIGN.md` contract; build and review via `void-frontend-design`)
 - Live QA of running apps (use `void-qa` through claude-in-chrome)
 - Ship/deploy mechanics (use `void-implement` and `gh`; release-please owns versions)
 

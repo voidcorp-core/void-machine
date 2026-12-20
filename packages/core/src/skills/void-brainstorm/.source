@@ -28,4 +28,6 @@ highest seam, no file paths, an explicit out-of-scope section. Kept from
 the previous version: the Step 0 trigger, the decision gate, forge spec ingestion, the six
 forcing questions (gstack office-hours), code grounding and failure modes, the spec frontmatter
 and its `ticket` link. Folded: the step-by-step numbering, the design principles and the
-composition list, which restated other skills.
+composition list, which restated other skills. Dropped on purpose: the route from roadmap and
+strategy questions to the void-plan-review CEO lens, which the same audit found no better than a
+plain prompt and proposes to retire.

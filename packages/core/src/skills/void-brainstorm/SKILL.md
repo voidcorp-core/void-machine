@@ -32,7 +32,8 @@ routine reversible choices.
 
 ## A raw product idea
 
-Before designing the solution, test the problem. Take a position on each answer and name the
+Only for a raw product idea, not a scoped feature or a forge spec; the challenge stops once the
+premises hold. Test the problem before the solution. Take a position on each answer and name the
 evidence that would change it; push past the first polished answer. End each turn with one
 concrete assignment. Ask one at a time, by stage (pre-product 1-3, has users 2, 4, 5, paying
 4-6, infrastructure 2, 4):
@@ -58,7 +59,8 @@ concrete assignment. Ask one at a time, by stage (pre-product 1-3, has users 2, 
 4. Probe failure modes: empty, null, enormous, duplicated, wrong role, called twice.
 5. Compare credible, materially different approaches when they change the result, including a
    simpler one; recommend one. No option quota.
-6. Show visual questions as text or Mermaid; no browser companion ships.
+6. Show visual questions as text or Mermaid; no browser companion ships. Ask before producing
+   anything token-intensive.
 
 ## The spec
 
@@ -66,7 +68,8 @@ Write `docs/specs/YYYY-MM-DD-<topic>.md` and commit it, with frontmatter `title`
 `status: in-design` (then `approved`), `author`, `ticket` (empty until `void-ticket` fills it and
 links back) and `related`. Describe behavior at the highest test boundary, without file paths:
 what changes, the data flow, errors, the testing approach, the rollout when it is not trivial,
-and an explicit **Out of scope** section. Record a lasting structural choice with `void-decide`.
+each decision with the alternatives rejected and why, and an explicit **Out of scope** section.
+The spec keeps the reasoning; the ticket keeps execution state. Record a lasting structural choice with `void-decide`.
 
 Reread it once: no placeholder, no contradiction, no requirement readable two ways, a scope one
 plan can carry. Fix inline. Then link it and ask only about choices not yet authorized.
@@ -80,6 +83,6 @@ conversation, the decisions and the approval. Research results authorize nothing
 
 ## Anti-rules
 
-- Do not restart discovery or approvals the user's request already resolved.
+- Do not infer external authorization, nor restart discovery or approvals already resolved.
 - Do not widen scope during implementation under the guise of ambition.
 - Do not hide material uncertainty behind a complete-looking template.

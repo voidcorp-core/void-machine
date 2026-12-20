@@ -1,13 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const brainstorm = readFileSync(
-  new URL('../../packages/core/src/skills/void-brainstorm/SKILL.md', import.meta.url), 'utf8',
-).replace(/\s+/g, ' ');
+const raw = readFileSync(new URL('../../packages/core/src/skills/void-brainstorm/SKILL.md', import.meta.url), 'utf8');
+const brainstorm = raw.replace(/\s+/g, ' ');
 
 describe('brainstorm keeps the contract its readers depend on', () => {
   it('stays within the 5 KB audit target', () => {
-    expect(Buffer.byteLength(brainstorm)).toBeLessThanOrEqual(5120);
+    expect(Buffer.byteLength(raw)).toBeLessThanOrEqual(5120);
   });
 
   it('writes a spec void-ticket can link back to', () => {
@@ -18,6 +17,7 @@ describe('brainstorm keeps the contract its readers depend on', () => {
   it('describes behavior at the highest test boundary with an explicit out of scope', () => {
     expect(brainstorm).toMatch(/highest test boundary, without file paths/);
     expect(brainstorm).toContain('**Out of scope**');
+    expect(brainstorm).toMatch(/each decision with the alternatives rejected and why/);
   });
 
   it('asks grounded questions in rounds with a recommendation and keeps the decision gate', () => {
@@ -29,5 +29,8 @@ describe('brainstorm keeps the contract its readers depend on', () => {
 
   it('engages when an exchange becomes design without being asked', () => {
     expect(brainstorm).toMatch(/Engage without being asked/);
+    expect(brainstorm).toMatch(/Only for a raw product idea, not a scoped feature or a forge spec/);
+    expect(brainstorm).toMatch(/Ask before producing anything token-intensive/);
+    expect(brainstorm).toMatch(/Do not infer external authorization/);
   });
 });

@@ -48,7 +48,7 @@ Shape the folder as `docs/CONTRIBUTING.md` ("Skill shape") describes: a trigger 
 Name it `void-<what someone would type looking for it without knowing it exists>`,
 and declare which grammar applies to the part after the prefix in `harness.yaml`.
 This repository metadata stays outside the portable `SKILL.md` frontmatter.
-`kind: action` is a thing you run and takes the bare verb (`void-plan`,
+`kind: action` is a thing you run and takes the bare verb (`void-ticket`,
 `void-debug`, `void-implement`); `kind: standard` governs how code is written and
 takes the subject it governs (`void-tdd`, `void-observability`). Prefer clear
 action verbs and meaningful subjects; assess ambiguous names in context. The prefix is not

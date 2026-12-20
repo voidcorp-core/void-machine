@@ -7,7 +7,7 @@ skills; invoke one explicitly when you want a particular workflow. Codex uses
 | Need | Start here |
 | --- | --- |
 | Clarify an idea or consequential choice | `void-brainstorm` |
-| Turn an approved design into steps | `void-plan` |
+| Turn an approved design into a plan and tickets | `void-ticket` |
 | Deliver one scoped change | `void-implement` |
 | Investigate a bug | `void-debug` |
 | Review a change or verify its acceptance | `void-code-review` or `void-implement` (verification pass) |

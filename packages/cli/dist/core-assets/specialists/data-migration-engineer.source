@@ -3,7 +3,7 @@ Sources:
 - GoCardless zero-downtime migration guidance: https://gocardless.com/blog/zero-downtime-postgres-migrations-the-hard-parts/
 - Martin Fowler, Parallel Change: https://martinfowler.com/bliki/ParallelChange.html
 - void-machine migration discipline: packages/core/src/skills/void-migrations/SKILL.md
-- void-machine executable plans: packages/core/src/skills/void-plan/SKILL.md
+- void-machine executable plans: packages/core/src/skills/void-ticket/SKILL.md (formerly void-plan)
 
 Adapted:
 - Kept compatibility sequencing, lock analysis, bounded backfills, rollback, integrity and production observability.

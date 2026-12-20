@@ -211,5 +211,5 @@ Hors périmètre : tout le reste de l'audit prime-agent. Ils font l'objet de tic
 
 ## Sortie attendue
 
-Une spec approuvée via `void-brainstorm`, puis un plan via `void-plan`, puis des tickets via
+Une spec approuvée via `void-brainstorm`, puis un plan et des tickets via
 `void-ticket`. Pas de code avant que la spec soit validée par Folpe.

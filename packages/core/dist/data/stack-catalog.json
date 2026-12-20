@@ -166,13 +166,6 @@
         ]
       },
       {
-        "name": "void-plan",
-        "runtimes": [
-          "claude",
-          "codex"
-        ]
-      },
-      {
         "name": "void-plan-review",
         "runtimes": [
           "claude",

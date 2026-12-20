@@ -6,7 +6,7 @@ description: "Critique a written plan (not a diff) via four lenses: CEO premise/
 # Plan review
 
 Critique a written plan within its accepted scope before execution. `void-brainstorm` resolves
-intent and credible alternatives; `void-plan` authors the sequence. This skill proposes findings,
+intent and credible alternatives; `void-ticket` authors the sequence. This skill proposes findings,
 not code or a rewritten plan. **Attribution**: see `.source`.
 
 ## Review contract

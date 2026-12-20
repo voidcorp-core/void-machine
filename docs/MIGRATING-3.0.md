@@ -38,7 +38,7 @@ The old names resolve to nothing; there is no alias.
 | before | after |
 |---|---|
 | `brainstorming` | `void-brainstorm` |
-| `writing-plans` | `void-plan` |
+| `writing-plans` | `void-ticket` (formerly `void-plan`) |
 | `ticket-writer` | `void-ticket` |
 | `ticket-runner` | `void-implement` |
 | `verification-before-completion` | `void-verify` |

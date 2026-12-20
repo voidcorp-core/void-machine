@@ -19,3 +19,15 @@ Strategy: author + distill. Three deliberate additions over ticket-craft:
    Superseded since: the skill no longer requires a TDD-mode slot or a
    runner-passes declaration; `void-implement` evaluates the passes from
    the actual change.
+
+Fusion (2026-12-20, P6.R2, adr in docs/decisions-log/2026-12-20-plan-folded-into-ticket--*.md):
+void-plan (10.1 KB) and void-ticket (10.9 KB) became one skill of about 5 KB. From void-plan:
+the plan file and frontmatter, the Execution handoff table, the resume point, verification gates,
+the high-risk plan-review recommendation (its sources: superpowers/plan, citypaul templates,
+gstack /spec executability gate). From Matt Pocock (https://github.com/mattpocock/skills):
+to-tickets (tracer-bullet slices, prefactoring first, expand-migrate-contract for wide refactors,
+blocking edges) and triage/AGENT-BRIEF.md (behavior over procedure, durable briefs without file
+paths, testable criteria, out of scope). Kept: ingest first, forge specs, the admission rule, the
+tracker search with the DEV-561/DEV-591 lesson, the two-way link, native fields, the milestone
+handoff and the autopilot authority. Folded: the composition list, anti-rules, self-review and
+final rule, which restated the body.

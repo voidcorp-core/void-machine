@@ -76,7 +76,7 @@ plan can carry. Fix inline. Then link it and ask only about choices not yet auth
 
 ## Next
 
-`void-plan` when dependencies or several units need a durable sequence; `void-implement` for one
+`void-ticket` when dependencies or several units need a plan and tickets; `void-implement` for one
 bounded unit with clear acceptance criteria. Delegate substantial independent research to native
 agents in fresh contexts, asking for conclusions and sources; the coordinator keeps the
 conversation, the decisions and the approval. Research results authorize nothing.

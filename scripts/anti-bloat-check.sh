@@ -17,7 +17,7 @@ DESCRIPTION_CAP=250
 # into 1% of the context window, shared with every other plugin, and drops the descriptions
 # of the least-used skills beyond it. A ratchet: each unit that shrinks the catalogue lowers
 # it; nothing raises it. Target after the 9.0 rewrites: 6000 (adr:d27ece75).
-SKILL_LISTING_CAP=10700
+SKILL_LISTING_CAP=10550
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
 echo "anti-bloat-check"

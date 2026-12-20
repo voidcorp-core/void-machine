@@ -23,7 +23,6 @@
     "void-merge",
     "void-migrations",
     "void-observability",
-    "void-plan",
     "void-plan-review",
     "void-qa",
     "void-refactor",

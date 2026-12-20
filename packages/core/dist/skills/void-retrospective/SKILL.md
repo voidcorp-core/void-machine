@@ -43,7 +43,7 @@ Add what the script cannot see when the source exists:
 
 What each signal suggests: a fix-heavy mix points at a root-cause gap (`void-debug`); a file
 fixed several times is a design smell, not coincidence; a falling test share is the signal that
-matters most; large PRs point at slicing (`void-plan`); each revert is a candidate prevention.
+matters most; large PRs point at slicing (`void-ticket`); each revert is a candidate prevention.
 
 ## Output
 

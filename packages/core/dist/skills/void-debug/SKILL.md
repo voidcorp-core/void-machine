@@ -133,7 +133,7 @@ If Phase 3 hypothesis is "the architecture allows this state to exist":
 
 - The fix is a refactor (composes with `void-refactor` and `void-hexagonal-architecture` / `void-domain-driven-design`).
 - Invoke the `doctrine-critic` agent to judge the structural root before the refactor.
-- Compose with `void-brainstorm` + `void-plan` if the refactor is large enough to need a spec.
+- Compose with `void-brainstorm` + `void-ticket` if the refactor is large enough to need a spec.
 - Two-Hat principle: the structural fix (refactor) and the bug close commit separately — though they live in the same PR with explicit ordering.
 
 ---

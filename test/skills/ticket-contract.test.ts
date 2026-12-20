@@ -28,6 +28,9 @@ describe('void-ticket carries the plan it absorbed', () => {
     expect(slice).toContain('Each unit names its verification gate, the observable check that must pass.');
     expect(slice).toContain('With no tracker, keep a **Resume point**');
     expect(slice).toContain('With `high_risk: true`, recommend `void-plan-review` before execution.');
+    for (const key of ['title:', 'date:', 'status:', 'spec:', 'ticket:', 'high_risk:']) {
+      expect(raw).toMatch(new RegExp(`^${key} `, 'm'));
+    }
     expect(raw).toMatch(/^spec: .*# or quote the explicit request when there is no spec$/m);
     expect(raw).toMatch(/^high_risk: false {2}# payment, auth, production data migration, secrets or PII, LLM with user input$/m);
   });
@@ -35,6 +38,12 @@ describe('void-ticket carries the plan it absorbed', () => {
   it('reads the approved plan and stops before implementation', () => {
     expect(section('Ingest')).toContain('the approved spec, the approved plan, brainstorm decisions');
     expect(ticket).toContain('it never starts implementation, and research it delegates approves nothing.');
+  });
+
+  it('closes the link both ways in the same change', () => {
+    expect(section('Write the ticket')).toContain(
+      'the ticket opens with the spec and plan paths, and their `ticket:` field gets the new id in the same change.',
+    );
   });
 
   it('creates a second ticket only for a deliberately disjoint scope', () => {

@@ -77,7 +77,7 @@ Each fix must be its own atomic commit, so before fixing, `git status --porcelai
 ## Composition & boundaries
 
 - **With `void-ui-review`** — this skill owns driving the browser and the functional/fix loop; `void-ui-review` owns the visual-craft judgment when step 5 applies; local diff-aware verification does not automatically invoke a full audit. No restated design rules here.
-- **With `void-tdd`** — the regression test in the fix loop is authored per its discipline. This skill finds bugs in a running app; it owns how the test that locks the fix is written.
+- **With `void-tdd`** — the regression test in the fix loop is authored per its discipline. This skill finds bugs in a running app; `void-tdd` owns how the test that locks the fix is written.
 - **Not `void-devex-audit`** — that audits a developer-facing surface (API/CLI/SDK/docs journey, TTHW); this QAs an end-user web app in a browser. Different surface.
 - **Not E2E authoring** — Playwright suites are `void-tdd`'s output; this is exploratory human-style QA of the deployed thing.
 - **Supersedes** gstack `/qa`, `/qa-only`, and the live-screenshot half of `/design-review`.

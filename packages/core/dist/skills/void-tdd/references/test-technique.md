@@ -37,8 +37,8 @@ warnings for consequences; expected diagnostics and unrelated deprecations do no
 a suite. Do not install a blanket console-failure handler or silence output to manufacture green.
 
 Temporary focusing or exclusion is allowed during work. Before accepting evidence, run the
-project's configured focused/skipped-test validation; here Biome `noFocusedTests` and
-`noSkippedTests` are errors. Report conditional exclusions and todos honestly; a focused run is
+project's configured focused/skipped-test validation (in this harness repository, Biome
+`noFocusedTests` and `noSkippedTests` are errors). Report conditional exclusions and todos honestly; a focused run is
 not evidence for the entire applicable suite.
 
 ## Release E2E proves the shipped artifact

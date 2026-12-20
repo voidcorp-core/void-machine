@@ -73,7 +73,7 @@ const deps: CheckoutDeps = {
 const result = await checkoutCart(deps, { cartId, userId });
 ```
 
-Tests use in-memory adapters with the same shape — see `void-tdd` skill nullable infrastructure pattern.
+Tests use in-memory adapters with the same shape — see the faithful boundaries of `void-tdd`.
 
 ### No DI containers (tsyringe, awilix, inversify)
 

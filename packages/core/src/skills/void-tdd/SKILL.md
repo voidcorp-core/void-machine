@@ -15,7 +15,7 @@ References, read when useful:
 - `references/test-technique.md`: server/client import boundaries, release E2E on the shipped
   artifact, snapshots, test output. When the change touches one of them.
 - `references/rationalizations.md`: excuses for skipping test-first, and recorded gotchas.
-  When anyone argues for an exception.
+  When anyone argues for an exception, or a guard blocks a write.
 
 ## Modes
 
@@ -62,21 +62,25 @@ A bug fix starts with a failing test that reproduces it; `void-debug` owns the r
 ## Evidence (strict)
 
 Observe a failing test before changing production behavior. Keep the RED command and result
-from before the implementation, why it failed, then the GREEN command and result. Bind them to
-the tested source state. Missing evidence is unknown, never reconstructed from memory. Separate
+from before the implementation, why it failed, then the GREEN command and result: the real
+runner output, not a checklist. Bind them to the tested source state, so a later change
+invalidates the affected proof. A coverage declaration or a sibling test file is not RED
+evidence. Missing evidence is unknown, never reconstructed from memory. Separate
 RED and GREEN commits are not required; keep commits logical and bisectable.
 
 The project's configured coverage thresholds remain binding; never lower them to get green.
 Cover the changed invariants, error paths and boundaries. Cite a real higher-level proof rather
-than duplicate it.
+than duplicate it. A safety-critical gap still blocks.
 
 ## A test worth having
 
 - **Observable behavior.** Assert what a user or consumer observes, through the real decision
   and authorization code. Never assert private sequences that can change without behavior.
 - **Faithful boundaries.** Real collaborators where practical; double external infrastructure
-  at the lowest faithful boundary, preserving its contract. Never mock away a business decision
-  or prove production SQL on an incompatible substitute.
+  at the lowest faithful boundary, preserving its contract: an in-memory adapter of the port's
+  exact shape (nullable infrastructure). Verify important integration contracts against the
+  real system. Never mock away a business decision or prove production SQL on an incompatible
+  substitute.
 - **UI.** Accessible roles and labels, the real input contract (keyboard, pointer, touch), and
   the applicable loading, empty, error, success and partial states.
 - **Readable and isolated.** Scenario data near the assertion; fresh state per test. Build

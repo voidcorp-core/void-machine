@@ -42,8 +42,15 @@ describe('autopilot skill size and review', () => {
     expect(Buffer.byteLength(SKILL)).toBeLessThanOrEqual(12288);
   });
 
+  it('keeps consent, ticket and provider refusals explicit', () => {
+    const body = BODY.replace(/\s+/g, ' ');
+    expect(body).toMatch(/`enabled: true`.*`enabled: false`, an absent, older or unreadable block refuses/);
+    expect(body).toMatch(/never closes, cancels or deletes a ticket/);
+    expect(body).toMatch(/provider capability \(read, claim, move\) stops selection/);
+  });
+
   it('sends a diff touching security or a migration to the strict second model', () => {
-    expect(BODY.replace(/\s+/g, ' ')).toMatch(/security or a migration also gets the second model of `void-code-review` strict mode/);
+    expect(BODY.replace(/\s+/g, ' ')).toMatch(/security or a migration also gets the second model of `void-code-review` strict mode; a blocker from it goes back to the worker/);
   });
 });
 

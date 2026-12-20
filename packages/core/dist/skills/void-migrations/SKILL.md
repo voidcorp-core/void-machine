@@ -236,12 +236,17 @@ Adopt an escape hatch only after measuring why the existing migration path canno
 
 ## Enforcement
 
-No migration hook is installed. Use the project's configured SQL linter, such as Squawk,
-against the SQL actually selected for deployment and its PostgreSQL version. Squawk 2.75.0
-has bounded static probes for unsafe DDL and explicit transactional concurrent indexes.
-It cannot see a transaction added by the migrator, prove a real lock duration, establish
-backfill completion or demonstrate compatibility between application deployments.
-No Squawk installation or consumer CI activation is implied by this skill.
+No migration hook is installed. Hand the banned DDL above to Squawk in the project's CI,
+on the SQL actually selected for deployment. Start from `references/squawk.toml`: copy it
+to the repository root as `.squawk.toml`, set `pg_version` to production's version and
+`assume_in_transaction` to how the real migrator runs, then run `squawk` on the migration
+files. Keep every default rule; silence one statement with a `-- squawk-ignore <rule>`
+comment that says why. This repository runs that reference against unsafe and safe SQL in
+its own CI, pinned to Squawk 2.75.0.
+
+Squawk cannot see a transaction the reference does not declare, prove a real lock
+duration, establish backfill completion or show compatibility between application
+deployments. Those stay with the steps above and with review.
 
 ---
 

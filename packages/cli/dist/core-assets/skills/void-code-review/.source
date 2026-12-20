@@ -39,3 +39,11 @@ diff claims or targets speed. Sources, rewritten:
 Added: what to measure per surface (Core Web Vitals at p75 with Google's thresholds, bundle, server
 percentiles under load, `EXPLAIN (ANALYZE, BUFFERS)`, memory over time). Not adopted: the gstack
 browser scripts, report files, budget grades and trend store.
+Review correction (same PR): an unmeasured, inconclusive or exceeded acceptance budget is a
+missing criterion and blocks, as the skill's scope mapping requires; only an unmeasured claim in
+prose is a question. Restored from the source: the paired test for close calls, the one-run
+ballpark when asked for, and the timed-region requirement of question 7. Added: absolute budgets
+for new paths, Google's inclusive thresholds at p75 split by device, INP needing interactions or
+TBT in the lab, an open-model load for tail percentiles, `EXPLAIN ANALYZE` on writes inside a
+rolled-back transaction and named as PostgreSQL syntax, memory growth as a leak candidate until a
+heap snapshot confirms it, and a regression defined by direction.

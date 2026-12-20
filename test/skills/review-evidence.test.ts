@@ -28,6 +28,7 @@ describe('code review keeps an evidence bar and a cross-runtime second model', (
     expect(review).toContain('`claude -p --permission-mode plan` from Codex');
     expect(review).toMatch(/Strict mode\*\* is the final pass before a PR/);
     expect(review).toMatch(/subscription login, with no API key variable in its environment/);
+    expect(review).toMatch(/Plan mode stops the model's edits, not hooks/);
     expect(review).toMatch(/other runtime is absent, report the limitation/);
   });
 

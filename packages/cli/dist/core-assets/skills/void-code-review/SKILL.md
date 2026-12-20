@@ -49,8 +49,9 @@ Never present self-review as independent.
 diff touching security, a migration or a protected path; under `void-autopilot`, only such diffs.
 It needs the head built and its required tests seen passing. It adds a second model from the
 other runtime in the same worktree: `codex exec --sandbox read-only -C <worktree>` from Claude
-Code, `claude -p --permission-mode plan` from Codex. Run it on the subscription login, with no API
-key variable in its environment. Its blockers meet the same bar in the same round. If the other
+Code, `claude -p --permission-mode plan` from Codex. Plan mode stops the model's edits, not hooks:
+the `HEAD` and `git status` checks guard the subject, not ignored runtime state. Run it on the
+subscription login, with no API key variable in its environment. Its blockers meet the same bar in the same round. If the other
 runtime is absent, report the limitation. Disagreements are surfaced, never averaged; the human
 decides.
 

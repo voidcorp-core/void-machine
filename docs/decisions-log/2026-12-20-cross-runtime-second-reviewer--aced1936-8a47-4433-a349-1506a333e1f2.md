@@ -22,8 +22,9 @@ sur Codex. Aucune API facturée n'est permise : chaque runtime tourne sur l'abon
    Claude Code (`claude -p --permission-mode plan`) depuis Codex. Il tourne sur la connexion
    par abonnement, sans variable de clé API dans son environnement : `ANTHROPIC_API_KEY` ou
    `CODEX_API_KEY` passeraient avant l'abonnement. `claude --bare` est écarté : il saute les
-   hooks mais exige une clé API. Le plan mode laisse tourner les hooks ; un `git status`
-   propre avant et après le relecteur détecte un fichier modifié.
+   hooks mais exige une clé API. Le plan mode bloque les écritures du modèle, pas les hooks :
+   un `git status` propre avant et après protège le sujet de la revue, pas l'état local ignoré
+   comme le journal d'événements, qui change à chaque session.
 2. Le mode strict couvre la dernière passe avant une PR vers `develop`, `main` ou une branche
    de release, et tout diff qui touche la sécurité, une migration ou un chemin protégé. Sous
    `void-autopilot`, seulement ce second cas.

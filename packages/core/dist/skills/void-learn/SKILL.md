@@ -38,13 +38,14 @@ entry then names it under `Enforced by`. Prose is for judgment no check can repl
 The doctrine is `PROJECT-DOCTRINE.md` at the root, or `.void/PROJECT-DOCTRINE.md` until its
 migration; write to one, never both.
 
-1. Propose in chat: target file, section heading verbatim (or `new: <kind>`), the wording in
-   the imperative present, the user's reason, and what enforces it. Offer yes, change wording,
+1. Scan the file for a duplicate or a contradiction first. Never merge or overwrite silently.
+2. Propose in chat: target file, section heading verbatim (or `new: <kind>`), the wording in
+   the imperative present, the user's reason, and what enforces it. On a duplicate, offer skip,
+   replace or keep both; on a contradiction, show both and offer replace, refine both or skip,
+   with the removal and addition shown for a replace. Otherwise offer yes, change wording,
    change section or skip.
-2. Wait for an explicit yes (`yes`, `ok`, `go`, `vas-y`, `confirme`). A question, silence or
+3. Wait for an explicit yes (`yes`, `ok`, `go`, `vas-y`, `confirme`). A question, silence or
    "maybe" is not consent: ask again.
-3. Check for a duplicate (skip, replace or keep both) or a contradiction (show both; on replace,
-   show the removal and addition first). Never merge or overwrite silently.
 4. Append:
    ```markdown
    - **<subject>**: <wording>.
@@ -82,7 +83,8 @@ verbatim, so the human confirms where the rule lands.
 
 Infer the gap from the conversation; ask one short question only when it is truly unclear. File
 only when it is **agnostic** (helps any consumer; a project quirk goes to A) and
-**harness-worthy** (it would change a skill, hook, CLI or doctrine line, and nothing covers it).
+**harness-worthy** (it would change a skill, hook, pack, CLI or doctrine line, and nothing
+covers it).
 In doubt, do not file: the ADR sweep behind issue #34 rejected all but one narrow correction.
 
 Show the draft, then on a yes:
@@ -95,7 +97,7 @@ gh issue create --repo voidcorp-core/void-machine --title "<area>: <gap>" --labe
 The tracker is the triage: taking the issue promotes it, closing it declines it. If `gh` is
 missing or unauthenticated, say so and stop. A requested harness evaluation inspects concrete
 failures and evidence and proposes a bounded change the same way; there is no automatic usage
-audit or scoring.
+audit, scoring or absence-of-use inference.
 
 ## End of a cycle
 
@@ -109,6 +111,6 @@ generalization, or one that changes no future behavior. A clean doctrine is the 
 
 ## Limits
 
-- No write to the doctrine and no issue without an explicit yes.
+- No doctrine write, check, issue or PR without an explicit yes.
 - This skill opens issues and PRs; it never merges them.
 - Usage telemetry stays local (`.void/machine/runs/*/events.jsonl`); nothing is sent anywhere.

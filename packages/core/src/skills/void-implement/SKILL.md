@@ -55,7 +55,7 @@ The review cycle, bounded:
 
 ## When to invoke
 
-One ticket, issue or explicit request to ship. Not for several tickets (`void-plan`) or
+One ticket, issue or explicit request to ship. Not for slicing work into tickets or
 writing one (`void-ticket`).
 
 ## The cycle
@@ -65,7 +65,7 @@ false against the actual change; a ticket's declared passes may add one, never c
 
 1. **Ingest** (ALWAYS). Read the complete request or ticket, acceptance criteria, affected
    contracts and blockers. Resolve only ambiguities that change the result, safety or scope.
-   `void-brainstorm` for an open structural choice, `void-plan` for dependent steps. For a
+   `void-brainstorm` for an open structural choice, `void-ticket` for dependent steps. For a
    tracker ticket: read status and relations, then set In Progress and assign before edits;
    stop if it cannot read or write. Under `void-autopilot`, reuse the coordinator's claim.
 2. **Architecture pass** (IF a boundary, data model or public contract changes).

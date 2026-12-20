@@ -9,7 +9,7 @@ describe('proportional delivery preserves quality without improvement loops', ()
   it('accepts an explicit complete request without manufacturing a ticket or repeated approval', () => {
     expect(skill('void-implement')).toMatch(/explicit user request.*acceptance criteria/i);
     expect(skill('void-brainstorm')).toMatch(/already authorized.*do not.*approval/i);
-    expect(skill('void-plan')).toMatch(/already authorized.*do not.*approval/i);
+    expect(skill('void-ticket')).toMatch(/already authorized.*do not.*approval/i);
     expect(skill('void-ticket')).toMatch(/not a prerequisite.*explicit user request/i);
   });
 

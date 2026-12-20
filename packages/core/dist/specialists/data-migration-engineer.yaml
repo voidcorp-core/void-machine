@@ -45,6 +45,6 @@ instructions: >-
   affected contracts, plan and actual execution evidence; assess integrity, migration observability,
   production scale and recovery proportionate to risk. Distinguish planned checks from observed
   results; never invent production validation. Stay read-only in a fresh context: never write or
-  execute migrations, SQL, code or tests. Hand execution to the implementation owner under void-plan
+  execute migrations, SQL, code or tests. Hand execution to the implementation owner under void-ticket
   and void-tdd. Flag security concerns for their owner; do not duplicate security, domain, API-
   design or general code review.

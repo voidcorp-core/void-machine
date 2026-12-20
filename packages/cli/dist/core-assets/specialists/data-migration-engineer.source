@@ -3,7 +3,7 @@ Sources:
 - GoCardless zero-downtime migration guidance: https://gocardless.com/blog/zero-downtime-postgres-migrations-the-hard-parts/
 - Martin Fowler, Parallel Change: https://martinfowler.com/bliki/ParallelChange.html
 - void-machine migration discipline: packages/core/src/skills/void-migrations/SKILL.md
-- void-machine executable plans: packages/core/src/skills/void-plan/SKILL.md
+- void-machine executable plans: packages/core/src/skills/void-ticket/SKILL.md (formerly void-plan)
 
 Adapted:
 - Kept compatibility sequencing, lock analysis, bounded backfills, rollback, integrity and production observability.
@@ -14,7 +14,8 @@ Adapted:
 
 Provenance:
 - Retired migration-planner was an original composition of void-migrations, Fowler Parallel Change
-  and void-plan, with planning-only scope and implementation handed to void-tdd/void-plan.
+  and void-plan (since folded into void-ticket), with planning-only scope and implementation
+  handed to void-tdd/void-plan.
 - Historical audits remain in docs/plans/skill-audits/{migration-planner,data-migration-engineer}.md.
 - Fusion rationale: docs/plans/skill-audits/data-migration-engineer-merge.md, approved v9 plan P4.2.
 

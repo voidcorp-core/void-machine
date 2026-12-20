@@ -54,7 +54,7 @@ describe('void-implement owns delegation and the bounded review cycle', () => {
     expect(section).toContain('Never declare completion with an unresolved blocking defect');
   });
 
-  it.each(['void-brainstorm', 'void-plan', 'void-implement', 'void-autopilot', 'void-checkpoint'])(
+  it.each(['void-brainstorm', 'void-ticket', 'void-implement', 'void-autopilot', 'void-checkpoint'])(
     '%s delegates natively, without superpowers delegation skills or the retired skill', (name) => {
       const text = skill(name);
       expect(text).not.toContain('void-orchestrate');

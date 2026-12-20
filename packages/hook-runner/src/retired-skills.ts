@@ -29,7 +29,8 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   'void-orchestrate': 'void-implement',
   'void-graph': undefined,
   'void-audit': undefined,
-  'writing-plans': 'void-plan',
+  'writing-plans': 'void-ticket',
+  'void-plan': 'void-ticket',
 
   // Every skill this harness ships gained the `void-` prefix. A project installed
   // before that carries journals full of the bare names, and someone who learnt
@@ -82,7 +83,7 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   'ota-update-strategy': 'void-ota-update-strategy',
   'package-extraction': 'void-package-extraction',
   'parallel-routes-slots': 'void-parallel-routes-slots',
-  plan: 'void-plan',
+  plan: 'void-ticket',
   'plan-review': 'void-plan-review',
   qa: 'void-qa',
   'rate-limit-strategy': 'void-rate-limit-strategy',

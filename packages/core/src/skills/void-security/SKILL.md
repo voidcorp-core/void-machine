@@ -106,8 +106,34 @@ Clerk is an explicit alternative. Never invent password hashing, session tokens
 or CSRF handling, including for demos. Verify the library's actual configured
 protections rather than assuming a feature is enabled. Missing required behavior
 needs a bounded design decision through `void-brainstorm`, not an ad hoc workaround.
-Check authentication and authorization on the server for each protected operation.
 Session cookies use `HttpOnly`, `Secure`, and `SameSite=Lax` or `Strict` as applicable.
+
+## Authorization classes
+
+Check authentication, then authorization, on the server for every protected operation, against
+the resource itself rather than the route or the page that links to it. Take the actor from the
+session. Accept a tenant named in the path or body only after the server checks the actor's
+membership; never trust a hidden field. A webhook or job has no session: its actor is the verified
+signature or the job's recorded principal (`void-async-safety`). Review each class:
+
+- **Object reference (IDOR).** Load every read, update, delete and export scoped to the actor or
+  tenant, so a guessed id finds nothing. A valid id format is not authorization.
+- **Every access path.** Detail, list, search, count, export, download, bulk, webhook and job paths
+  apply the same rule. A list that filters while the download does not still leaks. A signed URL
+  is short-lived and names one object.
+- **Role and membership changes.** Read role and membership at request time, or revoke sessions
+  and tokens when they change, so a downgraded or removed user loses access at once. A role claim
+  in a stateless token stays valid until it expires; when it cannot be revoked, read the role on
+  the server.
+- **Property level.** A generic update from client input writes only allowlisted fields, never
+  owner, role, tenant or price. A dedicated operation changes a role or an owner and checks its
+  own permission. A response returns only the fields the actor may read, not the whole record.
+- **Function level.** An admin action checks the role on the server even when the interface
+  hides it.
+
+Refuse a resource the actor cannot see with not found, so its existence does not leak; a visible
+resource refused for a missing permission may answer forbidden. Prove each class with a test that
+tries the access as another user, another tenant and a downgraded role, and expects the refusal.
 
 ## LLM and other untrusted sinks
 

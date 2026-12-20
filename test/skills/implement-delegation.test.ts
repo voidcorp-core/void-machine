@@ -10,6 +10,10 @@ const section = implement
   .replace(/\s+/g, ' ');
 
 describe('void-implement owns delegation and the bounded review cycle', () => {
+  it('attributes a red test to the branch when the diff touched or caused it, or when in doubt', () => {
+    expect(implement.replace(/\s+/g, ' ')).toContain('A red test the diff touched or caused is yours, and so is an ambiguous one');
+  });
+
   it('stays at 8 KiB or less, the size the 9.0 plan set for the delivery skill', () => {
     expect(Buffer.byteLength(implement)).toBeLessThanOrEqual(8192);
   });

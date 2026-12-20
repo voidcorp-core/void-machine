@@ -69,7 +69,8 @@ false against the actual change; a ticket's declared passes may add one, never c
 1. **Ingest** (ALWAYS). Read the complete request or ticket, acceptance criteria, affected
    contracts and blockers. Resolve only ambiguities that change the result, safety or scope.
    `void-brainstorm` for an open structural choice, `void-plan` for dependent steps. For a
-   tracker ticket: read status and relations, then set In Progress and assign before edits.
+   tracker ticket: read status and relations, then set In Progress and assign before edits;
+   stop if it cannot read or write. Under `void-autopilot`, reuse the coordinator's claim.
 2. **Architecture pass** (IF a boundary, data model or public contract changes).
    `void-hexagonal-architecture`, `void-domain-driven-design`; a layer earns its place by an
    invariant, never by its name. `void-decide` only for a lasting structural choice.
@@ -77,7 +78,7 @@ false against the actual change; a ticket's declared passes may add one, never c
    line. Third-party: `void-source-driven-development`, docs of the installed version.
 4. **Migration safety** (IF schema or migration). `void-migrations`; apply to dev/local before
    the tests. Production migrations run in CI on merge, never from this session.
-5. **Advice** (IF consequential uncertainty, missing expertise or high-impact risk). Ask the one
+5. **Advice** (IF consequential uncertainty, missing expertise or high-impact risk). Ask the
    specialist the risk needs (`solution-architect`, `security-engineer`,
    `api-integration-engineer`, `data-migration-engineer`, `frontend-engineer`...), as a native
    agent, at most four at once; collect its actual response before code. Keep
@@ -98,26 +99,25 @@ false against the actual change; a ticket's declared passes may add one, never c
     level (a mocked field the real adapter never returns, a disabled flag). Only a demonstrated
     defect blocks.
 12. **Verification before completion** (ALWAYS). `void-verify`: typecheck, tests, hooks,
-    observed, on the merged base. Each red test is in-branch (fix it) or pre-existing (say so).
+    observed, on the merged base. A red test the diff touched or caused is yours, and so is an
+    ambiguous one: fix it.
 13. **Dogfood** (IF a CLI command, hook, executable skill or output a person reads changes). Run
-    it on the real repository, read-only, with its output quoted in the evidence. A fixture is not a dogfood, and
-    "it did not crash" is not an observation. Name what cannot run here.
+    it on the real repository, read-only, with its output quoted in the evidence. A fixture is
+    not a dogfood, and "it did not crash" is not an observation. Name what cannot run here.
 14. **Dispose of findings** (ALWAYS). A defect outside this unit blocks it and is fixed here,
     becomes the next unit, or is dropped. No ledger of dropped findings.
 15. **Ship** (ALWAYS). Reuse or open the PR, attach evidence, mark it ready, move the ticket to
     In Review; Done only after merge and verification of the merged state. Bisectable
     conventional commits that say why, with the runtime's exact AI trailer. Under
-    `void-autopilot` the worker is commit-only and follows that skill's worker contract.
+    `void-autopilot` the worker is commit-only and follows that skill's worker contract; the
+    loop's reviewer performs pass 11 on the exact head.
 
 ## Red flags
 
-| Thought | Reality |
-| --- | --- |
-| "One line, skip the review" | One-liners ship the worst regressions. |
-| "Tests after, it works" | Tests after green prove nothing about intent. |
-| "Tests are green, no need to run it" | Green tests and a working surface are different claims. |
+"One line, skip the review", "tests after, it works", "green, no need to run it": each skips a
+pass whose predicate fired. The predicate decides, not the vibe.
 
-Never put secrets, full prompts or private source in tracker comments. Never complete a human
+Never put secrets, full prompts, model responses or private source in tracker comments. Never complete a human
 gate or merge without the declared human action.
 
 ## Composition

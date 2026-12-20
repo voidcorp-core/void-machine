@@ -29,3 +29,15 @@ snapshot and the report templates, which belong to the gstack runtime.
 Rewrite of the browser part: 11.8 KB to about 7.2 KB with the two new parts. Cut: the gstack
 `$B` command mapping table (that daemon is gone), the composition list (now one boundary
 sentence), the final rule and the anti-rules, each kept as a rule where it still applies.
+Review correction (same PR): the independent review found rules the rewrite had dropped. Restored:
+diff-aware delivery reuses void-implement's bounded correction cycle and stops once the contract is
+proven; drift self-regulation applies to broad audits only; the health-score rubric; the verified,
+best-effort and reverted classification; the ban on editing CI and agent instruction files;
+credential redaction across the whole report. Added for the contract map: without an isolated,
+resettable setup a state-changing probe is blocked and the agent asks; never production or shared
+data, never a real payment, email or outbound webhook. The split with void-devex-audit is stated:
+behavior against its contract here, developer experience there.
+Codex review, same batch: also restored the full-baseline regression rerun, the stop on a refused
+site permission and on an unexpected tangent, form submission, annotated static captures shown to
+the user, synthetic credentials for probes, and "no forbidden state change" (a logged rejection is
+legitimate). The worst-case pass may read the component and data path to find real limits.

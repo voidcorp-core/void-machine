@@ -36,3 +36,10 @@ threshold establishes safe reasoning. Remove the obsolete configured threshold n
 There is no continuous context tracker, PreCompact writer or end-of-session audit.
 SessionStart reads the explicit checkpoint and Git through the existing ResumeBundle.
 Shared writes still require their existing authority; a local save grants none.
+
+Rewrite (2026-12-20, P6.R2): 7.2 KB to about 3.4 KB, under the 4 KB target of the 2026-12-19
+comparison audit. Taken from gstack context-save and Matt Pocock's handoff practice as the audit
+records them: a short checkpoint (about 30 lines), dead ends kept, the provenance of each fact
+(observed, reported, assumed), and proofs treated as stale when HEAD or the branch moved. The
+template keeps the exact section titles mission-engine parses; a test now checks them against
+the parser. Folded: the boundary checklist, the owner table and the long review prose.

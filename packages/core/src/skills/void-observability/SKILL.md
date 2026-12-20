@@ -3,248 +3,44 @@ name: void-observability
 description: Structured logs (no string interp), trace IDs end-to-end, error boundaries at async boundaries, anonymized user scope, no PII/secrets ever. Use @repo/core/logger not console.log. Use for prod code.
 ---
 
-# observability — voidcorp craftsman edition
+# void-observability
 
-Production debugging starts where observability ended. If you cannot see what happened, you cannot fix it; if you can only guess, you fix the symptom and the bug recurs. This skill codifies what to log, what to trace, what to measure — and just as critically, what NEVER to log (PII, secrets).
+If production cannot show what happened, the fix targets a guess. Attribution: `.source`.
 
-**Attribution**: see `.source`. Foundation: pino + OpenTelemetry semantic conventions + Charity Majors "Observability Engineering" + Sentry best practices + Sridharan three pillars.
+## Logs
 
----
+- Log through the project's own logger, as an object plus an event name:
+  `logger.info({ userId, orderId, durationMs }, 'checkout_started')`. `@repo/core/logger` is an
+  example path, not an installed asset; never add a logging dependency for it.
+- Make console calls in application code a linter error (Biome `suspicious/noConsole`, ESLint
+  `no-console`). Exempt only CLI output and the logger's transport, never a whole app or all tests.
+  Check the rule is active and blocking; report the gap if it is not.
+- Use the standard levels only: fatal, error, warn, info, debug, trace.
+- Log high-cardinality context: hashed user id, tenant, active flags, correlation id, region, plan.
 
-## Structured logs only
+## Traces
 
-```typescript
-// banned
-console.log('user ' + userId + ' did ' + action);
-logger.info(`user ${userId} did ${action}`);
+Propagate one trace id end to end in W3C TraceContext (the OpenTelemetry default), through HTTP,
+jobs, webhooks and queues via the message envelope (`void-async-safety`). Child loggers carry it.
 
-// allowed
-logger.info({ userId, action, durationMs }, 'user_action');
-```
+## Errors
 
-Structured logs are queryable. String-interpolated logs are searchable at best.
+Catch at the boundary that owns the diagnosis, usually the adapter: log once with context, then
+return a typed failure or rethrow. Never swallow an error; logging alone recovers nothing. On the
+client, an error boundary reports to the project's error tracker.
 
-The existing project linter must reject console calls in application code during validation. In this repository Biome `noConsole` is an error. Limit exceptions to legitimate CLI/script output or the logger's explicit transport implementation; do not exempt an application or all tests. Keep error reporting when replacing a console call.
+## Never log
 
-### Use the project logger
+Passwords, tokens, API keys, session cookies, JWTs, full request bodies, full database rows, LLM
+prompts or responses (log token counts and metadata), raw emails or phones in production. Redact at
+serialization too, for example pino
+`redact: ['password', 'token', 'apiKey', 'secret', 'authorization', '*.email', '*.phone']`, and
+`beforeSend` redaction with a hashed `setUser` id when Sentry is used.
 
-Reuse the logger the project already owns. `@repo/core/logger` below is an example
-for a project with that module, not an asset installed by `pack-monorepo`. Keep
-transport-specific output at that boundary; do not add a logging dependency just
-to satisfy an import convention.
+## Measure
 
-```typescript
-import { logger } from '@repo/core/logger';
+Latency p50, p95 and p99 and error rate per endpoint; business event counts; queue depth and lag;
+cost per business event (`void-llm-cost-discipline`). The project picks the tool; record a vendor
+choice with `void-decide`.
 
-logger.info({ userId, orderId }, 'checkout_started');
-logger.error({ err, orderId }, 'payment_failed');
-```
-
-### Levels (standard set, no custom levels)
-
-| Level | When |
-|---|---|
-| `fatal` | Unrecoverable — process must exit |
-| `error` | Operation failed; user impact |
-| `warn` | Unexpected but handled |
-| `info` | Significant business event |
-| `debug` | Developer-time signal |
-| `trace` | Very granular (rarely committed) |
-
----
-
-## Trace IDs propagate end-to-end
-
-A user request crosses HTTP → service → DB → external API → response. The trace ID follows.
-
-```typescript
-// a wrapper your project owns; no pack ships `withTraceContext`
-import { withTraceContext } from '@repo/observability';
-
-export const checkoutAction = withTraceContext(async (input: CheckoutInput) => {
-  const traceId = getTraceId();
-  logger.info({ traceId, cartId: input.cartId }, 'checkout_action');
-  // every downstream log inherits traceId via logger.child({ traceId })
-  return checkoutCart(deps, input);
-});
-```
-
-Composes with `void-async-safety` — the trace propagates across job / webhook / queue boundaries via the message envelope.
-
-### Default trace format
-
-W3C TraceContext (the OpenTelemetry default). Compatible with future vendor swaps (Sentry, Honeycomb, Datadog, OTel collector).
-
----
-
-## Error boundaries at every async boundary
-
-### Client side (React)
-
-```tsx
-<ErrorBoundary
-  fallback={<ErrorView />}
-  onError={(err, info) => Sentry.captureException(err, { extra: info })}
->
-  <Checkout />
-</ErrorBoundary>
-```
-
-### Server side
-
-```typescript
-async function callStripe(...): Promise<Result<Charge, StripeError>> {
-  try {
-    const charge = await stripe.charges.create(...);
-    return ok(translateCharge(charge));
-  } catch (err) {
-    logger.error({ err, customerId }, 'stripe_charge_failed');
-    return err({ kind: 'stripe_error', cause: serializeError(err) });
-  }
-}
-```
-
-The adapter (per `void-hexagonal-architecture`) is where the catch lives. The error is logged WITH context. Then re-rethrown as a typed `Result` error, OR (for truly unexpected) re-rethrown raw so Sentry catches it at the top.
-
-### Silent error swallowing — Red Flag
-
-```typescript
-// banned
-try { await doSomething(); } catch (e) { /* swallow */ }
-```
-
-Logging alone does not recover a failed operation. Propagate a typed failure or rethrow; explicit recovery must preserve the caller's contract. Log at the boundary that owns the diagnosis, without duplicating the same failure at every layer.
-
----
-
-## High-cardinality attributes are valuable
-
-Majors' rule. Log:
-
-- User ID (anonymized — `userId: hash(realId)` for Sentry; raw in internal logs only if compliance allows)
-- Org / tenant ID
-- Feature flags active
-- Non-secret correlation ID (generated for tracing, never an authentication credential)
-- Browser / device / region
-- Business-meaningful tags (plan tier, signup source, conversion path)
-
-The cost is small. The benefit during investigation is "I can filter to the exact 12 users hit by this bug." Cardinality is not the enemy; pre-aggregation is.
-
----
-
-## Metrics — what to emit
-
-| Metric | Why |
-|---|---|
-| Latency p50 / p95 / p99 per endpoint | User-perceived experience |
-| Error rate per endpoint | SLO tracking |
-| Business event counts (signup, checkout, conversion, churn) | Growth signal |
-| Queue depth / lag (jobs, webhooks) | Backlog detection |
-| Cost per business event (LLM tokens, third-party calls) | Composes with `void-llm-cost-discipline` |
-
-The skill mandates WHAT. The project chooses HOW (for example Vercel Analytics, Sentry or custom emitters); no pack installs one.
-
----
-
-## Sentry integration (default)
-
-No pack installs or configures Sentry. When a project uses it, configure these defaults (`void-instrumentation-setup` in `pack-nextjs` shows the Next.js wiring):
-
-- `Sentry.setUser({ id: hash(userId) })` — anonymized scope
-- `Sentry.addBreadcrumb` at every business event
-- `beforeSend` redacts known-secret keys + PII attributes
-- Fingerprinting by error class + message hash (deduplicates noise)
-- Performance monitoring at 10% sampling (head-based) in prod, 100% in dev
-
-A project that chooses another vendor records that choice through `void-decide`.
-
----
-
-## No PII, no secrets, ever (composes with `void-security`)
-
-```typescript
-// banned
-logger.info(`user ${user.email} signed in with password ${password}`);
-
-// allowed
-logger.info({ userId: user.id, event: 'sign_in_success' });
-```
-
-### Logger config redacts at serialization
-
-Configure the project logger to redact at serialization. No pack ships this configuration; with pino:
-
-```typescript
-const logger = pino({
-  redact: ['password', 'token', 'apiKey', 'secret', 'authorization', '*.email', '*.phone'],
-});
-```
-
-Defense in depth. The discipline says "don't log it." The config says "even if you slip, the serialized output drops it." Both layers must hold.
-
----
-
-## What NOT to log
-
-- Full request bodies (PII / secrets / massive payloads). Log specific fields with explicit allowlist.
-- Passwords, tokens, API keys, authentication session IDs/cookies, JWTs (composes with `void-security`)
-- Email addresses unredacted in production logs (consider hashing or partial redaction depending on compliance)
-- Full database rows (PII risk)
-- LLM full prompts / responses (PII + cost) — log token counts and structural metadata, not content
-- Stack traces with embedded secrets (some Node errors include the secret in the stack)
-
----
-
-## Composition with other skills
-
-- **With `void-security`**: PII / secret redaction at log time. Logger config layer is defense in depth.
-- **With `void-debug`**: if visibility is the gap, FIX IT FIRST — add the missing logs / traces — then debug with real signal.
-- **With `void-async-safety`**: trace propagation across job / webhook / queue boundaries.
-- **With `void-hexagonal-architecture`**: error boundaries live at adapter boundaries; structured logging at use-case entry/exit.
-- **With `void-llm-cost-discipline`**: record available token, latency, model and cache signals without prompt or response content.
-- **With `void-code-review`**: flags missing observability (no log at use-case entry, no breadcrumb at business event, error swallowing).
-- **Commit rationale**: `feat:` commits adding business logic mention the observability surface added.
-
----
-
-## Validation
-
-Configure and verify the corresponding rule in the consumer's existing linter,
-including blocking severity and application-path coverage. `init` does not install
-this repository's Biome configuration. Report missing validation coverage without
-claiming it is active or stopping unrelated work. Logging secrets remains a
-separate security concern; using a logger alone does not make its payload safe.
-
----
-
-## Anti-rules
-
-- MUST NOT decide alerting policy (ops concern).
-- MUST NOT decide retention windows (compliance concern).
-- MUST NOT silently allow `console.log` in business code.
-- MUST NOT log PII or secrets.
-- MUST NOT swallow errors silently.
-- MUST NOT use custom log levels.
-
----
-
-## When you are stuck
-
-| Problem | Solution |
-|---|---|
-| Cannot reproduce a bug in prod | Add observability first (logs / breadcrumbs / traces). Wait for next occurrence. |
-| Logger output is overwhelming | Add structured filters in the query, not at the source. The signal you do not log is the one you wish you had. |
-| Logging slows down a hot path | Async / batched log writes via the logger config. Pino is fast; the bottleneck is rarely the logger itself. |
-| Sentry too noisy | Fingerprint better, not "drop the breadcrumb." Noise is a tuning problem, not a discipline problem. |
-| LLM prompts too big to log | Log token counts + structural metadata (kind, length). Never the content. |
-
----
-
-## Final rule
-
-```
-Production code → structured logs via @repo/core/logger, trace ID propagated, error boundaries present, no PII no secrets.
-Otherwise → it is not voidcorp observability.
-```
-
-Visibility is the precondition for everything. Earn it once; benefit forever.
+Alerting policy and retention windows belong to operations and compliance, not to this skill.

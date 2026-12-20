@@ -1,6 +1,6 @@
 ---
 name: void-devex-audit
-description: Audit an existing API, CLI, SDK or docs journey. Measured time to first success, the agent-ready error contract, docs checked against the code, concrete findings and a scoped refine.
+description: Audit the DX of an existing API, CLI, SDK or docs journey. Measured TTHW, the agent-ready error contract, docs checked against the code, concrete findings, scoped refine.
 ---
 
 # Developer experience audit
@@ -26,40 +26,52 @@ Inspect the affected dimensions:
 - Documentation: findability, runnable examples and compatibility with the installed version.
 - Upgrades: compatibility, release notes, migration guidance and deprecation behavior.
 - Development environment: types, editor support, noninteractive CI and supported platforms.
-
-- Agents: the tool runs non-interactively by default, offers structured output such as `--json`,
-  and layers `--help` from summary to detail.
+- Agents: a CLI never waits for a terminal it lacks and names a non-interactive alternative such
+  as `--yes`; it offers structured output such as `--json` and layers `--help`.
 
 Do not trigger errors against production tenants or shared data. Browser-based evidence uses the
 available authorized browser path; state exactly what could not be exercised.
 
 ## Agent-ready error contract
 
-An agent often meets an error first, unattended. Each error must let it repair the problem or
-escalate precisely without reading the source:
+An agent often meets an error first, unattended. Each triggered error must let it repair the
+problem or escalate precisely without reading the source:
 
-1. What failed, in the user's terms.
-2. The fix, or the safe next command.
-3. Recovery: what already happened, and whether a retry is safe.
-4. A stable code an agent can match.
-5. Context: the input, file or resource concerned.
-6. A trace or log reference when the failure is on the server.
-7. Redaction: no secret, token or personal data.
-8. Channel: a CLI exits non-zero and writes to stderr; an HTTP API returns an error status with an
-   RFC 9457 problem body. A failure never reports success, and no prompt blocks a run without a
-   terminal.
+1. What: the operation that failed and the values that caused it.
+2. Fix: an exact command, flag or edit, or the precise thing a human must provide. A fix that
+   bypasses a consent or safety boundary does not count.
+3. Recovery: retry, fix first or ask a human; side effects none, partial, complete or unknown.
+   An unknown outcome names how to check it (a status command, an idempotency key) and a retry
+   bound.
+4. Code: a stable code an agent can match, with a documentation anchor.
+5. Context: versions, the config in effect, environment variable names (never values) and the
+   underlying error, not swallowed.
+6. Trace, for unexpected failures only: a local tool prints a compact trace or the path of a file
+   holding it; a remote service returns a correlation id and keeps internals in its logs.
+7. Redaction: no secret, token, credential-bearing URL or personal data, in traces and nested
+   causes too.
+8. Channel: the surface's native failure signal carries these fields, and a failure never reads
+   as success. A CLI exits non-zero (stderr by default, or its documented structured output); an
+   HTTP API uses its documented error format, such as an error status with an RFC 9457 body or a
+   GraphQL `errors` field; a library or SDK raises a typed error carrying the code and never exits
+   the host process.
 
-A leaked secret, a failure reported as success, an unsafe fix or a blocking prompt is always a
-blocking finding.
+A usage error rejected before any work needs what, fix, code, redaction and channel; recovery,
+context and trace apply to environment, dependency, partial-work and unexpected failures. A
+leaked secret, a failure reported as success, an unsafe fix, or a run that hangs or fails for
+lack of a terminal without naming a non-interactive alternative is always a blocking finding. A
+confirmation prompt that guards a destructive action is not one when a flag can supply it.
 
 ## Documentation checks
 
-Docs stay true to the code only when CI checks them. Report each missing check as a finding; the
-project picks the tool:
+Docs stay true to the code only when CI checks them and fails the build. Report each missing
+check as a finding; the project picks the tool:
 
-1. Every code example compiles or type-checks against the current source.
-2. Every public export has a reference entry, and every entry names a public export.
-3. Every internal link and anchor resolves; a moved page keeps a redirect.
+1. Every code example compiles, type-checks or runs against the current source.
+2. Every public export, CLI option and environment variable has a reference entry, and every
+   entry names one that exists.
+3. Every internal link and anchor resolves; a moved page or renamed anchor keeps a redirect or
+   alias.
 
 Each mode of use has a quick start that ends in working code. Each fact has one home; other pages
 link to it.

@@ -11,7 +11,8 @@ DEV-1375 adaptation: retain measured journeys and concrete findings, remove mand
 
 2026-12-20, P6.R5: the 2026-12-19 comparison audit asks this skill for the agent error contract and
 the perfect-docs checks. Sources, rewritten and not copied:
-- gstack devex-review at commit 919b0d5 (https://github.com/garrytan/gstack/blob/919b0d5/devex-review/SKILL.md):
+- gstack devex-review and docs/agent-ready-errors.md at commit 919b0d5
+  (https://github.com/garrytan/gstack/blob/919b0d5/docs/agent-ready-errors.md):
   "agents are users too" and the agent-ready error contract (what, fix, recovery, code, context,
   trace, redaction, channel), with its always-reported caps (leaked secret, failure signalled as
   success, unsafe fix, terminal block). Kept as a checklist; the 0-10 scores and the containment
@@ -22,3 +23,10 @@ the perfect-docs checks. Sources, rewritten and not copied:
   both ways, links and anchors, redirects for moved URLs), one home per fact and a quick start per
   mode of use. The Learn/Guides/Reference site structure and learning graph are not adopted: they
   shape a docs site, which this audit inspects but does not prescribe.
+Review correction (same PR): the first wording imposed RFC 9457 on every HTTP API, stderr on
+every CLI and non-interactive defaults on every tool. It now follows the source contract: the
+surface's native failure signal (documented CLI structured output, GraphQL errors, typed SDK
+errors), recovery with a check for unknown outcomes, trace for unexpected failures only, the
+failure classes, and a terminal block counted as blocking while a flag-backed destructive
+confirmation is not. The docs checks cover CLI options and environment variables and renamed
+anchors, as perfect-docs reference.md and links.md do.

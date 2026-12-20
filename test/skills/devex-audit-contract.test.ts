@@ -9,47 +9,74 @@ const section = (heading: string): string => {
 };
 const prose = (text: string): string =>
   text.replace(/^#+ .*$/gm, '').replace(/^\s*(?:- |\d+\. )/gm, '').replace(/\s+/g, ' ').trim();
-const sentences = (text: string): Set<string> => new Set(prose(text).split(/(?<=[.:;])\s+/));
+const sentences = (text: string): Set<string> => new Set(prose(text).split(/(?<=[.;])\s+/));
+const has = (text: string, ...expected: string[]): void => {
+  const set = sentences(text);
+  for (const sentence of expected) expect(set).toContain(sentence);
+};
 
 describe('devex-audit checks agent-ready errors and docs that stay true to the code', () => {
-  it('names every item of the agent-ready error contract, in order', () => {
-    const contract = prose(section('Agent-ready error contract'));
-    const items = [
-      'What failed, in the user\'s terms.',
-      'The fix, or the safe next command.',
-      'Recovery: what already happened, and whether a retry is safe.',
-      'A stable code an agent can match.',
-      'Context: the input, file or resource concerned.',
-      'A trace or log reference when the failure is on the server.',
-      'Redaction: no secret, token or personal data.',
-      'Channel: a CLI exits non-zero and writes to stderr;',
-    ];
-    const at = items.map((item) => contract.indexOf(item));
-    expect(at.every((index) => index >= 0)).toBe(true);
-    expect([...at].sort((x, y) => x - y)).toEqual(at);
+  it('is found for DX audits', () => {
+    const description = /^description: (.+)$/m.exec(raw)?.[1] ?? '';
+    for (const trigger of ['DX', 'TTHW', 'API', 'CLI', 'SDK', 'docs', 'error contract']) expect(description).toContain(trigger);
   });
 
-  it('makes the unsafe error outcomes blocking', () => {
-    const s = sentences(section('Agent-ready error contract'));
-    expect(s).toContain('A failure never reports success, and no prompt blocks a run without a terminal.');
-    expect(s).toContain(
-      'A leaked secret, a failure reported as success, an unsafe fix or a blocking prompt is always a blocking finding.',
+  it('triggers real error paths and treats agents as users', () => {
+    has(
+      section('Observe the journey'),
+      'Errors: trigger relevant bad-input, missing-argument and unauthorized paths on a local or disposable surface, and check each against the agent-ready error contract below.',
+      'Agents: a CLI never waits for a terminal it lacks and names a non-interactive alternative such as `--yes`;',
     );
-    expect(s).toContain('an HTTP API returns an error status with an RFC 9457 problem body.');
+  });
+
+  it('states every contract item, in order', () => {
+    const contract = section('Agent-ready error contract');
+    has(
+      contract,
+      'Each triggered error must let it repair the problem or escalate precisely without reading the source: What: the operation that failed and the values that caused it.',
+      'A fix that bypasses a consent or safety boundary does not count.',
+      'An unknown outcome names how to check it (a status command, an idempotency key) and a retry bound.',
+      'Code: a stable code an agent can match, with a documentation anchor.',
+      'Context: versions, the config in effect, environment variable names (never values) and the underlying error, not swallowed.',
+      'Trace, for unexpected failures only: a local tool prints a compact trace or the path of a file holding it;',
+      'a remote service returns a correlation id and keeps internals in its logs.',
+      'Redaction: no secret, token, credential-bearing URL or personal data, in traces and nested causes too.',
+      'Channel: the surface\'s native failure signal carries these fields, and a failure never reads as success.',
+    );
+    const order = ['What:', 'Fix:', 'Recovery:', 'Code:', 'Context:', 'Trace,', 'Redaction:', 'Channel:'].map((item) =>
+      prose(contract).indexOf(item),
+    );
+    expect(order.every((index) => index >= 0)).toBe(true);
+    expect([...order].sort((x, y) => x - y)).toEqual(order);
+  });
+
+  it('accepts each surface\'s native channel', () => {
+    const channel = prose(section('Agent-ready error contract'));
+    expect(channel).toContain('A CLI exits non-zero (stderr by default, or its documented structured output);');
+    expect(channel).toContain('an HTTP API uses its documented error format, such as an error status with an RFC 9457 body or a GraphQL `errors` field;');
+    expect(channel).toContain('a library or SDK raises a typed error carrying the code and never exits the host process.');
+  });
+
+  it('makes the unsafe outcomes blocking and scopes items by failure class', () => {
+    has(
+      section('Agent-ready error contract'),
+      'A usage error rejected before any work needs what, fix, code, redaction and channel;',
+      'A leaked secret, a failure reported as success, an unsafe fix, or a run that hangs or fails for lack of a terminal without naming a non-interactive alternative is always a blocking finding.',
+      'A confirmation prompt that guards a destructive action is not one when a flag can supply it.',
+    );
   });
 
   it('requires CI checks that keep docs true to the code', () => {
-    const s = sentences(section('Documentation checks'));
-    expect(s).toContain('Every code example compiles or type-checks against the current source.');
-    expect(s).toContain('Every public export has a reference entry, and every entry names a public export.');
-    expect(s).toContain('Every internal link and anchor resolves;');
-    expect(s).toContain('a moved page keeps a redirect.');
-    expect(s).toContain('Report each missing check as a finding;');
-  });
-
-  it('treats agents as users of the surface', () => {
-    expect(prose(section('Observe the journey'))).toContain(
-      'Agents: the tool runs non-interactively by default, offers structured output such as `--json`, and layers `--help` from summary to detail.',
+    has(
+      section('Documentation checks'),
+      'Docs stay true to the code only when CI checks them and fails the build.',
+      'Report each missing check as a finding;',
+      'the project picks the tool: Every code example compiles, type-checks or runs against the current source.',
+      'Every public export, CLI option and environment variable has a reference entry, and every entry names one that exists.',
+      'Every internal link and anchor resolves;',
+      'a moved page or renamed anchor keeps a redirect or alias.',
+      'Each mode of use has a quick start that ends in working code.',
+      'Each fact has one home;',
     );
   });
 });

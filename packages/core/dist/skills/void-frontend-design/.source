@@ -80,3 +80,7 @@ rem sizes, `max-height` and `margin-top` transitions without `border-top-color`,
 with a variation selector (now ask, since emoji can be content), and the full Tailwind palette.
 `\b` and `\w` are banned in patterns because ripgrep reads them as Unicode and JavaScript as
 ASCII; the test enforces it, and every pattern was replayed in ripgrep on the fixtures.
+Codex re-review, second batch: Unless patterns narrowed so they no longer hide real defects
+(`focus-visible:outline-none` alone, a custom property beside a z-index, a `vh` after `dvh`);
+`.7rem`, tabs before `onClick` or the event name, and `globalThis.confirm` are caught; the fix for
+slow motion says under 250ms; SKILL.md states the candidate rule too.

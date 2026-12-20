@@ -7,8 +7,11 @@
 @media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
 .edge { transition: border-top-color 150ms ease-out; }
 button:focus-visible { outline: 0.125rem solid currentColor; }
-:root { --modal-z-index: 1050; }
+:root {
+  --modal-z-index: 1050;
+}
 .screen { min-height: 100vh; min-height: 100dvh; }
 .paper { background: #fff000; }
 .mix { color: #000fff; }
 .quick { transition: opacity 0.2s ease-out, transform 200ms ease-out; }
+.label { font-size: .75rem; }

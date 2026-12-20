@@ -30,3 +30,7 @@ window.addEventListener('scroll', onScroll) // @scroll-listener
 <div onclick="openMenu()">Menu</div> // @clickable-div
 <span>Acme Corp</span> // @placeholder-content
 <div className="transition-opacity duration-250" /> // @slow-ui-motion
+<button className="focus-visible:outline-none">Go</button> // @outline-removed
+<div	onClick={open}>Open</div> // @clickable-div
+globalThis.confirm("Delete?") // @alert-message
+window.addEventListener(	"scroll", onScroll) // @scroll-listener

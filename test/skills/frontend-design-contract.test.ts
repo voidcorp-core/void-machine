@@ -31,7 +31,7 @@ describe('frontend-design builds and reviews a UI in one skill', () => {
 
   it('runs the static rules, then audits contrast, keyboard, overflow and performance', () => {
     expect(prose(section('Reviewing an existing UI'))).toContain(
-      'Technical audit. Run the patterns in `references/static-rules.md` over the changed files; each hit is a finding unless a recorded reason keeps it.',
+      'Technical audit. Run the patterns in `references/static-rules.md` over the changed files; each hit is a candidate, and a confirmed one is a finding unless a recorded reason keeps it.',
     );
     expect(prose(section('Reviewing an existing UI'))).toContain(
       'Then contrast, keyboard path, focus order, names, 44px targets (`void-accessibility`), overflow at each breakpoint, LCP, layout-thrashing animation, image sizing.',

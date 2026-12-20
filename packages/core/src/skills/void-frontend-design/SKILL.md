@@ -90,7 +90,7 @@ Rewrite the element with a different structure when you are about to write one:
    error, success, partial, offline, long and missing content, permission denied. A missing state
    is a finding.
 4. **Technical audit.** Run the patterns in `references/static-rules.md` over the changed files;
-   each hit is a finding unless a recorded reason keeps it. Then contrast, keyboard path, focus order, names, 44px targets
+   each hit is a candidate, and a confirmed one is a finding unless a recorded reason keeps it. Then contrast, keyboard path, focus order, names, 44px targets
    (`void-accessibility`), overflow at each breakpoint, LCP, layout-thrashing animation, image
    sizing.
 5. **Scoped refine.** Fix findings with one named mode, never a rewrite: polish, harden (errors,

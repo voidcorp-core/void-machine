@@ -20,3 +20,7 @@
 .hide:focus { outline: 0; } /* @outline-removed */
 .accordion { transition: max-height 200ms ease-out; } /* @layout-transition */
 .nudge { transition: margin-top 200ms ease-out; } /* @layout-transition */
+a:focus { outline: none; } /* @outline-removed */
+.modal { --gap: 8px; z-index: 9999; } /* @huge-z-index */
+.hero { height: 100dvh; height: 100vh; } /* @viewport-height */
+.small { font-size: .7rem; } /* @tiny-text */

@@ -43,6 +43,8 @@ describe('proportional delivery preserves quality without improvement loops', ()
     expect(implement).toMatch(/no checklist of N\/A rows/i);
     expect(implement).toMatch(/unknown result is never passed/i);
     expect(implement).toContain('zero tests executed is red');
+    expect(implement).toContain('code that handles a deliverable is not proof of it');
+    expect(implement).toContain('local success never replaces it');
   });
 
   it('requires demonstrated consequences instead of treating missing test prose as a defect', () => {

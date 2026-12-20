@@ -55,7 +55,8 @@ The review cycle, bounded:
 
 ## When to invoke
 
-One ticket, issue or explicit request to ship. Several tickets: `void-plan`.
+One ticket, issue or explicit request to ship. Not for several tickets (`void-plan`) or
+writing one (`void-ticket`).
 
 ## The cycle
 
@@ -89,15 +90,15 @@ false against the actual change; a ticket's declared passes may add one, never c
     while designing; a final security review does not replace safe boundaries.
 11. **Review** (ALWAYS). The independent review of the cycle above, through `void-code-review`.
     Judge economy of means: subtract before adding, one owner per rule, no patch at the wrong
-    level. Only a demonstrated
-    defect blocks.
+    level. Only a demonstrated defect blocks.
 12. **Verification before completion** (ALWAYS). Typecheck, tests and hooks of the affected
-    scope, observed on the merged base; zero tests executed is red. Reuse proofs whose inputs are
-    unchanged. A red test the diff touched or caused is yours, and so is an ambiguous one: fix it.
-    Installed, invoked and passed are different claims; an unknown result is never passed. Map
-    each criterion to done, partial or unverified. Iterate in a draft PR on focused checks; once
-    reviewed, mark it ready and wait for real required CI on that head. CI setup, on request
-    only: `references/ci-feedback.md`.
+    scope, observed on the merged base; zero tests executed is red. Reuse proofs whose inputs
+    are unchanged. A red test the diff touched or caused is yours, and so is an ambiguous one:
+    fix it. Installed, invoked and passed are different claims; an unknown result is never
+    passed. Map each criterion to done, partial, changed or unverified; code that handles a
+    deliverable is not proof of it. Iterate in a draft PR on focused checks; once reviewed, mark
+    it ready and wait for real required CI on that head; local success never replaces it. CI
+    setup, on request only: `references/ci-feedback.md`.
 13. **Dogfood** (IF a CLI command, hook, executable skill or output a person reads changes). Run
     it on the real repository, read-only, with its output quoted in the evidence. A fixture is
     not a dogfood, and "it did not crash" is not an observation. Name what cannot run here.
@@ -111,7 +112,7 @@ false against the actual change; a ticket's declared passes may add one, never c
 
 ## Red flags
 
-"One line, skip the review", "tests after, it works", "green, no need to run it": each skips a
-pass whose predicate fired. Never put secrets, full prompts, model responses or private source
-in tracker comments. Never complete a human gate or merge without the declared human action.
-Upstream: `void-ticket`. Caller: `void-autopilot`, which restates no pass.
+Never skip a pass whose predicate fired, even for a one-liner. Never put secrets, full prompts,
+model responses or private source in tracker comments. Never complete a human gate or merge
+without the declared human action.
+`void-autopilot` calls this cycle and restates no pass.

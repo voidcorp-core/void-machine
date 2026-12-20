@@ -227,13 +227,6 @@
           "claude",
           "codex"
         ]
-      },
-      {
-        "name": "void-ui-review",
-        "runtimes": [
-          "claude",
-          "codex"
-        ]
       }
     ]
   },

@@ -32,7 +32,7 @@ automatic expansion, confidence rating or universal file-count threshold applies
   an assertion for every line.
 - **Design** (UI only): assess hierarchy, applicable interaction states, mobile/desktop behavior,
   keyboard access and accessibility. Explain concrete defects and their affected journey.
-  `void-frontend-design`, `void-accessibility` and `void-ui-review` supply the design standards.
+  `void-frontend-design` and `void-accessibility` supply the design standards.
 - **DevEx** (API/CLI/SDK/docs only): examine setup to first useful result, naming/defaults, errors,
   examples, upgrade path and supported environments. Use contextual agreed objectives and actual
   journey evidence when available. No universal TTHW deadline or numeric approval score.

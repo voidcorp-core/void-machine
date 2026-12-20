@@ -1,271 +1,111 @@
 ---
 name: void-frontend-design
-description: Anti-AI-slop UI. Density first, 3-size hierarchy, motion <250ms, components via @repo/ui (Radix/shadcn), mobile-first dual-quality. Brand from DESIGN.md. Use when building or modifying UI.
+description: Build, review or polish a UI so it does not read as generated. Information architecture and density first, banned AI tells, 3 type sizes, motion under 250ms, mobile-first on both viewports, state inventory and a scoped refine pass.
 ---
 
-# frontend-design — voidcorp craftsman edition
-
-AI-generated UI tends to "vibe coded": blue-to-violet gradients, generic hero copy, low information density, mid hierarchy, motion as decoration. The result reads as generated. This skill encodes the discipline that breaks that pattern.
-
-Brand identity (palette, typography stack, motion language) lives in the consumer project's `DESIGN.md`. This skill imposes the DISCIPLINE that applies across all brand identities.
-
-**Attribution**: see `.source`. Foundation: Vercel `void-frontend-design` plugin + Refactoring UI + Apple HIG + citypaul UI notes; the current-AI-tell bans, color-strategy axis, and type/layout/motion specifics are vendored from `impeccable` (DEV-389); the Krug reading model from gstack `/design-review`.
-
----
-
-## Mobile-first dual-quality
-
-Every UI is designed mobile-first AND must reach first-class quality on both viewports simultaneously. (Folpe rule.)
-
-- **Layout starts at 360–390px** (iPhone 12 mini → 15 Pro range), progressively enhanced wider.
-- **Never the reverse.** No "desktop-first then squeeze for mobile."
-- **Both viewports screenshot-reviewed before merge** — inspect actual captures; no installed hook checks them.
-- **No mobile-only / desktop-only features** without an explicit decision recorded through the `void-decide` skill.
-- **Performance budget enforced for both**: LCP < 2.5s on slow 4G mobile AND on desktop fiber (measure with the project's perf tooling — Lighthouse CI, WebPageTest, bundlesize).
-
----
-
-## Pre-build experience pass
-
-Before implementation, invoke `core:experience-designer` in a fresh read-only context with the
-ticket, product intent, `DESIGN.md`, and existing interface evidence. Its build brief names the IA,
-primary action, keyboard path, responsive intent, and applicable UI states. Missing or stale
-pre-build attestation blocks implementation. This skill consumes that brief and owns the build; it
-does not self-approve the post-build result.
-
----
-
-## Anti-AI-slop — banned patterns
-
-### Banned copy
-
-- "Build faster, ship smarter"
-- "Ship 10× faster"
-- "Unlock your potential"
-- "Empower your team"
-- "Transform your workflow"
-- Generic CTA: "Get Started Free Forever"
-
-These signal "vibe coded" and lose user trust before the content is read. No installed hook detects these patterns; catch them in review. The discipline is heuristic, the writer is final.
-
-### Banned visual patterns by default
-
-- Blue → violet / purple → pink gradient backgrounds as default decoration
-- Abstract 3D / blobs / orbs as primary hero visual
-- Lorem ipsum or placeholder text in shipped UI
-- Random ad hoc font sizes outside the 3-size system
-- Decorative animations longer than 250ms
-
-These are defaults. Brand can override via `DESIGN.md` if the brand justifies a specific pattern (e.g., a brand that legitimately uses a specific gradient). Override is documented; default is rejection.
-
-### Absolute bans — the current AI tells (match-and-refuse; vendored from impeccable)
-
-If you are about to write any of these, rewrite the element with different structure:
-
-- **Side-stripe borders** — a colored `border-left`/`border-right` > 1px on cards/alerts/list-items. Use a full border, a background tint, a leading number/icon, or nothing.
-- **Gradient text** — `background-clip: text` over a gradient. Use a single solid color; emphasize with weight or size.
-- **Glassmorphism as default** — decorative blur/glass cards. Rare and purposeful, or nothing.
-- **The hero-metric template** — an oversized figure over a tiny caption, flanked by supporting stats and a gradient flourish. The default SaaS landing scaffold; reach for a real layout instead.
-- **Uppercase tracked eyebrows above every section** and **numbered section markers (01 / 02 / 03) as default scaffolding.** One deliberate kicker or a real ordered sequence is voice; one on *every* section is AI grammar — pick a different cadence.
-- **The cream / sand / beige body background** — the warm-neutral band (OKLCH L 0.84-0.97, C < 0.06, hue 40-100) reading as paper/parchment is the saturated AI default of 2026, tell-tale even under names like `--cream`/`--sand`/`--linen`. Carry "warmth" through accent + type + imagery, not a warm-tinted near-white body.
-- **Text that overflows its container** at any breakpoint — long heading words + large `clamp()` + narrow grids. The viewport is part of the design; test heading copy at every width.
-
----
-
-## Color strategy — commit before picking colors (vendored from impeccable)
-
-Pick a strategy on the commitment axis first; picking colors without one produces the timid default.
-
-- **Restrained** — tinted neutrals + one accent ≤ 10%. Product default.
-- **Committed** — one saturated color carries 30-60% of the surface. Identity-driven pages.
-- **Full palette** — 3-4 named roles, each used deliberately. Campaigns, data viz.
-- **Drenched** — the surface IS the color. Heroes, campaign pages.
-
-Use OKLCH. Dark vs light is never a reflex ("tools look cool dark", "light to be safe") — write one sentence of physical scene (who uses this, where, under what light, in what mood); if it doesn't force the answer, add detail until it does. Tint neutrals 0.005-0.015 toward the brand hue, never toward warm/cool "because it feels that way."
-
----
-
-## Information architecture before visual design
-
-The discipline is structural FIRST:
-
-1. **What is the hierarchy?** What does the user need to read / do first, second, third?
-2. **What is the primary action?** Singular. The page exists to lead to this action.
-3. **What is supporting context?** Provided but recessed.
-4. **What is noise?** Cut.
-
-THEN visual:
-
-5. Typography expresses the hierarchy
-6. Color guides attention to the primary action
-7. Motion communicates state change, not entertainment
-
-AI-generated UI tends to skip the IA step and jump to visual. The result feels busy and unfocused.
-
----
-
-## Density first
-
-Information density > whitespace by default. Whitespace earns its place via hierarchy, not as default.
-
-Generic AI output over-uses whitespace ("looks clean!") and under-uses density. Real users want to do work, not admire margins.
-
-**How users actually read** (Krug, *Don't Make Me Think* — vendored via design-review): they *scan*, not read; they *satisfice* (pick the first reasonable option, so make the right choice the most visible one); they *muddle through*. Design rule: "omit needless words, then omit again." The **mindless-click test** — every decision point should be an obvious click, not a puzzle the user has to solve.
-
-### Density heuristics
-
-- Lists with > 3 items: tabular, not card-grid-with-images.
-- Forms: compact, with inline labels when label space matches input width.
-- Dashboards: tabular metrics with sparklines. Cards only for genuinely independent objects.
-- Hero sections: useful from the first scroll. No 100vh splash without immediate value.
-
----
-
-## Type hierarchy: 3 sizes max + weight + color
-
-The project's design system tokens expose exactly 3 type sizes:
-
-| Token | Use |
-|---|---|
-| `text-display` | Page hero, section header (rare) |
-| `text-heading` | Section title |
-| `text-body` | Everything else |
-
-Differentiation within `text-body` comes from weight (`font-medium`, `font-bold`) and color (`text-primary`, `text-muted`).
-
-### Specifics (vendored from impeccable)
-
-- Cap body line length at **65-75ch**.
-- Pair fonts on a **contrast axis** (serif + sans, geometric + humanist) or one family in multiple weights — never two similar-but-not-identical sans.
-- Display heading `clamp()` max **≤ 6rem** (above that the page is shouting), letter-spacing floor **≥ -0.04em** (tighter and letters touch).
-- `text-wrap: balance` on h1-h3; `text-wrap: pretty` on long prose.
-
-### Banned
-
-- Random custom font sizes (`text-[19px]`, `text-[27px]`, etc.) outside the token system
-- Five+ levels of heading hierarchy
-- Lowercase `text-xs` for body copy on mobile (under 14px is unreadable for many users)
-- **`system-ui` / `-apple-system` as the primary display or body font** — the "I gave up on typography" tell. Choose a real typeface.
-
----
-
-## Color guides attention
-
-The primary action is the most saturated, most contrasted, most singular color on the screen. Everything else recesses.
-
-- ONE primary action color per view. Two competing primaries = no primary.
-- Secondary actions: muted, lower contrast.
-- Tertiary: ghost / link style.
-- Destructive: red — but reserve for actually destructive (delete, unsubscribe). Not for "Cancel."
-
-WCAG AA contrast minimum (composes with `void-accessibility` — 4.5:1 normal text, 3:1 large / UI components).
-
----
-
-## Motion: purpose-driven, < 250ms, ease-out
-
-```css
-/* allowed */
-.dropdown-content { animation: slide-down 200ms ease-out; }
-
-/* banned */
-.hero-decoration { animation: float 8s ease-in-out infinite; }
-```
-
-Motion communicates state change. Not entertainment. Reserve for:
-
-- Opening / closing (modal, dropdown, drawer)
-- Affordance feedback (button press)
-- State transition (success, error)
-
-Duration: < 250ms. Easing: `ease-out` for entry, `ease-in` for exit. The project's design system holds the default tokens.
-
-`prefers-reduced-motion` respected — composes with `void-accessibility`. The design system handles by default.
-
-### Banned
-
-- Looping decorative animations
-- Bouncy easing on functional UI (`ease-in-out-back` etc.) — reserves for playful brands explicitly
-- Animations longer than 250ms unless documented (page transitions, intentional reveals)
-
----
-
-## Layout & interaction craft (vendored from impeccable)
-
-- **Cards are the lazy answer** — use them only when they are truly the best affordance; nested cards are always wrong.
-- **Flexbox for 1D, Grid for 2D.** Don't reach for Grid when `flex-wrap` fits. Responsive grid without breakpoints: `repeat(auto-fit, minmax(280px, 1fr))`.
-- **Semantic z-index scale** (dropdown → sticky → modal-backdrop → modal → toast → tooltip). Never `999` / `9999`.
-- **Vary spacing for rhythm** — uniform spacing reads as a wireframe.
-- **Motion easing**: ease-out with exponential curves (quart / quint / expo); no bounce, no elastic on functional UI. Every animation needs a `prefers-reduced-motion` alternative (crossfade or instant).
-- **Reveal animations must enhance an already-visible default** — never gate content visibility on a class-triggered transition; it pauses on hidden tabs / headless renderers and the section ships blank.
-- **Dropdown clipping**: a `position: absolute` menu inside `overflow: hidden`/`auto` is clipped — use `<dialog>` / the popover API / `position: fixed` / a portal to escape the stacking context.
-
----
-
-## Components from `@repo/ui`
-
-Composed with `void-accessibility`. No hand-rolled UI primitives:
-
-```tsx
-// banned
-<div className="px-4 py-2 bg-blue-500 rounded" onClick={...}>Submit</div>
-
-// preferred
-import { Button } from '@repo/ui';
-<Button variant="primary" onClick={...}>Submit</Button>
-```
-
-`@repo/ui` is shadcn-style — Radix base + Tailwind tokens + design system extension. The project owns it.
-
----
-
-## Composition with other skills
-
-- **With `void-accessibility`**: a11y is a precondition. Shared mobile-first dual-quality invariant.
-- **With `void-functional`**: component props strongly typed; discriminated unions for variants; no `any` in UI.
-- **With `void-code-review`**: dimensions `readability` and `correctness` include UI quality flags.
-- **With `pack-react`**: component conventions for a project-owned `@repo/ui`, design system tokens and Tailwind config. No pack ships these files.
-- **With `void-ui-review`**: the audit/critique ceiling to this build-time floor — it catches on an existing UI what this skill prevents while building. Downstream.
-- **With `core:experience-designer`**: the read-only pre-build brief upstream; this skill implements it without absorbing product or audit ownership.
-- **With `DESIGN.md`**: the brand contract (palette, type, motion, decisions) is UPSTREAM; this skill consumes it. The file is produced by `impeccable document`/`init` or authored by hand — the schema is the interface, not a gstack workflow.
-- **With `forge`** (voidcorp plugin): market recon, 12-dimension critique, and multi-variant design prompts live there (the design-shotgun/consultation exploration), bridged by the `docs/specs/` `source: forge` artifact contract, not a code dependency.
-
----
-
-## Enforcement
-
-No design hook is installed. Captures at both viewports and the review of copy against the banned patterns are the evidence.
-
----
-
-## Anti-rules
-
-- MUST NOT decide brand identity (colors / typography / motion language) — `DESIGN.md` per project owns.
-- MUST NOT do the audit/critique pass — that is `void-ui-review` (this skill is build-time; ui-review is audit-time).
-- MUST NOT permit hand-rolled UI primitives.
-- MUST NOT skip dual-viewport verification.
-- MUST NOT silently allow banned copy / banned visual patterns.
-
----
-
-## When you are stuck
-
-| Problem | Solution |
-|---|---|
-| Layout looks generic | Density audit. Information architecture first. Cut what does not earn its place. |
-| Hero feels weak | Singular primary action. Recess everything else. Cut decorative gradient if generic. |
-| Too many font sizes | Reduce to the 3-token system. Vary by weight and color. |
-| Motion feels excessive | Cut decorative animations. Keep only state-change communication. |
-| Mobile screenshot fails | Diagnose and repair the affected layout at 360–390px; retain unaffected proofs and verify desktop parity. |
-| Cannot reach AA contrast | Design system token failure. Adjust palette tokens, not per-component overrides. |
-
----
-
-## Final rule
-
-```
-Every UI → IA first, density first, 3-size hierarchy, motion <250ms, @repo/ui components, dual-viewport verified, brand-from-DESIGN.md.
-Otherwise → it is not voidcorp frontend-design.
-```
-
-AI generates infinite UI. The discipline is what makes ours stop looking generated.
+# void-frontend-design
+
+One discipline for writing a UI and for reviewing one that already renders. Brand identity
+(palette, type, motion language) belongs to the project's `DESIGN.md`; this skill applies across
+brands. Attribution: `.source`.
+
+## Before building
+
+`core:experience-designer` writes the build brief in a fresh read-only context: information
+architecture, primary action, keyboard path, responsive intent and the states that apply. A
+missing or stale brief blocks implementation. Then decide in this order:
+
+1. The hierarchy: what the user reads and does first, second, third.
+2. One primary action; the page exists to lead to it.
+3. Supporting context, recessed. Noise, cut.
+4. Only then type, color and motion, which express that order.
+
+Classify the register. Brand surfaces (landing, campaign, portfolio): distinctiveness and one
+memorable moment are the bar. Product surfaces (app, admin, dashboard): clarity, density and low
+cognitive load are the bar. Take it from the task, then the surface, then the `register` field in
+`PRODUCT.md` or `DESIGN.md`.
+
+## Mobile-first on both viewports
+
+Lay out from 360 to 390px, then enhance wider; never squeeze a desktop layout down. Both
+viewports reach full quality and are captured and inspected before merge. A feature on one
+viewport only needs a recorded decision (`void-decide`). Hold LCP under 2.5 s on slow 4G mobile
+and on desktop, measured with the project's tooling.
+
+## Banned AI tells
+
+Rewrite the element with a different structure when you are about to write one:
+
+- Slogan copy ("ship 10x faster", "unlock your potential", "transform your workflow"), lorem
+  ipsum or placeholder text.
+- Blue to violet or purple to pink gradient backgrounds; abstract 3D, blobs or orbs as the hero.
+- A colored side-stripe border over 1px on cards, alerts or list items.
+- Gradient text (`background-clip: text`); glassmorphism as default.
+- The hero-metric template: an oversized figure, a tiny caption, flanking stats.
+- An uppercase tracked eyebrow or a 01 / 02 / 03 marker on every section.
+- A cream, sand or beige body background (OKLCH L 0.84 to 0.97, C under 0.06, hue 40 to 100).
+- Text that overflows its container at any breakpoint.
+
+`DESIGN.md` may override a default with a stated brand reason; the override is written down.
+
+## Build rules
+
+- **Density.** Density beats whitespace by default. Users scan and take the first reasonable
+  option, so make the right one the most visible; omit needless words, then omit again. A list
+  over 3 items is a table, not a card grid. Forms are compact; dashboards show tabular metrics.
+  A hero is useful from the first scroll.
+- **Type.** Three sizes (display, heading, body); vary body by weight and color. No arbitrary
+  sizes such as `text-[19px]`, no body under 14px on mobile, no `system-ui` as the chosen face.
+  Lines 65 to 75ch; display `clamp()` at most 6rem, letter-spacing at least -0.04em;
+  `text-wrap: balance` on h1 to h3, `pretty` on long prose. Pair fonts on a contrast axis or use
+  one family.
+- **Color.** Pick a strategy before colors: restrained (tinted neutrals, one accent up to 10%),
+  committed (one color on 30 to 60% of the surface), full palette or drenched. Use OKLCH; tint
+  neutrals 0.005 to 0.015 toward the brand hue. Choose light or dark from one sentence of
+  physical scene, not reflex. One primary action color per view; secondary actions muted,
+  tertiary as links; red only for destructive actions. Contrast at least 4.5:1 for text, 3:1 for large text and UI parts, placeholders
+  included.
+- **Motion.** Motion shows a state change: open, close, press, success, error. Under 250ms,
+  ease-out (quart, quint or expo) on entry, ease-in on exit; no looping decoration, no bounce on
+  functional UI. Every animation has a
+  `prefers-reduced-motion` alternative. A reveal enhances content that is already visible; it
+  never gates it.
+- **Layout.** Cards only when they are the best affordance, never nested. Flexbox for one axis,
+  Grid for two; `repeat(auto-fit, minmax(280px, 1fr))` avoids breakpoints. Vary spacing for
+  rhythm. A named z-index scale, never 9999. A menu inside `overflow: hidden` or `auto` escapes
+  through `<dialog>`, the popover API, `position: fixed` or a portal.
+- **Components.** Use the project's component library; no hand-rolled button or dialog on a
+  `div`. A Radix or shadcn base is the usual choice; this harness ships no tokens or components.
+
+## Reviewing an existing UI
+
+1. **Slop test at two altitudes.** Could someone guess the theme and palette from the category
+   alone (SaaS blue, fintech navy, AI tool cream)? Then from the category plus its anti-reference
+   (an AI tool that avoided cream, so editorial type)? Rework until neither is obvious. Flag any
+   banned tell that shipped.
+2. **Critique.** Look for 3 seconds: what stayed? Blur the screen: does the primary action still
+   dominate? Check the hierarchy and information architecture against the brief. Does the first
+   glance earn a second, and does it hold on the hundredth visit?
+3. **State inventory.** List every state the user can reach, as what they see: loading, empty,
+   error, success, partial, offline, long and missing content, permission denied. A missing state
+   is a finding.
+4. **Technical audit.** Contrast, keyboard path, focus order, names, 44px targets
+   (`void-accessibility`), overflow at each breakpoint, LCP, layout-thrashing animation, image
+   sizing.
+5. **Scoped refine.** Fix findings with one named mode, never a rewrite: polish, harden (errors,
+   i18n, edge and empty states), distill, bolder, quieter, colorize, clarify (copy and labels),
+   layout, typeset.
+
+A changed UI needs an independent verdict. `void-qa` captures current-diff screenshots on both
+viewports and each applicable state. `core:visual-craft-director` then reviews them in a fresh
+context, separate from the builder and the brief's author, and reports concrete defects. Missing
+captures, browser access, current-diff binding or test proof block approval; model judgment alone
+certifies nothing. Accessibility is judged on interaction and assistive evidence, not on captures
+alone; the specialist decides when visual and accessibility review apply.
+
+## Boundaries
+
+`DESIGN.md` owns brand identity. `void-accessibility` owns the accessibility floor. `void-qa`
+drives the browser; this skill never does, and makes no live request. `void-plan-review` judges a written plan before code;
+`void-devex-audit` judges developer-facing surfaces. No design hook is installed: captures on
+both viewports and review against the banned tells are the evidence.

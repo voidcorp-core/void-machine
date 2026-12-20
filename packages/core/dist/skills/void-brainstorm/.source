@@ -18,3 +18,14 @@ P4.6 retirement of product-challenger (2026-12-09): retain its user-evidence pro
 The existing raw-idea pressure-test owns user evidence and smallest useful scope.
 Planning preserves accepted intent; plan-review critiques it only within its mandate.
 No compulsory product panel is added. Comparison: docs/plans/skill-audits/product-challenger.md.
+
+Rewrite (2026-12-20, P6.R2): 14.9 KB to about 4.6 KB, the 2026-12-19 comparison audit target.
+From Matt Pocock's grilling skill (https://github.com/mattpocock/skills,
+skills/productivity/grilling): questions asked in rounds over the settled frontier of the design
+tree, numbered, each with a recommended answer worded so "yes" accepts it; facts are looked up,
+decisions belong to the user. From his to-spec skill (skills/engineering/to-spec): test at the
+highest seam, no file paths, an explicit out-of-scope section. Kept from
+the previous version: the Step 0 trigger, the decision gate, forge spec ingestion, the six
+forcing questions (gstack office-hours), code grounding and failure modes, the spec frontmatter
+and its `ticket` link. Folded: the step-by-step numbering, the design principles and the
+composition list, which restated other skills.

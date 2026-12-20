@@ -51,9 +51,9 @@ La PR #560 reste séparée. Les anciennes réparations Git et la release 8.0.1 n
 7. Il propose la mise à jour. Après accord, l'agent lance `npx skills update`, vérifie puis commite.
 8. Les autres contrôles déterministes passent dans les outils standards, Git pre-commit ou commit-msg, et la CI.
 9. `void-setup` remplace init et doctor. Il complète une installation existante sans écraser ses adaptations.
-10. Le merge autopilot reste disponible dans un script de skill testé, d'environ 100 lignes.
-11. Ce script exige une revue indépendante du SHA exact, des checks verts et aucun chemin protégé.
-12. Il appelle `gh pr merge --match-head-commit <sha>`. Aucun réglage GitHub supplémentaire n'est requis.
+10. L'autopilot intègre en local par des scripts de skill testés, Node et Git seulement (`adr:559cdd1c`).
+11. Chaque avance exige une revue indépendante du changement exact, une vérification verte et aucun chemin protégé.
+12. Il ouvre une seule pull request finale et ne merge jamais. La CI, puis une personne ou la file de merge, décident.
 13. Le dépôt consomme sa sortie et conserve une protection active pendant toute la transition.
 14. Le produit devient void-harness en version 9.0. Les skills gardent le préfixe `void-`.
 
@@ -167,7 +167,7 @@ Huit hooks à traiter dans `packages/core/src/hooks/` :
 7. ubiquitous-language-lint : distinguer vocabulaire du domaine et absence d'un mot dans un diff partiel.
 8. viewport-screenshot-gate : noms mobile/desktop ne prouvent pas des captures ni leur revue.
 
-Pour chaque retrait de skill, vérifier registre des références, manifestes, descriptions, aliases et comptes dérivés.
+Pour chaque retrait de skill, vérifier `pnpm skills:check-references`, manifestes, descriptions, aliases et comptes dérivés.
 Tester la suppression d'une copie gérée intacte et la préservation d'une copie modifiée.
 Conserver les archives de provenance ; éviter les références actives orphelines.
 
@@ -294,7 +294,7 @@ Dépendance : phase 5 adoptée. Garder le harnais publié actif pendant le déve
 | P6.8 | Conformance de la nouvelle distribution | Installation, mise à jour, réparation, clone frais, symlinks, conflits de noms et approbations vérifiés |
 | P6.9 | Mesurer le reste du CLI et des moteurs | Inventaire appels, consommateurs, risques uniques et recouvrement des remplaçants |
 | P6.10 | Déplacer chaque comportement utile unique | Script de skill testé, contrat préservé, branchement réel avant retrait |
-| P6.11 | Retirer les composants devenus inutiles | CLI, mission-engine, harness-graph, self-host et manifeste à empreintes examinés séparément |
+| P6.11 | Retirer les composants devenus inutiles | CLI, mission-engine, harness-graph, self-host et manifeste à empreintes examinés séparément ; le skill void-doctor part avec la commande doctor, le contrôle de void-setup reste le seul chemin de santé |
 | P6.12 | Vérifier l'auto-consommation | Contrôle actif pendant tout le basculement ; builds reproductibles depuis fichiers versionnés |
 | P6.13 | Documentation et release préparée | README, architecture, installation, mise à jour, réparation, compatibilité et identité exacts |
 | P6.14 | Disponibilité officielle 9.0 | Release/tag Git du canal skills-first, artefact et verrou exacts ; installation puis update démontrés depuis ce canal |
@@ -341,9 +341,9 @@ La seconde remplace la liste de packs de P3.7, P6.1 et P6.2.
 | Unité | Travail | Acceptation |
 |---|---|---|
 | P6.R0 | Corriger les défauts relevés par l'audit | `.gitkeep` hors de la base ; tags stables seulement, refusés de la même façon par analyse, contrôle et version ; frontmatter de void-doctor ; relecture complète de void-plan ; contradiction pack-nextjs retirée |
-| P6.R1 | Gouvernance et déclenchement | Registre généré (charge passive, charge invoquée, statut) ; budget agrégé dans anti-bloat ; règles de nom et de description tirées des docs Anthropic et OpenAI ; skills humains hors liste du modèle sur Claude et Codex après vérification des chaînes ; évaluation de déclenchement reproductible, signal hors CI |
+| P6.R1 | Gouvernance et déclenchement | Budget agrégé de taille dans anti-bloat, sans registre généré (règle 8 d'`AGENTS.md`) ; règles de nom et de description tirées des docs Anthropic et OpenAI ; skills humains hors liste du modèle sur Claude et Codex après vérification des chaînes ; évaluation de déclenchement reproductible, signal hors CI |
 | P6.R2 | Réflexion et suivi | brainstorm, plan, ticket, checkpoint, learn et claude-md réécrits aux cibles de taille de l'audit ; contrat lu par l'autopilot préservé |
-| P6.R3 | Livraison | implement à 8 Ko au plus ; tdd et testing fusionnés ; verify absorbé ; revue avec règles de preuve et second modèle ; orchestrate et autopilot aux cibles de l'audit |
+| P6.R3 | Livraison | implement à 8 Ko au plus ; tdd et testing fusionnés ; verify absorbé ; revue avec règles de preuve et second modèle ; orchestrate et autopilot aux cibles de l'audit ; implement et orchestrate ne pilotent plus la commande `mission` |
 | P6.R4 | Architecture et standards | Un skill de conception (architecture, domaine, contrat d'erreur) ; functional, observability et source-driven aux cibles de l'audit ; classes d'autorisation dans security ; configs dependency-cruiser et Squawk livrées comme références dans leur skill, preuve de blocage exécutée dans la CI de ce dépôt |
 | P6.R5 | Interface et QA | ui-review fusionné dans frontend-design ; règles statiques ; QA sans navigateur et passe pire cas ; référence de mesure de performance ; contrat d'erreur pour agents dans devex-audit |
 | P6.R6 | Catalogue unique | Packs retirés de setup et du contrôle ; un skill par stack réduit à ses pièges ; table de routage par chemins dans implement et code-review ; `paths` sur Claude ; skills de stack comptés dans le budget de P6.R1 sur les deux runtimes ; index de la doc installée écrit par setup |

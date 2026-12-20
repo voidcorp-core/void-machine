@@ -29,9 +29,12 @@ describe('frontend-design builds and reviews a UI in one skill', () => {
     ordered(prose(section('Reviewing an existing UI')), ['Slop test at two altitudes.', 'Critique.', 'State inventory.', 'Technical audit.', 'Scoped refine.']);
   });
 
-  it('audits contrast, keyboard, overflow and performance', () => {
+  it('runs the static rules, then audits contrast, keyboard, overflow and performance', () => {
     expect(prose(section('Reviewing an existing UI'))).toContain(
-      'Contrast, keyboard path, focus order, names, 44px targets (`void-accessibility`), overflow at each breakpoint, LCP, layout-thrashing animation, image sizing.',
+      'Technical audit. Run the patterns in `references/static-rules.md` over the changed files; each hit is a finding unless a recorded reason keeps it.',
+    );
+    expect(prose(section('Reviewing an existing UI'))).toContain(
+      'Then contrast, keyboard path, focus order, names, 44px targets (`void-accessibility`), overflow at each breakpoint, LCP, layout-thrashing animation, image sizing.',
     );
   });
 

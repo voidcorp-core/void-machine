@@ -1,0 +1,22 @@
+// Each line carries the rule it must trip, after the @ sign.
+<div className="bg-gradient-to-r from-purple-500 to-blue-500" /> // @gradient-hue-pair
+<h1 className="bg-clip-text text-transparent" /> // @gradient-text
+<p className="text-[19px]" /> // @arbitrary-type-size
+<small className="text-[10px]" /> // @tiny-text @arbitrary-type-size
+<div className="transition-all" /> // @layout-transition
+<button className="outline-none" /> // @outline-removed
+<div className="z-[9999]" /> // @huge-z-index
+<section className="min-h-screen" /> // @viewport-height
+<span>🚀 Launch</span> // @emoji-icon
+<input tabIndex={3} /> // @positive-tabindex
+<button className="bg-indigo-600 text-white" /> // @framework-palette @pure-black-white
+<span className="text-xs uppercase tracking-widest" /> // @tracked-caps
+<div className="transition-opacity duration-500" /> // @slow-ui-motion
+<div className="scale-0 data-[open]:scale-100" /> // @scale-zero-entrance
+<div className="animate-bounce" /> // @bounce-motion
+<div onClick={open}>Open</div> // @clickable-div
+<a href="#">Docs</a> // @dead-link
+onSave={() => alert('Saved')} // @alert-message
+window.addEventListener('scroll', onScroll) // @scroll-listener
+<p>Lorem ipsum dolor sit amet</p> // @placeholder-content
+<p>Oops, try again</p> // @oops-error

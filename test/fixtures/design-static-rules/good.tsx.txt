@@ -1,0 +1,17 @@
+export function Toolbar({ onSave, onOpen }: { onSave: () => void; onOpen: () => void }) {
+  return (
+    <header className="sticky top-0 z-header flex min-h-svh items-center gap-3 bg-surface text-ink">
+      <h1 className="text-display font-semibold text-balance">Invoices</h1>
+      <p className="text-body text-muted">12 unpaid, 3 overdue since 2 March.</p>
+      <span className="text-label font-medium">Due today</span>
+      <button className="rounded-md bg-accent px-4 text-on-accent transition-[opacity,transform] duration-200 ease-out focus-visible:ring-2 focus-visible:ring-focus motion-reduce:transition-none" onClick={onSave}>
+        Save draft
+      </button>
+      <button className="scale-95 opacity-0 data-[open]:scale-100 data-[open]:opacity-100" onClick={onOpen}>
+        <PlusIcon aria-hidden="true" /> New invoice
+      </button>
+      <a href="/settings/billing" tabIndex={0}>Billing settings</a>
+      <p role="alert">The payment failed: the card expired in May. Update the card to retry.</p>
+    </header>
+  );
+}

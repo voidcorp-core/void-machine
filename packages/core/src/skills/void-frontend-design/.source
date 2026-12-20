@@ -53,3 +53,19 @@ Strategy: distill + split. Build-time craft → frontend-design (enriched, DEV-3
 
 DEV-444 adaptation: the rubric now feeds a fresh-context Visual Craft Director with a six-dimension
 8/10 floor. Browser/current-diff evidence stays owned by qa; LLM-only certification is rejected.
+
+2026-12-21, P6.R5 static rules: `references/static-rules.md`, read only during the review pass, so
+the always-loaded body grows by one sentence. Source: gstack docs/design-lint.md at commit 919b0d5
+(https://github.com/garrytan/gstack/blob/919b0d5/docs/design-lint.md), whose rules gstack ports
+from Nutlope/hallmark sloplint (MIT, https://github.com/Nutlope/hallmark). Kept, rewritten as
+search patterns that run with `rg` or any regex engine: 23 tells that a search finds in source
+with few false positives (gradient hue pairs and text, off-scale and tiny type, layout
+transitions, removed outlines, huge z-index, vh heights, emoji icons, positive tabindex, framework
+palette, pure black and white, tracked caps, slow, scale-zero and bounce motion, clickable divs,
+dead links, alert dialogs, scroll listeners, placeholder and "oops" copy, !important). Tiers
+follow design-lint's blocks and ask. Not adopted: the gstack binary and its render tier (fold,
+contrast on pixels, word budget), which need gstack's browser; marketing-page rules (hero fold,
+section gaps, nav and footer templates, email close); rules a search cannot decide without a
+parser (nested cards, missing reduced-motion fallback, unlabeled controls), which stay with the
+review pass and void-accessibility. Each pattern is proven by test/skills/frontend-static-rules.test.ts
+against tagged bad fixtures and a clean fixture.

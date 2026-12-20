@@ -9,7 +9,7 @@ import { inspectHarnessLintExclusion } from './lint-exclusion.js';
 const roots: string[] = [];
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
 
-const SCRIPT = '.claude/skills/void-verify/references/ci-admission.mjs';
+const SCRIPT = '.claude/skills/void-implement/references/ci-admission.mjs';
 
 function project(files: Record<string, string> = {}, owned: readonly string[] = [SCRIPT]): string {
   const root = mkdtempSync(join(tmpdir(), 'void-lint-'));
@@ -150,7 +150,7 @@ describe('the root that gets inspected', () => {
 
 
 describe('attested analyzer boundaries', () => {
-  const codex = '.agents/skills/void-verify/references/ci-admission.mjs';
+  const codex = '.agents/skills/void-implement/references/ci-admission.mjs';
   const hook = '.void/hooks/_void-hook.mjs';
 
   it('evaluates each file independently across runtimes and load-bearing hooks', async () => {
@@ -182,7 +182,7 @@ describe('attested analyzer boundaries', () => {
   });
 
   it('does not report absent files and keeps diagnostics bounded', async () => {
-    const paths = Array.from({ length: 12 }, (_, i) => `.agents/skills/void-verify/references/helper${i}.mjs`);
+    const paths = Array.from({ length: 12 }, (_, i) => `.agents/skills/void-implement/references/helper${i}.mjs`);
     const root = project({ 'biome.json': '{}' }, paths);
     rmSync(join(root, paths[0] ?? 'missing'));
     const check = await inspect(root);
@@ -226,10 +226,10 @@ describe('attested analyzer boundaries', () => {
 
 it('names the still-exposed Codex and hook scripts when Claude files are excluded', async () => {
   const root = project({ 'biome.json': JSON.stringify({ files: { includes: ['**', '!.claude/**'] } }) },
-    [SCRIPT, '.agents/skills/void-verify/references/ci-admission.mjs', '.void/hooks/_void-hook.mjs']);
+    [SCRIPT, '.agents/skills/void-implement/references/ci-admission.mjs', '.void/hooks/_void-hook.mjs']);
   const result = await inspectHarnessLintExclusion(root);
   expect(JSON.stringify(result)).toContain('.void/hooks/_void-hook.mjs');
-  expect(JSON.stringify(result)).toContain('.agents/skills/void-verify/references/ci-admission.mjs');
+  expect(JSON.stringify(result)).toContain('.agents/skills/void-implement/references/ci-admission.mjs');
 });
 
 

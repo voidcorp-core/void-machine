@@ -38,10 +38,13 @@ describe('proportional delivery preserves quality without improvement loops', ()
   });
 
   it('reuses unaffected proofs and reports only applicable verification', () => {
-    const verify = skill('void-verify');
-    expect(verify).toMatch(/Reuse.*unaffected.*proofs/i);
-    expect(verify).toMatch(/do not.*twelve.*checklist/i);
-    expect(verify).toMatch(/unknown.*never.*passed/i);
+    const implement = skill('void-implement').replace(/\s+/g, ' ');
+    expect(implement).toMatch(/Reuse proofs whose inputs are unchanged/i);
+    expect(implement).toMatch(/no checklist of N\/A rows/i);
+    expect(implement).toMatch(/unknown result is never passed/i);
+    expect(implement).toContain('zero tests executed is red');
+    expect(implement).toContain('code that handles a deliverable is not proof of it');
+    expect(implement).toContain('local success never replaces it');
   });
 
   it('requires demonstrated consequences instead of treating missing test prose as a defect', () => {

@@ -95,7 +95,6 @@ For an explicit workflow, invoke the skill in the runtime conversation:
 |---|---|---|
 | Implement a bounded change | `/void-implement` | `$void-implement` |
 | Investigate a failure | `/void-debug` | `$void-debug` |
-| Verify the result | `/void-verify` | `$void-verify` |
 | Save session context | `/void-checkpoint` | `$void-checkpoint` |
 
 Native skill discovery can select relevant guidance from its description;
@@ -109,7 +108,7 @@ totals, not the inventory of an installed release or a promise that every item r
 
 | | Count | Role |
 |---|---|---|
-| Core skills | 35 | Workflows and engineering standards |
+| Core skills | 34 | Workflows and engineering standards |
 | Stack pack skills | 22 | Guidance across all available packs |
 | Hooks | 7 | Core public shell entrypoints; not seven wired runtime hooks |
 | Agents | 13 | Compiled agent definitions |
@@ -245,8 +244,8 @@ remain distinct. Do not replace admission with a skipped required job.
 The floor checks protected paths, secret content, TDD and boundaries through the
 portable Node bundle, failing closed on missing dependencies or an unresolved
 base. It complements your existing quality workflow. Keep the project's package
-manager, lockfile and Node version owner when adopting the installed `void-verify`
-[quality example](packages/core/src/skills/void-verify/references/ci-feedback.md).
+manager, lockfile and Node version owner when adopting the installed `void-implement`
+[quality example](packages/core/src/skills/void-implement/references/ci-feedback.md).
 For Bun projects, the optional [dependency audit](docs/DEPENDENCY-AUDIT.md) keeps
 required candidate checks and periodic advisory surveillance independent of quality.
 Do not install Bun just to add this example to an npm or pnpm project.

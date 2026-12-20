@@ -241,13 +241,6 @@
           "claude",
           "codex"
         ]
-      },
-      {
-        "name": "void-verify",
-        "runtimes": [
-          "claude",
-          "codex"
-        ]
       }
     ]
   },

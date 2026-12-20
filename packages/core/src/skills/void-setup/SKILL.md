@@ -116,7 +116,7 @@ a repair without their yes. Standard tools stay the project's: check does not lo
 
 ## Composition
 
-- `void-verify` owns the proof that the installation works before claiming it.
+- Prove the installation works before claiming it, as the verification pass of `void-implement` requires.
 - `void-claude-md` owns instruction files when the person asks to write or trim them.
 
 **Attribution**: see `.source`.

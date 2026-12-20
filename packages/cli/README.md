@@ -28,8 +28,8 @@ no marketplace fetch or GitHub authentication.
 
 Restart or reload the runtime and follow its project trust requirements, including
 Codex's `.codex/` layer. Invoke local skills as
-`/void-implement`, `/void-debug` or `/void-verify` in Claude Code; use
-`$void-implement`, `$void-debug` or `$void-verify` in Codex. Discovery and automatic
+`/void-implement`, `/void-debug` or `/void-plan` in Claude Code; use
+`$void-implement`, `$void-debug` or `$void-plan` in Codex. Discovery and automatic
 selection depend on the runtime. These are conversation commands, not shell commands.
 
 ## Installed files and ownership

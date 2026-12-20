@@ -70,10 +70,10 @@ describe('writing the harness rules where no checkout can revert them', () => {
     const root = repo();
     writeExcludeBlock(root);
     touch(root, '.claude/skills/void-tdd/SKILL.md');
-    touch(root, '.agents/skills/void-verify/SKILL.md');
+    touch(root, '.agents/skills/void-implement/SKILL.md');
 
     expect(ignored(root, '.claude/skills/void-tdd/SKILL.md')).toBe(true);
-    expect(ignored(root, '.agents/skills/void-verify/SKILL.md')).toBe(true);
+    expect(ignored(root, '.agents/skills/void-implement/SKILL.md')).toBe(true);
   });
 
   it('still keeps the two files whose absence is an error', () => {

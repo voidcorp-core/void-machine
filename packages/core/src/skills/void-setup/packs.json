@@ -33,8 +33,7 @@
     "void-source-driven-development",
     "void-tdd",
     "void-ticket",
-    "void-ui-review",
-    "void-verify"
+    "void-ui-review"
   ],
   "packs": {
     "mobile": {

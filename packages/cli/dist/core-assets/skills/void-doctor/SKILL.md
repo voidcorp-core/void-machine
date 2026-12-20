@@ -85,5 +85,5 @@ Self-host rollout modes and `--mode` are retired too; structural validation alwa
 
 ## Composition
 
-Adjacent: `void-verify` proves one unit of work; this proves the harness that guards every unit.
+Adjacent: the verification pass of `void-implement` proves one unit of work; this proves the harness that guards every unit.
 Downstream: a finding about a missing doctrine rule is routed to `void-learn`, never fixed here.

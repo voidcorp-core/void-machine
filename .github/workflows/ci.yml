@@ -35,7 +35,7 @@ jobs:
           ref: ${{ env.GATE_SHA }}
           fetch-depth: 0
       - name: Admit integration validation
-        run: node packages/core/src/skills/void-verify/references/ci-admission.mjs
+        run: node packages/core/src/skills/void-implement/references/ci-admission.mjs
       - name: Select the checked-out candidate impact
         id: impact
         run: node scripts/verify.mjs --ci-impact --sha "$GATE_SHA"
@@ -117,7 +117,7 @@ jobs:
         with:
           ref: ${{ env.GATE_SHA }}
       - name: Admit integration validation
-        run: node packages/core/src/skills/void-verify/references/ci-admission.mjs
+        run: node packages/core/src/skills/void-implement/references/ci-admission.mjs
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
         if: ${{ needs.consumer-artifact.outputs.docs != 'true' }}
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6

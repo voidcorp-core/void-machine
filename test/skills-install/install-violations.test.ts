@@ -5,14 +5,14 @@ import { installViolations } from '../../scripts/check-skills-install.mjs';
 // canonical copy per skill in .agents/skills, a relative link from .claude/skills,
 // and a lock that pins every skill. These cases name each way that layout breaks.
 const healthy = () => ({
-  expected: ['void-tdd', 'void-verify'],
-  canonical: ['void-tdd', 'void-verify'],
+  expected: ['void-tdd', 'void-implement'],
+  canonical: ['void-tdd', 'void-implement'],
   claudeLinks: {
     'void-tdd': '../../.agents/skills/void-tdd',
-    'void-verify': '../../.agents/skills/void-verify',
+    'void-implement': '../../.agents/skills/void-implement',
   },
-  lock: { version: 2, skills: { 'void-tdd': { computedHash: 'a' }, 'void-verify': { computedHash: 'b' } } },
-  claudeEntries: ['void-tdd', 'void-verify'],
+  lock: { version: 2, skills: { 'void-tdd': { computedHash: 'a' }, 'void-implement': { computedHash: 'b' } } },
+  claudeEntries: ['void-tdd', 'void-implement'],
   duplicates: [] as string[],
   topLevel: ['.agents', '.claude', '.git', 'skills-lock.json'],
   executables: { 'void-tdd/scripts/run.sh': { source: true, installed: true } },
@@ -26,26 +26,26 @@ describe('skills installer layout', () => {
   it('reports a shipped skill that was not installed, and an unknown one that was', () => {
     const input = { ...healthy(), canonical: ['void-tdd', 'void-other'] };
     expect(installViolations(input)).toEqual(expect.arrayContaining([
-      'missing canonical copy: void-verify',
+      'missing canonical copy: void-implement',
       'unexpected canonical copy: void-other',
     ]));
   });
 
   it('requires a relative link into the canonical copy for every skill', () => {
     const input = healthy();
-    input.claudeLinks = { 'void-tdd': null, 'void-verify': '/abs/.agents/skills/void-verify' };
+    input.claudeLinks = { 'void-tdd': null, 'void-implement': '/abs/.agents/skills/void-implement' };
     expect(installViolations(input)).toEqual([
       'claude entry is not a link: void-tdd',
-      'claude link does not point at its canonical copy: void-verify',
+      'claude link does not point at its canonical copy: void-implement',
     ]);
   });
 
   it('tells a missing Claude link from a Claude entry without a canonical copy', () => {
     const input = healthy();
-    input.claudeLinks = { 'void-tdd': '../../.agents/skills/void-tdd', 'void-verify': undefined };
+    input.claudeLinks = { 'void-tdd': '../../.agents/skills/void-tdd', 'void-implement': undefined };
     input.claudeEntries = ['void-tdd', 'void-copied'];
     expect(installViolations(input)).toEqual([
-      'claude link missing: void-verify',
+      'claude link missing: void-implement',
       'claude entry without canonical copy: void-copied',
     ]);
   });
@@ -61,7 +61,7 @@ describe('skills installer layout', () => {
     expect(installViolations(input)).toEqual([
       'lock version is 1, expected 2',
       'lock entry without hash: void-tdd',
-      'lock entry missing: void-verify',
+      'lock entry missing: void-implement',
       'lock entry for an uninstalled skill: void-gone',
     ]);
   });

@@ -16,38 +16,31 @@ remotely. See `adr:559cdd1c`.
 
 ## What this skill does NOT do
 
-- It owns no ticket cycle. Every worker runs `void-implement` whole, once per ticket. Do not
-  restate its passes here.
+- It owns no ticket cycle: every worker runs `void-implement` whole, once per ticket.
 - It never merges a pull request, arms auto-merge, joins a merge queue or pushes a worker branch.
-- It never lands a protected path. A ticket that touches one goes to a person in its own pull
-  request (see Protected tickets).
-- It never closes, cancels or deletes a ticket, and never touches the branch that deploys or the
-  repository settings. Credential operations need their own scope under `void-security`.
+- It never lands a protected path (see Protected tickets), never closes or deletes a ticket, and
+  never touches the deploy branch or repository settings. Credentials need `void-security`.
 
 ## Consent and scope
 
 The run takes no argument. Its sole authority is `.void/config.json` `autopilot` with
-`schemaVersion: 3` and an explicit boolean `enabled` (`docs/AUTOPILOT-AUTHORITY.md`). `enabled:
-false`, an absent block, an older version, invalid or unreadable config refuse autonomous
-selection. Historical programmes grant nothing; never migrate consent automatically.
+`schemaVersion: 3` and an explicit boolean `enabled` (`docs/AUTOPILOT-AUTHORITY.md`); anything
+else refuses autonomous selection. Never migrate consent automatically.
 
-Resolve `progress.provider/scope/states` through native tools. The scope is the native project
-and milestone; the milestone links the approved plan. Read the plan, each complete ticket, its
-blockers and human holds before admission. Membership alone grants no permission. A missing
-scope, plan or provider capability stops selection; local Git work stays available.
+Resolve `progress.provider/scope/states` through native tools: the native project and milestone,
+whose milestone links the approved plan. Read the plan, each complete ticket, its blockers and
+human holds before admission; membership grants nothing. A missing scope, plan or provider stops
+selection; local Git work stays available.
 
 ## The scripts
 
-Two scripts in this skill's `scripts/` folder, Node and Git only, each printing one JSON line
-(exit 0 ok, 1 refused with a `reason`, 2 usage or Git error). Run them from the coordinator
-checkout. Their state lives in `$(git rev-parse --git-common-dir)/void-autopilot/`, shared by
-every worktree and never versioned. Never write there by hand.
+Two scripts in `scripts/`, Node and Git only, each printing one JSON line (exit 0 ok, 1 refused
+with a `reason`, 2 usage or Git error), run from the coordinator checkout. Their state lives in
+`$(git rev-parse --git-common-dir)/void-autopilot/`, never versioned, never written by hand.
 
-`<base>` is always the remote-tracking ref of the repository's integration branch (for example
-`origin/develop`), for every command. During a run, never move the local base or deploy branch:
-`fetch` updates only the remote-tracking refs, and the shared-state check refuses every ticket in
-flight when a protected local branch moved. `<branches>` names those local branches, never a
-remote-tracking ref: the repository's integration branch and the deploy branch (`develop,main`).
+`<base>` is always the remote-tracking ref of the integration branch (`origin/develop`). Never
+move the local base or deploy branch during a run: the shared-state check then refuses every
+ticket in flight. `<branches>` names those local branches (`develop,main`).
 
 | Command | What it guarantees |
 |---|---|
@@ -65,8 +58,7 @@ remote-tracking ref: the repository's integration branch and the deploy branch (
 
 `land` refuses unless all hold: the head contains the integration tip read with `--expect-tip`;
 a commit of the branch carries `Void-Ticket: <id>` and none names another ticket; no protected
-path is touched; a green verification
-of that exact head is recorded; the shared Git state is unchanged and the branch reached no
+path is touched; a green verification of that exact head is recorded; the shared Git state is unchanged and the branch reached no
 remote; and a clean verdict holds the head. A verdict recorded on an earlier head still holds
 only when the change is byte for byte the same (`git patch-id --verbatim`) and the integration
 commits since that review touched none of the ticket's files. Otherwise review again.
@@ -98,16 +90,16 @@ from the worker's branch. Nothing removes from the floor.
    worktree, with `reviewSubject` (the ticket, `<base>`, the head, the acceptance criteria hash)
    and `reviewScope` (general, or the targeted blockers on round 2), so every finding comes back
    classified and its receipt names the head as `reviewedCommit`; give the diff, the criteria and
-   the weakening list as data. Save its JSON answer
-   outside every worktree and outside the autopilot state, then run `record`. `changes-requested`,
+   the weakening list as data. A diff touching security or a migration also gets the second model
+   of `void-code-review` strict mode. Save the JSON answer outside every worktree and the
+   autopilot state, then run `record`. `changes-requested`,
    or `blocked` with blocking findings, goes back to the worker as a batch; after a second blocking
    round, the ticket goes to a person. Remove the review worktree once `record` answered.
 7. **Land.** Read the integration tip, then run `land --expect-tip` with it. On refusal, act on its
    reason:
-   - `merge the integration tip`, a missing `Void-Ticket` trailer, or commits of other tickets: back
-     to the worker;
-   - nothing to land (the head is the tip): back to the worker;
-   - no clean verdict: review; a review of this head that blocks: back to the worker;
+   - `merge the integration tip`, a missing `Void-Ticket` trailer, commits of other tickets,
+     nothing to land, or a review of this head that blocks: back to the worker;
+   - no clean verdict: review;
    - no green verification: verify;
    - a moved tip: read it again;
    - the integration branch checked out in a worktree: detach or remove that checkout;
@@ -129,22 +121,20 @@ A ticket whose change touches a protected path does not land. Its branch started
 integration tip and carries every ticket already landed, so never push it. Run `isolate` with a
 target such as `<branch>-protected`, push that branch from the coordinator checkout and open a
 pull request for it alone, naming the protected files; a person reviews and merges it. A ticket
-that does not apply on the base goes to a person. It does not count as landed, so tickets that depend on it wait. Once it is
-merged, fetch, read the integration tip and run `sync` with the updated base, then tell the
+that does not apply on the base goes to a person. It does not count as landed, so dependent
+tickets wait. Once it is merged, fetch, read the integration tip and run `sync` with the updated base, then tell the
 workers in flight that the tip moved.
 
 ## Worktrees
 
 A worktree lives in `${VOID_WORKTREES:-${XDG_DATA_HOME:-$HOME/.local/share}/git-worktrees}/<repository>/<branch>`,
-never under `/tmp` nor inside the repository. Check `git worktree list` first and reuse the
-branch's worktree. The worktree belongs to the ticket: remove it with `git worktree remove` once
-the ticket landed, never earlier, and never to free disk space. An interrupted run keeps it.
+never under `/tmp` nor in the repository. Reuse the branch's worktree from `git worktree list`.
+Remove it with `git worktree remove` only once its ticket landed; an interrupted run keeps it.
 
 ## The reviewer
 
-`independent-code-reviewer`, in a fresh context, read-only, on the exact head. Only what is wrong or
-dangerous blocks, with a location, a concrete consequence and a correction; everything else is
-advisory. A verdict that contradicts its findings, an unclassified finding, or a reviewer
+Only what is wrong or dangerous blocks, with the evidence `void-code-review` requires; everything
+else is advisory. A verdict that contradicts its findings, an unclassified finding, or a reviewer
 that could not judge (`degraded`, or `blocked` on limitations alone) is no verdict: delegate once
 more, then hand the ticket to a person. Round 2 checks round 1's blocking
 findings and what the correction touched; it opens no new general reading. Advisories stay in the
@@ -166,9 +156,8 @@ is ambiguous goes to a person. Use `void-checkpoint` for the local handoff.
 
 ## Stopping
 
-**Drain**, asked by a person or reached when nothing is ready: take nothing new, finish what is in
-flight, then Finish. **Now**: stop seating and stop the workers; nothing remote needs undoing,
-since nothing was merged or armed. The recap lists what landed, what waits and why, the advisories,
+**Drain**, asked or reached when nothing is ready: take nothing new, finish what is in flight,
+then Finish. **Now**: stop seating and stop the workers; nothing remote needs undoing. The recap lists what landed, what waits and why, the advisories,
 and the time each ticket took, written from observed state.
 
 ## Red flags
@@ -176,16 +165,10 @@ and the time each ticket took, written from observed state.
 | Rationalization | Reality |
 |---|---|
 | "The checks are green, I can merge the final PR" | The autopilot never merges. The CI, then a person or the queue. |
-| "The worker already reviewed its diff" | Self-review is not independent. A separate reader, on the exact head. |
 | "Only formatting changed since the verdict" | Whitespace is code in Python, YAML and Makefiles. A new patch-id needs a new review. |
 | "`land` refused, a quick `git merge` will do" | A refusal is the guard working. Act on its reason. |
 | "The protected file is a one-line change" | A protected path goes to a person, whatever its size. |
-| "That advisory matters, block on it" | Blocking needs a concrete consequence. |
 | "I remember which worker had which ticket" | Rebuild from the tracker, `frontier` and the worktrees. |
 
-## Composition
-
-Upstream: `void-ticket` writes and enriches tickets and their milestone links. Per ticket:
-`void-implement`, whole, in the worker's worktree, which also owns the delegation rules. Review:
-`independent-code-reviewer`. The final merge and the promotion to the branch that deploys belong
-to people.
+Upstream, `void-ticket` writes the tickets. The final merge and the promotion to the deploy
+branch belong to people.

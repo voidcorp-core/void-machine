@@ -37,6 +37,16 @@ describe('autopilot skill frontmatter', () => {
   });
 });
 
+describe('autopilot skill size and review', () => {
+  it('stays within the 12 KiB audit target', () => {
+    expect(Buffer.byteLength(SKILL)).toBeLessThanOrEqual(12288);
+  });
+
+  it('sends a diff touching security or a migration to the strict second model', () => {
+    expect(BODY.replace(/\s+/g, ' ')).toMatch(/security or a migration also gets the second model of `void-code-review` strict mode/);
+  });
+});
+
 describe('delegation to implement', () => {
   it('names implement as the one owner of the per-ticket cycle', () => {
     expect(BODY).toMatch(/void-implement/);

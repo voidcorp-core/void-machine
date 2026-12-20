@@ -17,7 +17,7 @@ percentages are heuristics, never gates. A reset renews no review budget and no 
 
 ## Route each fact to its owner first
 
-Status and blockers go to the progress provider, approved scope to the milestone plan, what the
+When authorized, status and blockers go to the progress provider, approved scope to the milestone plan, what the
 code does to the diff and commits, a durable rule to `void-learn`, a structural choice to
 `void-decide`. Only local residue goes to `.void/machine/checkpoint.md`. Closing a session
 authorizes no provider update and declares nothing complete. If an owner is unavailable, record
@@ -41,7 +41,8 @@ Approved outcome and plan reference.
 ## Position
 Done so far and what remains.
 ## State
-Worktree, dirty files and why; each proof with its command and tested commit; what was not run.
+Worktree, dirty files and why. Each proof: command, tested commit, dirty files and dependencies
+it ran on, and what changed since. What was not run.
 ## Engaged work
 Full ticket and PR URLs, branch, worktree, worker; last observation and its date.
 ## Planned work
@@ -64,10 +65,12 @@ stranger: can they act, tell a proof from an assumption, and avoid every dead en
 ## Resume
 
 1. Read the whole checkpoint, not only the `SessionStart` summary.
-2. If `HEAD` or the branch moved since it was written, treat every proof as stale and rerun what
-   the next action depends on. An old green test does not certify the current tree.
+2. If `HEAD`, the branch or a dirty file changed since a proof, treat it as stale and rerun what
+   the next action depends on. An old green test does not certify the current tree. State what
+   you could not observe.
 3. Reconcile actual Git, PRs, tickets and workers before acting. An uncertain worker is not
-   stopped: never start a second one. Remove work only after observing its completion.
+   stopped: never start a second one. Remove work only after observing its completion; keep
+   other engaged work, human priorities and holds.
 4. Saved intentions grant no authority: config holds autonomous consent, the milestone links
    the plan. A missing provider blocks only the actions that depend on it.
 

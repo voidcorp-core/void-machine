@@ -10,5 +10,7 @@
 pg_version = "17.0"
 
 # How the real migrator runs each file. Drizzle's PostgreSQL migrator applies migrations
-# inside a transaction, so `CREATE INDEX CONCURRENTLY` is reported. Verify yours first.
+# inside a transaction, so `CREATE INDEX CONCURRENTLY` is reported, except when it is the
+# only statement in the file: Squawk 2.75.0 skips that case. Review a one-statement
+# concurrent index by hand. Verify your migrator first.
 assume_in_transaction = true

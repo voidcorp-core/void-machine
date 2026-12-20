@@ -41,6 +41,16 @@ describe('the shipped Squawk reference blocks the DDL void-migrations bans', () 
     expect(lint('safe.sql')).toEqual({ status: 0, rules: new Set() });
   });
 
+  it('passes migration D only through the reasoned ignore the skill prescribes', () => {
+    expect(lint('set-not-null-after-check.sql')).toEqual({ status: 0, rules: new Set() });
+  });
+
+  it('misses a concurrent index alone in its file, the gap the skill states', () => {
+    expect(lint('lone-concurrent-index.sql')).toEqual({ status: 0, rules: new Set() });
+    const skill = readFileSync(at('../../packages/core/src/skills/void-migrations/SKILL.md'), 'utf8').replace(/\s+/g, ' ');
+    expect(skill).toContain('report a concurrent index that is alone in its file,');
+  });
+
   it('is the reference the skill tells a project to start from', () => {
     const skill = readFileSync(at('../../packages/core/src/skills/void-migrations/SKILL.md'), 'utf8').replace(/\s+/g, ' ');
     expect(skill).toContain('Start from `references/squawk.toml`: copy it to the repository root as `.squawk.toml`');

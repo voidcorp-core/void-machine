@@ -241,11 +241,13 @@ on the SQL actually selected for deployment. Start from `references/squawk.toml`
 to the repository root as `.squawk.toml`, set `pg_version` to production's version and
 `assume_in_transaction` to how the real migrator runs, then run `squawk` on the migration
 files. Keep every default rule; silence one statement with a `-- squawk-ignore <rule>`
-comment that says why. This repository runs that reference against unsafe and safe SQL in
-its own CI, pinned to Squawk 2.75.0.
+comment that says why. Migration D above is one: after the CHECK is validated, `SET NOT
+NULL` scans nothing and the dropped CHECK is redundant, yet Squawk reports
+`adding-not-nullable-field` and `ban-drop-constraint`. This repository runs
+that reference against unsafe and safe SQL in its own CI, pinned to Squawk 2.75.0.
 
-Squawk cannot see a transaction the reference does not declare, prove a real lock
-duration, establish backfill completion or show compatibility between application
+Squawk cannot see a transaction the reference does not declare, report a concurrent index
+that is alone in its file, prove a real lock duration, establish backfill completion or show compatibility between application
 deployments. Those stay with the steps above and with review.
 
 ---

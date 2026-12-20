@@ -18,3 +18,7 @@ Fusion P4.3:
 - Kept exact review subject, targeted corrections, unresolved findings, fresh resolution proof,
   and honest provenance. Rejected blanket catch/void bans and duplication of specialist audits.
 - Historical hunter audit: docs/plans/skill-audits/silent-failure-hunter.md.
+
+Evidence bar (2026-12-20): the four-part blocker bar and the read of hunks that weaken a proof are
+distilled from gstack /review (references/blocker-gate.md, gate-integrity.md); see
+skills/void-code-review/.source.

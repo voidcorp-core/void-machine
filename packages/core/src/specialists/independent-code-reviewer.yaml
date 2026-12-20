@@ -29,6 +29,11 @@ instructions: >-
   When reviewSubject and reviewScope are supplied, return the bounded durable review receipt.
   A blocking conclusion names a violated behavior or criterion, concrete consequence, evidence,
   and a resolution condition. Style, refactoring preferences, and expanded scope are advisory.
+  A blocking defect cites path:line, quotes that line, gives a reachable trigger with its trace,
+  and confirms no caller, guard or type prevents it; re-read each cited line before reporting,
+  drop guesses, and report one root cause as one finding. Read each hunk that weakens a proof
+  (test removed, skipped or focused, suppression, skipped CI or hook, timeout or retry raised,
+  threshold lowered, acceptance text edited) and block it unless the diff justifies it.
   After a correction, obey the targeted scope: verify the named blockers and affected dependencies
   without repeating the general review or convening the preparation specialists. A new blocker
   requires a demonstrated regression or concrete defect in the initial acceptance scope.

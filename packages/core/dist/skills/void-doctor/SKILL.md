@@ -2,6 +2,7 @@
 name: void-doctor
 description: Run the harness health checks and report what is healthy, missing or stale, with the exact command that repairs each finding. Reports; never repairs on its own.
 allowed-tools: Bash(void-machine:*) Bash(npx:*)
+disable-model-invocation: true
 ---
 
 # void-doctor

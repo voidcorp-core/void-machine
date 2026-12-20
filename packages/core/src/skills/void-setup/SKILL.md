@@ -1,6 +1,7 @@
 ---
 name: void-setup
 description: "Use to install, complete or check the harness in a project: propose the packs the repository's evidence supports, give the pinned install command, write instructions, doctrine and hooks after agreement, and report gaps with their repair."
+disable-model-invocation: true
 ---
 
 # setup

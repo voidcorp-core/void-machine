@@ -341,14 +341,14 @@ La seconde remplace la liste de packs de P3.7, P6.1 et P6.2.
 | Unité | Travail | Acceptation |
 |---|---|---|
 | P6.R0 | Corriger les défauts relevés par l'audit | `.gitkeep` hors de la base ; tags stables seulement, refusés de la même façon par analyse, contrôle et version ; frontmatter de void-doctor ; relecture complète de void-plan ; contradiction pack-nextjs retirée |
-| P6.R1 | Gouvernance et déclenchement | Budget agrégé de taille dans anti-bloat, sans registre généré (règle 8 d'`AGENTS.md`) ; règles de nom et de description tirées des docs Anthropic et OpenAI ; skills humains hors liste du modèle sur Claude et Codex après vérification des chaînes ; évaluation de déclenchement reproductible, signal hors CI |
+| P6.R1 | Gouvernance et déclenchement | Budget agrégé de taille dans anti-bloat, sans registre généré (règle 8 d'`AGENTS.md`) ; règles de nom et de description tirées des docs Anthropic et OpenAI ; skills que le modèle ne doit jamais lancer seul hors liste sur Claude et Codex après vérification des chaînes (`adr:d27ece75`) |
 | P6.R2 | Réflexion et suivi | brainstorm, plan, ticket, checkpoint, learn et claude-md réécrits aux cibles de taille de l'audit ; contrat lu par l'autopilot préservé |
 | P6.R3 | Livraison | implement à 8 Ko au plus ; tdd et testing fusionnés ; verify absorbé ; revue avec règles de preuve et second modèle ; orchestrate et autopilot aux cibles de l'audit ; implement et orchestrate ne pilotent plus la commande `mission` |
 | P6.R4 | Architecture et standards | Un skill de conception (architecture, domaine, contrat d'erreur) ; functional, observability et source-driven aux cibles de l'audit ; classes d'autorisation dans security ; configs dependency-cruiser et Squawk livrées comme références dans leur skill, preuve de blocage exécutée dans la CI de ce dépôt |
 | P6.R5 | Interface et QA | ui-review fusionné dans frontend-design ; règles statiques ; QA sans navigateur et passe pire cas ; référence de mesure de performance ; contrat d'erreur pour agents dans devex-audit |
 | P6.R6 | Catalogue unique | Packs retirés de setup et du contrôle ; un skill par stack réduit à ses pièges ; table de routage par chemins dans implement et code-review ; `paths` sur Claude ; skills de stack comptés dans le budget de P6.R1 sur les deux runtimes ; index de la doc installée écrit par setup |
 | P6.R7 | Agents | Treize rôles ramenés à huit ; remplace la liste conservée de la phase 4 ; fusions avec couverture conservée |
-| P6.R8 | Mesure avant adoption | Candidats au retrait passés au protocole de la phase 5 ; implement et chaîne d'un worker mesurés avant et après |
+| P6.R8 | Mesure avant adoption | Candidats au retrait passés au protocole de la phase 5 ; évaluation de déclenchement reproductible, signal hors CI ; implement et chaîne d'un worker mesurés avant et après |
 
 Chaque réécriture garde le contrat observable du skill et cite ses emprunts dans `.source`.
 Chaque retrait reste soumis à I3 : PR avec risque, cas, limites et estimation du recouvrement.

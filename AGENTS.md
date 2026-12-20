@@ -83,7 +83,7 @@ Eight hard rules. **Any PR violating these is blocked.**
 1. **Keep skills concise.** Load detailed references only when useful; split by responsibility, not line count.
 2. **One skill = one subject.** A skill that talks about TDD AND mutation testing splits into two.
 3. **No responsibility overlap > 30%** between two skills. If detected, fuse or clarify boundary.
-4. **Discovery `description` hard cap 250 chars**, for skills and agents. Keep triggers and useful exclusions in discovery; procedure stays in the body.
+4. **Discovery `description` hard cap 250 chars**, for skills and agents. Keep triggers and useful exclusions in discovery; procedure stays in the body. Say first when to use the skill: Claude Code drops the descriptions of the least-used skills beyond 1% of the context window, and Codex lists only the name, which must therefore carry the trigger alone. The listing the model sees has an aggregate cap in `scripts/anti-bloat-check.sh` that only goes down. A skill the model must never start on its own declares `disable-model-invocation: true` and `agents/openai.yaml` `policy.allow_implicit_invocation: false`, both or neither (`adr:d27ece75`).
 5. **Focused hooks**, shell or simple TS. Keep injected context concise, diagnostics actionable and shared logic in a sourced, `_`-prefixed library. Preserve syntax and behavioral checks; no line-count cap.
 6. **Agents have an explicit scope**. `doctrine-critic` judges code against doctrine — it does not also do QA, design, or shipping (those are their own skills/workflows).
 7. **Skill tests pass in CI.** A broken skill blocks the release.

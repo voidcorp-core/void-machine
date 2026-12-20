@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 const ROOT = resolve(__dirname, '..', '..');
 const ANTI_BLOAT_CHECK = join(ROOT, 'scripts', 'anti-bloat-check.sh');
+const BUDGET_CHECK = join(ROOT, 'scripts', 'check-description-budgets.mjs');
 const fixtures: string[] = [];
 
 type DescriptionOwner = 'skill' | 'pack' | 'agent' | 'specialist';
@@ -178,5 +179,56 @@ describe('discovery description budget', () => {
 
     expect(result.status).toBe(1);
     expect(output).toContain(`FAIL: ${fixture.relativePath} description cannot be measured`);
+  });
+});
+
+describe('skill listing budget', () => {
+  /** Writes one skill and returns its SKILL.md path. */
+  function skill(root: string, name: string, descriptionLength: number, hidden = false): string {
+    const path = join(root, 'skills', name, 'SKILL.md');
+    const hide = hidden ? 'disable-model-invocation: true\n' : '';
+    write(path, `---\nname: ${name}\ndescription: ${'x'.repeat(descriptionLength)}\n${hide}---\n\n# ${name}\n`);
+    return path;
+  }
+
+  function runBudget(paths: string[], listingCap: number) {
+    return spawnSync('node', [BUDGET_CHECK, '250', '250', String(listingCap)], {
+      input: `${paths.join('\n')}\n`,
+      encoding: 'utf8',
+    });
+  }
+
+  function root(): string {
+    const dir = mkdtempSync(join(tmpdir(), 'void-listing-budget-'));
+    fixtures.push(dir);
+    return dir;
+  }
+
+  it('counts the name and the description of every skill the model sees', () => {
+    const dir = root();
+    const paths = [skill(dir, 'void-one', 200), skill(dir, 'void-two', 200)];
+    // void-one + 200, void-two + 200: 8 + 200 + 8 + 200 = 416.
+    const over = runBudget(paths, 415);
+    expect(over.status).toBe(1);
+    expect(`${over.stdout}${over.stderr}`).toContain('FAIL: skill listing is 416 chars (cap 415)');
+    const within = runBudget(paths, 416);
+    expect(within.status).toBe(0);
+    expect(within.stdout).toContain('skill listing: 416 of 416 chars');
+  });
+
+  it('leaves out a skill only a person launches', () => {
+    const dir = root();
+    const paths = [skill(dir, 'void-one', 200), skill(dir, 'void-two', 200, true)];
+    const result = runBudget(paths, 208);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('skill listing: 208 of 208 chars');
+  });
+
+  it('does not count agents, which are listed elsewhere', () => {
+    const dir = root();
+    const agent = join(dir, 'agents', 'example-agent.md');
+    write(agent, `---\nname: example-agent\ndescription: ${'x'.repeat(200)}\ntools: Read\n---\n`);
+    const result = runBudget([skill(dir, 'void-one', 10), agent], 18);
+    expect(result.status).toBe(0);
   });
 });

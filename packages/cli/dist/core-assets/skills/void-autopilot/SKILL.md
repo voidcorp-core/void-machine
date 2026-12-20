@@ -1,6 +1,7 @@
 ---
 name: void-autopilot
 description: Runs the delivery loop - picks ready tickets, runs void-implement in isolated worktrees, reviews each change independently, lands it on a local branch and ends with one pull request a person merges. Use to drain a backlog autonomously.
+disable-model-invocation: true
 ---
 
 # autopilot

@@ -8,8 +8,15 @@ const { parseDocument } = require('yaml');
 
 const target = Number.parseInt(process.argv[2] ?? '', 10);
 const cap = Number.parseInt(process.argv[3] ?? '', 10);
+// Optional: the most characters the skills the model sees may spend in its listing, name plus
+// description each. Claude Code fits that listing into 1% of the context window and drops the
+// descriptions of the least-used skills beyond it; agents are listed elsewhere and not counted.
+const listingCap = process.argv[4] === undefined ? undefined : Number.parseInt(process.argv[4], 10);
 
-if (!Number.isSafeInteger(target) || !Number.isSafeInteger(cap) || target < 1 || cap < target) {
+if (
+  !Number.isSafeInteger(target) || !Number.isSafeInteger(cap) || target < 1 || cap < target
+  || (listingCap !== undefined && (!Number.isSafeInteger(listingCap) || listingCap < 1))
+) {
   process.stderr.write('FAIL: invalid discovery description budget configuration\n');
   process.exitCode = 1;
 } else {
@@ -17,6 +24,7 @@ if (!Number.isSafeInteger(target) || !Number.isSafeInteger(cap) || target < 1 ||
   for await (const chunk of process.stdin) input += chunk;
 
   let failed = false;
+  let listing = 0;
   for (const path of input.split('\n').filter((candidate) => candidate !== '')) {
     try {
       const source = await readFile(path, 'utf8');
@@ -45,6 +53,11 @@ if (!Number.isSafeInteger(target) || !Number.isSafeInteger(cap) || target < 1 ||
       }
 
       const length = description.trim().length;
+      // A skill only a person launches is not in the model's listing (adr:d27ece75).
+      const isSkill = /(^|[\\/])skills[\\/][^\\/]+[\\/]SKILL\.md$/.test(path);
+      if (isSkill && value['disable-model-invocation'] !== true) {
+        listing += String(value.name ?? '').length + length;
+      }
       if (length > cap) {
         process.stderr.write(`    FAIL: ${path} description is ${length} chars (cap ${cap})\n`);
         failed = true;
@@ -57,6 +70,15 @@ if (!Number.isSafeInteger(target) || !Number.isSafeInteger(cap) || target < 1 ||
       const message = error instanceof Error ? error.message : String(error);
       process.stderr.write(`    FAIL: ${path} description cannot be measured (${message})\n`);
       failed = true;
+    }
+  }
+
+  if (listingCap !== undefined) {
+    if (listing > listingCap) {
+      process.stderr.write(`    FAIL: skill listing is ${listing} chars (cap ${listingCap})\n`);
+      failed = true;
+    } else {
+      process.stdout.write(`    skill listing: ${listing} of ${listingCap} chars\n`);
     }
   }
 

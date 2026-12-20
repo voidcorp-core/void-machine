@@ -1,0 +1,4 @@
+# Codex: a person launches this skill with $void-setup; the model never picks it on its own.
+# Claude reads the same intent from disable-model-invocation in SKILL.md (adr:d27ece75).
+policy:
+  allow_implicit_invocation: false

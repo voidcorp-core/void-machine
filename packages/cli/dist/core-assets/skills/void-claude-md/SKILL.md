@@ -25,11 +25,11 @@ guidance: under 200 lines per file; aim near 60. Attribution: `.source`.
 | Permissions, attribution, environment | `settings.json` |
 | Example code | A `path:line` reference to the real code |
 | Long process, runbook, deep architecture | A doc reached by a pointer |
-| One area of the repo | A path-scoped `.claude/rules/` file with `paths:`, or a nested `AGENTS.md` for Codex |
-| Facts the environment states (scripts, config, layout, `--help`) | Nowhere: the agent looks them up |
+| One area of the repo | A path-scoped `.claude/rules/` file with narrow `paths:`, or a nested `AGENTS.md` for Codex |
+| Config values, directory layout, `--help` output | Nowhere: the agent reads them (the run commands above stay) |
 
-Keep in the file what the agent cannot find by looking: an unwritten convention, the reason
-behind a choice, a gotcha no config confesses.
+What stays is what no file reveals: a team habit nobody wrote down, why a choice was made, a
+trap the config hides.
 
 ## Pointers
 
@@ -47,13 +47,13 @@ sharpen the pointer's wording first; inline the material only if sharpening fail
 Stop at the first step that handles the change:
 
 1. **Fix it below the file**: a check, a hook, a clearer error or a script.
-2. **Earn its place**: if a fresh session already does it right without the line, add nothing.
+2. **Earn its place**: run a fresh session without the line; if it already behaves, stop.
 3. **Edit, do not append**: change the line that already covers the idea.
 4. **Pick its home** from the table above.
-5. **Rule, not story**: one positive rule; the incident goes in the commit message.
+5. **Rule, not story**: state the rule once; the history that motivated it belongs in the commit.
 
-Keep two or three safety lines inline for each risky area: writes, data leaving the machine,
-paid spend.
+Guardrails are the exception to brevity: destructive writes, data sent off the machine and paid
+calls each keep a short explicit line in the file.
 
 ## Write each line
 

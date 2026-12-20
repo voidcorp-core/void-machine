@@ -12,7 +12,7 @@ Sources for `void-claude-md` skill (see `docs/plans/skill-audits/void-claude-md.
 
 Strategy: distill. The HumanLayer articles supply the principles; this skill rewrites them as enforceable harness doctrine for the CLAUDE.md files the harness PRODUCES in consumer projects, adds an "Auditing an existing CLAUDE.md" pruning checklist, and the harness-standard Rationalizations + Verification sections. No verbatim vendoring.
 
-Composition: context (context is the constraint), source-driven-development (deferred docs ground config in version-matched sources), harness-evolution (the harness generates consumer CLAUDE.md files this skill governs), capture-rule (where a stated project rule lands — hook / settings / lean CLAUDE.md line / deferred doc).
+Composition: void-learn decides whether a lesson becomes a line, a check or a doc; this skill decides where a line lands and how it is written.
 
 Companion hooks: none in v1. A future informational lint (e.g. claude-md-length / snippet-detector) is an open question in the audit note, not a v1 deliverable.
 

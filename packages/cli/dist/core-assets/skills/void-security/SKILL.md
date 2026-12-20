@@ -106,8 +106,28 @@ Clerk is an explicit alternative. Never invent password hashing, session tokens
 or CSRF handling, including for demos. Verify the library's actual configured
 protections rather than assuming a feature is enabled. Missing required behavior
 needs a bounded design decision through `void-brainstorm`, not an ad hoc workaround.
-Check authentication and authorization on the server for each protected operation.
 Session cookies use `HttpOnly`, `Secure`, and `SameSite=Lax` or `Strict` as applicable.
+
+## Authorization classes
+
+Check authentication, then authorization, on the server for every protected operation, against
+the resource itself rather than the route or the page that links to it. Take the actor and tenant
+from the session, never from the body, path or a hidden field. Review each class:
+
+- **Object reference (IDOR).** Load every read, update, delete and export scoped to the actor or
+  tenant, so a guessed id finds nothing. A valid id format is not authorization.
+- **Every access path.** Detail, list, search, count, export, download, bulk, webhook and job paths
+  apply the same rule; a list that filters while the download does not still leaks. A signed URL
+  is short-lived and names one object.
+- **Role and membership changes.** Read role and membership at request time, or revoke sessions
+  and tokens when they change, so a downgraded or removed user loses access at once.
+- **Field and function level.** An update writes only allowlisted fields, so it never sets owner,
+  role, tenant or price. An admin action checks the role on the server even when the interface
+  hides it.
+
+Refuse a resource outside the actor's scope with not found, so its existence does not leak.
+Prove each class with a test that tries the access as another user, another tenant and a
+downgraded role, and expects the refusal.
 
 ## LLM and other untrusted sinks
 

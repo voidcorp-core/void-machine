@@ -27,3 +27,11 @@ the 8.x secret-read, secret-path and secret-content rules moved, not rewritten, 
 `pnpm hooks:check`. Hook contracts: https://code.claude.com/docs/en/hooks and the Codex hooks
 documentation (session cwd, no project-root variable), read on 2026-12-18.
 No gitleaks or eval hook is claimed. No external skill was installed by this change.
+
+Authorization classes (2026-12-20, P6.R4): the 2026-12-19 comparison audit asks for the classes
+gstack's review checklists name, IDOR, downgraded role and list/detail/download, in place of the
+single sentence "check authentication and authorization on the server". Adapted from the OWASP
+Authorization Cheat Sheet and OWASP API Security Top 10 2023 (API1 broken object level
+authorization, API3 broken object property level authorization, API5 broken function level
+authorization): https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html and
+https://owasp.org/API-Security/editions/2023/en/0x11-t10/. Rewritten, not copied.

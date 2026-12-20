@@ -516,7 +516,7 @@ release runs remain on `main`. Push to `main` and manual CI still run. No remote
 protection is changed. Work on merge-control paths still requires human integration.
 
 Consumers receive the same executable guard and workflow template beside installed
-`void-verify` skills. See [the adoption procedure](../packages/core/src/skills/void-verify/references/ci-feedback.md).
+`void-implement` skills. See [the adoption procedure](../packages/core/src/skills/void-implement/references/ci-feedback.md).
 Adoption is explicit and preserves each project's real validation commands, review
 and enforcement. The reusable enforcement caller declares ready/draft transitions
 and merge-group events, and alone owns PR cancellation; the callee uses an immutable

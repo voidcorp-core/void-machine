@@ -161,7 +161,7 @@ At a cycle close or a deja-vu recurrence, run the two-minute extraction, then ro
 2. **Decide scope** — project rule (→ A), harness gap (→ B), or disposable (→ drop).
 3. **Route to the matching branch** and stop. This ritual adds the *occasion* and the *triage*; the write happens in A or B under their gates.
 
-Do not run it on an unfinished cycle — wait until the work is verified done (`void-verify`). The merge that closes the cycle is the natural trigger.
+Do not run it on an unfinished cycle — wait until the work is verified done (the verification pass of `void-implement`). The merge that closes the cycle is the natural trigger.
 
 ---
 
@@ -198,7 +198,7 @@ A clean doctrine is the asset. Every entry earns its place by changing what happ
 
 ## Composition with other skills
 
-- **`void-verify`** — upstream: a cycle is not "closed" until the work is verified.
+- **`void-implement`** — upstream: a cycle is not "closed" until its verification pass holds.
 - **Commit rationale** — a captured project rule commits as `docs(doctrine):`; a recurring review finding is a strong deja-vu signal.
 - **`void-code-review`** — a finding that recurs across PRs wants capturing; the reviewer flags PRs violating a fresh rule.
 - **`void-claude-md`** — governs the doc a rule lands in.

@@ -71,6 +71,7 @@ describe.each([
   [['void-testing-server-modules'], 'void-tdd', 'pack-server', 'core'],
   [['void-testing'], 'void-tdd', undefined, 'core'],
   [['void-orchestrate'], 'void-implement', undefined, 'core'],
+  [['void-verify'], 'void-implement', undefined, 'core'],
 ] as const)('%s retirement to %s', (retired, replacement, pack, replacementSource) => {
   describe.each(['claude', 'codex'] as const)('%s runtime', runtime => {
     const changes = pack && process.platform !== 'win32'

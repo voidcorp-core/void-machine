@@ -190,7 +190,7 @@ Set `high_risk: true` when the plan touches:
 - **With `void-autopilot`**: drains independent ready tickets only through its attended flow.
 - **With `void-tdd`**: execution applies the discipline; the plan records material testing choices.
 - **With `void-code-review`**: review checkpoints declared in the plan are honored.
-- **With `void-verify`**: the plan's "Done" criteria feed the completion checklist.
+- **With `void-implement`**: the plan's "Done" criteria feed its verification pass.
 - **With `void-plan-review`**: optional multi-lens review for high-risk plans (downstream of this skill, upstream of implementation).
 - **Commit intent**: each step states the expected conventional-commit message.
 

@@ -23,7 +23,7 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   'systematic-debugging': 'void-debug',
   'ticket-runner': 'void-implement',
   'ticket-writer': 'void-ticket',
-  'verification-before-completion': 'void-verify',
+  'verification-before-completion': 'void-implement',
   'void-backlog-loop': 'void-autopilot',
   'void-feedback': 'void-learn',
   'void-orchestrate': 'void-implement',
@@ -110,7 +110,8 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   'typescript-strict': 'void-functional',
   'void-typescript-strict': 'void-functional',
   'ui-review': 'void-ui-review',
-  verify: 'void-verify',
+  verify: 'void-implement',
+  'void-verify': 'void-implement',
   'webhook-handler-pattern': 'void-async-safety',
   'void-webhook-handler-pattern': 'void-async-safety',
 };

@@ -10,7 +10,7 @@ skills; invoke one explicitly when you want a particular workflow. Codex uses
 | Turn an approved design into steps | `void-plan` |
 | Deliver one scoped change | `void-implement` |
 | Investigate a bug | `void-debug` |
-| Review a change or verify its acceptance | `void-code-review` or `void-verify` |
+| Review a change or verify its acceptance | `void-code-review` or `void-implement` (verification pass) |
 | Leave a resumable handoff | `void-checkpoint` |
 
 Use the runtime's native skill discovery for available skills and their triggers.

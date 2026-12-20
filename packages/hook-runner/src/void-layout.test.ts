@@ -513,11 +513,11 @@ describe('the managed ignore block, as git reads it', () => {
     const root = repoWithBlock(OWNED);
     touch(root, '.claude/skills/void-tdd/SKILL.md');
     touch(root, '.claude/agents/doctrine-critic.md');
-    touch(root, '.agents/skills/void-verify/SKILL.md');
+    touch(root, '.agents/skills/void-implement/SKILL.md');
     touch(root, '.codex/agents/solution-architect.toml');
     expect(ignored(root, '.claude/skills/void-tdd/SKILL.md')).toBe(true);
     expect(ignored(root, '.claude/agents/doctrine-critic.md')).toBe(true);
-    expect(ignored(root, '.agents/skills/void-verify/SKILL.md')).toBe(true);
+    expect(ignored(root, '.agents/skills/void-implement/SKILL.md')).toBe(true);
     expect(ignored(root, '.codex/agents/solution-architect.toml')).toBe(true);
   });
 

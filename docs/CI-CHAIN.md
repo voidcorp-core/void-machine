@@ -51,7 +51,7 @@ review and CI evidence. Real dependencies
 and durable blockers are reported explicitly. The autopilot never merges
 (`adr:559cdd1c`): it ends with one pull request for a person or the queue.
 
-The shipped [CI feedback reference](../packages/core/src/skills/void-verify/references/ci-feedback.md#measure-feedback-before-changing-ci)
+The shipped [CI feedback reference](../packages/core/src/skills/void-implement/references/ci-feedback.md#measure-feedback-before-changing-ci)
 owns the measurement procedure and advisory latency targets. It separates waiting,
 elapsed time, summed job-minutes and billing, includes cancelled/repeated work, and
 requires actual dependency evidence before avoiding a suite on documentation changes.

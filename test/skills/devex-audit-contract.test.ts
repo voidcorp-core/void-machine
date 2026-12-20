@@ -26,6 +26,7 @@ describe('devex-audit checks agent-ready errors and docs that stay true to the c
       section('Observe the journey'),
       'Errors: trigger relevant bad-input, missing-argument and unauthorized paths on a local or disposable surface, and check each against the agent-ready error contract below.',
       'Agents: a CLI never waits for a terminal it lacks and names a non-interactive alternative such as `--yes`;',
+      'it offers structured output such as `--json` and layers `--help`.',
     );
   });
 
@@ -34,8 +35,12 @@ describe('devex-audit checks agent-ready errors and docs that stay true to the c
     has(
       contract,
       'Each triggered error must let it repair the problem or escalate precisely without reading the source: What: the operation that failed and the values that caused it.',
+      'Fix: an exact command, flag or edit, or the precise thing a human must provide.',
       'A fix that bypasses a consent or safety boundary does not count.',
-      'An unknown outcome names how to check it (a status command, an idempotency key) and a retry bound.',
+      'Recovery: retry, fix first or ask a human;',
+      'side effects none, partial, complete or unknown;',
+      'a retry bound, then escalate.',
+      'An unknown outcome names how to check it (a status command, an idempotency key) before any retry.',
       'Code: a stable code an agent can match, with a documentation anchor.',
       'Context: versions, the config in effect, environment variable names (never values) and the underlying error, not swallowed.',
       'Trace, for unexpected failures only: a local tool prints a compact trace or the path of a file holding it;',

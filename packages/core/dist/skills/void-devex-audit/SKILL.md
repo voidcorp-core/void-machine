@@ -40,9 +40,9 @@ problem or escalate precisely without reading the source:
 1. What: the operation that failed and the values that caused it.
 2. Fix: an exact command, flag or edit, or the precise thing a human must provide. A fix that
    bypasses a consent or safety boundary does not count.
-3. Recovery: retry, fix first or ask a human; side effects none, partial, complete or unknown.
-   An unknown outcome names how to check it (a status command, an idempotency key) and a retry
-   bound.
+3. Recovery: retry, fix first or ask a human; side effects none, partial, complete or unknown;
+   a retry bound, then escalate. An unknown outcome names how to check it (a status command, an
+   idempotency key) before any retry.
 4. Code: a stable code an agent can match, with a documentation anchor.
 5. Context: versions, the config in effect, environment variable names (never values) and the
    underlying error, not swallowed.

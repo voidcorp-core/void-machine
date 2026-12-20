@@ -9,6 +9,12 @@ const sentences = new Set(prose.split(/(?<=[.:;])\s+/));
 const has = (sentence: string): void => expect(sentences).toContain(sentence);
 
 describe('observability names exact tools and keeps its floor', () => {
+  it('keeps its sections, so a heading cannot invert the list under it', () => {
+    expect([...raw.matchAll(/^## (.+)$/gm)].map((m) => m[1])).toEqual([
+      'Logs', 'Traces', 'Errors', 'Never log', 'Sentry, when the project uses it', 'Measure',
+    ]);
+  });
+
   it('makes console calls a blocking lint error with narrow exemptions', () => {
     has('Make console calls in application code a linter error (Biome `suspicious/noConsole`, ESLint `no-console`).');
     has("Exempt only CLI output and the logger's transport, never a whole app or all tests.");
@@ -36,6 +42,8 @@ describe('observability names exact tools and keeps its floor', () => {
   it('configures Sentry redaction, anonymous users and trace sampling', () => {
     has('`beforeSend` redacts secrets and PII;');
     expect(prose).toContain('`beforeSend` redacts secrets and PII; `setUser({ id: hash(userId) })`;');
+    has('`addBreadcrumb` at each business event;');
+    has('fingerprint by error class and message hash.');
     has('`tracesSampleRate` 0.1 in production and 1.0 in development;');
   });
 

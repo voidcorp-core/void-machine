@@ -22,9 +22,20 @@ describe('functional keeps its rules and the tested strict options', () => {
     for (const flag of flags) expect(preset.compilerOptions[flag]).toBe(true);
   });
 
+  it('keeps every strict-family check on in the tested preset', () => {
+    const family = [
+      'noImplicitAny', 'strictNullChecks', 'strictFunctionTypes', 'strictBindCallApply',
+      'strictPropertyInitialization', 'noImplicitThis', 'alwaysStrict', 'useUnknownInCatchVariables',
+      'strictBuiltinIteratorReturn',
+    ];
+    for (const flag of family) expect(preset.compilerOptions[flag]).not.toBe(false);
+  });
+
   it('keeps effects in the shell and failures as values', () => {
     has('The core takes typed input, returns typed output and performs no I/O.');
     has('an injected port makes an effect replaceable, not pure.');
+    has('Return expected failures (validation, business rules, known external failures) as a value:');
+    expect(raw).toContain('type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };');
     has('A `Result` does not make code exception-free:');
   });
 
@@ -32,6 +43,10 @@ describe('functional keeps its rules and the tested strict options', () => {
     expect(prose).toContain('Prove exhaustiveness: after the handled cases, assign the rest to `never`.');
     has('A `default` branch alone is no proof, and Biome `useExhaustiveSwitchCases` accepts one.');
     has('Never use a double assertion to hide an incompatibility.');
+  });
+
+  it('keeps a missing property distinct from a present undefined one', () => {
+    expect(prose).toContain('Model absence on purpose: an optional property may be missing, while a `T | undefined` property must be present; under `exactOptionalPropertyTypes` they differ');
   });
 
   it('does not send a consumer to an unpublished package', () => {

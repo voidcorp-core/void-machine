@@ -24,7 +24,7 @@ stay in the strict preset; syntax checks stay in the consumer's configured tools
 DDD owns domain brands. Result, state and absence already belong here; do not copy
 them again. Preserve the historical audit at docs/plans/skill-audits/void-typescript-strict.md.
 
-Rewrite (2026-12-20, P6.R4): 13.5 KB to about 3.8 KB, under the 5 KB target of the 2026-12-19
+Rewrite (2026-12-20, P6.R4): 13.5 KB to about 4.0 KB, under the 5 KB target of the 2026-12-19
 comparison audit, which asks to point to the tsconfig preset. The preset option set is
 packages/packs/pack-monorepo/src/tsconfig.strict.json, tested on TypeScript 5.8 to 7.0 by
 tsconfig-strict.test.ts. @voidcorp/pack-monorepo is not published on npm (registry 404 on

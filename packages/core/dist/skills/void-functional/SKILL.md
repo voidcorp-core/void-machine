@@ -42,15 +42,16 @@ missing, propose it as an ordinary change and check the compiler the typecheck s
 `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
 `noPropertyAccessFromIndexSignature`, `noImplicitOverride`, `noImplicitReturns`,
 `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`, and `erasableSyntaxOnly` on TypeScript 5.8
-or later (an older compiler rejects it); `verbatimModuleSyntax` refuses `import` in files emitted
-as CommonJS.
+or later (an older compiler rejects it). `verbatimModuleSyntax` changes how files emitted as
+CommonJS must import; read its documentation before enabling it in a CommonJS project.
 
 - Reject explicit `any` with the linter and implicit `any` with strict typechecking; take
   `unknown` and narrow it.
 - Prefer literal unions or `as const` objects to enums; Biome `noEnum` alone exempts const and
   ambient enums.
 - An assertion changes what the compiler accepts, not what the value is. Prefer inference,
-  narrowing and `satisfies`; keep any other assertion local and backed by a checked guarantee.
+  narrowing and `satisfies`; keep any other assertion local and backed by a checked guarantee,
+  such as a smart constructor returning `Result` behind a brand.
   Never use a double assertion to hide an incompatibility. Validate external input at runtime
   (`void-security`).
 
@@ -58,9 +59,10 @@ as CommonJS.
 
 - Immutable by default: `readonly` fields and arrays, updates by spread. Mutate only inside a
   private scope or a measured hot path, and return an immutable result.
-- Model absence on purpose: optional or `T | undefined` for a missing field, `T | null` when
-  explicit absence is part of a contract, an `Option` when named cases help. Never leave
-  `null | undefined` ambiguous.
+- Model absence on purpose: an optional property may be missing, while a `T | undefined`
+  property must be present; under `exactOptionalPropertyTypes` they differ, and a present
+  `undefined` overrides a default in a spread. Use `T | null` when explicit absence is part of a
+  contract, an `Option` when named cases help. Never leave `null | undefined` ambiguous.
 - Compose functions; use a class hierarchy only for a framework need. Curry only when partial
   application is used at several call sites.
 

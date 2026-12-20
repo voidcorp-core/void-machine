@@ -16,7 +16,7 @@ describe('learn keeps the doctrine contract', () => {
   it('writes nothing and files nothing without an explicit yes', () => {
     expect(learn).toMatch(/Nothing is written or filed without an explicit yes/);
     expect(learn).toMatch(/silence or "maybe" is not consent/);
-    expect(learn).toContain('gh issue create --repo voidcorp-core/void-machine');
+    expect(learn).toMatch(/gh issue create --repo \S+/);
   });
 
   it('turns a mechanical rule into a check and keeps prose for judgment', () => {

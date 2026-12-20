@@ -10,3 +10,13 @@
 .pop { transform: scale(0); } /* @scale-zero-entrance */
 .spring { transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); } /* @bounce-motion */
 .force { color: var(--ink) !important; } /* @important */
+.paper { background: #FFFFFF; } /* @pure-black-white */
+.slide { transition: opacity .4s ease-out; } /* @slow-ui-motion */
+.long { transition: transform 1000ms ease-out; } /* @slow-ui-motion */
+.quarter { transition: opacity 0.25s ease-out; } /* @slow-ui-motion */
+.dock { transition: right 200ms ease-out; } /* @layout-transition */
+.fine { font-size: 10.5px; } /* @tiny-text */
+.micro { font-size: 0.625rem; } /* @tiny-text */
+.hide:focus { outline: 0; } /* @outline-removed */
+.accordion { transition: max-height 200ms ease-out; } /* @layout-transition */
+.nudge { transition: margin-top 200ms ease-out; } /* @layout-transition */

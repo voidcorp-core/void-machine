@@ -69,3 +69,14 @@ section gaps, nav and footer templates, email close); rules a search cannot deci
 parser (nested cards, missing reduced-motion fallback, unlabeled controls), which stay with the
 review pass and void-accessibility. Each pattern is proven by test/skills/frontend-static-rules.test.ts
 against tagged bad fixtures and a clean fixture.
+Review correction (same PR): both reviewers found patterns that missed their tell or fired on
+correct code. A hit is now a candidate the reviewer confirms; a rule may carry an Unless pattern
+for known correct idioms (shadcn's `outline-none focus-visible:ring`, the `vh` then `dvh`
+fallback, a z-index custom property). Fixed: durations in seconds and past 999ms, the 250ms limit
+the skill states (the invented 300ms exception is gone), case-insensitive pure white without
+matching mixed hex, gradients in either class order and React `backgroundClip`, fractional px and
+rem sizes, `max-height` and `margin-top` transitions without `border-top-color`, `zIndex` objects,
+`data-tabindex`, `scrollend`, `dialog.confirm`, multi-line click handlers through `rg -U`, emoji
+with a variation selector (now ask, since emoji can be content), and the full Tailwind palette.
+`\b` and `\w` are banned in patterns because ripgrep reads them as Unicode and JavaScript as
+ASCII; the test enforces it, and every pattern was replayed in ripgrep on the fixtures.

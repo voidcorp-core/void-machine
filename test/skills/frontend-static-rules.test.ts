@@ -5,10 +5,16 @@ const read = (path: string): string => readFileSync(new URL(path, import.meta.ur
 const reference = read('../../packages/core/src/skills/void-frontend-design/references/static-rules.md');
 const skill = read('../../packages/core/src/skills/void-frontend-design/SKILL.md');
 
-type Rule = { id: string; tier: string; pattern: RegExp };
-const rules: Rule[] = [...reference.matchAll(/^- `([a-z-]+)` \((block|ask)\): .+? Pattern: `(.+?)`\. Fix: .+$/gm)].map(
-  ([, id = '', tier = '', source = '']) => ({ id, tier, pattern: new RegExp(source, 'u') }),
-);
+type Rule = { id: string; tier: string; pattern: RegExp; unless: RegExp | undefined };
+const rules: Rule[] = [
+  ...reference.matchAll(/^- `([a-z-]+)` \((block|ask)\): .+? Pattern: `(.+?)`\.(?: Unless: `(.+?)`\.)? Fix: .+$/gm),
+].map(([, id = '', tier = '', source = '', unless]) => ({
+  id,
+  tier,
+  pattern: new RegExp(source, 'u'),
+  unless: unless === undefined ? undefined : new RegExp(unless, 'u'),
+}));
+const hits = (rule: Rule, line: string): boolean => rule.pattern.test(line) && !(rule.unless?.test(line) ?? false);
 
 const lines = (path: string): string[] => read(path).split('\n').filter((line) => line.trim() !== '');
 const bad = [...lines('../fixtures/design-static-rules/bad.tsx.txt'), ...lines('../fixtures/design-static-rules/bad.css.txt')];
@@ -30,15 +36,34 @@ describe('frontend-design static rules find real tells and spare clean code', ()
   it.each(rules)('$id finds the line tagged with it', (rule) => {
     const tagged = bad.filter((line) => new RegExp(`@${rule.id}\\b`).test(line));
     expect(tagged.length).toBeGreaterThan(0);
-    for (const line of tagged) expect(rule.pattern.test(code(line)), line).toBe(true);
+    for (const line of tagged) expect(hits(rule, code(line)), line).toBe(true);
   });
 
   it('flags nothing in clean code', () => {
-    const hits = good.flatMap((line) => rules.filter((rule) => rule.pattern.test(line)).map((rule) => `${rule.id}: ${line.trim()}`));
-    expect(hits).toEqual([]);
+    const found = good.flatMap((line) => rules.filter((rule) => hits(rule, line)).map((rule) => `${rule.id}: ${line.trim()}`));
+    expect(found).toEqual([]);
   });
 
-  it('is run by the review pass', () => {
-    expect(skill).toContain('`references/static-rules.md`');
+  it('is run by the review pass before the rest of the technical audit', () => {
+    const flat = skill.replace(/\s+/g, ' ');
+    const run = flat.indexOf('Run the patterns in `references/static-rules.md` over the changed files');
+    const then = flat.indexOf('Then contrast, keyboard path, focus order');
+    expect(run).toBeGreaterThan(-1);
+    expect(then).toBeGreaterThan(run);
+  });
+
+  it('treats a hit as a candidate the reviewer confirms', () => {
+    const flat = reference.replace(/\s+/g, ' ');
+    expect(flat).toContain('A hit is a candidate: read the line before reporting it.');
+    expect(flat).toContain('A confirmed block hit is fixed before merge unless `DESIGN.md` records an override.');
+    expect(flat).toContain("`rg -n -U -g '!*.{test,stories}.*' -e '<pattern>' <files>`");
+  });
+
+  it('uses only syntax both ripgrep and JavaScript read the same way', () => {
+    for (const rule of rules) {
+      for (const source of [rule.pattern.source, rule.unless?.source ?? '']) {
+        expect(source, rule.id).not.toMatch(/\(\?[=!<]|\\[1-9]|\\b|\\w/);
+      }
+    }
   });
 });

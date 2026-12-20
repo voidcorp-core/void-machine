@@ -15,3 +15,10 @@ export function Toolbar({ onSave, onOpen }: { onSave: () => void; onOpen: () => 
     </header>
   );
 }
+<button className="inline-flex h-10 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring">Save</button>
+<div data-tabindex="1" />
+<span>Built by Acmeworks</span>
+const reactions = ["thumbs-up", "party"];
+await dialog.confirm("Delete this invoice?");
+window.addEventListener("scrollend", savePosition);
+<p>The import failed: 3 rows have no email. Fix them and import again.</p>

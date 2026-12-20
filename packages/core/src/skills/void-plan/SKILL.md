@@ -13,8 +13,8 @@ The spec answers "what should we build." This skill answers "in what order, with
 
 ## Delegated investigation
 
-Invoke `void-orchestrate` for independent dependency, codebase or verification
-investigations that inform the plan. The coordinator integrates the results into
+Delegate independent dependency, codebase or verification investigations that inform
+the plan to native agents in fresh contexts. The coordinator integrates the results into
 one dependency graph and retains scope, sequencing and approval decisions; agents
 do not independently approve plans or start implementation.
 

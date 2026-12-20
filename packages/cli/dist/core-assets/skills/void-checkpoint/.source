@@ -16,7 +16,7 @@ Inspirations, adapted rather than vendored:
 - Anthropic context engineering:
   https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
   Kept context as a finite resource and delegated investigation returning findings and references.
-  `void-orchestrate` owns the native mechanism; this skill does not duplicate it.
+  The runtime's native agents own the mechanism; this skill does not duplicate it.
 - Boris Cherny / Cat Wu interviews (Latent Space and Claude Code appearances):
   context constraints motivated the retired skill; no measured reset threshold is claimed.
 - get-shit-done / Ralph-style loops and superpowers parallel/subagent workflows:

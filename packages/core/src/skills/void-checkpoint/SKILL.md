@@ -18,9 +18,9 @@ with its authoritative owner. Attribution and adaptation history: `.source`.
    identify the missing constraint or unresolved question before continuing. Consider
    a focused compaction or fresh session with the failed attempts and lessons preserved.
    Correction counts and context percentages are unproven heuristics, never gates.
-4. Use `void-orchestrate` for bounded investigation in a fresh context. It owns
-   delegation, fallback and isolation. Retain findings and evidence references,
-   not full transcripts. A reset does not renew review budgets or permissions.
+4. Delegate bounded investigation to a native agent in a fresh context. Retain
+   findings and evidence references, not full transcripts. A reset does not renew
+   review budgets or permissions.
 5. Save before an interruption, end of day or handoff when something remains open.
    A finished unit with no residue needs no checkpoint.
 
@@ -140,5 +140,4 @@ claim no authority over the provider, config, diff or doctrine. Read it back wit
 `mission-engine` owns parsing and `ResumeBundle`; `hook-runner` reads checkpoint and
 Git at `SessionStart`. Legacy mechanical blocks are ignored. These mechanisms never
 write, lock, seal or revise semantic residue, infer dead ends or reconstruct lost
-post-checkpoint decisions. This skill owns the human-guided judgment and local save;
-`void-orchestrate` owns fresh investigation and referenced synthesis.
+post-checkpoint decisions. This skill owns the human-guided judgment and local save.

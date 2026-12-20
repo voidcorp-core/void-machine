@@ -74,7 +74,7 @@ export function executeHerdrMetadata(
       if (denied !== undefined) throw Error(denied);
       return { status: 'ok', details: { host: 'herdr', mission: 'absent' }, output: { hookSpecificOutput: {
         hookEventName: 'SessionStart', additionalContext: `Validated Herdr caller: ${paneId}. No Orchestra mission selected.\n`
-          + 'Herdr is optional. Use void-orchestrate for native delegation. '
+          + 'Herdr is optional. Delegate through native agents. '
           + 'Revalidate the target before Herdr operations; this hook never launches workers.',
       } } };
     }

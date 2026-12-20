@@ -21,81 +21,45 @@ behavior, security, KISS and SOLID remain requirements; ceremony is not a substi
 
 ---
 
-## Assign the writer once
+## Delegation and the review cycle
 
-The interactive coordinator invokes `void-orchestrate` to delegate substantial
-implementation to one writer before starting this cycle. An agent already assigned the unit
-executes it: never delegate this complete workflow again. Tiny direct work and
-capability fallbacks follow that policy without skipping triggered quality gates.
-Preserve one `leadWriterId` through corrections; the coordinator retains user intent
-and decisions. Pass any orchestrator-owned panel contract unchanged.
-For the writer and delegated reviewers, compose `void-orchestrate` to publish
-observed worker lifecycle events in the canonical mission. Display metadata never
-replaces the implementation or independent review receipts below.
+The coordinator keeps the user's intent, the decisions and the synthesis.
 
-## Canonical team orchestration
+- **Who writes.** Work directly on a tiny or tightly coupled change. Delegate substantial
+  implementation to one writer in a fresh context, through the runtime's native agents. That
+  writer keeps the unit through every correction and never delegates the whole cycle again.
+  Without native agents, work in sequence and say so: a required independent review or
+  isolation stays a blocker, never replaced by self-review.
+- **The brief.** Give pointers, not copies: the objective, the ticket, the files the delegate
+  owns, its permissions, the acceptance and the result format. Tell a writer it is not alone and
+  must preserve others' changes. Concurrent writers need their own worktree and disjoint files;
+  otherwise serialize. Count every child against the runtime's
+  available slots.
+- **Collecting.** A wait timeout is not a failure, and a finished turn is not an accepted result.
+  Reconcile an uncertain launch before retrying, and retry at most once, for a confirmed
+  transient failure. Send corrections to the same agent. An explicit model choice by the user
+  wins; never downgrade a reviewer or a security judgment to save cost.
 
-When the caller supplies `panel.provider: orchestrator`, the orchestrator owns specialist
-dispatch. The worker consumes the supplied verdicts, corrects in its own context, and returns the
-panel record; it does not start `mode team`, spawn specialists, or report a missing primitive as
-`DEGRADED`. Interactive work may use the native provider when the runtime exposes fresh contexts.
+The review cycle, bounded:
 
-For `team` missions, the prose below is not the routing authority. Load the canonical mission plan
-before invoking an agent. The pure Mission Engine controller owns state and verdict; the CLI
-materializes its runtime-neutral specialist envelopes from the current plan.
-
-1. Keep one `leadWriterId` for implementation and every correction. The implementer owns
-   the worktree and code; specialists and the independent reviewer never edit.
-2. Reuse the mission ID the coordinator supplied. The coordinator creates it once from the
-   assigned worktree with `mission start --title <unit> --ticket <full-frozen-ticket> --json`.
-   Run `mission dispatch --id <mission> --json` from that worktree. Never start another mission
-   to repair a refusal. The frozen task and controller own routing, state and correction budget. Normal
-   dispatch starts the writer without a compulsory preparation panel. The writer obtains
-   targeted advice when pass 5 warrants it.
-   For canonical `invoke-specialists` actions, pass each envelope unchanged through
-   `void-orchestrate` and record actual starts/results with `mission specialist-event --id <mission>`.
-   Reconcile any existing invocation; a missing response resumes its run, never another cycle.
-3. The implementer implements and verifies, then commits the candidate. Record the pending
-   writer receipt with `mission writer-event --id <mission>`. Review must bind an exact
-   `reviewedCommit`, `baseCommit` and `acceptanceCriteriaHash`; a mutable worktree is insufficient.
-   Prefer a dedicated worktree pinned to that commit, with native read-only permissions.
-   Place and retire every worktree as the worktree rule of `void-autopilot` says.
-4. Dispatch one independent general review through `void-orchestrate` in a fresh native
-   read-only context, preserving its actual invocation. Preserve its actual result. Submit the canonical completion and minimal review receipt:
-   task, reviewer and writer identities, exact subject, conclusions, proofs and resolutions.
-   Native context identity supplements provenance; missing or refused identity alone does not
-   invalidate an executed, traceable independent review. Use the supported artifact provenance
-   path and state its precise limitation. Never invent an identity, independence or review.
-   Malformed, mismatched, stale or forged evidence still refuses; self-review is not independent.
-5. Only a concrete blocking defect requests correction: name the violated criterion, consequence,
-   evidence and resolution condition. Advisory findings never block, consume a correction cycle
-   or trigger another review. The implementer corrects or records a reasoned disagreement.
-6. Submit corrections as a coherent batch, commit and record the writer event. Verification is
-   targeted to the original findings and affected behavior, never a new general panel. Retain
-   unaffected conclusions and proofs; invalidate only affected evidence. A new targeted blocker
-   must demonstrate a regression from the correction or a defect within the original scope.
-   Carry unresolved blockers until an explicit, evidenced resolution; silence is not resolution.
-7. Maximum two correction batches after the initial general review. Under `void-autopilot`, its tighter two-total-review-round budget applies (initial plus one corrected head); see `docs/BOUNDED-REVIEWS.md`. A batch is submitted
-   corrections awaiting targeted verification. Agent restart, incomplete review, transport repair
-   and mission resumption neither consume a batch nor reset the budget. At the limit, stop
-   automatic corrective dispatch, retain history and expose a cause, owner and next action.
-   Never declare completion with an unresolved blocking defect. The orchestrator may obtain
-   one independent opinion on a disputed point and retain it as proof for targeted verification;
-   this is not an automatic arbitration command or a permission override. It never reopens
-   general review or resets the budget.
-8. Use `mission verify` for required verification evidence. Future implementation proofs do not
-   block preparation prematurely. Escalate to the human only a decision beyond the mandate.
-   A turn ending does not end the task. Resume through supported mission commands, preserving
-   prior reviews, resolutions, budgets and effects. Existing attestation-only stops need explicit
-   validation of the original review's subject, available provenance and result before recovery;
-   never promote a degraded historical result automatically or recreate the mission to bypass it.
-9. Collect the final result, then publish the worker terminal state and finished event
-   through `void-orchestrate`. Keep worktrees, branches and useful proofs on their distinct
-   lifecycle. External presentation tools own their surfaces; the harness does not close them.
-
-The CLI and existing Mission Engine implement this bounded cycle. A runtime certification is
-not an additional delivery gate. Concrete independence, permission, isolation, evidence and
-acceptance failures remain enforceable; an unavailable reviewer is reported, never fabricated.
+1. The writer implements, verifies and commits the candidate.
+2. One independent general review, in a fresh read-only context distinct from the writer, on the
+   exact commit: `reviewedCommit`, `baseCommit` and the acceptance criteria hash. Give the reviewer
+   the `base...head` diff with both SHAs as data, inline when short, otherwise in a file outside
+   the worktree; without it the reviewer returns `degraded`. Keep its actual result. Never invent
+   a review, an identity or an independence.
+3. Only a concrete blocking defect requests correction: the violated criterion, the consequence,
+   the evidence and the resolution condition. An advisory finding never blocks, never consumes a
+   correction and never triggers another review.
+4. Corrections go as one batch, verified against the original findings and the affected behavior
+   only. A new blocker must show a regression from the correction or a defect in the original
+   scope. Carry an unresolved blocker until an evidenced resolution; silence is not resolution.
+   The writer may answer a finding with a reasoned disagreement and its evidence instead of a fix;
+   one independent opinion may settle that point without reopening the general review.
+5. At most two correction batches after the initial review; under `void-autopilot`, two review
+   rounds in total. An agent restart, an incomplete review, a transport repair or a resume
+   consumes no batch and resets nothing. At the limit, stop, and expose the cause, the owner and the next action. Never
+   declare completion with an unresolved blocking defect.
 
 ---
 
@@ -113,11 +77,11 @@ Do NOT use this to plan several tickets (that is `void-plan`) or to author the t
 
 Run in order. Each pass names the skill it composes and the predicate that fires it. `ALWAYS` passes never skip; conditional passes skip only when their predicate is false. You ALWAYS evaluate every predicate yourself against the actual change: a ticket declaration may ADD a pass, never cancel one whose predicate fired.
 
-1. **Ingest + completeness gate** (ALWAYS). Read the complete explicit request or ticket, available acceptance criteria, affected contracts and real blockers. Reuse decisions already authorized in the conversation. Resolve only ambiguities that change the result, safety or scope; missing labels or a prose template do not block implementation. Use `void-brainstorm` for an unresolved structural choice and `void-plan` for dependent steps that need durable coordination, not for routine edits. For provider-backed work, read native relations and claim before edits; an immediate delegated start reuses the coordinator’s complete current contract and observed claim. Refresh missing, truncated, uncertain, delayed or resumed inputs and relevant relations. Standalone execution owns this intake. The authorized native milestone supplies its approved plan/spec links; canonical specialist requests still require the authenticated mission plan.
+1. **Ingest + completeness gate** (ALWAYS). Read the complete explicit request or ticket, available acceptance criteria, affected contracts and real blockers. Reuse decisions already authorized in the conversation. Resolve only ambiguities that change the result, safety or scope; missing labels or a prose template do not block implementation. Use `void-brainstorm` for an unresolved structural choice and `void-plan` for dependent steps that need durable coordination, not for routine edits. For provider-backed work, read native relations and claim before edits; an immediate delegated start reuses the coordinator’s complete current contract and observed claim. Refresh missing, truncated, uncertain, delayed or resumed inputs and relevant relations. Standalone execution owns this intake. The authorized native milestone supplies its approved plan/spec links.
 2. **Architecture pass** (IF structure, a module boundary, data model or public contract changes). Apply `void-hexagonal-architecture` and `void-domain-driven-design` to the affected boundary. Keep KISS and SOLID: a layer or branded type earns its place through an invariant, responsibility or substitution contract, not its name. Consult `solution-architect` or `doctrine-critic` when a concrete design question needs that expertise. Honor applicable ADRs; use `void-decide` only for a lasting structural choice.
 3. **Source grounding** (ALWAYS; the source depends on what the change touches). Read the relevant sources before the first line. For a third-party configuration, schema or call signature, compose `void-source-driven-development`: official documentation **of the installed version**, never an upgrade by default. For internal code, read the owning contract, types, source and project docs of what you are about to change. Assumed semantics produce bugs that cost hours to find, and the assumption is invisible in the diff — which is why this runs before the writing rather than at review. Cite a source briefly when it helps understand or record a choice; a missing citation never blocks on its own.
 4. **Migration safety** (IF it changes a DB schema or ships a migration). Compose `void-migrations`, including its installed Drizzle/migrator guidance when applicable: zero-downtime, two-phase, batched backfill, locking analysis. **Once the migration is generated and safety-reviewed, apply it to the dev/local database before the TDD and E2E passes run** — otherwise those tests execute against a stale schema and prove nothing about the new shape. **This cycle only ever applies to dev/local; production migrations run through CI / GitHub Actions on merge, never from a worker or this session** (see the `void-migrations` anti-rule). A schema change must never reach the rest of the cycle without this pass.
-5. **Targeted preparation advice** (IF consequential uncertainty, missing expertise or concrete high-impact risk warrants it). Invoke the relevant domain specialist early through `void-orchestrate`; reuse its advice through corrections unless its actual inputs change. Add an expert only for a distinct risk the primary cannot cover. Give the accepted brief, affected contract and bounded question; collect its actual response before code. Documentation-only, generated-only or mechanical changes with no behavioral/contract effect need no coding specialist. This advice is not an automatic canonical gate or a quorum of every applicable profile. With `panel.provider: orchestrator`, consume its supplied advice without duplication. For canonical `invoke-specialists`, preserve runtime, agentName, missionId, contextPack, reviewSubject and reviewScope; record actual starts/results. Reconcile uncertain invocations, keep at most four simultaneous agents, and never treat a wait timeout as failure. Preserve real unresolved findings and author-owned evidence obligations; advice never substitutes for final independent review.
+5. **Targeted preparation advice** (IF consequential uncertainty, missing expertise or concrete high-impact risk warrants it). Invoke the relevant domain specialist early, as a native agent; reuse its advice through corrections unless its actual inputs change. Add an expert only for a distinct risk the primary cannot cover. Give the accepted brief, affected contract and bounded question; collect its actual response before code. Documentation-only, generated-only or mechanical changes with no behavioral/contract effect need no coding specialist. This advice is not an automatic canonical gate or a quorum of every applicable profile. Reconcile uncertain invocations, keep at most four simultaneous agents, and never treat a wait timeout as failure. Preserve real unresolved findings and author-owned evidence obligations; advice never substitutes for final independent review.
 6. **TDD implementation** (ALWAYS). During development, the coordinator may create or reuse a draft pull request for the branch. Keep work-in-progress PRs in draft and run focused local checks; do not wait for full remote CI per iteration. `void-verify` owns the transition to complete integration checks and its portable CI template. The single lead writer composes `void-tdd` + `void-testing`. Red, green, refactor. Unit tests for the behavior, green before moving on. Review specialists remain read-only.
 7. **Async + idempotency** (IF it sends email, calls an external side-effecting API, enqueues a job, or mints a single-use token). Compose `void-async-safety`: idempotency keys, replay/dedup window, bounded retries, single-use enforcement.
 8. **End-to-end tests** (IF changed user behavior crosses integration boundaries that focused tests cannot prove). Extend the relevant journey in the configured E2E suite. Reuse an existing current proof that already covers the changed contract; do not add a duplicate journey for a local presentation edit.
@@ -169,8 +133,7 @@ When advice is warranted, select the smallest useful expertise from the unresolv
 If several domains change, the primary covers the dominant contract and requests only missing
 expertise for a distinct risk. Record the selection and actual result in existing task evidence.
 If the required capability is unavailable, state that limit and its delivery consequence; never
-invent consultation or start another preparation loop. Runtime-native advice is sufficient;
-creating an extra mission ledger solely to count the consultation is not required.
+invent consultation or start another preparation loop. Runtime-native advice is sufficient.
 
 ## Triage: what "fast" means
 
@@ -217,12 +180,6 @@ Violating the letter of the triage is violating its spirit: the predicate decide
 
 ---
 
-## Native model choice
-
-`void-orchestrate` owns model selection from the task's risk, explicit user choice and actual
-native controls. Use that policy for specialists and writers; keep the assigned writer's full
-quality cycle. This workflow adds no model names, worker-tier field or second selection rule.
-
 ## Composition
 
-Upstream: `void-ticket` produces the ticket and declares its conditional passes. Caller: `void-autopilot` runs this once per ticket in parallel worktrees, whole and once. Neither restates a pass of this cycle: it has one owner so a ticket gets the same standard however it was started. The skill conducts; the Mission Engine controller decides state, invalidation, and verdict; native specialists own their bounded reviews.
+Upstream: `void-ticket` produces the ticket and declares its conditional passes. Caller: `void-autopilot` runs this once per ticket in parallel worktrees, whole and once. Neither restates a pass of this cycle: it has one owner so a ticket gets the same standard however it was started. Native specialists own their bounded reviews.

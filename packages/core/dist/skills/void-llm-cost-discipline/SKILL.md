@@ -1,6 +1,6 @@
 ---
 name: void-llm-cost-discipline
-description: Control application LLM costs using observed quality, latency and usage. Apply when designing or reviewing API calls; Anthropic mechanics require claude-api. Native agent model choice belongs to void-orchestrate.
+description: Control application LLM costs using observed quality, latency and usage. Apply when designing or reviewing API calls; Anthropic mechanics require claude-api.
 compatibility: Anthropic API work requires the external claude-api skill and its references; this declaration neither installs it nor verifies its presence.
 metadata:
   anthropic-dependency: anthropics/skills
@@ -10,7 +10,7 @@ metadata:
 
 # llm-cost-discipline
 
-Apply to application LLM APIs. `void-orchestrate` owns native agent model selection.
+Apply to application LLM APIs, not to the choice of model for a native agent.
 Keep the project's provider and hosting choices; this policy authorizes no migration.
 For Anthropic mechanics, load `claude-api` and the references needed for the task.
 If unavailable, report it and pause only work that depends on that Anthropic dependency.

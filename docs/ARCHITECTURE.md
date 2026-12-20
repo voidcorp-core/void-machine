@@ -271,11 +271,11 @@ delegation-result` Stop hook, which follows a claim keyed by the native session 
 2.1.257, the workspace is not trusted, or that hook is not installed. These adapters
 remain available to finish legacy runs and read their journals.
 
-New orchestration composes `void-orchestrate` and native runtime capabilities.
-It publishes [worker lifecycle observations](WORKER-LIFECYCLE.md) in the canonical
-mission journal. External plugins own presentation; active delegation and status
-paths never discover or control a multiplexer. `agents status --json` projects
-journals without querying runtimes or altering mission state.
+New delegation uses native runtime capabilities, under the delegation rules of
+`void-implement`. The skills no longer publish worker lifecycle observations
+(`adr:564003c3`); the `agents` commands that read old journals stay until P6.11 retires
+the CLI. External plugins own presentation; active delegation paths never discover or
+control a multiplexer.
 Historical presentation adapters remain inert on these paths. Existing legacy
 sessions and transitions remain collectable. The existing Herdr metadata hook is
 an explicit migration exception tracked by DEV-1134, not the new presentation API.
@@ -545,7 +545,7 @@ cached detection and background refresh keep their existing behavior and startup
 
 `void-checkpoint` owns semantic residue and the judgment to start a fresh session for a
 separate subject or condense coherent work. It absorbs the retired `void-context`;
-`void-orchestrate` retains fresh investigation and referenced synthesis. Historical
+fresh investigation is delegated to native agents. Historical
 `context-management`, `context` and `void-context` names point directly to
 `void-checkpoint` in the reference register, not a native invocation redirect.
 Only intact receipt-owned retired copies are removed; divergent copies and local
@@ -621,9 +621,9 @@ and its `--fix`/`--dry-run` flags have been removed; documents and decision hist
 
 ## Agent model tiers
 
-`void-orchestrate` owns native model selection: explicit user choice, task risk, and supported
-runtime controls. `void-implement` composes that policy instead of pinning commercial names
-or reviving the retired `workerTier()` mechanism. No provider router or new configuration layer.
+`void-implement` owns native model selection: an explicit user choice wins, and a reviewer or
+a security judgment is never downgraded to save cost. It pins no commercial names and does not
+revive the retired `workerTier()` mechanism. No provider router or new configuration layer.
 
 Authored legacy Claude agents still carry native `model:` defaults such as `sonnet` or `opus`;
 these are runtime-specific defaults, not universal price/capability rankings. Never forward
@@ -642,7 +642,7 @@ separate concern. See the [native model choice decision](decisions-log/2026-10-2
 ## Application LLM cost policy
 
 `void-llm-cost-discipline` governs application API quality, latency and cost choices.
-Native agent selection stays with `void-orchestrate`. The policy declares Anthropic's
+Native agent selection stays with `void-implement`. The policy declares Anthropic's
 external `claude-api` skill through portable compatibility/metadata fields; its
 absence blocks only dependent Anthropic work. Other providers keep their own contracts.
 The declaration neither installs that dependency nor checks its presence automatically;

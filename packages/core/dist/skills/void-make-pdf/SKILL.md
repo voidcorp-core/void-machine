@@ -72,7 +72,7 @@ Use an existing native read-only review context, distinct from the producer. Sup
 brief: accepted criteria, source document, exact artifact hash, relevant pages, rendered captures,
 extracted text, link/metadata observations, commands and limitations. The reviewer examines fidelity,
 pagination, tables, input safety and required document evidence; it does not edit or generate.
-Use `void-orchestrate` for dispatch and `void-verify` for carrying observed proof into acceptance.
+Dispatch the reviewer as a native agent, and use `void-verify` to carry observed proof into acceptance.
 An unavailable review or required inspection remains unverified, never a pass.
 
 For assigned accessibility outcomes, `visual-craft-director` reviews document and assistive evidence

@@ -1,9 +1,9 @@
 # Central native mission files
 
 This is the optional Herdr adapter's persistence and projection contract, not a
-prerequisite for native delegation. `void-orchestrate` owns portable research/writer
-dispatch. Ordinary read-only research uses a focused brief without new central files
-or fabricated specialist receipts. Formal review proof remains its existing owner's
+prerequisite for native delegation. Native agents run research and writer dispatch,
+under the delegation rules of `void-implement`. Ordinary read-only research uses a
+focused brief without new central files or fabricated specialist receipts. Formal review proof remains its existing owner's
 responsibility. The schema and its four-worker bound are unchanged by adaptive
 delegation; these files are neither a global quota nor a durable result inbox.
 
@@ -58,7 +58,7 @@ checkout, rejects duplicate label/worktree identities, and proves the hook proce
 is in that pane's foreground ancestry. The process proof is shared with the global
 Codex relay; it uses at most 64 parent lookups within the existing two-second budget.
 
-Both installed runtimes receive advice to use `void-orchestrate` for native delegation;
+Both installed runtimes receive advice to delegate through native agents;
 no Herdr tab is required. No hook opens a tab, starts an agent, writes central state or
 changes permissions. A missing Herdr environment performs no discovery. A foreign
 checkout, stale caller ID, ambiguous identity, unproven ownership or denied transport

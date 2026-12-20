@@ -116,7 +116,7 @@ describe('distributed first-ticket host discovery', () => {
     expect(result.status).toBe(0);
     expect(result.stderr.toString()).toBe(owned ? '' : 'herdr-metadata: ownership-unproven\n');
     if (owned) {
-      expect(result.stdout.toString()).toContain('void-orchestrate');
+      expect(result.stdout.toString()).toContain('Delegate through native agents');
       expect(result.stdout.toString()).toContain('w1:p1');
     } else {
       expect(result.stdout.toString()).toBe('');

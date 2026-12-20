@@ -12,7 +12,45 @@ const prose = (text: string): string =>
   text.replace(/^#+ .*$/gm, '').replace(/^\s*(?:- |\d+\. )/gm, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 const sentencesOf = (text: string): Set<string> => new Set(prose(text).split(/(?<=[.:;?])\s+/));
 
+const ordered = (text: string, parts: readonly string[]): void => {
+  const at = parts.map((part) => text.indexOf(part));
+  expect(at.every((index) => index >= 0)).toBe(true);
+  expect([...at].sort((x, y) => x - y)).toEqual(at);
+};
+
 describe('frontend-design builds and reviews a UI in one skill', () => {
+  it('is found for building and for reviewing a UI', () => {
+    const description = /^description: (.+)$/m.exec(raw)?.[1] ?? '';
+    for (const trigger of ['Build', 'review', 'polish', 'state inventory']) expect(description).toContain(trigger);
+  });
+
+  it('orders information architecture before visual decisions, and the review passes', () => {
+    ordered(prose(section('Before building')), ['The hierarchy:', 'One primary action;', 'Supporting context, recessed.', 'Only then type, color and motion']);
+    ordered(prose(section('Reviewing an existing UI')), ['Slop test at two altitudes.', 'Critique.', 'State inventory.', 'Technical audit.', 'Scoped refine.']);
+  });
+
+  it('audits contrast, keyboard, overflow and performance', () => {
+    expect(prose(section('Reviewing an existing UI'))).toContain(
+      'Contrast, keyboard path, focus order, names, 44px targets (`void-accessibility`), overflow at each breakpoint, LCP, layout-thrashing animation, image sizing.',
+    );
+  });
+
+  it('keeps the restored craft specifics', () => {
+    const rules = prose(section('Build rules'));
+    for (const rule of [
+      'committed (one color on 30 to 60% of the surface)',
+      'ease-in on exit',
+      '`pretty` on long prose',
+      'Vary spacing for rhythm.',
+      '`overflow: hidden` or `auto` escapes',
+      'Under 250ms',
+      'Three sizes (display, heading, body)',
+    ]) {
+      expect(rules).toContain(rule);
+    }
+    expect(prose(section('Banned AI tells'))).toContain('abstract 3D, blobs or orbs as the hero.');
+  });
+
   it('replaces void-ui-review and stays within the always-loaded budget', () => {
     expect(existsSync(new URL('void-ui-review', skills))).toBe(false);
     expect(Buffer.byteLength(raw)).toBeLessThanOrEqual(7168);
@@ -47,7 +85,8 @@ describe('frontend-design builds and reviews a UI in one skill', () => {
   it('keeps the independent verdict on current-diff captures', () => {
     const s = sentencesOf(section('Reviewing an existing UI'));
     expect(s).toContain('A changed UI needs an independent verdict.');
-    expect(s).toContain('Missing captures, browser access or current-diff binding block approval;');
+    expect(s).toContain('Missing captures, browser access, current-diff binding or test proof block approval;');
+    expect(s).toContain('`void-qa` captures current-diff screenshots on both viewports and each applicable state.');
     expect(s).toContain('model judgment alone certifies nothing.');
   });
 
@@ -56,7 +95,6 @@ describe('frontend-design builds and reviews a UI in one skill', () => {
       'this harness ships no tokens or components.',
     );
     expect(raw).not.toContain('@repo/ui');
-    expect(sentencesOf(section('Boundaries'))).toContain('this skill never does.');
-    expect(prose(section('Boundaries'))).toContain('`void-qa` drives the browser; this skill never does.');
+    expect(prose(section('Boundaries'))).toContain('`void-qa` drives the browser; this skill never does, and makes no live request.');
   });
 });

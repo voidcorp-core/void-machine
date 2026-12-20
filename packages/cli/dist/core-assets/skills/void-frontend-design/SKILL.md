@@ -22,7 +22,8 @@ missing or stale brief blocks implementation. Then decide in this order:
 
 Classify the register. Brand surfaces (landing, campaign, portfolio): distinctiveness and one
 memorable moment are the bar. Product surfaces (app, admin, dashboard): clarity, density and low
-cognitive load are the bar. Take it from the task, then the surface, then `DESIGN.md`.
+cognitive load are the bar. Take it from the task, then the surface, then the `register` field in
+`PRODUCT.md` or `DESIGN.md`.
 
 ## Mobile-first on both viewports
 
@@ -37,7 +38,7 @@ Rewrite the element with a different structure when you are about to write one:
 
 - Slogan copy ("ship 10x faster", "unlock your potential", "transform your workflow"), lorem
   ipsum or placeholder text.
-- Blue to violet or purple to pink gradient backgrounds, abstract blobs or orbs as the hero.
+- Blue to violet or purple to pink gradient backgrounds; abstract 3D, blobs or orbs as the hero.
 - A colored side-stripe border over 1px on cards, alerts or list items.
 - Gradient text (`background-clip: text`); glassmorphism as default.
 - The hero-metric template: an oversized figure, a tiny caption, flanking stats.
@@ -50,23 +51,28 @@ Rewrite the element with a different structure when you are about to write one:
 ## Build rules
 
 - **Density.** Density beats whitespace by default. Users scan and take the first reasonable
-  option, so make the right one the most visible. A list over 3 items is a table, not a card
-  grid. A hero is useful from the first scroll.
+  option, so make the right one the most visible; omit needless words, then omit again. A list
+  over 3 items is a table, not a card grid. Forms are compact; dashboards show tabular metrics.
+  A hero is useful from the first scroll.
 - **Type.** Three sizes (display, heading, body); vary body by weight and color. No arbitrary
   sizes such as `text-[19px]`, no body under 14px on mobile, no `system-ui` as the chosen face.
   Lines 65 to 75ch; display `clamp()` at most 6rem, letter-spacing at least -0.04em;
-  `text-wrap: balance` on h1 to h3. Pair fonts on a contrast axis or use one family.
+  `text-wrap: balance` on h1 to h3, `pretty` on long prose. Pair fonts on a contrast axis or use
+  one family.
 - **Color.** Pick a strategy before colors: restrained (tinted neutrals, one accent up to 10%),
-  committed, full palette or drenched. Use OKLCH. Choose light or dark from one sentence of
-  physical scene, not reflex. One primary action color per view; red only for destructive
-  actions. Contrast at least 4.5:1 for text, 3:1 for large text and UI parts, placeholders
+  committed (one color on 30 to 60% of the surface), full palette or drenched. Use OKLCH; tint
+  neutrals 0.005 to 0.015 toward the brand hue. Choose light or dark from one sentence of
+  physical scene, not reflex. One primary action color per view; secondary actions muted,
+  tertiary as links; red only for destructive actions. Contrast at least 4.5:1 for text, 3:1 for large text and UI parts, placeholders
   included.
 - **Motion.** Motion shows a state change: open, close, press, success, error. Under 250ms,
-  ease-out on entry; no looping decoration, no bounce on functional UI. Every animation has a
+  ease-out (quart, quint or expo) on entry, ease-in on exit; no looping decoration, no bounce on
+  functional UI. Every animation has a
   `prefers-reduced-motion` alternative. A reveal enhances content that is already visible; it
   never gates it.
 - **Layout.** Cards only when they are the best affordance, never nested. Flexbox for one axis,
-  Grid for two. A named z-index scale, never 9999. A menu inside `overflow: hidden` escapes
+  Grid for two; `repeat(auto-fit, minmax(280px, 1fr))` avoids breakpoints. Vary spacing for
+  rhythm. A named z-index scale, never 9999. A menu inside `overflow: hidden` or `auto` escapes
   through `<dialog>`, the popover API, `position: fixed` or a portal.
 - **Components.** Use the project's component library; no hand-rolled button or dialog on a
   `div`. A Radix or shadcn base is the usual choice; this harness ships no tokens or components.
@@ -78,7 +84,8 @@ Rewrite the element with a different structure when you are about to write one:
    (an AI tool that avoided cream, so editorial type)? Rework until neither is obvious. Flag any
    banned tell that shipped.
 2. **Critique.** Look for 3 seconds: what stayed? Blur the screen: does the primary action still
-   dominate? Check the hierarchy and information architecture against the brief.
+   dominate? Check the hierarchy and information architecture against the brief. Does the first
+   glance earn a second, and does it hold on the hundredth visit?
 3. **State inventory.** List every state the user can reach, as what they see: loading, empty,
    error, success, partial, offline, long and missing content, permission denied. A missing state
    is a finding.
@@ -92,12 +99,13 @@ Rewrite the element with a different structure when you are about to write one:
 A changed UI needs an independent verdict. `void-qa` captures current-diff screenshots on both
 viewports and each applicable state. `core:visual-craft-director` then reviews them in a fresh
 context, separate from the builder and the brief's author, and reports concrete defects. Missing
-captures, browser access or current-diff binding block approval; model judgment alone certifies
-nothing. Accessibility is judged on interaction and assistive evidence, not on captures alone.
+captures, browser access, current-diff binding or test proof block approval; model judgment alone
+certifies nothing. Accessibility is judged on interaction and assistive evidence, not on captures
+alone; the specialist decides when visual and accessibility review apply.
 
 ## Boundaries
 
 `DESIGN.md` owns brand identity. `void-accessibility` owns the accessibility floor. `void-qa`
-drives the browser; this skill never does. `void-plan-review` judges a written plan before code;
+drives the browser; this skill never does, and makes no live request. `void-plan-review` judges a written plan before code;
 `void-devex-audit` judges developer-facing surfaces. No design hook is installed: captures on
 both viewports and review against the banned tells are the evidence.

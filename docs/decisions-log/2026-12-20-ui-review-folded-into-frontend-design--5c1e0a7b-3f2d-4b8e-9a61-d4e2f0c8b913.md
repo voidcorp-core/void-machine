@@ -33,5 +33,5 @@ descriptions pour la même discipline dérivent.
 ## Conséquences
 
 Le nom public `/void-ui-review` disparaît ; aucun renvoi n'existe à l'exécution. Le skill
-toujours chargé passe de 14,2 à environ 6,3 Ko, revue comprise. Les décisions historiques qui
+toujours chargé passe de 14,2 à environ 6,9 Ko, revue comprise. Les décisions historiques qui
 citent `void-ui-review` restent inchangées.

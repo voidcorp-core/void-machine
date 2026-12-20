@@ -26,3 +26,16 @@ the review log and the specialist army. The second model is the other runtime (C
 Code, Claude Code from Codex), read-only, in strict mode only, by Folpe's decision of 2026-12-20.
 The native `/code-review` composition, the six-dimension walkthrough and the mode table were
 folded; gotcha #389 is now the bounded correction rule.
+
+2026-12-21, P6.R5 performance reference: the comparison audit chose a "check the number"
+reference over a performance skill. `references/performance-measurement.md` is read only when a
+diff claims or targets speed. Sources, rewritten:
+- gstack benchmark/sections/vet-the-number.md at commit 919b0d5
+  (https://github.com/garrytan/gstack/blob/919b0d5/benchmark/sections/vet-the-number.md), which
+  gstack derives from pstack's benchmark-checklist (Lauren Tan, MIT): the seven questions, the
+  expected sentence written first, alternating runs, median and range, the verdict line.
+- gstack benchmark/SKILL.md at the same commit: bundle size as the deterministic leading signal,
+  comparison against the project's own baseline.
+Added: what to measure per surface (Core Web Vitals at p75 with Google's thresholds, bundle, server
+percentiles under load, `EXPLAIN (ANALYZE, BUFFERS)`, memory over time). Not adopted: the gstack
+browser scripts, report files, budget grades and trend store.

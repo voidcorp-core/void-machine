@@ -13,3 +13,19 @@ Companion change (same ticket, gated by Folpe): the "Never use mcp__claude-in-ch
 
 DEV-444 adaptation: UI evidence now covers mobile and desktop applicable states, carries the current
 diff identity, and is handed to a fresh Visual Craft Director; unavailable browser proof blocks.
+
+2026-12-20, P6.R5: the 2026-12-19 comparison audit asks for a contract map for APIs, CLIs and
+webhooks (useful on Codex, which has no claude-in-chrome) and a worst-case pass. Sources, rewritten:
+- gstack qa/sections/system-functional.md at commit 919b0d5
+  (https://github.com/garrytan/gstack/blob/919b0d5/qa/sections/system-functional.md): the
+  contract map (success as final effect, one probe per input rule, access, CLI process, state
+  transitions, timeout, bounded retry, duplicates, concurrency in both orders, partial failure),
+  the outcome vocabulary, no exactly-once assumption, a missing service blocks.
+- gstack qa/sections/worst-case.md at the same commit: data only through fixture or mock layers,
+  never a database or remote API; each rendered value mapped to its real limit; empty, one and
+  many states; hard widths, zoom, dark and RTL; Broken, Ugly, Fragile, decisions, held up.
+Not adopted: the `?qa-data=` URL switch, the gstack design-lint binary, the scratch-folder tree
+snapshot and the report templates, which belong to the gstack runtime.
+Rewrite of the browser part: 11.8 KB to about 7.2 KB with the two new parts. Cut: the gstack
+`$B` command mapping table (that daemon is gone), the composition list (now one boundary
+sentence), the final rule and the anti-rules, each kept as a rule where it still applies.

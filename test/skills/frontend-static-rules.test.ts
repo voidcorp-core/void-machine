@@ -77,6 +77,12 @@ describe('frontend-design static rules find real tells and spare clean code', ()
     expect([...tagged].sort()).toEqual(rules.filter((rule) => rule.multiline).map((rule) => rule.id).sort());
   });
 
+  it('never joins two CSS rules or two elements into one multi-line hit', () => {
+    const text = read('../fixtures/design-static-rules/good-multiline.txt');
+    const found = rules.filter((rule) => rule.multiline && rule.pattern.test(text)).map((rule) => rule.id);
+    expect(found).toEqual([]);
+  });
+
   it('keeps line boundaries out of multi-line rules', () => {
     for (const rule of rules.filter((candidate) => candidate.multiline)) expect(rule.pattern.source, rule.id).not.toMatch(/\(\^\||\|\$\)/);
   });

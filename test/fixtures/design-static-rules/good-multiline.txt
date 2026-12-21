@@ -1,0 +1,9 @@
+.fade { transition: opacity 150ms }
+.card { width: 20rem; }
+<span class=uppercase>A</span>
+<span class=tracking-wide>B</span>
+<div className="menu">Menu</div>
+<button
+  onClick={open}
+>Open</button>
+.ease { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }

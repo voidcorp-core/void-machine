@@ -96,3 +96,6 @@ Fifth Codex round: dropping `-U` for every rule lost formatter-split values (a m
 marked multi-line and run with `rg -n -U`; the others run line by line. A multi-line fixture
 proves each marked rule needs more than one line, and the test keeps line-boundary forms out of
 marked rules so `-U` cannot report the line before.
+Sixth Codex round: a multi-line span crossed a CSS rule or an element boundary. The spanning
+classes now exclude `{` `}` and `<` `>`, and a clean multi-line fixture proves no marked rule
+joins two rules or two elements.

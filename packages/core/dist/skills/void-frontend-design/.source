@@ -99,3 +99,7 @@ marked rules so `-U` cannot report the line before.
 Sixth Codex round: a multi-line span crossed a CSS rule or an element boundary. The spanning
 classes now exclude `{` `}` and `<` `>`, and a clean multi-line fixture proves no marked rule
 joins two rules or two elements.
+Seventh Codex round: the new bounds hid a template interpolation (`${ms}`) and a Tailwind
+arbitrary variant (`[&>svg]`). The spans now accept `${...}` and `[...]` as units while still
+stopping at rule and tag bounds. These are search heuristics; the review pass confirms each hit and
+judges what text search cannot see.

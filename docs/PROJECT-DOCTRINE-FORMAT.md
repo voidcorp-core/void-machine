@@ -41,7 +41,7 @@ to calibrate decisions.
 ## Domain language
 
 If the team uses specific terms for domain concepts, list them here so the
-agent uses the same wording (composes with `void-domain-driven-design`).
+agent uses the same wording (composes with `void-architecture`).
 
 | Term | Meaning in this project |
 |---|---|

@@ -8,7 +8,7 @@ Turbo adoption. A TypeScript alias does not grant access to a private dependency
   package: responsibility, current consumers, public contract and boundary cost.
 - `void-dependency-direction` owns workspace imports and the limits of available
   checks. The pack installs no consumer linter or dependency graph configuration.
-- `void-hexagonal-architecture` and `void-domain-driven-design` own domain ports,
+- `void-architecture` owns domain ports,
   adapter composition and language. `void-functional` owns pure logic and errors.
 - `void-tdd` owns behavioral verification; project configuration
   supplies paths and commands. `void-observability` and `void-security` own logging

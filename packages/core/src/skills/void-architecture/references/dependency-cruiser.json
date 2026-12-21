@@ -1,0 +1,42 @@
+{
+  "forbidden": [
+    {
+      "name": "domain-depends-on-nothing-outward",
+      "comment": "The domain owns its ports; use-cases, adapters and infrastructure depend on it, never the reverse.",
+      "severity": "error",
+      "from": { "path": "^src/domain/" },
+      "to": { "path": "^src/(services|adapters|infrastructure)/" }
+    },
+    {
+      "name": "use-cases-reach-the-world-through-ports",
+      "comment": "A use-case receives adapters as injected ports; it never imports one.",
+      "severity": "error",
+      "from": { "path": "^src/services/" },
+      "to": { "path": "^src/(adapters|infrastructure)/" }
+    },
+    {
+      "name": "infrastructure-does-not-know-the-domain",
+      "comment": "Client instances and configuration stay below the adapters.",
+      "severity": "error",
+      "from": { "path": "^src/infrastructure/" },
+      "to": { "path": "^src/(domain|services|adapters)/" }
+    },
+    {
+      "name": "contexts-translate-at-the-boundary",
+      "comment": "A bounded context never imports another context's model; an adapter translates.",
+      "severity": "error",
+      "from": { "path": "^src/domain/([^/]+)/" },
+      "to": { "path": "^src/domain/", "pathNot": "^src/domain/$1/" }
+    },
+    {
+      "name": "no-cycles",
+      "severity": "error",
+      "from": {},
+      "to": { "circular": true }
+    }
+  ],
+  "options": {
+    "doNotFollow": { "path": "node_modules" },
+    "tsPreCompilationDeps": true
+  }
+}

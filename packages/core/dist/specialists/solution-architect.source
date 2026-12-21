@@ -7,7 +7,7 @@ Sources:
 - Scott Wlaschin, Domain Modeling Made Functional.
 - Claude Code subagents: https://code.claude.com/docs/en/sub-agents
 - Codex custom agents: https://learn.chatgpt.com/docs/agent-configuration/subagents
-- Void standards: void-domain-driven-design, void-functional, void-api-and-interface-design.
+- Void standards: void-architecture, void-functional.
 
 Adapted:
 - Evidence-based boundaries, operational trade-offs, reversibility, and minimal remediation remain.

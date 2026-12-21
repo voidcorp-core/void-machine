@@ -26,9 +26,8 @@ through `void-decide`.
 
 ## Contract and owners
 
-- `void-domain-driven-design` owns domain cohesion and language;
-  `void-api-and-interface-design` owns the public API.
-- `void-hexagonal-architecture` owns domain ports and adapter composition;
+- `void-architecture` owns domain cohesion, language, the public API, domain ports and adapter
+  composition;
   `void-functional` owns pure logic. A package does not require five source files
   or a matching test file for each one.
 - `void-dependency-direction` owns workspace imports. Existing manifests and

@@ -213,6 +213,13 @@
           "claude",
           "codex"
         ]
+      },
+      {
+        "name": "void-ui-architecture",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
       }
     ]
   },

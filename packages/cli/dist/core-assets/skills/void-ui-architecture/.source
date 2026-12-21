@@ -1,0 +1,140 @@
+Sources for `void-ui-architecture`, created on 2026-12-21 (unit P6.R6) from the UI pitfalls of the
+react, nextjs and mobile packs. Their sources follow, unchanged.
+
+## From void-client-vs-server-component
+
+Sources for `void-client-vs-server-component`:
+
+- React use client: https://react.dev/reference/rsc/use-client
+- React form and optimism: https://react.dev/reference/react-dom/components/form and https://react.dev/reference/react/useOptimistic
+- Next 16.5.0 boundaries: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/01-getting-started/05-server-and-client-components.mdx
+
+Strategy: retain the React-specific import/composition decision, not an application skeleton.
+The 2026-12-08 research read React 19.3 documentation (not patch-versioned) and tagged Next sources.
+The 2026-12-09 reduction removes the inverse parent/child rule, absence-of-directive shortcut,
+SSR conflation, arbitrary payload/server-share thresholds and mandatory offline queue.
+The framework build owns direct/transitive server-only enforcement; the lexical hook cannot prove it.
+No React/RSC consumer build was executed for this prose revision.
+Historical origin: native guidance authored 2026-06-01; corrected from official sources rather than copied.
+See docs/plans/skill-audits/void-client-vs-server-component.md for retained scope and evidence limits.
+
+## From void-state-architecture
+
+Sources for `void-state-architecture`:
+
+- React state sharing: https://react.dev/learn/sharing-state-between-components
+- React Context: https://react.dev/reference/react/useContext
+- Reducer with Context: https://react.dev/learn/scaling-up-with-reducer-and-context
+- React optimism: https://react.dev/reference/react/useOptimistic
+- WHATWG URLSearchParams: https://url.spec.whatwg.org/#interface-urlsearchparams
+- Next 16.5.0 page/searchParams: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/page.mdx
+
+Strategy: retain authority/lifetime judgment; use the actual router, cache and store contracts.
+The 2026-12-08 research read React 19.3 documentation and the URL Living Standard.
+A real Node 26.14.0 probe on 2026-12-09 showed Object.fromEntries losing a repeated tag;
+cloning URLSearchParams and setting only sort preserved unrelated tuples and the original input.
+This proves URL API behavior, not router history, hydration or server refresh.
+The reduction removes the broken Next example, arbitrary depth thresholds and general Context ban.
+Historical origin: native tier ordering, 2026-06-01; ownership replaces that rigid order.
+The v9 A/B/C ablation (cohort 2026-12-09, 18 complex React artifacts) showed every doctrine
+arm shipping at least one of three silent wrong states: a late initial read erased a confirmed
+create, a create or cancel cleared a load error over a partial list, or a replayed create showed
+a cancelled booking as active. The pack was not in the benchmark corpus. The rules target that
+gap and are unmeasured.
+See docs/plans/skill-audits/void-state-architecture.md for scope and limits.
+
+## From void-form-pattern
+
+Sources for `void-form-pattern`:
+
+- RHF 7.93.0 implementation: https://github.com/react-hook-form/react-hook-form/blob/v7.93.0/src/logic/createFormControl.ts
+- Resolvers 5.3.0 type contract: https://github.com/react-hook-form/resolvers/blob/v5.3.0/README.md
+- WAI labels: https://www.w3.org/WAI/tutorials/forms/labels/
+- WAI invalid state/error association: https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA21
+- React form: https://react.dev/reference/react-dom/components/form
+
+Strategy: retain form interaction judgment; depend on the installed libraries for API detail.
+Research read exact RHF/resolvers sources on 2026-12-08. A resolver tag named v7.0.12 returned
+manifest 5.3.0; it supports no compatibility claim for 7.0.12. No library combination was executed.
+The 2026-12-09 reduction removes incomplete application code and universal field-count/library rules.
+Client validation, pending state and root errors do not establish authorization, idempotence or focus.
+Core security, async safety and accessibility retain those contracts; shared form ownership remains valid.
+Historical origin: RHF/Zod adaptation, 2026-06-01; repeated FormData caution added 2026-06-19.
+See docs/plans/skill-audits/void-form-pattern.md for evidence and verification boundaries.
+
+## From void-cache-component-pattern
+
+Sources for `void-cache-component-pattern`.
+Audit: docs/plans/skill-audits/void-cache-component-pattern.md.
+
+Official Next.js references inspected at tag v16.5.0 in the 2026-12-08 research:
+- Caching: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/01-getting-started/08-caching.mdx
+- use cache: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/01-directives/use-cache.mdx
+- Cache Components migration: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/02-guides/migrating-to-cache-components.mdx
+- revalidateTag: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/04-functions/revalidateTag.mdx
+- revalidatePath: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/04-functions/revalidatePath.mdx
+- Recognized directives: https://github.com/vercel/next.js/blob/v16.5.0/crates/next-custom-transforms/src/transforms/server_actions.rs
+
+Adaptation: retain cache scope and freshness; use installed framework contracts
+and existing standard owners instead of copied app or vendor recipes. Consumer versions
+and configurations must be checked before applying these APIs. No upstream text is vendored.
+
+The 2026-06-01 audit endorsed automatic caching and use no cache. Those claims were incorrect; they are not historical authority for this revision.
+The P3.3 editorial pass reuses the recorded research and type-probe limits. It retains
+no code example and claims no Next build, rendering, cache, authorization or telemetry proof.
+
+## From void-loading-error-boundaries
+
+Sources for `void-loading-error-boundaries`.
+Audit: docs/plans/skill-audits/void-loading-error-boundaries.md.
+
+Official Next.js references inspected at tag v16.5.0 in the 2026-12-08 research:
+- Error file convention: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/error.mdx
+- Error handling: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/01-getting-started/10-error-handling.mdx
+- Loading file convention: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/loading.mdx
+- Not-found file convention: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/not-found.mdx
+- Server error capture: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/instrumentation.mdx
+
+Adaptation: retain loading, failure and recovery boundaries; use installed framework contracts
+and existing standard owners instead of copied app or vendor recipes. Consumer versions
+and configurations must be checked before applying these APIs. No upstream text is vendored.
+
+The 2026-06-01 audit favored local boundaries and matching skeletons, but made Sentry capture universal. Preserve the UX decision, withdraw the universal capture and file-count rules.
+The P3.3 editorial pass reuses the recorded research and type-probe limits. It retains
+no code example and claims no Next build, rendering, cache, authorization or telemetry proof.
+
+## From void-expo-router-pattern
+
+Sources for void-expo-router-pattern, reviewed 2026-12-08.
+
+Official owners:
+- https://docs.expo.dev/router/reference/typed-routes/ — revision 2026-02-28; Expo CLI generation and typed destinations, documented as beta.
+- https://docs.expo.dev/router/advanced/authentication/ — revision 2026-09-14; SDK 53+ protected-route flow and a separate guide for older SDKs.
+- https://docs.expo.dev/router/advanced/protected/ — revision 2026-12-08; client navigation protection is not server authorization.
+- https://docs.expo.dev/versions/latest/sdk/router/ — observed SDK 58, recommended Router ~58.0.34 and Expo Go support.
+- https://raw.githubusercontent.com/expo/expo/sdk-58/packages/expo-router/package.json — Router 58.0.34 observed during preparation.
+- https://raw.githubusercontent.com/expo/expo/sdk-58/packages/@expo/cli/package.json — CLI 58.1.23 observed during preparation.
+
+The latest pages and sdk-58 branch are mutable. These versions describe research, not a resolved consumer installation.
+No Router package was installed, no route types generated and no navigation or authentication test executed for this reduction.
+The old root redirect defect was found by reading its control flow: the sign-in navigator could not mount while signed out.
+No browser reproduction is claimed. Configuration probes do not cover Router.
+
+Adaptation: retain route versus state, layout boundaries, public access, session restoration and incoming-link behavior.
+Remove the imposed app tree, demo screens, authentication implementation and Next.js equivalence claim.
+Official generated types own path syntax; application tests own journeys; the data boundary owns authorization.
+No upstream code is vendored; no router, auth library, dependency or consumer gate is added.
+Historical audit and claim classification: docs/plans/skill-audits/void-expo-router-pattern.md.
+
+## Adaptation, 2026-12-21
+
+- Grouped by concern, not by framework (adr for the concern catalogue): where code runs, who owns
+  state, server responses, caching, forms, waiting and failure states, routes, proof.
+- Every rule is stated without a framework name; framework facts moved to
+  `references/stack-examples.md`, read only when the changed paths match.
+- Kept: the import-graph rule, server output not rerunnable on the client, state owner per need,
+  URL edits that keep repeated keys, the three server-response reconciliation rules, staleness and
+  sharing scope before keys, authorization outside shared caches, form validation twice with
+  focus and error association, boundaries around independent content, 200 after streaming,
+  public routes reachable while signed out, route protection not authorizing data.
+- Dropped: per-skill composition lists and version-pinned recipes the official docs own.

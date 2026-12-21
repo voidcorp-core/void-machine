@@ -108,7 +108,7 @@ totals, not the inventory of an installed release or a promise that every item r
 
 | | Count | Role |
 |---|---|---|
-| Core skills | 30 | Workflows and engineering standards |
+| Core skills | 31 | Workflows and engineering standards |
 | Stack pack skills | 22 | Guidance across all available packs |
 | Hooks | 7 | Core public shell entrypoints; not seven wired runtime hooks |
 | Agents | 13 | Compiled agent definitions |

@@ -6,13 +6,14 @@ const read = (path: string): string => readFileSync(new URL(path, skills), 'utf8
 const security = read('void-security/SKILL.md');
 const observability = read('void-observability/SKILL.md');
 const between = (text: string, from: string, to: string): string => text.slice(text.indexOf(from), text.indexOf(to));
+/** Only line breaks and their indentation become one space, so a code span stays exact. */
 const sentencesOf = (text: string): string[] =>
   text
-    .replace(/^\s*- /gm, '')
+    .replace(/^[ \t]*- /gm, '')
     .replace(/\*\*/g, '')
-    .replace(/\s+/g, ' ')
+    .replace(/(?:\n[ \t]*)+/g, ' ')
     .trim()
-    .split(/(?<=[.;])\s+/);
+    .split(/(?<=[.;]) /);
 /**
  * Each section as a heading and its sentences, in order, after the text before the first section
  * under the empty heading. A list, not a map: a repeated or empty heading cannot hide another

@@ -14,8 +14,11 @@ Framework specifics are in `references/stack-examples.md`; read it when the chan
   check input and authorization there.
 - Put browser APIs, event handlers, state and effects in a client boundary. Keep it narrow
   without splitting coherent UI.
-- Follow the import graph: a client marker makes a module and everything it imports client code.
-  A module without the marker is not server code for that reason.
+- Follow the import graph: a client marker makes a module and everything it imports client code,
+  except a server function, which the client calls by reference. A module without the marker is
+  not server code for that reason.
+- Client code is also rendered to the initial HTML on the server. A browser API read during render
+  fails there or mismatches at hydration; read it in an effect or a handler.
 - Server output passed to a client component stays server output; the client cannot run it
   again. A new server result needs a navigation or a server call.
 - Cross the boundary only with values the framework serializes. Keep secrets and server-only
@@ -52,8 +55,10 @@ Framework specifics are in `references/stack-examples.md`; read it when the chan
 - Read request identity outside a shared cache, authorize near the data and pass the authorized
   values explicitly. A URL or a route group does not prove authorization.
 - Invalidate from the data that actually changed. A navigation does not replace invalidation.
+  Choose stale-while-revalidate or immediate freshness from the mutation's actual requirement.
 - Types and a build prove configuration, not freshness or isolation: exercise the route with
-  distinct identities and controlled data.
+  distinct identities and controlled data. One log or a development refresh proves no cache
+  behaviour.
 
 ## Forms
 
@@ -61,8 +66,10 @@ Framework specifics are in `references/stack-examples.md`; read it when the chan
   and authorizes; a client parse authorizes nothing.
 - Keep raw input and parsed output types apart when the schema transforms values.
 - Read repeated fields as a list; converting a whole form to an object loses them.
-- Await the submission and handle expected and unexpected rejections. Keep entered values, show an
-  actionable message and allow a retry. A pending flag is not a server lock or an idempotency key.
+- Await the submission and handle expected and unexpected rejections. Keep entered values and
+  show an actionable message. Offer a retry only when the error contract says one is safe; check an
+  unknown outcome first. Reset only after confirmed success. A pending flag is not a server lock or
+  an idempotency key.
 - Give each control a persistent label, associate its error text and expose its invalid state.
   After an invalid submission, move focus to the first invalid control or to an error summary.
   Render a form-level rejection once.
@@ -90,9 +97,13 @@ Framework specifics are in `references/stack-examples.md`; read it when the chan
 
 ## Proof
 
-Exercise the change through the real router, build and rendered route: invalid then valid input,
-server and network rejection, retry, response order, back and forward, reload and focus. A pure
-function or a type check proves no navigation, hydration or caching. Report the checks not run.
+Exercise the change through the real router, build and rendered route: invalid input without a
+mutation, then valid input; server and network rejection; retry; response order (a read resolving
+after a mutation, a failed read followed by a successful mutation, a replay after the resource
+changed); back and forward; reload; focus; and the initial HTML before hydration. For navigation,
+also check signed-out public access, protected access, session restoration, sign-out and the
+rejection of an unknown destination. A pure function or a type check proves no navigation,
+hydration or caching. Report the checks not run.
 
 ## Boundaries
 

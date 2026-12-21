@@ -4,11 +4,13 @@ Facts checked against the versions named; recheck the installed version before r
 
 ## React Server Components (Next.js 16.5 App Router)
 
-- `'use client'` marks a module and its imports as client code. Import `server-only` in a server
-  module so the build rejects a client import of it.
+- `'use client'` marks a module and its imports as client code, except functions from a
+  `'use server'` module, which the client calls by reference. Client Components are prerendered to
+  HTML too. Import `server-only` in a server module so the build rejects a client import of it.
 - Cache Components and the previous caching model have different contracts; never mix their
-  options. Cache explicitly with `use cache`; keep request-dependent work outside shared cached
-  scopes, behind a Suspense boundary. `use no cache` is not a cache or security control.
+  options. With Cache Components enabled, cache explicitly with `use cache`; without it, Next.js
+  16.5 rejects the directive. Keep request-dependent work outside shared cached scopes, behind a
+  Suspense boundary. `use no cache` is not a cache or security control.
 - Use the installed `cacheLife`, `cacheTag`, `revalidateTag`, `updateTag` and `revalidatePath`. A
   route pattern and a literal URL invalidate different scopes.
 - `loading.tsx` is a Suspense fallback beneath its layout. `error.tsx` catches descendant render
@@ -31,7 +33,8 @@ Facts checked against the versions named; recheck the installed version before r
 
 - Since SDK 53 the authentication guide uses protected routes; earlier SDKs use redirects.
 - Expo CLI generates typed routes; check the compiler actually consumes them before claiming
-  coverage. Types do not validate incoming values or access.
+  coverage, and never replace them with a hand-written path union. Types do not validate incoming
+  values or access.
 - Routing works in Expo Go; a development build is needed only for missing native capabilities.
 - A file route alone does not set up Universal Links or App Links; verify platform link
   configuration and the real incoming journey.

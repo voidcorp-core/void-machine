@@ -138,3 +138,10 @@ Historical audit and claim classification: docs/plans/skill-audits/void-expo-rou
   focus and error association, boundaries around independent content, 200 after streaming,
   public routes reachable while signed out, route protection not authorizing data.
 - Dropped: per-skill composition lists and version-pinned recipes the official docs own.
+
+Review correction, 2026-12-21: a server function is the exception to the client import graph;
+client code is prerendered to HTML, so render-time browser reads are named; a retry is offered only
+when the error contract says it is safe; reset after confirmed success; freshness choice and the
+one-log warning return to caching; the proof regains the reconciliation scenarios and the
+navigation journeys; `use cache` keeps its Cache Components condition; hand-written route unions
+are refused. The test keeps whitespace inside a line, so a directive stays exact.

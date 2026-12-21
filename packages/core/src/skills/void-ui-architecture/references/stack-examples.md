@@ -8,8 +8,8 @@ Facts checked against the versions named; recheck the installed version before r
   `'use server'` module, which the client calls by reference. Client Components are prerendered to
   HTML too. Import `server-only` in a server module so the build rejects a client import of it.
 - Cache Components and the previous caching model have different contracts; never mix their
-  options. With Cache Components enabled, cache explicitly with `use cache`; without it, Next.js
-  16.5 rejects the directive. Keep request-dependent work outside shared cached scopes, behind a
+  options. With Cache Components, or the older `experimental.useCache` flag, cache explicitly with
+  `use cache`; with neither, Next.js 16.5 rejects the directive. Keep request-dependent work outside shared cached scopes, behind a
   Suspense boundary. `use no cache` is not a cache or security control.
 - Use the installed `cacheLife`, `cacheTag`, `revalidateTag`, `updateTag` and `revalidatePath`. A
   route pattern and a literal URL invalidate different scopes.

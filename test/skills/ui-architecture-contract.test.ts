@@ -6,13 +6,13 @@ const raw = readFileSync(new URL('SKILL.md', dir), 'utf8');
 const body = raw.replace(/^---[\s\S]*?---\n/, '');
 const reference = readFileSync(new URL('references/stack-examples.md', dir), 'utf8');
 /**
- * Sentences in order. Only line breaks and their indentation become one space, so a change inside a
- * line, including a code span such as a directive, changes the pinned text.
+ * Sentences in order. Line breaks between words become one space; a code span keeps its exact
+ * text, even across lines, so a padded or broken directive changes the pinned text.
  */
 const sentencesOf = (text: string): string[] =>
   text
     .replace(/^[ \t]*- /gm, '')
-    .replace(/(?:\n[ \t]*)+/g, ' ')
+    .replace(/`[^`]*`|(?:\n[ \t]*)+/g, (match) => (match.startsWith('`') ? match : ' '))
     .trim()
     .split(/(?<=[.;]) /);
 /**
@@ -52,8 +52,8 @@ const RULES: Array<readonly [string, string[]]> = [
       'Keep it narrow without splitting coherent UI.',
       'Follow the import graph: a client marker makes a module and everything it imports client code, except a server function, which the client calls by reference.',
       'A module without the marker is not server code for that reason.',
-      'Client code is also rendered to the initial HTML on the server.',
-      'A browser API read during render fails there or mismatches at hydration;',
+      'Client code is also rendered to the initial HTML on the server unless the project skips server rendering for it.',
+      'A browser API read during render then fails there or mismatches at hydration;',
       'read it in an effect or a handler.',
       'Server output passed to a client component stays server output;',
       'the client cannot run it again.',
@@ -195,8 +195,8 @@ const REFERENCE: Array<readonly [string, string[]]> = [
       'Import `server-only` in a server module so the build rejects a client import of it.',
       'Cache Components and the previous caching model have different contracts;',
       'never mix their options.',
-      'With Cache Components enabled, cache explicitly with `use cache`;',
-      'without it, Next.js 16.5 rejects the directive.',
+      'With Cache Components, or the older `experimental.useCache` flag, cache explicitly with `use cache`;',
+      'with neither, Next.js 16.5 rejects the directive.',
       'Keep request-dependent work outside shared cached scopes, behind a Suspense boundary.',
       '`use no cache` is not a cache or security control.',
       'Use the installed `cacheLife`, `cacheTag`, `revalidateTag`, `updateTag` and `revalidatePath`.',

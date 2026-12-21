@@ -17,8 +17,9 @@ Framework specifics are in `references/stack-examples.md`; read it when the chan
 - Follow the import graph: a client marker makes a module and everything it imports client code,
   except a server function, which the client calls by reference. A module without the marker is
   not server code for that reason.
-- Client code is also rendered to the initial HTML on the server. A browser API read during render
-  fails there or mismatches at hydration; read it in an effect or a handler.
+- Client code is also rendered to the initial HTML on the server unless the project skips server
+  rendering for it. A browser API read during render then fails there or mismatches at hydration;
+  read it in an effect or a handler.
 - Server output passed to a client component stays server output; the client cannot run it
   again. A new server result needs a navigation or a server call.
 - Cross the boundary only with values the framework serializes. Keep secrets and server-only

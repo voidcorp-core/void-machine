@@ -6,12 +6,12 @@ const read = (path: string): string => readFileSync(new URL(path, skills), 'utf8
 const security = read('void-security/SKILL.md');
 const observability = read('void-observability/SKILL.md');
 const between = (text: string, from: string, to: string): string => text.slice(text.indexOf(from), text.indexOf(to));
-/** Only line breaks and their indentation become one space, so a code span stays exact. */
+/** Line breaks between words become one space; a code span keeps its exact text, even across lines. */
 const sentencesOf = (text: string): string[] =>
   text
     .replace(/^[ \t]*- /gm, '')
     .replace(/\*\*/g, '')
-    .replace(/(?:\n[ \t]*)+/g, ' ')
+    .replace(/`[^`]*`|(?:\n[ \t]*)+/g, (match) => (match.startsWith('`') ? match : ' '))
     .trim()
     .split(/(?<=[.;]) /);
 /**

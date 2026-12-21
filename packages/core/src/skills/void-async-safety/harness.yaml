@@ -1,7 +1,8 @@
-# Harness metadata for this skill. Not part of the Agent Skills
-# specification, and never copied into a consumer project: the SKILL.md
-# beside it stays portable and validates against the official six fields.
-# Read by this repository's graph, and by the installer for `runtimes`.
+# Harness metadata for this skill, outside the Agent Skills specification.
+# Read by this repository's graph and by the void-machine CLI for `runtimes`.
+# The CLI never copies it into a consumer project; `npx skills` copies the
+# whole skill folder, so it can reach one, where no runtime reads it.
+# The SKILL.md beside it stays portable and validates against the official six fields.
 kind: standard
 triggers:
   globs: ["**/webhooks/**", "**/jobs/**", "**/queues/**", "**/workers/**", "**/cron/**", "**/*.worker.ts"]

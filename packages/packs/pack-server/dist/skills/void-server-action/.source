@@ -1,7 +1,20 @@
-Sources for `void-server-action` skill (see `docs/plans/skill-audits/void-server-action.md` for the full audit):
+Sources for `void-server-action`; current audit: docs/plans/skill-audits/void-server-action.md.
 
-- Next.js 16 docs — `'use server'` and defineAction semantics — distilled, not copied.
-- Vercel security guidance — trust-boundary obligations for Server Actions.
-- Solaar's webhook safety implementation — real-world source for withWebhookSafety / defineAction / defineFormAction patterns.
+Official documentation consulted in the P3.6 research on 2026-12-08:
+- React 19.3, use server, authorization and serialization: https://react.dev/reference/rsc/use-server
+- Next.js 16.5.1, async cookies/headers: https://nextjs.org/docs/app/guides/upgrading/version-16
+- Zod 4.6, object stripping and strict objects: https://zod.dev/api
 
-Strategy: native. Distilled from the three sources above and adapted to the void-machine convention where services own domain logic and actions are pure trust-boundary wrappers.
+Additional read on 2026-12-09, Next.js 16.5.1 documentation:
+- Redirect contract: https://nextjs.org/docs/app/api-reference/functions/redirect
+
+Strategy: native boundary decisions with framework-owned execution, not a new wrapper.
+Keep transport, repeated FormData fields, business authorization, exposable results,
+navigation and invalidation. The repeated-field correction came from consumer issue #17 B2.
+Remove the incomplete five-layer skeleton, fictional APIs, universal session requirement,
+JSON-only restriction and automatic defineAction extraction after three occurrences.
+Core security/API/functional/architecture/async/testing/observability retain their responsibilities.
+Historical inspiration included Solaar's webhook implementation; that is not evidence that
+pack-server ships defineAction or defineFormAction. The Next webhook contract stays with its owner.
+Research versions do not establish consumer versions. No new framework/browser transport,
+authentication, database operation or consumer build was executed for this reduction.

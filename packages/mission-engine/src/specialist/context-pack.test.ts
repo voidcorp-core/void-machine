@@ -72,14 +72,81 @@ describe('compileContextPack', () => {
     expect(pack.omitted).toContain('note.md');
   });
 
-  it('declares a truncated diff as a limitation, since a partial diff is not a diff', () => {
+  it.each(['full', 'reduced'] as const)(
+    'counts evidence fences at the diff boundary with a %s lens',
+    (lens) => {
+      for (const length of [356, 357, 358]) {
+        const pack = compileContextPack(input({
+          diff: 'x'.repeat(length),
+          touchedPaths: ['a.ts'],
+          lens,
+          budgetTokens: lens === 'full' ? 100 : 800,
+        }));
+
+        expect(pack.diff).toBe(
+          `<untrusted-evidence>\n${'x'.repeat(Math.min(length, 357))}\n</untrusted-evidence>`,
+        );
+        expect(pack.estimatedTokens).toBe(100);
+        expect(pack.diffTruncated).toBe(length > 357);
+        expect(pack.omitted).toEqual(length > 357 ? ['diff (truncated)', 'a.ts'] : ['a.ts']);
+        expect(pack.touchedPaths).toEqual([]);
+      }
+    },
+  );
+
+  it.each([
+    { lens: 'full', budgetTokens: 11 },
+    { lens: 'reduced', budgetTokens: 88 },
+  ] as const)('keeps fencing at the minimum effective budget: %j', (budget) => {
+    const pack = compileContextPack(input({ ...budget, diff: '', touchedPaths: [] }));
+
+    expect(pack.diff).toBe('<untrusted-evidence>\n\n</untrusted-evidence>');
+    expect(pack.estimatedTokens).toBe(11);
+    expect(pack.diffTruncated).toBe(false);
+    expect(pack.omitted).toEqual([]);
+    expect(parseContextPackValue(pack, BINDING)).toEqual(pack);
+  });
+
+  it.each([
+    { lens: 'full', budgetTokens: 1 },
+    { lens: 'full', budgetTokens: 10 },
+    { lens: 'reduced', budgetTokens: 11 },
+    { lens: 'reduced', budgetTokens: 87 },
+  ] as const)('refuses a budget that cannot carry the diff fence: %j', (budget) => {
+    expect(() => compileContextPack(input({ ...budget, diff: '', touchedPaths: [] })))
+      .toThrow(/CONTEXT_PACK_INVALID.*budget.*11/);
+  });
+
+  it('compiles a maximum-budget diff that survives the parser boundary', () => {
     const pack = compileContextPack(input({
-      diff: 'x'.repeat(40_000),
-      budgetTokens: 100,
+      diff: 'x'.repeat(256_000),
+      touchedPaths: [],
+      budgetTokens: 64_000,
     }));
 
+    expect(parseContextPackValue(JSON.parse(JSON.stringify(pack)), BINDING)).toEqual(pack);
+    expect(pack.estimatedTokens).toBe(64_000);
     expect(pack.diffTruncated).toBe(true);
-    expect(pack.omitted).toContain('diff (truncated)');
+    expect(pack.omitted).toEqual(['diff (truncated)']);
+  });
+
+  it.each([
+    { text: 'x', included: true },
+    { text: 'xx', included: false },
+  ])('admits only an artifact whose fenced cost fits the remainder: %j', ({ text, included }) => {
+    const pack = compileContextPack(input({
+      diff: '',
+      touchedPaths: [],
+      artifacts: [{ path: 'note.md', text }],
+      budgetTokens: 22,
+    }));
+
+    expect(pack.artifacts).toEqual(included
+      ? [{ path: 'note.md', text: `<untrusted-evidence>\n${text}\n</untrusted-evidence>` }]
+      : []);
+    expect(pack.omitted).toEqual(included ? [] : ['note.md']);
+    expect(pack.estimatedTokens).toBe(included ? 22 : 11);
+    expect(parseContextPackValue(pack, BINDING)).toEqual(pack);
   });
 
   it('spends a smaller budget on a reduced lens, which is what makes the floor affordable', () => {

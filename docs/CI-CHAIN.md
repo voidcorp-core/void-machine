@@ -13,9 +13,8 @@ flowchart TD
   Review --> PR[Ready PR targeting develop]
   PR --> Checks[ci and void-enforce]
   Checks --> Authority{Clean review, required checks, up-to-date head}
-  Authority -->|Protected paths or human hold| Person[Human merge decision]
-  Authority -->|Autopilot admissible| Queue[develop merge queue]
-  Person --> Queue
+  Authority --> Person[Person, or an agent they authorized, decides the merge]
+  Person --> Queue[develop merge queue]
   Queue --> Group[merge_group: ci and void-enforce]
   Group --> Develop[Merge into develop]
   Develop --> Promotion[promotion: new draft or existing PR with readiness preserved]
@@ -46,14 +45,13 @@ protected integration path; they are not direct unverified writes to `develop`.
 ## Consumer CI without a queue service
 
 The diagram above describes this repository's configured GitHub queue, not a
-consumer prerequisite. Consumers can merge sequentially with the existing
-Autopilot kernel: an armed PR retains its turn, otherwise the oldest open,
-non-draft PR among tracked tickets takes it. Refresh only the branch whose turn
-it is, then require current review and CI evidence. The merge skill preserves
-this order rather than preferring a newer green PR; real dependencies and durable
-blockers are reported explicitly, never resolved by bypassing the kernel.
+consumer prerequisite. Consumers merge sequentially with `void-merge`, which owns the
+order and refreshes only the branch whose turn it is before requiring current
+review and CI evidence. Real dependencies
+and durable blockers are reported explicitly. The autopilot never merges
+(`adr:559cdd1c`): it ends with one pull request for a person or the queue.
 
-The shipped [CI feedback reference](../packages/core/src/skills/void-verify/references/ci-feedback.md#measure-feedback-before-changing-ci)
+The shipped [CI feedback reference](../packages/core/src/skills/void-implement/references/ci-feedback.md#measure-feedback-before-changing-ci)
 owns the measurement procedure and advisory latency targets. It separates waiting,
 elapsed time, summed job-minutes and billing, includes cancelled/repeated work, and
 requires actual dependency evidence before avoiding a suite on documentation changes.
@@ -81,6 +79,12 @@ with native outcomes; their barrier rejects missing/skipped/cancelled required w
 before archive preparation. Build failure stops build-dependent checks. No test retry
 or suite bail is imposed. The source freshness comparison precedes lifecycle repairs.
 
+The reference step, `pnpm skills:check-references`, also refuses skill, agent, command
+and pack prose that names a hook no plugin manifest runs, or a `@voidcorp/` specifier
+no workspace package exports. A promised guard that never runs is worse than none.
+Third-party npm package names stay outside CI: proving them needs the network, and a
+network result is not a deterministic gate.
+
 Three explicit OS jobs retain the exact required names `install conformance
 (ubuntu-latest)`, `(macos-latest)` and `(windows-latest)`. Native YAML anchors share their
 steps. A non-applicable job is skipped, not a passed consumer test; unlike a filtered
@@ -104,26 +108,6 @@ non-success before heavy work. Ready/synchronize events refresh proof; existing 
 promotions remain ready and new promotions stay draft until a human prepares them.
 Only obsolete PR runs cancel. Main publication and distinct queue groups never coalesce.
 No operation here marks ready, merges or publishes to main.
-
-Autopilot reads current checks through one adapter for both its tick and the
-merge/arm guard. GitHub's rollup can retain a draft failure alongside the ready
-success on the same SHA. The adapter reads all context pages and joins Actions
-runs by check-suite identity. A higher `run_number` replaces a same-name job only
-for the same application, workflow, `pull_request` event and exact PR/head/base
-association, including repository IDs and SHAs. It never selects by conclusion,
-completion time or display workflow name. Separate producers, other events,
-missing associations and ambiguous same-suite reruns retain their outcomes.
-Current pending or failed workflows also block before replacement jobs appear.
-A same-head, same-branch PR workflow with absent or ambiguous PR association stays
-non-success even without jobs; an explicit association only to other PRs remains
-unrelated. Uncertain association cannot supersede another run's result.
-
-Both API surfaces are bounded to ten pages of 100; missing fields, duplicate IDs,
-count/cursor gaps, GraphQL errors or a changed head refuse observation. Classic
-status contexts remain checks; a confirmed empty repository still reports none.
-This requires read access to the Actions API as well as checks; an access failure
-is explicit, never a green fallback. Queue proof semantics and GitHub protection
-are unchanged. See the [current-check decision](decisions-log/2026-11-06-current-pull-request-checks--40cc09ad-6073-4521-aa02-f034818028e0.md).
 
 ## Release job dependencies
 

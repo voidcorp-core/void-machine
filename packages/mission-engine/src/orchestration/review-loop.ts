@@ -182,7 +182,8 @@ function sameNativeDispatch(left: CanonicalEvent, right: CanonicalEvent): boolea
 }
 
 /** Native identity is reusable only through an intact committed-subject invocation. */
-function boundNativeRequest(events: readonly CanonicalEvent[], envelope: CompletionEnvelope): CanonicalEvent | undefined {
+export function boundNativeRequest(events: readonly CanonicalEvent[],
+  envelope: Pick<CompletionEnvelope, 'event' | 'completion' | 'contextId'>): CanonicalEvent | undefined {
   const { event, completion, contextId } = envelope;
   const receipt = completion.review;
   const subject = reviewField(event, 'reviewSubject');

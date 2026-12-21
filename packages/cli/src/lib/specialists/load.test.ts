@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { loadSpecialists, MAX_SPECIALIST_FILE_BYTES, parseSpecialistYaml } from './load.js';
 
@@ -60,5 +61,18 @@ describe('loadSpecialists', () => {
     writeFileSync(outside, YAML_CONTRACT);
     symlinkSync(outside, join(root, 'specialists', 'escape.yaml'));
     await expect(loadSpecialists(root)).rejects.toThrow(/symbolic link/i);
+  });
+});
+
+// Reading the diff, the touched files in a few parallel batches, one or two
+// searches and the answer take eight to nine turns. With two or three, 27
+// launched reviews had to be relaunched before they returned a report.
+describe('shipped specialist budgets', () => {
+  it('leave every core specialist enough turns to read a diff and answer', async () => {
+    const coreSource = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'core', 'src');
+    const contracts = await loadSpecialists(coreSource);
+
+    expect(contracts.length).toBeGreaterThan(0);
+    expect(contracts.filter((contract) => contract.budgets.maxTurns < 8).map((contract) => contract.name)).toEqual([]);
   });
 });

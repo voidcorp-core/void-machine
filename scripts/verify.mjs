@@ -16,6 +16,7 @@ export const GATES = [
   { id: 'publish-safety', run: ['pnpm', 'check:publish'] },
   { id: 'package-size', run: ['pnpm', 'check:size'] },
   { id: 'build', run: ['pnpm', 'build'] },
+  { id: 'package-boundaries', run: ['pnpm', 'boundaries:check'] },
   { id: 'self-host-sync', run: ['node', 'packages/cli/dist/bin/void-machine.mjs', 'self-host', 'sync'] },
   { id: 'self-host-doctor', run: ['node', 'packages/cli/dist/bin/void-machine.mjs', 'self-host', 'doctor'] },
   { id: 'typecheck', run: ['pnpm', 'typecheck'] },

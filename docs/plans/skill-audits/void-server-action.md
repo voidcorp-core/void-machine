@@ -54,3 +54,31 @@ Native — distilled from Next.js 16 docs (`'use server'`, `defineAction` semant
 ## Revision 2026-06-19 — multi-value FormData (issue #17 cluster B, B2)
 
 The skill taught `Object.fromEntries(formData)` as the FormData→Zod bridge. That collapses a repeated field (multi-select, checkbox group, `<input multiple>`) to its last value — a silent data-loss bug, observed in a consumer project. Fixed the guidance: read repeatable fields with `formData.getAll(name)` and validate with `z.array(...)`; `Object.fromEntries` is acceptable only for known single-value forms. Companion note added to `pack-react:form-pattern` (the native-form path).
+
+
+## 2026-12-09 — P3.6d residual guidance
+
+The original audit above is historical. This section supersedes its current promises.
+The skill name remains; no retirement or consumer migration occurs in this unit.
+
+Keep transport, repeated fields, business authorization, exposable results, navigation
+and invalidation. React serialization supports Date/BigInt; it is not a JSON protocol.
+Public actions do not need a fictional universal session API. Zod object stripping is
+not rejection of unknown keys, and Next.js 16 request APIs require awaiting.
+
+| Removed responsibility or claim | Better owner or proof |
+| --- | --- |
+| Five-layer skeleton with absent APIs | Consumer services/provider contracts and core boundary skills |
+| defineAction after three occurrences | Existing application boundaries; no replacement wrapper |
+| JSON-only return restriction | Installed React serialization contract and real exchange |
+| Universal session and fixed action quotas | Business permission and `void-rate-limit-strategy` |
+| Duplicated logs, architecture, result and test recipes | Core observability, architecture, functional, API and testing |
+
+The 2026-06-19 repeated-field fix remains: use getAll for repeated fields and validate arrays.
+The pack description no longer promises defineAction, defineFormAction or a webhook wrapper.
+
+Sources and research versions are in the skill `.source`. Removals follow existing
+owners and concrete contract defects, never absence of usage. No new logic, SDK,
+backend or consumer configuration is introduced. Existing Squawk, webhook, Next and
+React evidence is reused without rerunning probes. Consumer builds and Redis/auth/DB
+operations remain unexecuted; harness builds cannot certify those boundaries.

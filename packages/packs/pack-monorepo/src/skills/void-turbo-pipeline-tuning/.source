@@ -1,7 +1,14 @@
-Sources for `void-turbo-pipeline-tuning` skill (see `docs/plans/skill-audits/void-turbo-pipeline-tuning.md` for the full audit):
+Sources for void-turbo-pipeline-tuning:
 
-- Turborepo docs — official guidance on dependsOn, outputs, and cache keys
-- Vercel best-practices guide — remote-cache and pipeline tuning recommendations
-- Repeated stumbles on real monorepos — the "bug -> cause -> fix" table for the 5 most common pipeline failures
+- Turborepo 2.11.14 configuration reference:
+  https://github.com/vercel/turborepo/blob/v2.11.14/apps/docs/content/docs/reference/configuration.mdx
+- Turborepo 2.11.14 run reference:
+  https://github.com/vercel/turborepo/blob/v2.11.14/apps/docs/content/docs/reference/run.mdx
 
-Strategy: distill. Condenses Turborepo and Vercel guidance plus real-world failure patterns into a focused tuning skill, including when to leave defaults alone.
+Adaptation: task edges, cache inputs and restored artifacts require judgment tied
+to the installed version and measured work. Correct the earlier examples for
+outputs omission, replaced inputs, named tasks, persistent tasks, companions and
+verbosity. Drop arbitrary remote-cache thresholds and unsupported symptom fixes.
+No external tutorial is copied, no Turbo dependency added, and reading the tagged
+docs does not claim successful execution. Historical motivation and corrections:
+ docs/plans/skill-audits/void-turbo-pipeline-tuning.md.

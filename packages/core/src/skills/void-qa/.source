@@ -5,7 +5,7 @@ Sources for `void-qa` skill (see `docs/plans/skill-audits/void-qa.md` for the fu
 - gstack /design-review (1952 LOC), live half — the live-screenshot visual QA is re-homed here as the "visual pass" that COMPOSES `void-ui-review` (which already owns the visual-craft methodology: register split, squint test, interaction-state coverage, technical audit). This skill drives the browser; void-ui-review supplies the bar. No duplication.
 - REPOINTED, not ported: every gstack `$B <cmd>` browse-daemon call (goto/snapshot/click/fill/console/viewport/screenshot) maps onto the `mcp__claude-in-chrome__*` MCP tools (navigate/computer/read_page/form_input/read_console_messages/resize_window/gif_creator/read_network_requests), with `tabs_context_mcp` called first. Full daemon port was ~190 CDP/Chromium files and weeks of work; the re-point is the same prose on a browser layer Claude Code already ships. This IS the epic's "Vague 4" claude-in-chrome re-point.
 - REJECTED (gstack runtime, not doctrine): the browse binary + `./setup` + bun bootstrap, CDP-mode detection, gbrain/learnings search + log, telemetry/review-log, the `~/.gstack/projects` + chromium-profile cookie import (claude-in-chrome uses the user's real logged-in Chrome, so cookie import is moot — documented as a rejection per the ticket), TESTING.md / CLAUDE.md auto-edit.
-- REJECTED (scope creep, routed elsewhere): the entire Test-Framework-Bootstrap block (detect runtime → research → install → write TESTING.md). Standing up a test framework is `void-tdd`/`void-testing`, not QA. A QA skill that also bootstraps a framework is two subjects; the ticket's "un sujet, un skill" forbids it.
+- REJECTED (scope creep, routed elsewhere): the entire Test-Framework-Bootstrap block (detect runtime → research → install → write TESTING.md). Standing up a test framework is `void-tdd`, not QA. A QA skill that also bootstraps a framework is two subjects; the ticket's "un sujet, un skill" forbids it.
 
 Strategy: distill + repoint. One skill, one subject ("live browser QA of a running web app"). qa-only folds in as a mode; the visual pass composes ui-review; the regression test composes tdd/testing. < 30% overlap is structural: this drives the browser + functional/fix loop; ui-review judges visuals; devex-audit audits dev surfaces; tdd/testing author suites.
 
@@ -13,3 +13,31 @@ Companion change (same ticket, gated by Folpe): the "Never use mcp__claude-in-ch
 
 DEV-444 adaptation: UI evidence now covers mobile and desktop applicable states, carries the current
 diff identity, and is handed to a fresh Visual Craft Director; unavailable browser proof blocks.
+
+2026-12-20, P6.R5: the 2026-12-19 comparison audit asks for a contract map for APIs, CLIs and
+webhooks (useful on Codex, which has no claude-in-chrome) and a worst-case pass. Sources, rewritten:
+- gstack qa/sections/system-functional.md at commit 919b0d5
+  (https://github.com/garrytan/gstack/blob/919b0d5/qa/sections/system-functional.md): the
+  contract map (success as final effect, one probe per input rule, access, CLI process, state
+  transitions, timeout, bounded retry, duplicates, concurrency in both orders, partial failure),
+  the outcome vocabulary, no exactly-once assumption, a missing service blocks.
+- gstack qa/sections/worst-case.md at the same commit: data only through fixture or mock layers,
+  never a database or remote API; each rendered value mapped to its real limit; empty, one and
+  many states; hard widths, zoom, dark and RTL; Broken, Ugly, Fragile, decisions, held up.
+Not adopted: the `?qa-data=` URL switch, the gstack design-lint binary, the scratch-folder tree
+snapshot and the report templates, which belong to the gstack runtime.
+Rewrite of the browser part: 11.8 KB to about 7.2 KB with the two new parts. Cut: the gstack
+`$B` command mapping table (that daemon is gone), the composition list (now one boundary
+sentence), the final rule and the anti-rules, each kept as a rule where it still applies.
+Review correction (same PR): the independent review found rules the rewrite had dropped. Restored:
+diff-aware delivery reuses void-implement's bounded correction cycle and stops once the contract is
+proven; drift self-regulation applies to broad audits only; the health-score rubric; the verified,
+best-effort and reverted classification; the ban on editing CI and agent instruction files;
+credential redaction across the whole report. Added for the contract map: without an isolated,
+resettable setup a state-changing probe is blocked and the agent asks; never production or shared
+data, never a real payment, email or outbound webhook. The split with void-devex-audit is stated:
+behavior against its contract here, developer experience there.
+Codex review, same batch: also restored the full-baseline regression rerun, the stop on a refused
+site permission and on an unexpected tangent, form submission, annotated static captures shown to
+the user, synthetic credentials for probes, and "no forbidden state change" (a logged rejection is
+legitimate). The worst-case pass may read the component and data path to find real limits.

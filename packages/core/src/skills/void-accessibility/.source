@@ -8,8 +8,8 @@ Sources for `void-accessibility` skill (see `docs/plans/skill-audits/void-access
 - Folpe mobile-first dual-quality — PHILOSOPHY.md (this repo)
 - citypaul/.dotfiles a11y notes
 
-Strategy: distill. Compose with frontend-design (separate skill, vendored from Vercel plugin).
+Strategy: distill. Compose with frontend-design (separate skill, distilled from Anthropic's frontend-design plugin).
 
-Companion hooks: axe-precommit, viewport-screenshot-gate (shared with frontend-design).
+Companion hooks: none. Rendered axe, keyboard checks and actual capture review remain required by the skill; the unwired scripts were retired in P2.11. The former axe-static dependency was unavailable on npm.
 
-Stack-specific Tappable helper + Radix-wrapped @repo/ui + axe-core integration in pack-nextjs-pwa.
+Tappable and the Radix-wrapped @repo/ui are project-owned; no pack ships them.

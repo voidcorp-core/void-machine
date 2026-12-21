@@ -1,7 +1,32 @@
-Sources for `void-eas-build-profile` skill (see `docs/plans/skill-audits/void-eas-build-profile.md` for the full audit):
+Strategy: distill official Expo guidance; replace copied option catalogues with
+project decisions and a real offline invocation of the upstream validator.
+P3.1a audit: docs/plans/skill-audits/void-eas-build-profile.md (2026-12-08).
+The 2026-06-01 audit had no precise URL; this replaces that provenance gap.
 
-- Expo / EAS Build official documentation — no URL recorded in the audit — distilled the documented 3-profile eas.json convention (development/preview/production) and the per-option motivation that the docs scatter; added the void-machine defaults (APP_VARIANT side-by-side installs, secrets via `eas secret`, autoIncrement).
+Executable owner: @expo/eas-json 28.2.0, MIT, EAS CLI repository v28.2.0,
+commit 15f2b9573593adb258b2bb5a67d12bdb24d40ed4.
+- https://raw.githubusercontent.com/expo/eas-cli/v28.2.0/packages/eas-json/src/index.ts
+- https://raw.githubusercontent.com/expo/eas-cli/v28.2.0/packages/eas-json/src/accessor.ts
+- https://raw.githubusercontent.com/expo/eas-cli/v28.2.0/packages/eas-json/src/utils.ts
+- https://raw.githubusercontent.com/expo/eas-cli/v28.2.0/packages/eas-json/src/build/resolver.ts
+- https://raw.githubusercontent.com/expo/eas-cli/v28.2.0/packages/eas-json/src/build/schema.ts
+Use public exports only; do not vendor Joi or the schema.
 
-No external skill ships this verbatim; authored by distilling the official EAS Build docs into the void-machine eas.json convention.
+Official documentation read 2026-12-08; mutable pages, not consumer-version proof:
+- https://docs.expo.dev/build/eas-json/ (revision 2026-11-02)
+- https://docs.expo.dev/eas/environment-variables/ (revision 2026-11-02)
+- https://docs.expo.dev/build-reference/local-builds/ (revision 2026-11-02)
+- https://docs.expo.dev/versions/latest/sdk/router/ (SDK 58, Router ~58.0.34)
 
-Strategy: distill. Extract the load-bearing why behind each profile option and ship the void-machine 3-profile template, rather than copy a stale scaffold.
+Adaptation: no fixed profile count or global credentials recipe. Keep variant,
+environment, distribution and verification decisions. Correct Router, app-bundle,
+env visibility and local/cloud claims. Dependency adoption remains explicit;
+a shipped script and repository test do not activate a consumer gate.
+
+Fresh-install policy, verified 2026-12-08:
+- https://raw.githubusercontent.com/pnpm/pnpm/v12.23.0/pnpm/docs/settings/build.md
+  allowBuilds false denies execution and cached builds; strictDepBuilds remains active.
+- Installed bunyan@1.8.15/package.json: dtrace-provider is optional.
+- Installed dtrace-provider@0.8.8/dtrace-provider.js: absent native binding uses
+  its own stub unless NODE_DTRACE_PROVIDER_REQUIRE requests hard failure.
+The workspace denies this optional tracer build instead of authorizing native code.

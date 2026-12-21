@@ -34,6 +34,9 @@ const harnessManifestSchema = z.strictObject({
     .strictObject({ globs: stringList.optional(), extensions: stringList.optional(), tools: stringList.optional() })
     .optional(),
   success_signal: z.string().optional(),
+  // Claude Code execution fields, added to the installed Claude copy only (see
+  // claude-skill-frontmatter.ts). The source SKILL.md stays within the spec.
+  claude: z.strictObject({ context: z.literal('fork'), agent: z.string().min(1).optional() }).optional(),
 });
 
 export type HarnessManifest = z.infer<typeof harnessManifestSchema>;

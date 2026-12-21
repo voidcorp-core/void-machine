@@ -11,7 +11,13 @@ set -euo pipefail
 
 FAILED=0
 DESCRIPTION_TARGET=250
-DESCRIPTION_CAP=500
+DESCRIPTION_CAP=250
+# Aggregate budget for the skill listing the model sees: name plus description of every
+# skill not hidden by disable-model-invocation, core and packs. Claude Code fits its listing
+# into 1% of the context window, shared with every other plugin, and drops the descriptions
+# of the least-used skills beyond it. A ratchet: each unit that shrinks the catalogue lowers
+# it; nothing raises it. Target after the 9.0 rewrites: 6000 (adr:d27ece75).
+SKILL_LISTING_CAP=10380
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
 echo "anti-bloat-check"
@@ -55,11 +61,11 @@ done <<<"$HOOK_FILES"
 # Frontmatter discovery budget (rule 4): skills (core + packs) + agents.
 # Above-target descriptions remain valid, but the note keeps their catalogue
 # cost visible. Only the hard cap blocks the change.
-echo "  rule 4: frontmatter description target $DESCRIPTION_TARGET chars, hard cap $DESCRIPTION_CAP chars"
+echo "  rule 4: frontmatter description target $DESCRIPTION_TARGET chars, hard cap $DESCRIPTION_CAP chars, skill listing cap $SKILL_LISTING_CAP chars"
 SPECIALIST_FILES=$(find packages/core/src/specialists -maxdepth 1 -type f -name '*.yaml' 2>/dev/null || true)
 DESC_FILES=$(printf "%s\n" "$SKILL_FILES"; ls packages/core/src/agents/*.md 2>/dev/null || true; printf "%s\n" "$SPECIALIST_FILES")
 if ! printf "%s\n" "$DESC_FILES" \
-  | node "$SCRIPT_DIR/check-description-budgets.mjs" "$DESCRIPTION_TARGET" "$DESCRIPTION_CAP"; then
+  | node "$SCRIPT_DIR/check-description-budgets.mjs" "$DESCRIPTION_TARGET" "$DESCRIPTION_CAP" "$SKILL_LISTING_CAP"; then
   FAILED=1
 fi
 

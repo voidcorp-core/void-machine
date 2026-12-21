@@ -10,9 +10,9 @@ Sources for `void-implement` skill (see `docs/plans/skill-audits/void-implement.
   never point at a skill that no longer exists.
 - Composes (does not reimplement): tdd, testing,
   hexagonal-architecture, domain-driven-design,
-  frontend-design, accessibility, security-guidance,
+  frontend-design, accessibility, void-security,
   code-review, verify,
-  commit-discipline, security-audit, ui-review; agents
+  ui-review; agents
   type-design-analyzer, doctrine-critic, silent-failure-hunter; gstack /qa
   (browser QA until Vague 4). The impeccable audit methodology is now vendored as
   ui-review (DEV-389), not an external dependency.
@@ -37,3 +37,29 @@ Strategy: author. The load-bearing idea is the predicate-keyed triage: speed
 comes from skipping passes whose trigger is false, never from skipping an
 ALWAYS pass. This is the "an expert team would cover all of it" guarantee made
 operational, and the anti-loophole against "go fast" pressure.
+
+Commit judgment absorbed from the retired commit-discipline skill (P2.6):
+- Conventional Commits — https://www.conventionalcommits.org — breaking-change and issue references.
+- Folpe “always say why” — substantive changes retain rationale.
+- citypaul/.dotfiles — https://github.com/citypaul/.dotfiles — commit guidance.
+Only coherent, valid, reversible intent and accurate attribution remain here. Syntax belongs to
+the project's configured validator; the source repository uses commitlint, but init does not
+install it into consumers. Format tables and examples were removed, not copied into implement.
+
+Absorption of void-verify (2026-12-20, P6.R3 of the 9.0 plan; audit: fold verify into implement,
+zero tests executed is red). Its CI references moved to references/. Its sources follow, historical.
+
+Sources for `void-verify` skill (see `docs/plans/skill-audits/void-verify.md` for full audit):
+
+- superpowers/verify — primary (checklist + observation discipline).
+- citypaul/.dotfiles completion checklists — TS-strict checklist items.
+- Atul Gawande "The Checklist Manifesto" — principle that checklists prevent omissions even for experts.
+- NASA Power of Ten (informal "if it cannot fail, document why").
+
+- gstack /ship — VENDORED (DEV-388): the Plan-Completion Audit (item-by-item DONE/PARTIAL/NOT-DONE/CHANGED/UNVERIFIABLE, the honesty rule "handling a deliverable is not the deliverable", per-item confirmation for UNVERIFIABLE, scope-drift) + the named-excuse rationalization list. The 12-item checklist verifies the build; this verifies you built what was specified.
+
+Strategy: distill. Slim skill. Adapted for void-machine's specific signal set (12 items, each mapped to a skill or hook).
+
+No new hooks (composes with all existing).
+
+- GitHub Actions event, concurrency and merge-queue documentation: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows ; https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency ; https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue

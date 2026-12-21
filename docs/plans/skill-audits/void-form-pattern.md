@@ -2,25 +2,28 @@
 skill: form-pattern
 pack: harness-react
 status: shipped
-strategy: distill
-target_loc: 200
-audit_date: 2026-06-01
+strategy: reduce
+audit_date: 2026-12-09
 ---
 
-# Audit: harness-react:form-pattern
+# React form interaction judgment
 
-**Need.** Forms are a recurring "where does the validation live, who handles errors, how does submit interact with Server Actions" question. Default stack (react-hook-form + Zod resolver + shared schema with Server Action) eliminates the question.
+Retain validation/submission choices, associated errors, useful focus and recovery.
+The 2026-06-01 RHF/Zod adaptation supplied incomplete application code and universal library rules.
+This revision removes that skeleton while preserving the 2026-06-19 repeated-FormData warning.
 
-**Wins.** Canonical skeleton with the 5 things-to-notice annotated. Schema sharing pattern (one Zod import, both sides) prevents drift. "When NOT to use" section catches the single-field case.
+[RHF 7.93.0 implementation](https://github.com/react-hook-form/react-hook-form/blob/v7.93.0/src/logic/createFormControl.ts)
+and [resolvers 5.3.0](https://github.com/react-hook-form/resolvers/blob/v5.3.0/README.md)
+support the distinction between pending state and idempotence, raw input and transformed output,
+and usable field references versus root errors. Rejected callbacks need handling.
+Research read these exact sources on 2026-12-08; no installed RHF/resolver/Zod combination was executed.
+The observed v7.0.12 resolver tag/manifest mismatch supports no v7 compatibility claim.
 
-**Loses to.** Single-field forms (use native HTML + Server Action). File-only uploads. Multi-step wizards (consider state machine).
+[WAI error association](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA21)
+and [labels](https://www.w3.org/WAI/tutorials/forms/labels/) support the error contract.
+Core accessibility remains the owner of the common rules; this skill retains the form-specific focus journey.
+Core security and async safety own authorization and idempotence. Shared form state is allowed at its useful owner.
 
-**Composes with.** `harness-server:server-action` (submit target; shared schema). `harness:security-guidance` (Zod = trust boundary). `harness-react:state-architecture` (form state is local). `harness-react:accessibility-check` (labels, role=alert, focus).
-
-**Why not in core.** react-hook-form is React-specific. Server-side form handling (Server Actions) is server-pack concern; client UX orchestration is react-pack concern.
-
-**Sources.** react-hook-form docs, @hookform/resolvers Zod adapter, distilled by repeated form bugs on real projects.
-
-## Revision 2026-06-19 — repeatable-field caution (issue #17 cluster B, B2)
-
-Added a caution to the native-`<form action>` path: when the Server Action reads FormData directly, repeatable fields must use `getAll` + `z.array`, never `Object.fromEntries` (drops all but the last value). The canonical fix lives in `harness-server:server-action`; this is the cross-reference from the component side.
+Consumer proof follows the changed form: invalid/valid input, business/network rejection, preserved values,
+useful focus and successful retry. Server tests separately establish authorization and duplicate protection.
+No consumer form, assistive interaction, library installation or passing application test is claimed here.

@@ -21,7 +21,9 @@
       "!**/dist",
       "!**/templates",
       "!**/generated",
-      "!**/*.d.ts"
+      "!**/*.d.ts",
+      "!packages/core/src/skills/void-security/scripts/guard.mjs",
+      "!packages/core/src/skills/void-setup/scripts/version-check.mjs"
     ]
   },
   "linter": {
@@ -36,6 +38,12 @@
       },
       "correctness": {
         "noUndeclaredDependencies": "error"
+      },
+      "style": {
+        "noEnum": "error"
+      },
+      "nursery": {
+        "useExhaustiveSwitchCases": "error"
       }
     }
   },

@@ -34,17 +34,20 @@ Two long-lived branches, with different gates and different levels of autonomy.
 
 | | `develop` | `main` |
 |---|---|---|
-| Merged by | Autopilot after a clean local independent review and required CI, through the merge queue; protected paths go to a person | a human, after reading the change as a whole; `void-enforce` refuses an armed auto-merge |
+| Merged by | a person, or an agent they authorized, through the merge queue after a clean local independent review and required CI; the autopilot never merges, and protected paths go to a person | a human, after reading the change as a whole; `void-enforce` refuses an armed auto-merge |
 | Guarantees | the suite passed and the doctrine floor held | the above, plus a human said yes |
 | CI (`ci.yml`, `void-enforce.yml`) | job set of `main`, plus the `merge_group` trigger | identical job set to `develop`, no merge queue |
 | `release.yml` | never fires | fires on every push: release-please, then publish |
 | Server-side protection | deterministic required checks, no force-push, no deletion | deterministic required checks and human promotion |
 
-**`develop` uses the same deterministic checks as `main`.** Autopilot requires
-one local independent review in a fresh read-only context, bound to the exact
-head, base and acceptance criteria. Missing, stale or blocking review evidence
-refuses automatic merge. The coordinator owns that evidence; GitHub does not
-recertify it through a second model review, signature bridge or verdict ledger.
+**`develop` uses the same deterministic checks as `main`.** GitHub enforces only
+those checks. The review is a rule for whoever merges: no merge without one local
+independent review in a fresh read-only context, bound to the exact head, base and
+acceptance criteria; missing, stale or blocking evidence means no merge. For the
+autopilot's final pull request, that evidence is its list of per-ticket review
+receipts, and the autopilot itself never merges (`adr:559cdd1c`). The person who
+merges owns that evidence; GitHub does not recertify it through a second model
+review, signature bridge or verdict ledger.
 External contributions require maintainer review. This trusts the coordinator's
 local rights and deliberately gives up the separate review App's credential
 boundary. See the [superseding decision](decisions-log/2026-10-23-local-review-reusable-ci--b75aa91f-01a4-403d-924a-78192b2d09e4.md).
@@ -513,7 +516,7 @@ release runs remain on `main`. Push to `main` and manual CI still run. No remote
 protection is changed. Work on merge-control paths still requires human integration.
 
 Consumers receive the same executable guard and workflow template beside installed
-`void-verify` skills. See [the adoption procedure](../packages/core/src/skills/void-verify/references/ci-feedback.md).
+`void-implement` skills. See [the adoption procedure](../packages/core/src/skills/void-implement/references/ci-feedback.md).
 Adoption is explicit and preserves each project's real validation commands, review
 and enforcement. The reusable enforcement caller declares ready/draft transitions
 and merge-group events, and alone owns PR cancellation; the callee uses an immutable

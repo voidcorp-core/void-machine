@@ -6,7 +6,7 @@ description: "Critique a written plan (not a diff) via four lenses: CEO premise/
 # Plan review
 
 Critique a written plan within its accepted scope before execution. `void-brainstorm` resolves
-intent and credible alternatives; `void-plan` authors the sequence. This skill proposes findings,
+intent and credible alternatives; `void-ticket` authors the sequence. This skill proposes findings,
 not code or a rewritten plan. **Attribution**: see `.source`.
 
 ## Review contract
@@ -32,7 +32,7 @@ automatic expansion, confidence rating or universal file-count threshold applies
   an assertion for every line.
 - **Design** (UI only): assess hierarchy, applicable interaction states, mobile/desktop behavior,
   keyboard access and accessibility. Explain concrete defects and their affected journey.
-  `void-frontend-design`, `void-accessibility` and `void-ui-review` supply the design standards.
+  `void-frontend-design` and `void-accessibility` supply the design standards.
 - **DevEx** (API/CLI/SDK/docs only): examine setup to first useful result, naming/defaults, errors,
   examples, upgrade path and supported environments. Use contextual agreed objectives and actual
   journey evidence when available. No universal TTHW deadline or numeric approval score.

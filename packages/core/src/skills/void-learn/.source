@@ -10,4 +10,14 @@ Strategy: fuse + distill. Three doors to one action ("capture a lesson") separat
 
 What we reject:
 - A Stop nudge hook to auto-remind at cycle close — evaluated and rejected: a Stop payload carries no session-start reference or merge signal, so "cycle closed" cannot be detected reliably, and a false-firing nudge erodes trust more than it helps. Auto-discovery via the broad description + triggers is the primary mechanism. See the audit note.
-- The obsolescence-audit machinery as prose — it lives in the CLI (`void-machine audit`, #70/#72); the skill interprets the report, it does not reimplement it.
+- The obsolescence-audit machinery as prose. The `void-machine audit` command it pointed to (#70/#72) no longer exists; the skill now inspects concrete evidence on request (see "Requested evaluation" in SKILL.md) instead of interpreting a report.
+
+Rewrite (2026-12-20, P6.R2): 13.4 KB to about 5.5 KB, under the 6 KB target of the 2026-12-19
+comparison audit. From Matt Pocock's retro skill (https://github.com/mattpocock/skills,
+skills/engineering/retro): classify a lesson as mechanical or judgment; a mechanical one becomes
+a deterministic check (lint rule, hook, CI job) and only judgment stays in prose. Kept: the
+signals, the routing question, the three destinations, the proposal and explicit yes, conflict
+handling, the section table (still the only list, now tested against
+docs/PROJECT-DOCTRINE-FORMAT.md), the issue bar, the end-of-cycle ritual, the drop rules and the
+local-only telemetry. Folded: the verification checklist, the final-rule diagram and the
+composition list, which restated the body.

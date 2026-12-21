@@ -30,7 +30,7 @@ it('observes the exact released archive and actually installed v3 agent without 
     expect(await readFile(path, 'utf8')).toBe(compiled.content);
     const current = (await loadSpecialists(CORE)).find(value => value.id === visual.id);
     if (!current) throw new Error('Expected current visual contract.');
-    expect(current.version).toBe(4);
+    expect(current.version).toBe(5);
     await writeFile(path, compileCodexSpecialist(current).content);
     await expect(observeSpecialistMigrationAssets(CORE, root, 'codex'))
       .rejects.toThrow('SPECIALIST_CONTRACT_MIGRATION_NATIVE');

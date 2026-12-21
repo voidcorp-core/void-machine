@@ -124,12 +124,12 @@ A throwaway implementation is not an acceptable initial state. It is debt that h
 These rules apply to ALL my projects regardless of stack. Project-specific exceptions go in `.void/PROJECT-DOCTRINE.md` with an ADR.
 
 - **Use the project logger in application code.** Reject console calls through the existing project linter; limit exceptions to legitimate CLI/script output and the logger transport. Verify configuration and coverage before claiming enforcement. See `void-observability`.
-- **No em dashes or emojis as AI-slop filler.** Both are allowed where they carry meaning (typographic separators in prose, glyphs in code such as the render layer); just do not sprinkle them decoratively. A taste rule carried by the `void-commit-discipline` skill, deliberately **not** a hard CI gate (DECISIONS.md, 2026-06-01).
-- **No `process.env.*` directly in business code.** Use Zod-validated `@repo/core/env` (`void-security-guidance` skill). This governs the app's OWN secrets; a customer-provided credential (BYO key) is application data — store it encrypted at rest per tenant (master key in env), not in env itself.
+- **No em dashes or emojis as AI-slop filler.** Both are allowed where they carry meaning (typographic separators in prose, glyphs in code such as the render layer); just do not sprinkle them decoratively. A prose rule of this philosophy, deliberately **not** a hard CI gate (DECISIONS.md, 2026-06-01).
+- **No `process.env.*` directly in business code.** Use Zod-validated `@repo/core/env` (`void-security` skill). This governs the app's OWN secrets; a customer-provided credential (BYO key) is application data — store it encrypted at rest per tenant (master key in env), not in env itself.
 - **Read the official documentation of any third-party tool BEFORE writing its config or wrapping its SDK.** Shortcuts based on assumed semantics produce subtle bugs that take hours to find. (Anti-rustine, formalized.)
 - **Match file naming exactly** per the convention of the active pack (e.g. `Name.tsx`, `Name.helper.ts`, `Name.test.ts`).
-- **No unverified escape from TypeScript checks.** Reject explicit `any` through the existing syntax-aware linter and implicit `any` through strict typechecking. Prefer `unknown` plus narrowing; assertions need an identifiable guarantee. See `void-typescript-strict`.
-- **No raw SQL string concatenation.** Parameterized queries via Drizzle. (`void-security-guidance` skill.)
+- **No unverified escape from TypeScript checks.** Reject explicit `any` through the existing syntax-aware linter and implicit `any` through strict typechecking. Prefer `unknown` plus narrowing; assertions need an identifiable guarantee. See `void-functional`.
+- **No raw SQL string concatenation.** Parameterized queries via Drizzle. (`void-security` skill.)
 - **Auth via Better-Auth (or Clerk opt-in).** Never hand-rolled password hashing, session tokens, or CSRF.
 - **Server Actions live in `apps/<app>/src/actions/`** (or framework equivalent). Never in shared packages.
 
@@ -193,6 +193,12 @@ Concrete invariants enforced by `void-frontend-design` + `void-accessibility` sk
 
 Source: Folpe operating principle. Translated into mechanical checks via `void-accessibility`, `void-frontend-design`, and the `pack-react` / `pack-pwa` design-review hooks.
 
+## Dépendre, ne pas copier
+
+Lorsqu'un skill externe couvre mieux un besoin, déclarer cette dépendance et vérifier sa présence.
+Ne pas recopier son contenu. Réécrire seulement les adaptations propres à Void, avec leur provenance.
+Cette règle vaut pour les skills spécialisés d'un domaine. Les skills de méthode restent à Void : on y distille les meilleures idées externes, avec provenance.
+
 ## Harness self-evolution — feedback and requested evaluation (HITL strict)
 
 The harness must evolve from real usage in real projects, like citypaul's dotfiles evolves from his daily work. Two complementary mechanisms, both **strict Human-In-The-Loop** (no automatic write into doctrine, ever):
@@ -234,7 +240,7 @@ Source: Kieran Klaassen (EveryInc/compound-engineering-plugin), Boris Cherny ("h
 The harness does **not** govern:
 
 - Product strategy or roadmap decisions (a written plan's premise/ambition is reviewed by `void-plan-review`'s CEO lens; a raw idea's demand pressure-test lives in `void-brainstorm`)
-- Visual design system choices (the `DESIGN.md` contract; build via `void-frontend-design`, audit via `void-ui-review`)
+- Visual design system choices (the `DESIGN.md` contract; build and review via `void-frontend-design`)
 - Live QA of running apps (use `void-qa` through claude-in-chrome)
 - Ship/deploy mechanics (use `void-implement` and `gh`; release-please owns versions)
 

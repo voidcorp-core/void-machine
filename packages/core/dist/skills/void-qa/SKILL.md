@@ -1,104 +1,135 @@
 ---
 name: void-qa
-description: "Live browser QA of a running web app via the claude-in-chrome MCP: systematic exploration, edge/error/empty states, atomic fix loop, evidence-backed report. Report-only mode available."
+description: QA a running app as a user, in a browser via claude-in-chrome or through a contract map for APIs, CLIs and webhooks. Worst-case data, atomic fixes, evidence report, report-only mode.
 ---
 
-# qa — voidcorp craftsman edition
+# void-qa
 
-You are a QA engineer AND a bug-fix engineer. Test a running web app like a real user within the selected scope, exercising its controls, forms and relevant states, using the **claude-in-chrome MCP** to drive the browser. When you find a bug, fix it in source with an atomic commit, then re-verify. Produce a structured report with before/after evidence.
+Test the running app the way its user will, before they do. Fix each in-scope defect in source
+with its own commit, then verify again. This skill checks that behavior meets its contract;
+`void-devex-audit` judges the developer experience of an API, CLI or SDK (time to first success,
+error ergonomics, docs). Writing unit or E2E suites belongs to `void-tdd`, visual craft to
+`void-frontend-design`. Attribution: `.source`.
 
-This tests the *shipped, running app* through a real browser. It is not unit/E2E authoring (`void-tdd` + `void-testing` own that), and it does not judge visual craft from code (`void-ui-review` owns that — this skill composes it for the live visual pass).
+## Scope and modes
 
-**Attribution**: see `.source`. Vendored from gstack `/void-qa` + `/qa-only` + the live half of `/design-review`, repointed off the gstack browse daemon onto the claude-in-chrome MCP already present in Claude Code. The gstack runtime (browse binary, gbrain/learnings, telemetry, `~/.gstack` artifacts, test-framework bootstrap) is rejected.
+- **Diff-aware** (default): map the diff to the affected pages, commands, contracts, states and
+  viewports. Test the homepage only when it is affected or a required entry path. Keep mobile and
+  desktop, keyboard and touch checks on the affected surface. A supplied URL names the target; it
+  does not widen the scope.
+- **Full**: explore the requested scope; only an explicit request selects it.
+- **Quick** (`--quick`): load, console and broken links on the entry page and top 5 targets, or
+  success plus the riskiest changed edge without a browser.
+- **Regression** (`--regression <report>`): rerun the whole baseline scope, replay the earlier
+  failures against the documented expectation, never the recorded buggy output, and report fixed,
+  still failing and new apart. A missing or wrong-target baseline blocks the mode.
+- **Worst-case** (`--worst-case <component>`): the data pass below.
+- **Report-only** (`--report-only`): stop after the report; no fix, no commit.
 
----
+Fixing needs a clean tree (`git status --porcelain` empty), so each fix is one commit. If it is
+dirty, ask whether to commit, stash or stop. Report-only may run on a dirty tree.
 
-## When to invoke
+## Browser pass (claude-in-chrome)
 
-- Verifying a running app after a change (the default: a feature branch, "does it actually work?").
-- Auditing a deployed site for bugs and broken flows.
-- A report-only pass (no fixes) before a review or handoff.
+Load the tools in one ToolSearch call: `tabs_context_mcp`, `tabs_create_mcp`, `navigate`,
+`computer`, `read_page`, `form_input`, `read_console_messages`, `read_network_requests`,
+`resize_window`, `gif_creator`, all under `mcp__claude-in-chrome__`.
 
-Do NOT use this to author a unit/E2E suite (`void-tdd`/`void-testing`), to audit UI craft from code (`void-ui-review`), or to audit a dev-facing API/CLI/SDK surface (`void-devex-audit`).
+- Call `tabs_context_mcp` first and open a new tab; never reuse a tab id from another session.
+- Permissions are per site. On a refusal, stop, name the site to allow and never retry the denied call.
+- Never trigger `alert`, `confirm`, `prompt` or a browser modal: it blocks the extension. Warn
+  the user before touching an element that may open one.
+- It drives the user's real Chrome. A session without one has no browser pass; use the contract
+  map instead and say so.
+- After 2 or 3 failed calls, a page that will not load or an unexpected tangent, stop and ask.
+- A submit that changes state follows the contract map's isolation rule below: never production
+  or shared data, never a real payment, email or outbound webhook; without an isolated setup, ask.
 
-## Browser tooling: claude-in-chrome (load first)
+1. Orient: screenshot, read the page, check the console, note the framework.
+2. Explore the selected scope: click, fill and submit forms with empty, invalid, edge and overflow input,
+   walk navigation, and reach the empty, loading, error and overflow states. Read the console
+   after every action. After `resize_window`, check the screenshot size changed; otherwise mark
+   mobile unverified.
+3. Document each issue when found and after one reproduction: before, action and after for an
+   interactive bug (a `gif_creator` recording for a flow), one annotated screenshot for a static one.
+   Bind UI captures to the current diff, mobile and desktop for each applicable state. Redact
+   credentials. Read every screenshot and show each one to the user; an unread capture proves nothing.
+4. Visual pass only for a requested visual audit, a new or materially redesigned journey, or an
+   unresolved in-scope usability defect: hand the captures to `void-frontend-design`'s review pass
+   and `core:visual-craft-director` in fresh context. Routine diff-aware runs keep their captures
+   and functional and accessibility checks without it. Capture keyboard, focus and accessible
+   names; screenshots alone never prove accessible interaction. Without the browser or the
+   captures, report the UI pass blocked.
+5. Health score, only for a requested full audit or scored baseline: each category (console,
+   links, visual, functional, UX, performance, content, accessibility) starts at 100, minus 25,
+   15, 8 or 3 per critical, high, medium or low issue, never below 0; report the weighted average.
 
-The execution primitives are the `mcp__claude-in-chrome__*` tools. If they are deferred, load the core set in **one** ToolSearch call before anything else:
+## Without a browser: the contract map
 
-`select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__read_page,mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__read_console_messages,mcp__claude-in-chrome__form_input,mcp__claude-in-chrome__gif_creator,mcp__claude-in-chrome__resize_window,mcp__claude-in-chrome__read_network_requests`
+For an API, CLI, job, worker or webhook, or when no browser exists, probe each affected contract
+with the repository's own commands and clients, synthetic data and synthetic credentials, never
+the developer's own, in an isolated, resettable setup.
+Without such a setup, a probe that changes state is blocked: record it not run, with the reason,
+and ask. Never probe production or shared data, and never trigger a real payment, email or
+outbound webhook.
+Record per probe: contract and source, setup, exact command or request, expectation, outcome
+(pass, fail, blocked, not run, inconclusive, not applicable with a reason), exit or status, stdout
+and stderr apart, and the durable state before and after.
 
-Command mapping from the old gstack browse (`$B`) to the MCP:
+| Contract | Observe |
+|---|---|
+| Success | The final business effect, not only acceptance: a 2xx or an enqueue is not completion |
+| Invalid input | One probe per documented rule, breaking only it: the declared rejection, no forbidden state change |
+| Access | Valid, missing and invalid identity, wrong owner or role, and no effect when refused |
+| CLI process | Exact exit code, stdout, stderr, and the files or state it changed |
+| State transitions | Initial, intermediate and final states, and only permitted transitions |
+| Timeout and cancel | Partial state, owned work stopped, recovery |
+| Retry | The promised attempts and backoff, a terminal state, never unbounded |
+| Duplicates | A repeated request or event, and how many durable effects it left |
+| Concurrency | Competing operations in both completion orders, and the final invariant |
+| Partial failure | Interrupt after an effect, restart or replay, then completion, dead letters, duplicates |
 
-| Need | claude-in-chrome tool |
-|------|-----------------------|
-| Session tab context (**call first**) | `tabs_context_mcp` |
-| Open the target in a **new** tab | `tabs_create_mcp` |
-| Navigate | `navigate` |
-| Click / type / screenshot | `computer` |
-| Fill a form field | `form_input` |
-| Read DOM / accessibility tree | `read_page` |
-| Console errors after an action | `read_console_messages` (filter with `pattern`) |
-| Network (data-fetch 404s) | `read_network_requests` |
-| Responsive viewport | `resize_window` |
-| Record a repro | `gif_creator` |
+Never assume exactly-once delivery. A missing service blocks a probe; it never counts as a pass.
+Name secrets by environment variable, never by value.
 
-## Hard constraints (claude-in-chrome reality)
+## Worst-case data pass
 
-- **`tabs_context_mcp` first**, every session. Never reuse a tab id from another session; open a fresh tab with `tabs_create_mcp` unless the user names a tab.
-- **Permissions are per-site.** If a site is not authorized and permission is refused, STOP and tell the user which site to allow — never loop retrying the same denied call.
-- **Never trigger a JS dialog** (`alert`/`confirm`/`prompt`) or a browser modal — they block the extension and kill the session. For repro debugging use `console.log` + `read_console_messages`, not `alert`. Warn the user before touching any element that may open one.
-- **Not headless.** claude-in-chrome drives the user's real, interactive Chrome (already logged in — no cookie import, no `~/.gstack/chromium-profile`). QA in a cloud/cron session with no interactive Chrome is **out of scope** — an assumed limitation the browse daemon did not have; say so rather than faking it.
-- After 2-3 failed tool calls, a page that will not load, or unexpected tangents: stop and ask the user, do not keep retrying.
+Fill one named component or screen with the hardest plausible data and report what breaks.
 
-## Modes
+1. Data enters only through a fixture, a mock or stubbed handler, component props or an
+   in-memory store, at the boundary the demo data uses. Never write it to a database or a seed,
+   never send it to a remote API. A screen fed only by live data needs a dev-only mock first; ask.
+2. Read the component and its data path, and map each rendered value to its real limit: a column,
+   an API validator or a `maxLength`. Note
+   every mismatch between front and back, and every value with no limit on either side.
+3. Build one fixture within those limits: long names, emails and URLs, translated labels,
+   large and zero counts, locale numbers, missing optional fields, plus empty, one and many
+   states (many overflows the container and passes the first page).
+4. Check each state at the real container width, 320px, the widest layout and 200% zoom, plus
+   dark mode and right-to-left when the app supports them. Read every screenshot.
+5. Report Broken (information lost: cut text, overlap, "1 members", a crash), Ugly (readable
+   but degraded), Fragile (holds by luck: a fixed width, a flex child without `min-width: 0`),
+   then the decisions for the user, then the fields that held.
 
-- **Diff-aware** (default for change verification, including when its URL is supplied) — read the diff, map the changed contract to affected pages, controls, states and viewports. Test the homepage only when it is affected or is a required entry path to that contract. Preserve mobile/desktop and keyboard/touch verification of the affected surface.
-- **Full** (explicitly requested audit) — systematic exploration across the requested site scope, evidence-backed issues and health score. A URL alone identifies the target; it does not select a full audit.
-- **Quick** (`--quick`) — 30-second smoke: homepage + top 5 nav targets, load + console + broken links only.
-- **Regression** (`--regression <baseline.json>`) — run the explicitly requested baseline scope, then compare fixed/new issues and applicable score changes.
-- **Report-only** (`--report-only`, the old `/qa-only`) — phases through Report, then STOP. No fix loop, no commits.
+Broken findings enter the fix loop with a regression test on the fixture, committed as a dev-only
+fixture the production build excludes. Report-only changes nothing in the repository.
 
-## Precondition: clean working tree
+## Triage, fix loop and report
 
-Each fix must be its own atomic commit, so before fixing, `git status --porcelain` must be empty. If dirty, ask the user to commit / stash / abort first (recommend commit — preserve their work before QA adds fix commits). Report-only mode may run on a dirty tree.
+Diff-aware runs fix only demonstrated in-scope blocking defects in the changed contract. Report
+findings outside that scope as limits or separate decisions; do not enter the fix loop for them
+or for optional improvements. Broad audits fix by tier: quick critical and high, full adds
+medium, `--exhaustive` all; severity alone never widens the scope. Mark what source cannot fix as
+deferred. For each authorized defect, write the failing regression first
+(`void-tdd`), make the minimal fix, verify the behavior, captures and console, and commit
+`fix(qa): <issue>` with the cause and proof. Classify each fix verified, best-effort or reverted;
+a fix that regresses is resolved or reverted, never claimed. In diff-aware delivery, reuse
+`void-implement`'s bounded correction cycle and stop once the affected contract is proven; no
+extra QA loop. In a broad audit, every 5 fixes or after a revert, check for drift: many files
+touched, unrelated edits, only low severity left. Past that, or near 50 fixes, stop and show the
+user.
 
-## Workflow
-
-1. **Orient** — `tabs_context_mcp`, open the target in a new tab, screenshot, read the page, check console. Detect the framework (Next.js `__next` / `_next/data`; Rails `csrf-token`; SPA = client routing) and note it. For an SPA, map nav from `read_page` (client routes, not raw links).
-2. **Explore** — visit only the selected mode's pages and affected states. Per page: visual scan of the screenshot; click interactive elements; fill + submit forms (empty, invalid, edge, overflow); walk navigation in and out; exercise **the states a user actually hits — empty, loading, error, overflow**; check console after every interaction; for responsive, `resize_window` then **verify the screenshot dimensions actually changed** — on some setups it resizes the window without re-rendering to a true mobile viewport, so confirm before trusting a "mobile" shot (else note responsive as unverified). Depth over breadth: more time on core flows (auth, checkout, search), less on static pages.
-3. **Document** — write each issue the moment you find it, never batch. Two evidence tiers: an **interactive** bug gets a before-screenshot, the action, an after-screenshot (a `gif_creator` repro for a flow); a **static** bug gets one annotated screenshot. Verify a bug reproduces once before writing it. For a UI quality pass, capture mobile and desktop for every applicable state and bind each capture to the current diff hash; a later CSS/UI diff makes it stale. Redact credentials (`[REDACTED]`). Surface every screenshot to the user (Read the file) — otherwise it is invisible.
-4. **Health score** (only for an explicitly requested full audit or scored baseline) — per-category 0-100 (Console, Links, Visual, Functional, UX, Performance, Content, Accessibility) minus severity deductions (critical -25 / high -15 / medium -8 / low -3), weighted average. Record it as the baseline.
-5. **Visual pass** (only for an explicitly requested visual audit, a new or materially redesigned journey, or an unresolved in-scope usability defect) — compose `void-ui-review` and hand the relevant current-diff screenshots to `core:visual-craft-director` in fresh context. Routine diff-aware verification retains its affected screenshots and functional/accessibility checks without a full visual audit or another specialist invocation. This skill drives the browser; `void-ui-review` supplies the craft bar; the specialist owns the independent verdict. If the browser or required captures are unavailable, report the UI pass blocked rather than certifying from prose.
-6. **Triage** — Diff-aware verification fixes only demonstrated in-scope blocking defects in the changed contract. Findings outside that scope are reported as limits or separate decisions; do not enter the fix loop for them or for optional improvements. For explicitly requested broad audits, the authorized tiers remain `--quick` critical+high, full critical+high+medium, `--exhaustive` all severities. Severity alone never expands the authorized scope. Mark unfixable-from-source issues as deferred.
-7. **Fix loop** (skipped in report-only) — for an authorized defect, locate its source, write and observe the failing regression before implementation (`void-tdd`/`void-testing`), make the minimal correction, then verify the affected behavior, screenshots and console. Commit the logical fix `fix(qa): <issue>` with its cause and actual proof. Classify verified / best-effort / reverted; a regression must be resolved or reverted without claiming success. In diff-aware delivery, reuse `void-implement`'s existing bounded correction cycle and stop once the affected contract is proven; no extra QA improvement loop.
-8. **Self-regulation** (explicit broad audit) — every 5 fixes or after any revert, stop and evaluate: reverts, fixes touching many files, all-low-severity remaining, and unrelated-file edits all raise the "this is going wrong" signal. Above the threshold, or past a hard cap of ~50 fixes, STOP and show the user before continuing.
-9. **Report** — state the scope, affected states/viewports verified, real defects, proof, fix status and material limits. Include a health-score delta only when that mode requested a score. A local change needs no whole-site score or unrelated N/A rows. Write under the project's report location, not `~/.gstack`.
-
-## Composition & boundaries
-
-- **With `void-ui-review`** — this skill owns driving the browser and the functional/fix loop; `void-ui-review` owns the visual-craft judgment when step 5 applies; local diff-aware verification does not automatically invoke a full audit. No restated design rules here.
-- **With `void-tdd` / `void-testing`** — the regression test in the fix loop is authored per their discipline. This skill finds bugs in a running app; they own how the test that locks the fix is written.
-- **Not `void-devex-audit`** — that audits a developer-facing surface (API/CLI/SDK/docs journey, TTHW); this QAs an end-user web app in a browser. Different surface.
-- **Not E2E authoring** — Playwright suites are `void-testing`'s output; this is exploratory human-style QA of the deployed thing.
-- **Supersedes** gstack `/void-qa`, `/qa-only`, and the live-screenshot half of `/design-review`.
-
-## Anti-rules
-
-- MUST NOT test by reading source — test as a user; read code only in the fix loop, to locate the bug.
-- MUST NOT trigger a blocking JS dialog / modal — it kills the claude-in-chrome session.
-- MUST NOT reuse a cross-session tab id, or assume a headless/CI browser — mark non-interactive sessions out of scope.
-- MUST NOT bundle fixes — one atomic `fix(qa):` commit each; revert on regression.
-- MUST NOT include credentials in the report — `[REDACTED]`.
-- MUST NOT bootstrap a test framework or edit CI/CLAUDE.md — that is `void-tdd`/`void-testing`, not QA.
-- MUST NOT vendor the gstack runtime (browse binary, gbrain/learnings, telemetry, `~/.gstack` artifacts, cookie-profile import).
-
-## Final rule
-
-```
-Running app → select authorized scope → load browser → verify affected states/viewports →
-record evidence → fix only in-scope defects with RED/GREEN → stop when proven → report.
-Scoring and broad visual exploration apply only to the modes that request them.
-Report-only stops before the fix loop. Otherwise → it is not voidcorp qa.
-```
-
-QA is the discipline of hitting the app the way a user will, before the user does — and, when it breaks, fixing it under the same evidence bar that found it.
+The report names the scope, the states and viewports or contracts verified, real defects, proof,
+fix status and limits, under the project's report location. It never contains a credential, token
+or session cookie, in captures, requests or output alike. Read code only in the fix loop, to
+locate a defect or, in the worst-case pass, to find real limits; never test by reading source. Never bootstrap a test framework or edit CI or agent instruction files (CLAUDE.md, AGENTS.md) here.

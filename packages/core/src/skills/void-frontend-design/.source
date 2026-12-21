@@ -1,6 +1,6 @@
 Sources for `void-frontend-design` skill (see `docs/plans/skill-audits/void-frontend-design.md` for full audit):
 
-- Vercel `frontend-design` plugin (installed globally as `frontend-design:frontend-design`) — https://github.com/vercel-labs/agent-skills — vendored with void-machine additions (mobile-first dual-quality, matrix integration, shadcn composition)
+- Anthropic `frontend-design` plugin (installed globally as `frontend-design:frontend-design`) — https://github.com/anthropics/claude-plugins-official — distilled with void-machine additions (mobile-first dual-quality, matrix integration, shadcn composition)
 - citypaul/.dotfiles UI patterns — density, hierarchy notes
 - Refactoring UI (Adam Wathan + Steve Schoger) — book — foundation, density, hierarchy, motion principles
 - Apple HIG visual design chapter — https://developer.apple.com/design/human-interface-guidelines — mobile layout heuristics
@@ -9,11 +9,100 @@ Sources for `void-frontend-design` skill (see `docs/plans/skill-audits/void-fron
 - impeccable (standalone skill) — VENDORED (DEV-389, build-time half): the current-AI-tell absolute bans (side-stripe, gradient-text, glassmorphism, hero-metric, eyebrow/numbered-markers, cream/sand body, text-overflow), the color-strategy commitment axis, and the type/layout/motion/interaction specifics. Its audit/critique/refine half went to the new `void-ui-review`; its browser runtime is deferred to Vague 4.
 - gstack /design-review — the Krug reading model (scan/satisfice/muddle) vendored here (DEV-389); its designer's-eye QA went to ui-review.
 
-Strategy: vendor-plugin + distill. Fork Vercel plugin for Void Machine invariant (mobile-first dual-quality) + matrix integration; DEV-389 enriched it with impeccable's build-time craft so the harness is self-contained on UI (no external impeccable dependency).
+Strategy: vendor-plugin + distill. Adapt Anthropic's plugin for the Void Machine invariant (mobile-first dual-quality) + matrix integration; DEV-389 enriched it with impeccable's build-time craft so the harness is self-contained on UI (no external impeccable dependency).
 
-Companion hooks: viewport-screenshot-gate (shared with accessibility), anti-ai-slop-grep.
+Companion hooks: none. Copy judgment and actual mobile/desktop capture review remain in the frontend skills; the unwired scripts were retired in P2.11.
 
-Stack-specific @repo/ui + design system tokens + Tailwind config in pack-nextjs-pwa.
+@repo/ui, design system tokens and Tailwind config are project-owned; no pack ships them.
 
 DEV-444 adaptation: consumes a fresh-context Experience Designer brief before build; independent
 post-build judgment remains downstream in ui-review and Visual Craft Director.
+
+2026-12-20, P6.R5: void-ui-review is folded into this skill, per the 2026-12-19 comparison audit
+(docs/plans/skill-audits/2026-12-19-comparaison-matt-pocock-gstack.md, "Revue d'UI: fusionner dans
+frontend-design ; inventaire des états"). The always-loaded build skill and the on-demand review
+skill shared their bans, rubric and boundaries. Together 22.8 KB, now about 6.9 KB. Kept: the
+experience-designer brief, information architecture order, register, mobile-first on both
+viewports with the LCP budget, every banned AI tell, density, type, color strategy, motion,
+layout, components, the two-altitude slop test, squint critique, an explicit state inventory
+(offline, long and missing content, permission denied added), the technical audit, refine modes
+and the independent visual-craft-director verdict on void-qa captures. Fixed: the skill no longer
+names `@repo/ui` or a pack as the source of tokens; this harness ships none.
+Cut, with the reason:
+- Stuck table and final rule: they restated the rules above.
+- forge and pack-react composition notes: no shipped skill or pack carries those files.
+- Repeated anti-rules: each one is now a rule stated once.
+- The DEV-444 accessibility sentences (no rendered change does not exclude accessibility;
+  preparation does not certify an unbuilt UI; non-UI documents use artifact evidence): owned by
+  packages/core/src/specialists/visual-craft-director.yaml, which applies them to every verdict.
+- The Krug mindless-click test: covered by "make the right one the most visible".
+- Dashboard sparklines and inline form labels: stack detail, left to the brief.
+- Numeric ratings and the health score: the verdict reports concrete defects, not scores.
+
+Provenance of the folded void-ui-review, kept verbatim from its .source:
+
+Sources for `void-ui-review` skill (see `docs/plans/skill-audits/void-ui-review.md` for the full distribution matrix):
+
+- impeccable (standalone skill, ~/.claude/skills/impeccable/, v3.8.0) — VENDORED (DEV-389): the audit/critique/refine methodology (the AI-slop two-altitude category-reflex test, the register split brand-vs-product, the refine-mode menu polish/bolder/quieter/distill/harden/clarify/layout/typeset). Per Folpe's directive "tout dans le harnais", impeccable's prose value is internalised so the harness does not depend on an external skill. Rejected: its browser-driven command runtime (scripts/, reference/*.md command files, `live` mode, comparison board) — deferred to Vague 4.
+- gstack /design-review (1953 LOC) — VENDORED: the designer's-eye QA (first-impression, squint/blur test, interaction-state coverage, emotional arc). Its live-screenshot driver + atomic-fix loop are deferred to Vague 4; its 80-item audit rubric + A-F slop scoring + slop blacklist went to forge:critique / SLOP-REGISTRY (issues).
+- gstack /design-consultation (1188 LOC) — the DESIGN.md file contract is KEPT (already a harness contract, consumed by frontend-design + pack-nextjs; produced by `impeccable document`/`init` or by hand); its consultation runtime + design-vocabulary rosters went to forge:design-prompt (issues). No consultation skill needed.
+- gstack /design-shotgun (1331 LOC) — the multi-variant + anti-convergence method went to forge:design-prompt (issues); its comparison board is Vague 4.
+- Steve Krug "Don't Make Me Think" — the reading model (scan/satisfice/muddle) went to frontend-design; cited, not pasted.
+
+Strategy: distill + split. Build-time craft → frontend-design (enriched, DEV-389); audit-time methodology → this new skill (the ceiling). Mirrors plan/plan-review. Browser capture is composed through `void-qa`; the comparison board and .void/SLOP-REGISTRY remain outside this skill.
+
+DEV-444 adaptation: the rubric now feeds a fresh-context Visual Craft Director with a six-dimension
+8/10 floor. Browser/current-diff evidence stays owned by qa; LLM-only certification is rejected.
+
+2026-12-21, P6.R5 static rules: `references/static-rules.md`, read only during the review pass, so
+the always-loaded body grows by one sentence. Source: gstack docs/design-lint.md at commit 919b0d5
+(https://github.com/garrytan/gstack/blob/919b0d5/docs/design-lint.md), whose rules gstack ports
+from Nutlope/hallmark sloplint (MIT, https://github.com/Nutlope/hallmark). Kept, rewritten as
+search patterns that run with `rg` or any regex engine: 23 tells that a search finds in source
+with few false positives (gradient hue pairs and text, off-scale and tiny type, layout
+transitions, removed outlines, huge z-index, vh heights, emoji icons, positive tabindex, framework
+palette, pure black and white, tracked caps, slow, scale-zero and bounce motion, clickable divs,
+dead links, alert dialogs, scroll listeners, placeholder and "oops" copy, !important). Tiers
+follow design-lint's blocks and ask. Not adopted: the gstack binary and its render tier (fold,
+contrast on pixels, word budget), which need gstack's browser; marketing-page rules (hero fold,
+section gaps, nav and footer templates, email close); rules a search cannot decide without a
+parser (nested cards, missing reduced-motion fallback, unlabeled controls), which stay with the
+review pass and void-accessibility. Each pattern is proven by test/skills/frontend-static-rules.test.ts
+against tagged bad fixtures and a clean fixture.
+Review correction (same PR): both reviewers found patterns that missed their tell or fired on
+correct code. A hit is now a candidate the reviewer confirms; a rule may carry an Unless pattern
+for known correct idioms (shadcn's `outline-none focus-visible:ring`, the `vh` then `dvh`
+fallback, a z-index custom property). Fixed: durations in seconds and past 999ms, the 250ms limit
+the skill states (the invented 300ms exception is gone), case-insensitive pure white without
+matching mixed hex, gradients in either class order and React `backgroundClip`, fractional px and
+rem sizes, `max-height` and `margin-top` transitions without `border-top-color`, `zIndex` objects,
+`data-tabindex`, `scrollend`, `dialog.confirm`, multi-line click handlers through `rg -U`, emoji
+with a variation selector (now ask, since emoji can be content), and the full Tailwind palette.
+`\b` and `\w` are banned in patterns because ripgrep reads them as Unicode and JavaScript as
+ASCII; the test enforces it, and every pattern was replayed in ripgrep on the fixtures.
+Codex re-review, second batch: Unless patterns narrowed so they no longer hide real defects
+(`focus-visible:outline-none` alone, a custom property beside a z-index, a `vh` after `dvh`);
+`.7rem`, tabs before `onClick` or the event name, and `globalThis.confirm` are caught; the fix for
+slow motion says under 250ms; SKILL.md states the candidate rule too.
+Third Codex round: the documented pipeline filters numbered `rg -n` output, so an Unless pattern
+anchored with `^` never matched. The z-index exclusion moved into the main pattern (a custom
+property such as `--modal-z-index` no longer matches), the test forbids anchored Unless patterns,
+and parity was replayed through the exact `rg -n | rg -v` pipeline.
+Fourth Codex round: under `rg -U` a negated class matches a newline, so a hit was also reported
+on the line before. Only clickable-div needs multi-line search; the documented command drops
+`-U` and that rule says to run alone with it.
+Fifth Codex round: dropping `-U` for every rule lost formatter-split values (a multi-line
+`transition`, a wrapped class string, a split `cubic-bezier`). Rules built to span lines are now
+marked multi-line and run with `rg -n -U`; the others run line by line. A multi-line fixture
+proves each marked rule needs more than one line, and the test keeps line-boundary forms out of
+marked rules so `-U` cannot report the line before.
+Sixth Codex round: a multi-line span crossed a CSS rule or an element boundary. The spanning
+classes now exclude `{` `}` and `<` `>`, and a clean multi-line fixture proves no marked rule
+joins two rules or two elements.
+Seventh Codex round: the new bounds hid a template interpolation (`${ms}`) and a Tailwind
+arbitrary variant (`[&>svg]`). The spans now accept `${...}` and `[...]` as units while still
+stopping at rule and tag bounds. These are search heuristics; the review pass confirms each hit and
+judges what text search cannot see.
+Eighth Codex round: the transition span ran past the closing backtick of a template literal, and
+the bracket unit swallowed a JavaScript array holding the tracking classes. The span now stops at
+backticks, and the bracket unit only takes arbitrary-variant shapes (no space, comma or backtick).

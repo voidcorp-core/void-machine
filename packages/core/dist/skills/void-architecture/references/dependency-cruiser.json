@@ -1,0 +1,57 @@
+{
+  "forbidden": [
+    {
+      "name": "domain-depends-on-nothing-outward",
+      "comment": "The domain owns its ports and imports no use-case, adapter or infrastructure module.",
+      "severity": "error",
+      "from": { "path": "^src/domain/" },
+      "to": { "path": "^src/(services|adapters|infrastructure)/" }
+    },
+    {
+      "name": "use-cases-reach-the-world-through-ports",
+      "comment": "A use-case receives adapters as injected ports; it never imports one.",
+      "severity": "error",
+      "from": { "path": "^src/services/" },
+      "to": { "path": "^src/(adapters|infrastructure)/" }
+    },
+    {
+      "name": "infrastructure-stays-below-the-adapters",
+      "comment": "Client instances and configuration import no domain, use-case or adapter module.",
+      "severity": "error",
+      "from": { "path": "^src/infrastructure/" },
+      "to": { "path": "^src/(domain|services|adapters)/" }
+    },
+    {
+      "name": "contexts-translate-at-the-boundary",
+      "comment": "A context imports only itself and the shared kernel. Context folders use [a-z0-9-] so the captured name is a literal.",
+      "severity": "error",
+      "from": { "path": "^src/domain/([a-z0-9-]+)/" },
+      "to": { "path": "^src/domain/", "pathNot": "^src/domain/($1|shared)/" }
+    },
+    {
+      "name": "context-folders-use-plain-names",
+      "comment": "A context folder outside [a-z0-9-] would escape the rule above; rename it.",
+      "severity": "error",
+      "from": { "path": "^src/domain/[^/]*[^a-z0-9/-][^/]*/" },
+      "to": {}
+    },
+    {
+      "name": "no-cycles",
+      "severity": "error",
+      "from": {},
+      "to": { "circular": true }
+    },
+    {
+      "name": "resolve-every-import",
+      "comment": "An unresolved import escapes every rule above.",
+      "severity": "error",
+      "from": {},
+      "to": { "couldNotResolve": true }
+    }
+  ],
+  "options": {
+    "doNotFollow": { "path": "node_modules" },
+    "tsPreCompilationDeps": true,
+    "tsConfig": { "fileName": "tsconfig.json" }
+  }
+}

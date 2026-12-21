@@ -1,5 +1,6 @@
 Sources:
 - W3C Web Content Accessibility Guidelines 2.2: https://www.w3.org/TR/WCAG22/
+- WAI-ARIA Authoring Practices Guide: https://www.w3.org/WAI/ARIA/apg/
 - Apple Human Interface Guidelines, Visual design: https://developer.apple.com/design/human-interface-guidelines/visual-design
 - Playwright visual comparisons: https://playwright.dev/docs/test-snapshots
 - Vercel agent skills, frontend-design: https://github.com/vercel-labs/agent-skills
@@ -11,6 +12,10 @@ Adapted:
 - Review six craft dimensions through concrete defects; bind every screenshot and test proof to the current diff.
 - Split post-build judgment from build-time design and live browser operation to preserve fresh context and one-role scope.
 - DEV-843: retained conservative selection while requiring revision-bound rendered-scope assessment before capture obligations; a guidance-only N/A completes scope assessment, not visual certification.
+
+- P4.4 absorbed accessibility-specialist v1: preserve preparation, WCAG outcomes and human-observable assistive evidence; static checks alone cannot certify interaction.
+- Rendered UI and accessibility have separate applicability; accessible PDFs retain document evidence without browser/viewport requirements.
+- Keep the former accessibility role’s semantic, name, keyboard, focus, contrast, target, error, update and motion obligations in this owner.
 
 Rejected:
 - LLM-only visual certification, self-authored screenshots, brand invention, implementation, browser driving, functional QA, and architecture or security review.

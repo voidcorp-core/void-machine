@@ -77,7 +77,7 @@ Relevé le 2026-08-27, chaque ligne vérifiée dans le dépôt.
 | Maillon | État | Ce qui manque |
 | -- | -- | -- |
 | Cadrage automatique | **partiel** | `void-brainstorm` porte déjà son déclencheur (« Notice that the exchange has become design »), mais 8 activations de skill sur 812 appels d'outil ont été mesurées sur un projet réel. Le texte existe, le déclenchement non — DEV-641. |
-| Spec → plan → tickets | **livré** | `void-brainstorm` → `void-plan` → `void-ticket`, chaînage écrit dans les skills. |
+| Spec → plan → tickets | **livré** | `void-brainstorm` → `void-ticket` (plan et tickets), chaînage écrit dans les skills. |
 | Cycle d'exécution complet | **livré** | `void-implement`, treize passes à prédicat observable. |
 | Chaînage entre skills | **manque** | Rien ne relie `void-implement` à `void-merge`, ni l'implémentation à la QA et à la passe sécurité — DEV-641. |
 | Merge autonome sur `develop` | **conçu, non livré** | DEV-612. Bloqué par DEV-618 (séquentiel par défaut). DEV-613 est livré : la CI tire sur `develop` et la branche est protégée. |

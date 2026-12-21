@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { chmod, cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
+import { claudeExecution, withClaudeExecution } from './claude-skill-frontmatter.js';
 import { isCodexEligible, packSkillsDir, readHarnessMeta } from './codex-skills.js';
 import { wiredHooks } from './plugin-cache.js';
 import { compileClaudeSpecialist } from './specialists/compile-claude.js';
@@ -45,7 +46,8 @@ async function stageSkills(
     if (!entry.isDirectory()) continue;
     const skillRoot = join(sourceDirectory, entry.name);
     const markdown = await readOrUndefined(join(skillRoot, 'SKILL.md'));
-    if (markdown === undefined || !eligible(await readHarnessMeta(skillRoot))) continue;
+    const meta = await readHarnessMeta(skillRoot);
+    if (markdown === undefined || !eligible(meta)) continue;
     // `harness.yaml` is excluded like `.source`: what a consumer receives is a
     // SKILL.md carrying only the six fields the Agent Skills spec defines, byte
     // for byte identical to the source, with nothing of this repository in it.
@@ -56,6 +58,12 @@ async function stageSkills(
         && !path.endsWith(`${sep}.source`)
         && !path.endsWith(`${sep}harness.yaml`),
     });
+    // The only exception to "byte for byte the source": Claude execution fields
+    // a skill declares in harness.yaml, which no other runtime reads.
+    const execution = runtime === 'claude' ? claudeExecution(meta) : undefined;
+    if (execution !== undefined) {
+      await writeFile(join(destination, entry.name, 'SKILL.md'), withClaudeExecution(markdown, execution));
+    }
     count += 1;
   }
   return count;

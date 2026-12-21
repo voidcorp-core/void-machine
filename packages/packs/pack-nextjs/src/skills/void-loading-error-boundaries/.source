@@ -1,5 +1,17 @@
-Sources for `void-loading-error-boundaries` skill (see `docs/plans/skill-audits/void-loading-error-boundaries.md` for the full audit):
+Sources for `void-loading-error-boundaries`.
+Audit: docs/plans/skill-audits/void-loading-error-boundaries.md.
 
-- No external source listed in the audit. Authored against the App Router boundary file conventions (loading.tsx, error.tsx, not-found.tsx) and the Sentry capture point in error boundaries.
+Official Next.js references inspected at tag v16.5.0 in the 2026-12-08 research:
+- Error file convention: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/error.mdx
+- Error handling: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/01-getting-started/10-error-handling.mdx
+- Loading file convention: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/loading.mdx
+- Not-found file convention: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/not-found.mdx
+- Server error capture: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/instrumentation.mdx
 
-Strategy: distill. Placement rules authored natively for the App Router; no upstream skill was adapted.
+Adaptation: retain loading, failure and recovery boundaries; use installed framework contracts
+and existing standard owners instead of copied app or vendor recipes. Consumer versions
+and configurations must be checked before applying these APIs. No upstream text is vendored.
+
+The 2026-06-01 audit favored local boundaries and matching skeletons, but made Sentry capture universal. Preserve the UX decision, withdraw the universal capture and file-count rules.
+The P3.3 editorial pass reuses the recorded research and type-probe limits. It retains
+no code example and claims no Next build, rendering, cache, authorization or telemetry proof.

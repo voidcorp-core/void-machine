@@ -30,7 +30,7 @@ requires investigation, not relabeling the change to bypass the proof.
 | **Replace Conditional with Polymorphism** | A `switch` on type is repeated. Move dispatch to the types. (Use sparingly; discriminated unions + exhaustive switch is often better in TS than classes.) |
 | **Replace Magic Number with Symbolic Constant** | Magic numbers (or magic strings) without context. Name them. |
 | **Decompose Conditional** | Complex `if` expression. Extract Variable on each branch's condition + Extract Function on each body. |
-| **Replace Primitive with Branded Type** | Composes with `void-typescript-strict`. `string` UserId → `UserId` branded. |
+| **Replace Primitive with Branded Type** | Composes with `void-architecture`. `string` UserId → `UserId` branded. |
 | **Replace Loop with Pipeline** | Imperative loop accumulating into an array. Use `.map().filter().reduce()`. |
 | **Replace Function with Command** | Function with many parameters and state. Object with a `run()` method. |
 | **Separate Query from Modifier** | A function that returns AND mutates. Split into `getX()` and `setX()`. |
@@ -41,12 +41,12 @@ One commit has one coherent, reviewable and revertible intent. Separate substant
 useful preparatory restructuring when mixing it would obscure behavioral review or rollback.
 A small directly necessary extraction or rename may accompany its feature/fix and regression test,
 under the correct `feat`/`fix` type. No universal one-transformation-one-commit rule or Fowler-name
-gate applies. `void-commit-discipline` owns Conventional Commits and meaningful rationale.
+gate applies. Explain the rationale and use the project’s configured commit validation.
 
 ## Legacy code
 
 Establish a faithful characterization test or useful seam before restructuring untested behavior.
 Feathers' Sprout and Wrap techniques can isolate new tested logic while preserving the old contract.
 Do not treat new tests as behavior additions in themselves. Cross-boundary changes follow
-`void-hexagonal-architecture` and `void-domain-driven-design`; independent `void-code-review` checks
+`void-architecture`; independent `void-code-review` checks
 actual consequences, not terminology.

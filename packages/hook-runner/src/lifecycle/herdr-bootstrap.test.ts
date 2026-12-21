@@ -30,7 +30,7 @@ describe('consumer worker host bootstrap before any mission exists', () => {
     const f = fixture();
     const result = executeHerdrMetadata(start, f.root, f.env, runtime, f.run);
     expect(result.status).toBe('ok');
-    expect(result.output?.hookSpecificOutput.additionalContext).toContain('void-orchestrate');
+    expect(result.output?.hookSpecificOutput.additionalContext).toContain('Delegate through native agents');
     expect(result.output?.hookSpecificOutput.additionalContext).toContain('w1:p1');
     expect(result.output?.hookSpecificOutput.additionalContext).toContain('Herdr is optional');
     expect(result.output?.hookSpecificOutput.additionalContext).not.toContain('create or reuse its worker tab');

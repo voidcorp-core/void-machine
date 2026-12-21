@@ -10,7 +10,7 @@ Shared doctrine active in this project:
 
 ### Doctrine — read at the start of every session
 
-- Read exactly one published universal doctrine: `.void/PHILOSOPHY.md` when present, otherwise `.void/installed/PHILOSOPHY.md`. Never substitute working product sources.
+- Read exactly one published universal doctrine under `installRoot`: `.void/PHILOSOPHY.md`. In a linked worktree without its own install receipt, `installRoot` is the main checkout. See [root resolution](docs/ARCHITECTURE.md#two-roots-the-work-tree-and-the-installation). Never substitute working product sources.
 @.void/PROJECT-DOCTRINE.md
 
 `PHILOSOPHY.md` is the universal Void Machine doctrine (managed — overwritten on init). `PROJECT-DOCTRINE.md` holds project-specific rules: context, ADRs, in-flight decisions (yours; init never overwrites what you have written in it).
@@ -25,13 +25,13 @@ Autonomous selection requires an explicit `.void/config.json` `autopilot` declar
 
 An authorized merge includes routine local synchronization by the coordinator without asking for confirmation again. Verify the branch, remote, and verified merged commit, then fetch and advance the clean local target branch with `git merge --ff-only` to that commit. Stop on local changes, divergence, or an unexpected remote tip; preserve the work. This does not authorize another remote merge, deployment, history rewrite, or changes to shared Git state by commit-only workers. Runtime sandbox and approval controls still apply; never bypass them.
 
-Use `void-orchestrate` to delegate independent research and substantial implementation when native capabilities permit. Keep intent and decisions with the coordinator; an already delegated writer executes its unit once. Publish observed worker lifecycle events for external presentation tools. Preserve existing permissions, independent review and real invocation evidence.
+Delegate independent research and substantial implementation to native agents when the runtime permits, as `void-implement` describes. Keep intent and decisions with the coordinator; an already delegated writer executes its unit once. Preserve existing permissions, independent review and real invocation evidence.
 
 Run `void-machine doctor` to verify the install.
 
 <!-- void-machine:end -->
 
-> **Published source-checkout floor**: the explicit philosophy read above works before and after a separately authorized installed migration without importing both copies. Consumer instructions directly reference `.void/PHILOSOPHY.md`; changing source documentation never activates working doctrine.
+> **Published source-checkout floor**: read the installed `.void/PHILOSOPHY.md` from the resolved installation root. Changing source documentation never activates working doctrine.
 
 > **Common instructions**: this file is the shared source. `CLAUDE.md` loads it through a managed block containing the native `@AGENTS.md` import; runtime-specific invocation syntax is stated explicitly here. Edit the owner rather than maintaining a second copy.
 
@@ -68,13 +68,13 @@ owns ticket membership. The checkpoint preserves local observations and planned 
 Follow the managed bootstrap above and `void-autopilot` for bounded selection and reconciliation.
 Historical programmes remain project-owned files and are not read or rewritten by the runtime.
 
-## Visible mission workspace
+## Delegated work
 
-For delegated work, follow `void-orchestrate` and `docs/NATIVE-SUPERVISION.md`.
-Publish actual worker observations using the contract in `docs/WORKER-LIFECYCLE.md`.
-Native runtimes own execution; external plugins own presentation. Preserve real
-identities, reports, review receipts, permissions and merge gates. Never duplicate
-an agent for display or control an existing surface from the harness.
+Delegate through the runtime's native agents, following the delegation rules of
+`void-implement`. Native runtimes own execution; external plugins own presentation and
+read Git and the runtime, never a harness journal (`adr:564003c3`). Preserve real identities,
+reports, review receipts, permissions and merge gates. Never duplicate an agent for
+display or control an existing surface from the harness.
 
 ## Anti-bloat discipline
 
@@ -83,25 +83,20 @@ Eight hard rules. **Any PR violating these is blocked.**
 1. **Keep skills concise.** Load detailed references only when useful; split by responsibility, not line count.
 2. **One skill = one subject.** A skill that talks about TDD AND mutation testing splits into two.
 3. **No responsibility overlap > 30%** between two skills. If detected, fuse or clarify boundary.
-4. **Discovery `description` hard cap 500 chars; editorial target ≤ 250**, for skills and agents. Exceeding the target alone is non-blocking; use 251–500 only for triggers, synonyms, or exclusions that improve selection. Procedure stays in the body.
+4. **Discovery `description` hard cap 250 chars**, for skills and agents. Keep triggers and useful exclusions in discovery; procedure stays in the body. Say first when to use the skill: Claude Code drops the descriptions of the least-used skills beyond 1% of the context window, and Codex lists only the name, which must therefore carry the trigger alone. The listing the model sees has an aggregate cap in `scripts/anti-bloat-check.sh` that only goes down. A skill the model must never start on its own declares `disable-model-invocation: true` and `agents/openai.yaml` `policy.allow_implicit_invocation: false`, both or neither (`adr:d27ece75`).
 5. **Focused hooks**, shell or simple TS. Keep injected context concise, diagnostics actionable and shared logic in a sourced, `_`-prefixed library. Preserve syntax and behavioral checks; no line-count cap.
 6. **Agents have an explicit scope**. `doctrine-critic` judges code against doctrine — it does not also do QA, design, or shipping (those are their own skills/workflows).
 7. **Skill tests pass in CI.** A broken skill blocks the release.
-8. **Every skill this harness ships is named `void-<what someone would type>`**, and its frontmatter declares which grammar applies to the part after the prefix. `kind: action` takes the bare verb (`void-plan`, `void-verify`, `void-implement`); `kind: standard` takes the subject it governs (`void-tdd`, `void-observability`, `void-accessibility`). The prefix is not decoration: a runtime resolves skills from several providers, a bare name is a claim on a common word, and the level this harness installs into loses every collision it enters — silently. See the decision on prefixing every shipped skill. Agents, which live apart, take a person you could hire (`solution-architect`, `doctrine-critic`). Prefer bare action verbs and meaningful subjects; review unclear names in context. Technical names, prefix, kind and directory identity are enforced by `scripts/anti-bloat-check.sh`, and every reference is proven to resolve by `pnpm skills:check-references`. Use repository search when renaming a skill. The existing reference checker validates names and `skills/<name>/SKILL.md` paths in code, with explicit allowances for retired names, internal identifiers and consumer-owned skills; no generated register is maintained. A probe naming the `tdd` directory survived the prefix pass and made `init` report sixteen missing native specialists, which is nowhere near the cause; that class of failure is now a red build. That name has exactly one owner: a runtime answers `/<name>` from `skills/<name>/SKILL.md` and from `commands/<name>.md` alike, so a name defined in both is offered twice with two descriptions that drift apart — a command that only restates a skill is deleted, not renamed.
+8. **Every skill this harness ships is named `void-<what someone would type>`**, and its `harness.yaml` declares which grammar applies to the part after the prefix, outside portable `SKILL.md` frontmatter. `kind: action` takes the bare verb (`void-ticket`, `void-debug`, `void-implement`); `kind: standard` takes the subject it governs (`void-tdd`, `void-observability`, `void-accessibility`). The prefix is not decoration: a runtime resolves skills from several providers, a bare name is a claim on a common word, and the level this harness installs into loses every collision it enters — silently. See the decision on prefixing every shipped skill. Agents, which live apart, take a person you could hire (`solution-architect`, `doctrine-critic`). Prefer bare action verbs and meaningful subjects; review unclear names in context. Technical names, prefix, kind and directory identity are enforced by `scripts/anti-bloat-check.sh`, and every reference is proven to resolve by `pnpm skills:check-references`. Use repository search when renaming a skill. The existing reference checker validates names and `skills/<name>/SKILL.md` paths in code, with explicit allowances for retired names, internal identifiers and consumer-owned skills; no generated register is maintained. A probe naming the `tdd` directory survived the prefix pass and made `init` report sixteen missing native specialists, which is nowhere near the cause; that class of failure is now a red build. That name has exactly one owner: a runtime answers `/<name>` from `skills/<name>/SKILL.md` and from `commands/<name>.md` alike, so a name defined in both is offered twice with two descriptions that drift apart — a command that only restates a skill is deleted, not renamed.
 
-## Sourcing discipline (no verbatim vendoring)
+## Sourcing discipline
 
-Core skills are **distilled and adapted** from external sources (superpowers, citypaul, TigerStyle, etc.) — never copied verbatim. Verbatim vendoring was rejected: it freezes upstream bugs and creates a fork burden.
-
-For each skill:
-
-- Read the source, extract the load-bearing principles ("why it works")
-- Rewrite for void-machine, removing what doesn't fit, adding what's missing
-- Add a `.source` file next to the skill listing inspirations + URLs
-- Keep important adaptation rationale with `.source`; retain useful historical audit notes without requiring a second document per skill
-- **Never reinvent without justified improvement.** YAGNI applies hardest here.
-
-A skill that ends up 95% the same as its source remains valuable as "voidcorp's deliberately authored version" — but it was rewritten, not pasted.
+Depend, do not copy: when an external skill covers a need better, declare that dependency and verify
+its presence; retain only Void-specific adaptations.
+Keep their provenance and important adaptation rationale in `.source`. Do not copy upstream content.
+Folpe approved this amendment through `void-learn` on 2026-12-08; see
+[the sourcing decision](docs/decisions-log/2026-12-08-depend-on-external-skills--e253f763-7e78-42d7-908d-93379bcb1102.md).
+This source change does not activate a new installed harness.
 
 ## Hard rules for any code added to this repo
 
@@ -136,23 +131,22 @@ Before this, the floor ran in every consumer project and in none of ours — whi
 | Task | Tool / Pattern |
 |---|---|
 | Brainstorming the next feature | `void-brainstorm` skill (loads natively in Codex) |
-| Writing a plan | `void-plan` skill |
 | Reviewing a written plan (pre-execution) | `void-plan-review` skill (lenses CEO/Eng/Design/DevEx, or `all`) |
 | Implementing a ticket / feature | `void-implement` skill (one unit, ready→shipped: TDD, UX, security, review, verify) |
-| Decomposing work into tickets | `void-ticket` skill |
-| Draining independent tickets in parallel | `void-autopilot` skill (continuous loop → one worker and one PR per ticket → merge queue) |
+| Planning approved work and decomposing it into tickets | `void-ticket` skill |
+| Draining independent tickets in parallel | `void-autopilot` skill (one worker per ticket → independent review → local integration → one final PR a person merges) |
 | Adding a skill | Author the SKILL.md by hand, run skill-test suite in `test/`; the naming rule applies: `kind: action` takes the bare verb, `kind: standard` the subject it governs |
-| Building or auditing a UI | `void-frontend-design` (build) + `void-ui-review` (audit/critique/polish) skills |
+| Building, reviewing or polishing a UI | `void-frontend-design` skill (build, review, scoped refine) |
 | Auditing a live dev surface (API/CLI/SDK/docs) | `void-devex-audit` skill (measured TTHW, error-path tracing, evidence-backed DX scorecard) |
 | Live browser QA of a running web app | `void-qa` skill (claude-in-chrome MCP: explore, states, atomic fix loop, report; `--report-only` for no-fix) |
 | Periodic engineering retrospective | `void-retrospective` skill (window signals → improvement decisions → learn) |
 | Closing a session gracefully — before a clear, an interruption, or the end of a day | `void-checkpoint` skill (route state to its owner, keep the residue, one exact next action) |
-| Ship a PR | `void-implement`'s ship pass + `void-commit-discipline` + `gh` (release-please owns versions/changelog) |
+| Ship a PR | `void-implement`'s ship pass + configured commit validation + `gh` (release-please owns versions/changelog) |
 
 ## On gstack and superpowers (Codex perspective)
 
-- The gstack runtime was removed by DEV-395. QA, design, browser, and shipping use the harness-native paths (`void-qa`, `void-ui-review`/`void-frontend-design`, claude-in-chrome, `void-implement` + `gh`). Historical provenance remains in the coverage matrix and decision log; no shipped path depends on gstack.
-- **superpowers** is a Claude Code-specific skill bundle. Codex consumers don't interact with it directly; the harness's adapted equivalents (`void-brainstorm`, `void-plan`, `void-tdd`, `void-debug`, `void-verify`, plus `void-implement`/`void-ticket`) target both runtimes and are preferred over the superpowers originals (see the routing table). Document the adaptation in `docs/plans/skill-audits/`.
+- The gstack runtime was removed by DEV-395. QA, design, browser, and shipping use the harness-native paths (`void-qa`, `void-frontend-design`, claude-in-chrome, `void-implement` + `gh`). Historical provenance remains in the coverage matrix and decision log; no shipped path depends on gstack.
+- **superpowers** is a Claude Code-specific skill bundle. Codex consumers don't interact with it directly; the harness's adapted equivalents (`void-brainstorm`, `void-tdd`, `void-debug`, plus `void-implement`/`void-ticket`) target both runtimes and are preferred over the superpowers originals (see the routing table). Document the adaptation in `docs/plans/skill-audits/`.
 
 ## Self-evolution principle
 
@@ -164,4 +158,4 @@ The harness improves from real project usage, never auto-applied.
 
 ## Autonomous mode (opt-in)
 
-`void-autopilot` (core skill) is the single, **in-session** delivery loop. It replaced the cluster engine at the 2026-09-24 cutover, which deleted that engine rather than deprecating it — two engines in one release means two answers to "how does autonomous work reach `develop`". A human launches `void-autopilot`; it keeps up to four tickets in flight, one worker and one pull request each. A curator selects bounded ready work within the authorized project and milestone; the loop admits a ticket only with a footprint that names its ground, runs disjoint footprints in parallel and colliding ones in sequence (lockfiles and migrations always sequential), and gives each worker its own worktree, where it runs `void-implement` whole. There is **one merge mode**, with no key to configure: the loop merges into the integration branch on a local verdict, and `autopilot review` produces it by collecting an actual fresh-context, read-only native reviewer's canonical receipt in a worktree detached at the exact head, checking that worktree's `HEAD` before and after collection, and recording the verdict bound to its exact commit, base, acceptance criteria and independent invocation; nothing read on GitHub decides a merge. A head merges once that verdict is clean, no check on it fails or is pending, no protected path is touched and its branch is up to date with the base: `autopilot merge` merges exactly that head with `gh pr merge --match-head-commit`, falling back to the native auto-merge on the same head when the base's policy refuses a direct merge, and `autopilot arm` enters it in the merge queue where the base has one. When a person says they merge themselves, `void-machine autopilot merges --by-human` writes a hold in the machine's local state (`.void/machine/autopilot/merge-hold.json`, never the protected config declaration), read on every tick: each pull request then goes to that person after its review, never before, and `--automatic` removes the hold. A consumer project sets up nothing on GitHub. This repository uses the same local independent review authority; GitHub enforces deterministic CI and the merge queue. External contributions require maintainer review, and protected paths and promotion to `main` stay human. The deterministic kernel is the CLI `void-machine autopilot` (`next`, `review`, `merges`, `merge`, `update-branch`, `stop`, `arm`, `disarm`, `fingerprint`, `judgment`): `next` rebuilds the state from the tracker, GitHub, git and the hold on every tick and decides; the skill acts. Durable boundaries: consent is the explicit config `autopilot` block, requiring an explicit schemaVersion: 3 declaration (see `docs/AUTOPILOT-AUTHORITY.md`), never a run flag; **there is no `--auto-merge` flag, on any path**; a merge happens only on a head a clean local verdict holds, which `merge` and `arm` prove again themselves, re-read afterwards, and an armed merge is disarmed the moment the loop can no longer vouch for it or a person takes the merges; never into the branch that deploys (`autopilot.deployBranch`, or the repository default branch); never on a pull request that touches the machinery that judges merges (the protected-paths floor), which goes to a person; workers are **commit-only** and write nothing the repository shares across worktrees (`refs/stash`, tags, notes, remotes, config), which a fingerprint before and after each unit proves; without a merge queue the loop merges one pull request at a time and brings the base into a head it moved past, whose new head is reviewed again; security hooks live; skip-permissions full-auto sandbox-gated. Promotion to the deploying branch stays human, and what a person judges there is the feature, not the code. A **headless backend** (walk-away/cron) is reserved and deferred. See `docs/specs/2026-09-22-autopilot-native-loop.md`, `docs/plans/2026-09-22-autopilot-native-loop-plan.md`, the continuous-loop ADR, and `docs/specs/2026-09-28-autopilot-merge-without-consumer-setup.md` with its ADR for the single merge mode.
+`void-autopilot` (core skill) is the single, **in-session** delivery loop. A human launches it; it keeps up to four tickets in flight, one worker each, in its own worktree, where the worker runs `void-implement` whole and stays commit-only. Disjoint footprints run in parallel, colliding ones in sequence (lockfiles and migrations always sequential). The loop never merges remotely (`adr:559cdd1c`): the coordinator lands each ticket on a local integration branch by compare-and-swap fast-forward, through the skill's `scripts/integrate.mjs`, only on a clean verdict from a fresh, read-only independent reviewer bound to the exact change (a verdict carries to a new head only at an identical verbatim patch-id with no ticket file touched by the new base), a green verification of the exact commit, an unchanged shared Git state (`scripts/fingerprint.mjs`) and no protected path. A ticket touching a protected path (the floor in `integrate.mjs`, plus `.void/protected-paths` and `autopilot.protectedPaths` read from the integration tip) goes to a person in its own pull request. The run ends with one pull request into the integration branch, listing each ticket and its reviewed head; the CI, then a person or the merge queue, decide, and the autopilot never merges it. Consent is the explicit config `autopilot` block with `schemaVersion: 3` (see `docs/AUTOPILOT-AUTHORITY.md`), never a run flag. Promotion to the branch that deploys stays human. The `void-machine autopilot` CLI commands that merged remotely are removed; the CLI keeps only the consent reader that `doctor` reports.

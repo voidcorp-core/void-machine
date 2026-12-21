@@ -2,6 +2,7 @@
 name: void-doctor
 description: Run the harness health checks and report what is healthy, missing or stale, with the exact command that repairs each finding. Reports; never repairs on its own.
 allowed-tools: Bash(void-machine:*) Bash(npx:*)
+disable-model-invocation: true
 ---
 
 # void-doctor
@@ -14,7 +15,7 @@ Answer one question: is this project's harness actually wired, or does it only l
 
 ## When it fires
 
-Only when a human asks. `disable-model-invocation: true` is deliberate: a health check that
+Only when a human asks. Staying out of automatic use is deliberate: a health check that
 fires on its own turns a session into a diagnostic, and its findings arrive when nobody asked
 for them and nobody acts on them.
 
@@ -84,5 +85,5 @@ Self-host rollout modes and `--mode` are retired too; structural validation alwa
 
 ## Composition
 
-Adjacent: `void-verify` proves one unit of work; this proves the harness that guards every unit.
+Adjacent: the verification pass of `void-implement` proves one unit of work; this proves the harness that guards every unit.
 Downstream: a finding about a missing doctrine rule is routed to `void-learn`, never fixed here.

@@ -81,7 +81,7 @@ async function assertDoctrine(fixture, bin, stage) {
 }
 
 export async function proveInstalledCiAdmission(fixture, skillRoot, environment) {
-  const skill = join(fixture, skillRoot, 'skills', 'void-verify');
+  const skill = join(fixture, skillRoot, 'skills', 'void-implement');
   const guide = await readFile(join(skill, 'SKILL.md'), 'utf8');
   if (!guide.includes('references/ci-feedback.md')) throw new Error('CI skill adoption guide missing');
   const references = join(skill, 'references');

@@ -1,6 +1,6 @@
 # Contributing to void-machine
 
-The working rules for this repo live in `CLAUDE.md` (mirrored as `AGENTS.md` for Codex) and the docs it points to. This file is the short index; those are the source of truth.
+The working rules live in `AGENTS.md` and the documents it references. `CLAUDE.md` imports `AGENTS.md`; edit that common source. This file is the contributor index.
 
 ## Install the workspace
 
@@ -16,7 +16,7 @@ installation can hide missing build approvals. See the [pnpm migration guide](ht
 
 ## Before you write code
 
-1. Read `CLAUDE.md` — the anti-bloat discipline (eight hard rules), sourcing discipline, and hard rules for any added code. A PR that violates the anti-bloat rules is blocked.
+1. Read `AGENTS.md` — the anti-bloat discipline (eight hard rules), sourcing discipline, and hard rules for any added code. A PR that violates the anti-bloat rules is blocked.
 2. Read `packages/core/src/PHILOSOPHY.md` — the three pillars (safety / performance / DX) and why they win.
 3. Read `docs/ARCHITECTURE.md` — package boundaries and dependency direction.
 4. Read the relevant Markdown records in `docs/decisions-log/`; `docs/DECISIONS.md` preserves the older history. Link a new record to its predecessor when materially changing a settled choice.
@@ -51,10 +51,21 @@ configuration, renamed or deleted paths broaden. Product Markdown is source.
 Native skipped OS jobs mean non-applicability, never an executed conformance proof.
 See [CI chain](CI-CHAIN.md) for selection, candidate identity and promotion.
 
-There is no repository pre-commit installation or `prepare` hook mutating Git config.
-Personal hooks remain untouched. A maintainer may remove an obsolete local
-`core.hooksPath` only after proving it is exactly the repository-owned `.githooks`
-value; workers never mutate configuration shared between worktrees.
+The repository supplies `.githooks/commit-msg`, which runs the pinned commitlint
+with `commitlint.config.cjs`. CI applies the same configuration to PR titles,
+including title edits, before the remaining validation. Titles enter through an
+environment variable and quoted `printf`; their contents are never shell code.
+Commitlint checks conventional syntax and the 72-character header limit. It does
+not judge whether the reason is useful, the change is coherent or attribution is
+truthful. Authors and reviewers retain those judgments.
+
+There is no `prepare` hook mutating Git configuration. To adopt the local hook,
+first inspect `git config --get core.hooksPath`. If the project has no other hook
+manager, a maintainer can set `git config core.hooksPath .githooks`; an existing
+manager must call the commitlint command from its own commit-msg hook instead.
+Workers never mutate configuration shared between worktrees. A clone without
+local activation still receives the PR-title check in CI. These repository files
+are not installed into consumers by `init`; consumer setup remains separate.
 
 `pnpm lint` uses this repository's Biome 2.4.16 configuration. The explicit-any,
 console, undeclared-dependency and focused/skipped-test rules are errors. Run the
@@ -73,7 +84,7 @@ those runs. For an explicitly requested ordering investigation, use native Vites
 accepts the same two options while retaining its fixed worker and timeout bounds.
 
 - `pnpm verify --artifacts` — only the generated-artefact gates, in seconds.
-  Adding a skill changes the `core-assets` mirror; verify it alongside hook bundle freshness.
+  Adding a skill changes assembled core delivery and CLI `core-assets`; verify both alongside hook bundle freshness.
 - `pnpm verify --fix` — regenerate those artefacts instead of being told they
   are stale, then verify them. Never implicit: regenerating a committed file is
   a change, and a change happens because someone asked for it.
@@ -96,7 +107,7 @@ accepts the same two options while retaining its fixed worker and timeout bounds
   Vitest 5's default static list is not evidence that modules loaded successfully.
   No source scanner, proof-tier taxonomy, import regex or per-file registry chooses tests.
 - `pnpm lint` and `pnpm typecheck` — zero errors.
-- `pnpm anti-bloat:check` — discovery contracts (description target ≤250 chars and hard cap 500, technical skill names, `.source` provenance), agent tool isolation and hook syntax. Skills and hooks stay concise without editorial line caps.
+- `pnpm anti-bloat:check` — discovery contracts (description hard cap 250 chars, technical skill names, `.source` provenance), agent tool isolation and hook syntax. Skills and hooks stay concise without editorial line caps.
 - `pnpm conformance:consumer` — pack the local CLI once, then prove account-free install,
   installed-hook execution and the Autopilot public surface for Claude, Codex, and both. The
   narrower `conformance:install`, `conformance:hooks` and `conformance:autopilot` commands select
@@ -105,6 +116,14 @@ accepts the same two options while retaining its fixed worker and timeout bounds
   same archive. On each OS, one offline npm install and a package-name invocation prepare
   the immutable CLI shared by the suites; their writable projects remain independent. The available suites are install, hooks and
   autopilot; the syntax-worker latency campaign was retired with that worker.
+- `pnpm conformance:skills` — install this checkout into a scratch project with the pinned
+  `skills@1.11.0` installer, for Claude Code and Codex only, and check the 9.0 layout: one
+  canonical copy per marketplace skill in `.agents/skills`, a relative link from
+  `.claude/skills`, a version 2 `skills-lock.json` with a hash per skill, no link for an
+  unselected agent, and executable scripts kept executable. It needs the npm registry, so it is
+  not part of `pnpm test`. POSIX only; Windows belongs to distribution conformance. Exit 1 covers
+  violations and an installer that refuses the checkout; exit 2 only means git or the installer
+  could not start, never a pass.
 - `CLAUDE.md` imports shared instructions from `AGENTS.md`; edit the common source.
 - `void-machine self-host sync` then `void-machine self-host doctor` — compile and exercise the current sources as isolated Claude + Codex artifacts. Generated bytes live only under `.void/machine/generated/`; the command never owns native root agent files.
 
@@ -114,6 +133,21 @@ remain readable without changing severity; `--mode` is rejected explicitly. Ordi
 checks the published installation at `installRoot`, even in this repository. It is local by
 default (`--no-remote` is a compatible no-op); `check` owns remote version comparisons.
 The documentary repair flags `doctor --fix` and `--dry-run` are retired.
+
+## Skill shape
+
+A skill is a folder. Both runtimes receive it whole, minus `.source`, `harness.yaml` and tests.
+
+- **Description**: say when the skill should fire (requests, situations, exclusions), not what it
+  contains. The model reads the listing to choose a skill.
+- **Body**: goals and constraints the model would not apply by default. Impose an order only when
+  the order is load-bearing. Do not restate what the model already does well.
+- **Gotchas**: a `## Gotchas` section lists failures that really happened, each traceable to an
+  issue, PR, commit or measurement named in `.source`. No evidence, no gotcha.
+- **`references/`**: material needed only in some situations. The body names each file and says
+  when to read it.
+- **`scripts/`**: deterministic work the agent would otherwise rebuild, as dependency-free Node
+  `.mjs` run from the skill folder. Each script is tested under `test/skills/`.
 
 ## Authority and session handoff
 
@@ -131,7 +165,14 @@ mark done only after merge and final verification. Human gates remain human.
 
 ## Commits
 
-Conventional Commits, and every message ends with **why**, not just what (see `void-commit-discipline`). Any new convention added in a commit must be reflected in `docs/*.md` in the same commit. Write lasting structural decisions as short Markdown records with light frontmatter through `void-decide`. Keep stable unique names and IDs, historical metadata and replacement links. Ordinary corrections use normal Git commits; material changes create a linked new decision. `void-learn` still requires human agreement for doctrine changes.
+Conventional Commits, and every message ends with **why**, not just what (see the ship pass of `void-implement`). Any new convention added in a commit must be reflected in `docs/*.md` in the same commit. Write lasting structural decisions as short Markdown records with light frontmatter through `void-decide`. Keep stable unique names and IDs, historical metadata and replacement links. Ordinary corrections use normal Git commits; material changes create a linked new decision. `void-learn` still requires human agreement for doctrine changes.
+
+The source catalogue retires `void-commit-discipline`. Its useful commit judgment lives in
+`void-implement`'s ship pass; a standalone commit does not require the whole delivery workflow.
+Both historical names, `commit-discipline` and `void-commit-discipline`, point directly to
+`void-implement` in the retired-name register. This is diagnostic metadata, not a native alias.
+Unchanged receipt-owned copies are removed on update; modified copies remain for the user to
+resolve. This source change neither migrates consumers nor installs commitlint there.
 
 ## Filing a gap
 

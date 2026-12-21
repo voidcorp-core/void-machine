@@ -1,15 +1,3 @@
-/**
- * The checkpoint skill is a contract, and two clauses carry its whole value.
- *
- * The first is that it routes before it writes: a handoff that duplicates the
- * tracker, the diff or the doctrine creates a second copy of a fact, and within a
- * day one of them is wrong with no way to tell which. The second is that it names
- * the things no artefact holds — dead ends, unverified assumptions, proof
- * freshness, one executable next action. Both decay the same way: a helpful edit
- * turns the skill into "summarise the session", which is pleasant to write and
- * useless to read.
- */
-
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
@@ -22,14 +10,49 @@ function frontmatter(source: string): string {
   return /^---\r?\n([\s\S]*?)\r?\n---/.exec(source)?.[1] ?? '';
 }
 
-function body(source: string): string {
-  return source.slice(source.indexOf('\n---', 4) + 4);
-}
+const PARSER = readFileSync(
+  new URL('../../packages/mission-engine/src/session/checkpoint.ts', import.meta.url),
+  'utf8',
+);
 
-/** Markdown reflows; these assertions are about wording, not line breaks. */
-function flat(source: string): string {
-  return source.replace(/\s+/g, ' ');
-}
+describe('checkpoint template matches what resume parses', () => {
+  const template = /```markdown\n([\s\S]*?)```/.exec(SKILL)?.[1] ?? '';
+  const headings = [...template.matchAll(/^## (.+)$/gm)].map((m) => (m[1] ?? '').toLowerCase());
+  const parsed = [...PARSER.matchAll(/^\s+'?([a-z ]+)'?: '(?:objective|position|state|nextAction|engagedWork|plannedWork|openLoops|deadEnds|assumptions|workingSet)',$/gm)]
+    .map((m) => m[1] ?? '');
+
+  it('uses only section titles the parser reads', () => {
+    expect(headings.length).toBe(10);
+    expect(headings.filter((h) => !parsed.includes(h))).toEqual([]);
+  });
+
+  it('fills every field the parser reads, with no two headings on one field', () => {
+    const fieldOf = new Map([...PARSER.matchAll(/^\s+'?([a-z ]+)'?: '([a-zA-Z]+)',$/gm)].map((m) => [m[1] ?? '', m[2] ?? '']));
+    const allFields = new Set(fieldOf.values());
+    const templateFields = new Set(headings.map((h) => fieldOf.get(h)));
+    expect(allFields.size).toBe(10);
+    expect(templateFields).toEqual(allFields);
+  });
+
+  it('uses the frontmatter keys the parser reads', () => {
+    const keys = [...PARSER.matchAll(/frontmatterField\(bounded, '([a-z]+)'\)/g)].map((m) => m[1]).sort();
+    const templateKeys = [...(/^---\n([\s\S]*?)\n---/.exec(template)?.[1] ?? '').matchAll(/^([a-z]+):/gm)].map((m) => m[1]).sort();
+    expect(keys).toEqual(['branch', 'date', 'head']);
+    expect(templateKeys).toEqual(keys);
+  });
+
+  it('keeps list items within the parser line limit', () => {
+    expect(PARSER).toContain('const MAX_LINE = 200;');
+    expect(template.split('\n').filter((line) => line.length > 200)).toEqual([]);
+    expect(SKILL).toMatch(/List items stay under 200 characters/);
+  });
+
+  it('treats proofs as stale when HEAD moved and stays within 4 KB', () => {
+    expect(SKILL.replace(/\s+/g, ' ')).toMatch(/If `HEAD`, the branch or a dirty file changed since a proof, treat it as stale/);
+    expect(SKILL.replace(/\s+/g, ' ')).toMatch(/tested commit, dirty files and dependencies it ran on, and what changed since/);
+    expect(Buffer.byteLength(SKILL)).toBeLessThanOrEqual(4096);
+  });
+});
 
 describe('checkpoint frontmatter', () => {
   it('declares both runtimes, because a handoff is not a Claude-only artefact', () => {
@@ -47,98 +70,3 @@ describe('checkpoint frontmatter', () => {
 
 });
 
-describe('routing comes before writing', () => {
-  it('sends execution state to the declared progress source rather than into the checkpoint', () => {
-    expect(flat(body(SKILL))).toMatch(/Execution state[\s\S]{0,100}progress source/i);
-  });
-
-  it('names every authoritative destination, so the residue is what is left', () => {
-    for (const destination of ['program', 'progress source', 'diff', 'doctrine', 'ADR']) {
-      expect(body(SKILL), destination).toMatch(new RegExp(destination, 'i'));
-    }
-  });
-
-  it('requires the authoritative write to happen first, not to be promised', () => {
-    expect(flat(body(SKILL))).toMatch(/write it there \*\*first\*\*/i);
-  });
-});
-
-describe('the residue it exists to capture', () => {
-  it('asks for the dead ends, which are the half no artefact records', () => {
-    expect(flat(body(SKILL))).toMatch(/did not work/i);
-    expect(flat(body(SKILL))).toMatch(/why you stopped/i);
-  });
-
-  it('separates a proven claim from an assumed one', () => {
-    expect(flat(body(SKILL))).toMatch(/label every unverified belief as unverified/i);
-  });
-
-  it('binds a proof to the commit it was proven against', () => {
-    expect(flat(body(SKILL))).toMatch(/which command, on which commit/i);
-  });
-
-  it('demands one next action specific enough to execute', () => {
-    expect(flat(body(SKILL))).toMatch(/is not a next action/i);
-  });
-});
-
-describe('what it refuses to become', () => {
-  it('refuses to be a narrative of the session', () => {
-    expect(flat(body(SKILL))).toMatch(/not a plan for what is next/i);
-  });
-
-  it('keeps checkpoint creation explicit and resumes semantic residue without automatic tracking', () => {
-    expect(flat(body(SKILL))).toMatch(/Checkpoint creation is explicit/i);
-    expect(flat(body(SKILL))).toMatch(/No automatic context tracker writes/i);
-    expect(flat(body(SKILL))).toMatch(/Legacy mechanical blocks are ignored/i);
-    expect(flat(body(SKILL))).toMatch(/SessionStart[\s\S]{0,160}semantic residue/i);
-    expect(flat(body(SKILL))).toMatch(/never[\s\S]{0,120}(dead ends|assumptions|next action)/i);
-  });
-
-  it('keeps closing a session apart from completing a unit of work', () => {
-    expect(flat(body(SKILL))).toMatch(/a session ending is not a unit completing/i);
-  });
-
-  it('refuses to carry a secret into a shared destination', () => {
-    expect(flat(body(SKILL))).toMatch(/secret[\s\S]{0,120}redact/i);
-  });
-});
-
-describe('program and checkpoint ownership', () => {
-  it('writes the canonical local checkpoint even when the progress provider is offline', () => {
-    expect(flat(body(SKILL))).toMatch(/progress (?:source|provider)[\s\S]{0,180}unavailable/i);
-    expect(flat(body(SKILL))).toMatch(/still write[\s\S]{0,100}\.void\/machine\/checkpoint\.md/i);
-  });
-
-  it('carries work observations and intentions without making them authoritative progress', () => {
-    expect(SKILL).toContain('## Engaged work');
-    expect(SKILL).toContain('## Planned work');
-    expect(flat(body(SKILL))).toMatch(/Removing a planned ticket closes nothing remotely and deletes no worktree/i);
-  });
-
-  it('binds the checkpoint to both branch and HEAD', () => {
-    expect(flat(body(SKILL))).toMatch(/frontmatter[\s\S]{0,100}branch[\s\S]{0,40}head/i);
-  });
-});
-
-describe('the exit test can actually fail', () => {
-  it('asks whether a stranger could act on it without asking a question', () => {
-    expect(flat(body(SKILL))).toMatch(/without asking a question/i);
-  });
-
-  it('asks whether a reader would repeat a dead end', () => {
-    expect(flat(body(SKILL))).toMatch(/repeat one of your dead ends/i);
-  });
-});
-
-describe('provenance', () => {
-  it('ships a .source recording what it took and what it refused', () => {
-    const source = readFileSync(
-      new URL('../../packages/core/src/skills/void-checkpoint/.source', import.meta.url),
-      'utf8',
-    );
-    expect(source).toMatch(/context-save/i);
-    expect(source).toMatch(/Rejected/i);
-  });
-
-});

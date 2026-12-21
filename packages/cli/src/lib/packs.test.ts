@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PRODUCT_IDENTITY } from '@voidcorp/hook-runner';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { configPackDirs, MARKETPLACE_NAME, MARKETPLACE_REPO, packDirForName, PACKS, findPack } from './packs.js';
@@ -148,5 +148,53 @@ describe('pack dir mapping', () => {
 
   it('every real PACKS entry maps to a pack dir', () => {
     for (const p of PACKS) expect(packDirForName(p.name)).toBe(p.name.replace(/^harness-/, 'pack-'));
+  });
+});
+
+describe('portable signals preserve detection semantics', () => {
+  it.each([
+    ['monorepo', '@turbo/gen', true],
+    ['monorepo', 'turbo-extra', true],
+    ['monorepo', 'bun', true],
+    ['monorepo', 'bun-extra', false],
+    ['react', 'react-dom', true],
+    ['react', 'react-router', false],
+    ['nextjs', 'next-extra', false],
+    ['server', '@hono/node-server', true],
+    ['server', 'hono-extra', true],
+    ['server', 'drizzle-orm', true],
+    ['server', 'drizzle-extra', false],
+    ['pwa', '@serwist/next', true],
+    ['pwa', 'custom-next-pwa-adapter', true],
+    ['pwa', 'workbox-window', true],
+    ['mobile', 'react-native', true],
+    ['mobile', 'expo-extra', false],
+  ] as const)('detects %s with dependency %s as %s', (pack, dependency, expected) => {
+    const root = tmp();
+    try {
+      pkg(root, { workspaces: ['apps/*'] });
+      pkg(join(root, 'apps/client'), { devDependencies: { [dependency]: '1' } });
+      expect(detect(pack)(root)).toBe(expected);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('keeps monorepo files root-scoped and stack files workspace-scoped', () => {
+    const root = tmp();
+    try {
+      pkg(root, { workspaces: ['apps/*'] });
+      const app = join(root, 'apps/client');
+      pkg(app, {});
+      writeFileSync(join(app, 'turbo.json'), '{}');
+      expect(detect('monorepo')(root)).toBe(false);
+      writeFileSync(join(root, 'turbo.json'), '{}');
+      expect(detect('monorepo')(root)).toBe(true);
+      expect(detect('server')(root)).toBe(false);
+      writeFileSync(join(app, 'drizzle.config.js'), 'export default {};');
+      expect(detect('server')(root)).toBe(true);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

@@ -13,7 +13,8 @@ const subject = { taskId: event().missionId, baseCommit: 'a'.repeat(40), reviewe
 const receipt = { ...subject, reviewerId: 'reviewer:independent', writerId: 'writer:primary',
   readOnly: true, scope: { kind: 'general' }, proofIds: [], resolutions: [],
   provenance: { kind: 'native-context', contextId: 'ctx_independent' } };
-const common = { stage: 'post-implementation', reviewRound: 1, contractVersion: 1, inputHash: HASH };
+const common = { stage: 'post-implementation', reviewRound: 1, contractVersion: 1, inputHash: HASH,
+  reviewSubject: subject, reviewScope: { kind: 'general' } };
 function history(review: JsonValue | undefined = receipt,
   stage = 'post-implementation'): readonly CanonicalEvent[] {
   const events = [event({ kind: 'mission.started', payload: { title: 'Bound receipt', mode: 'team',
@@ -39,13 +40,13 @@ const reviewer: MissionSpecialistPlan['specialists'][number] = {
 };
 const specialists: MissionSpecialistPlan['specialists'] = [reviewer];
 function decide(events: readonly CanonicalEvent[], status: 'available' | 'unavailable' = 'available',
-  routing = specialists) {
+  routing = specialists, currentSubject = subject) {
   return orchestrateMissionTeam({ plan: { planHash: HASH, context: { status: 'complete', issues: [] },
     specialists: routing },
     stream: replayEventLog(`${events.map(serializeEvent).join('\n')}\n`),
     evidenceContext: { dependencies: { 'git:working-tree': DIFF_A } },
     currentInputHashesByStage: { 'pre-implementation': { [ID]: HASH }, 'post-implementation': { [ID]: HASH } },
-    maxReviewRounds: 2, reviewSubject: subject,
+    maxReviewRounds: 2, reviewSubject: currentSubject,
     specialistRuntime: { status, limitations: status === 'available' ? [] : ['Native context observation unavailable.'] },
   });
 }
@@ -125,4 +126,48 @@ describe('bounded receipt subject and invocation', () => {
   it('does not invalidate an already traceable independent review solely for unavailable native context observation', () => {
     expect(decide(history(), 'unavailable').action.kind).toBe('run-verification');
   });
+});
+
+
+describe('historical negative receipt boundaries', () => {
+  const changed = { ...subject, reviewedCommit: 'c'.repeat(40) };
+  function negative() {
+    return history().map(item => item.kind !== 'specialist.completed' ? item : { ...item,
+      payload: { ...common, contextId: 'ctx_independent', completion: {
+        schemaVersion: 1, specialistId: ID, contractVersion: 1, completionId: 'cmp_negative_12345678',
+        verdict: 'changes-requested', limitations: [], evidenceRequests: [], review: receipt,
+        findings: [{ id: 'preserve-work', severity: 'high', classification: 'blocking',
+          summary: 'Work is lost', consequence: 'Users lose work', criterion: 'Preserve work',
+          resolutionCondition: 'A regression proves preservation', basis: 'initial-scope-defect',
+          evidence: [{ path: 'source.ts', line: 1, detail: 'Observed loss' }], recommendation: 'Preserve work' }],
+      } } });
+  }
+  it('retains the original blocker but never treats it as fresh acceptance', () => {
+    const result = decide(negative(), 'available', specialists, changed);
+    expect(result.action).toMatchObject({ kind: 'run-correction', findingIds: [expect.stringMatching(/^fnd_/)] });
+    expect(result.review.readyForVerdict).toBe(false);
+    expect(result.verdict.status).not.toBe('verified');
+  });
+  it.each(['base', 'criteria', 'invocation', 'request-subject', 'writer', 'context', 'pass'] as const)(
+    'does not grant historical correction with invalid %s', invalid => {
+      let events = negative();
+      let current = changed;
+      if (invalid === 'base') current = { ...changed, baseCommit: 'd'.repeat(40) };
+      if (invalid === 'criteria') current = { ...changed, acceptanceCriteriaHash: `sha256:${'d'.repeat(64)}` };
+      if (invalid === 'invocation') events = events.filter(item => item.kind !== 'specialist.started');
+      if (invalid === 'request-subject') events = events.map(item => item.kind !== 'specialist.requested' ? item : {
+        ...item, payload: { ...common, planHash: HASH, runtime: 'codex', reviewSubject: changed } });
+      if (invalid === 'writer' || invalid === 'context' || invalid === 'pass') events = events.map(item => {
+        if (item.kind !== 'specialist.completed') return item;
+        const payload = item.payload as { completion: Record<string, JsonValue> };
+        return { ...item, payload: { ...common, contextId: 'ctx_independent', completion: {
+          ...payload.completion, ...(invalid === 'pass' ? { verdict: 'pass' } : {}),
+          review: { ...receipt, ...(invalid === 'writer' ? { writerId: 'other' } : {}),
+            ...(invalid === 'context' ? { provenance: { kind: 'native-context', contextId: 'other' } } : {}) },
+        } } };
+      });
+      const result = decide(events, 'available', specialists, current);
+      expect(result.action.kind).toBe('stop');
+      expect(result.verdict.status).not.toBe('verified');
+    });
 });

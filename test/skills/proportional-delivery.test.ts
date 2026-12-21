@@ -9,7 +9,7 @@ describe('proportional delivery preserves quality without improvement loops', ()
   it('accepts an explicit complete request without manufacturing a ticket or repeated approval', () => {
     expect(skill('void-implement')).toMatch(/explicit user request.*acceptance criteria/i);
     expect(skill('void-brainstorm')).toMatch(/already authorized.*do not.*approval/i);
-    expect(skill('void-plan')).toMatch(/already authorized.*do not.*approval/i);
+    expect(skill('void-ticket')).toMatch(/already authorized.*do not.*approval/i);
     expect(skill('void-ticket')).toMatch(/not a prerequisite.*explicit user request/i);
   });
 
@@ -17,7 +17,7 @@ describe('proportional delivery preserves quality without improvement loops', ()
     const implement = skill('void-implement');
     expect(implement).toMatch(/Stop when.*acceptance.*proofs.*review/i);
     expect(implement).toMatch(/optional improvements.*never.*cycle/i);
-    expect(implement).toContain('Maximum two correction batches');
+    expect(implement).toContain('At most two correction batches');
     expect(implement).toContain('author-owned evidence obligations');
   });
 
@@ -38,10 +38,13 @@ describe('proportional delivery preserves quality without improvement loops', ()
   });
 
   it('reuses unaffected proofs and reports only applicable verification', () => {
-    const verify = skill('void-verify');
-    expect(verify).toMatch(/Reuse.*unaffected.*proofs/i);
-    expect(verify).toMatch(/do not.*twelve.*checklist/i);
-    expect(verify).toMatch(/unknown.*never.*passed/i);
+    const implement = skill('void-implement').replace(/\s+/g, ' ');
+    expect(implement).toMatch(/Reuse proofs whose inputs are unchanged/i);
+    expect(implement).toMatch(/no checklist of N\/A rows/i);
+    expect(implement).toMatch(/unknown result is never passed/i);
+    expect(implement).toContain('zero tests executed is red');
+    expect(implement).toContain('code that handles a deliverable is not proof of it');
+    expect(implement).toContain('local success never replaces it');
   });
 
   it('requires demonstrated consequences instead of treating missing test prose as a defect', () => {
@@ -56,13 +59,6 @@ describe('proportional delivery preserves quality without improvement loops', ()
     expect(implement).toMatch(/KISS.*SOLID/);
     expect(implement).toMatch(/affected.*states.*viewports/i);
     expect(implement).toMatch(/final.*security.*does not replace/i);
-  });
-
-  it('does not reintroduce mandatory phase commits through the shipping skill', () => {
-    const commits = skill('void-commit-discipline');
-    expect(commits).not.toMatch(/bug fix is TWO commits|Combined into one commit = rejected/);
-    expect(commits).not.toContain('MUST NOT combine bug-fix');
-    expect(commits).toMatch(/observed RED.*before.*GREEN/i);
   });
 
   it('keeps diff-aware browser QA inside the affected contract through every composed pass', () => {

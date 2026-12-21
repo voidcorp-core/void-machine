@@ -82,11 +82,11 @@ From a chosen, verified harness checkout or extracted package, copy:
 
 - `templates/github/void-dependency-audit.yml` to `.github/workflows/void-dependency-audit.yml`;
 - `templates/github/dependency-audit.mjs` to `.github/scripts/dependency-audit.mjs`;
-- `skills/void-verify/references/ci-admission.mjs` to `.github/scripts/ci-admission.mjs`.
+- `skills/void-implement/references/ci-admission.mjs` to `.github/scripts/ci-admission.mjs`.
 
 In a source checkout, the template base is `packages/core`; in the npm package it
 is `core-assets`. The same admission reference is installed beside the selected
-Claude/Codex `void-verify` skill. Keep the adopted files versioned together; reuse
+Claude/Codex `void-implement` skill. Keep the adopted files versioned together; reuse
 an existing matching guard rather than introducing another one. Merge behavior
 into an existing audit workflow when present, preserving its check name. Adjust
 branch filters only for the project's actual integration/release contract.

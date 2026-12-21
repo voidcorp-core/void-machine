@@ -5,8 +5,8 @@ description: Vider la file des PR ouvertes sans casser le dépôt. Fusions séqu
 
 # merge — voidcorp craftsman edition
 
-`void-implement` s'arrête à la PR ouverte. `void-autopilot` laisse à une personne les PR qu'il ne peut
-pas fusionner dans son mandat. Personne ne dit comment vider la file. Ce geste a l'air trivial jusqu'au moment où il ne l'est pas.
+`void-implement` s'arrête à la PR ouverte. `void-autopilot` laisse à une personne sa PR finale et
+les PR de ses tickets protégés. Personne ne dit comment vider la file. Ce geste a l'air trivial jusqu'au moment où il ne l'est pas.
 
 **Attribution**: see `.source`.
 
@@ -41,16 +41,12 @@ Une file vide est un résultat, pas un échec : le dire et s'arrêter.
 Une seule fusion à la fois suffit, sans service de file ni abonnement particulier.
 Une file native déjà configurée reste compatible ; ses protections restent applicables.
 
-1. **Conserver le tour engagé.** Dans `void-autopilot`, le noyau choisit : une PR dont la
-   fusion est déjà armée garde son tour ; sinon, la plus ancienne PR ouverte non brouillon
-   parmi les tickets suivis passe d'abord. Utiliser ses actions, pas un script de fusion parallèle.
-2. **Hors autopilot, garder l'ordre des PR admissibles.** À défaut d'ordre explicite, partir
-   de la plus ancienne. Une PR dont la revue est acquise et dont seule la CI attendue tourne
+1. **Garder l'ordre des PR admissibles.** À défaut d'ordre explicite, partir de la plus ancienne
+   PR ouverte non brouillon. Une PR dont la revue est acquise et dont seule la CI attendue tourne
    conserve son tour ; une PR plus récente ne la dépasse pas simplement parce qu'elle est verte.
-3. **Un déblocage réel se traite explicitement.** Nommer la dépendance, le conflit ou le
-   blocage durable et son propriétaire. Hors autopilot, une PR préalable peut passer d'abord
-   avec cette raison. Sous autopilot, rendre ce blocage au coordinateur : ne pas contourner
-   le tour choisi par le noyau. Une PR rouge ou en conflit ne justifie pas une attente indéfinie.
+2. **Un déblocage réel se traite explicitement.** Nommer la dépendance, le conflit ou le
+   blocage durable et son propriétaire. Une PR préalable peut passer d'abord avec cette raison.
+   Une PR rouge ou en conflit ne justifie pas une attente indéfinie.
 
 Remettre à jour seulement la PR dont le tour arrive, puis attendre ses preuves avant de
 fusionner. Ne pas remettre toutes les branches à jour après chaque fusion : la suivante
@@ -64,6 +60,9 @@ une preuve liée à un ancien commit ou à une ancienne base.
 | Tous les checks **verts** | Un merge qui casse la base |
 | La branche **à jour** avec sa base | Des checks qui ont tourné sur une base disparue |
 | Le merge **propre** | Une résolution faite dans le noir |
+
+Lire les checks du head courant, un par un, pas le résumé : GitHub peut garder l'échec d'un
+brouillon à côté du succès de la PR prête, sur le même SHA.
 
 `BEHIND` n'est pas un feu vert. C'est le piège le plus courant : la CI est verte et la PR est
 mergeable, mais les checks portent sur un état qui n'existe plus. Remettre la branche à jour,
@@ -112,7 +111,7 @@ de la branche locale.
 
 ## Composition
 
-- **Amont — `void-implement`** ouvre les PR que cette skill draine ; **`void-autopilot`** lui laisse celles qu'il
-  rend à une personne (chemin protégé, verdict non prouvé, branche qui déploie).
-- **Avec `void-verify`** : après le dernier merge, la base se prouve, elle ne se suppose pas.
-- **Avec `void-commit-discipline`** : un commit de merge dit pourquoi il a lieu, comme les autres.
+- **Amont — `void-implement`** ouvre les PR que cette skill draine ; **`void-autopilot`** lui laisse sa PR finale
+  et celles de ses tickets protégés ; il ne merge jamais.
+- **Avec la vérification de `void-implement`** : après le dernier merge, la base se prouve, elle ne se suppose pas.
+- **Raison du commit** : un commit de merge dit pourquoi il a lieu, comme les autres.

@@ -5,6 +5,16 @@ Orientation architecturale autorisée par Folpe le 29 octobre 2026.
 Ce document porte la doctrine cible ; le diagnostic ci-dessous distingue les
 capacités présentes des adaptations encore nécessaires. Il ne crée pas d'API.
 
+## Transition vers la version 9.0
+
+Le [plan du 8 décembre 2026](plans/2026-12-08-void-harness-9-plan.md)
+porte la décision qui amende cette cible : skills et scripts locaux remplacent progressivement le produit CLI.
+Cortex garde intention, mémoire, priorités, autorisations et acceptation finale.
+L'agent et son runtime natif exécutent le mandat avec le harnais ; aucun second orchestrateur global n'est créé.
+Les sections suivantes décrivent le contrat et le diagnostic antérieurs à cette migration.
+Elles ne justifient pas de conserver un composant sans comportement utile et unique démontré.
+Les protections et installations 8.x restent actives jusqu'à leurs remplacements testés et aux migrations autorisées.
+
 ## Finalité et frontières
 
 Void Machine est le système d'action et d'exécution de Void Cortex. Le harnais
@@ -105,7 +115,7 @@ leur portée historique ; leurs étapes projetées ne prouvent pas une livraison
 | [Fondation Machine](../packages/void-machine/README.md), couches core/runtime/verticals/adapters | Séparation déjà présente, avec verticale `sourced-note` hors dev. La délégation est exposée par la CLI ; les missions de note restent privées. | Faire de cette séparation le point de départ ; aucune deuxième fondation. |
 | [Réducteur de mission](../packages/void-machine/src/core/mission.ts) et [driver](../packages/void-machine/src/runtime/mission.ts) | États, transitions, journal, reprise et annulation indépendants de Git. Pipeline linéaire de huit étapes et trente-deux événements au plus, pas moteur arbitraire de branches, boucles ou attentes de clarification. | Réutiliser dans sa capacité réelle ; étendre une transition seulement si une mission réelle le nécessite. |
 | [Note sourcée](../packages/void-machine/src/verticals/sourced-note/note.ts) | Admission de résultats et preuves de sources spécifiques à une spécialité. La présence exacte d'une citation ne garantit pas sa pertinence. | Premier candidat de parcours Cortex simple ; garder la validation sémantique distincte des contrôles de format. |
-| [Mission Engine du harnais](../packages/mission-engine/src) et [autopilot](../packages/cli/src/lib/autopilot) | Pureté, preuves liées aux entrées, budgets et refus utiles ; planification et livraison fortement liées au ticket, diff, stack, Git et PR. | Les conserver dans le dev ; ne pas faire de leurs schémas le contrat général Cortex. |
+| [Mission Engine du harnais](../packages/mission-engine/src) et [autopilot](../packages/core/src/skills/void-autopilot/scripts) | Pureté, preuves liées aux entrées, budgets et refus utiles ; planification et livraison fortement liées au ticket, diff, stack, Git et PR. | Les conserver dans le dev ; ne pas faire de leurs schémas le contrat général Cortex. |
 | [Core de discipline](../packages/core/src/PHILOSOPHY.md), skills, profils et packs | Règles de code utiles ; « core » et « universel » signifiaient surtout TypeScript/web. Packs actuels = stacks dev, pas catalogue métier général. | Clarifier le périmètre maintenant ; déplacer une règle seulement quand une seconde spécialité en a réellement besoin. |
 | [Spécialistes](../packages/core/src/specialists) | Contrats natifs et sélection réutilisables en principe ; catalogue et politiques actuels surtout ingénierie. Une définition de rôle ne prouve pas son invocation ni son isolation. | Charger la compétence utile, déléguer proportionnellement ; aucun panel dev universel. |
 | [Journal et reprise](ARCHITECTURE.md#mission-event-journal-voidmachinerunsmission-ideventsjsonl) | Événements, résultats et preuves bornés utiles. Les journaux du harnais et de la note n'ont pas le même contrat. | Traduire les preuves au retour Cortex ; ne pas fusionner les journaux ni recopier la mémoire personnelle. |

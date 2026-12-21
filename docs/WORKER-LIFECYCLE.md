@@ -1,5 +1,9 @@
 # Worker lifecycle contract v1
 
+> Retired for new work (`adr:564003c3`): the skills no longer publish these observations.
+> This page stays as the format of journals that existing missions wrote, which
+> `agents status` reads until P6.11 retires the CLI.
+
 Void Machine publishes execution observations for external display tools. It does
 not discover or call a multiplexer. A plugin owns its tabs/panes; closing a view
 never stops a worker. The contract conveys no execution or merge permission.

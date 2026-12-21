@@ -40,6 +40,17 @@ describe('actual verification child failures', () => {
       expect(f.calls()).not.toContain('test:local');
     } finally { rmSync(f.root, { recursive: true, force: true }); }
   });
+  it('runs package boundaries after build and stops dependent checks on a violation', () => {
+    const f = fixture(['boundaries:check']);
+    try {
+      const result = f.run();
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain('failed package-boundaries');
+      expect(f.calls().slice(-2)).toEqual(['build', 'boundaries:check']);
+      expect(f.calls()).not.toContain('typecheck');
+      expect(f.calls()).not.toContain('test:local');
+    } finally { rmSync(f.root, { recursive: true, force: true }); }
+  });
   it('keeps single-command failures nonzero and refuses a stale claimed SHA', () => {
     const f = fixture(['version:check']);
     try {

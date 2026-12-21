@@ -7,6 +7,41 @@ Sources for `void-observability` skill (see `docs/plans/skill-audits/void-observ
 - Cindy Sridharan "Distributed Systems Observability" — https://www.oreilly.com/library/view/distributed-systems-observability/9781492033431/ — three pillars composed not siloed
 - citypaul/.dotfiles observability notes — logger-only discipline, no console.log
 
-Strategy: distill. Stack-specific integration code in pack-nextjs-pwa (Sentry + pino + Vercel Analytics defaults). Skill mandates the discipline.
+Strategy: distill. No pack ships integration code; `void-instrumentation-setup` (pack-nextjs) documents the Next.js wiring. Skill mandates the discipline.
 
 Console validation belongs to the existing project linter; the application uses its own logger.
+
+Rewrite (2026-12-20, P6.R4): 9.8 KB to about 2.8 KB, under the 3 KB target of the 2026-12-19
+comparison audit ("outils et config exacts"). Exact tools are now named: the Biome
+`suspicious/noConsole` rule this repository enforces (biome.json) and ESLint `no-console`, W3C
+TraceContext, pino `redact`, Sentry `beforeSend` and `setUser`. Kept: structured logs through the
+project logger, standard levels, high-cardinality context, end-to-end trace ids, error handling at
+the owning boundary without swallowing, the never-log list with serialization redaction, the
+metrics set, and alerting and retention left to operations. Folded: code samples, composition
+list, stuck table and final rule.
+
+## Instrumentation from the retired packs, 2026-12-21 (unit P6.R6)
+
+One paragraph under Errors distils void-instrumentation-setup (pack-nextjs); its Next.js facts
+moved to `references/stack-examples.md`. Its source follows.
+
+Sources for `void-instrumentation-setup`.
+Audit: docs/plans/skill-audits/void-instrumentation-setup.md.
+
+Official Next.js references inspected at tag v16.5.0 in the 2026-12-08 research:
+- Instrumentation: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/instrumentation.mdx
+- Browser instrumentation: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/instrumentation-client.mdx
+- OpenTelemetry: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/02-guides/open-telemetry.mdx
+- Cache Components configuration: https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/05-config/01-next-config-js/cacheComponents.mdx
+
+Adaptation: retain next instrumentation entry points and observed delivery; use installed framework contracts
+and existing standard owners instead of copied app or vendor recipes. Consumer versions
+and configurations must be checked before applying these APIs. No upstream text is vendored.
+
+The 2026-06-01 audit called the vendor bootstrap canonical. Its SDK versions and delivery were unproved; the retained subject is Next wiring, not a second observability standard.
+The P3.3 editorial pass reuses the recorded research and type-probe limits. It retains
+no code example and claims no Next build, rendering, cache, authorization or telemetry proof.
+
+Review correction, 2026-12-21: wiring is proven by an error on the changed path and a check of the
+payload received; the runtime branch applies only to an SDK the runtime cannot load. The
+attribution line moved out of the skill body to stay under the size cap.

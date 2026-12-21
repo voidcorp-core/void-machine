@@ -1,21 +1,32 @@
 Sources for `void-autopilot` (see `docs/plans/skill-audits/void-autopilot.md` for the audit):
 
 - void-machine `backlog-autopilot`, then the cluster engine that replaced it (this repo) — the
-  attended parallel burst, its worktree isolation and its footprint collisions. The continuous
-  loop keeps the isolation and the collisions, and drops the integration pull request, its
-  reconciliation and its grant.
+  attended parallel burst, its worktree isolation and its footprint collisions. The loop keeps
+  the isolation and the collisions; its integration branch is local and ends with one pull
+  request a person merges.
 - TypeSafe, "Introducing System One models and Jev"
   (https://typesafe.ai/blog/introducing-system-one-models-and-jev) — the cursor between code and
   model: the model renders narrow typed judgments, the code applies the policy. Adapted: each
-  judgment is admitted by a Zod schema in the CLI, and a refused answer is never read charitably.
-- GitHub merge queue and auto-merge
-  (https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue)
-  — the combined commit is rebuilt and retested before every merge, which replaces the
-  reconciliation this repo wrote itself. Checks in the queue answer `merge_group`, and a commit
-  status triggers no workflow, hence the reviewer's re-run of `independent-review`.
+  verdict is admitted by `integrate.mjs record` against closed verdict and classification values,
+  and a refused answer is never read charitably.
 - git worktrees (native) — per-ticket isolation so parallel edits cannot corrupt one working
   tree. Real filesystem isolation for the working tree, the index and `HEAD`, and nothing else:
   the shared refs and config are fingerprinted around each unit.
 - Codex subagents (native) — workers when no cockpit surface is available. Subagents share
   filesystem access, so the isolation comes from the pre-created worktrees and explicit workdirs,
   never from an assumed sandbox.
+- Matt Pocock, `implement-spec` (https://github.com/mattpocock/skills, commit 6634aff) — each
+  implementer merges the integration tip into its own branch, so landing is a fast-forward on a
+  local integration branch, and the run ends with at most one pull request. Adapted
+  (adr:559cdd1c): the fast-forward is a compare-and-swap of the branch ref, it requires an
+  independent verdict bound to the exact change (verbatim patch-id) and a green verification of
+  the exact commit, and a protected path goes to a person in its own pull request.
+- gstack `land-and-deploy` (https://github.com/garrytan/gstack, commit 919b0d5) — an agent never
+  arms auto-merge or joins a queue on its own judgment; the evidence that moved the merge to a
+  person.
+
+Trim (2026-12-20, P6.R3): 13.3 KB to about 12 KB, the 2026-12-19 audit target. Duplicated prose
+(exclusions, consent, script preamble, refusal list, reviewer, composition) was folded; two red
+flags restated rules the body already states. The reviewer's evidence bar now lives in
+void-code-review, and a diff touching security or a migration gets its strict second model
+(adr:aced1936). The command table is unchanged.

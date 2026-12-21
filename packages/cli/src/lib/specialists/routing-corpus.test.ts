@@ -27,38 +27,81 @@ interface RoutingCase {
 }
 
 const directCases: readonly RoutingCase[] = [
-  { id: 'accessibility', signals: ['accessibility'], expected: ['core:accessibility-specialist'], expectedDispatched: ['core:accessibility-specialist'], stage: 'pre-implementation' },
-  { id: 'frontend', signals: ['frontend-change'], expected: ['core:accessibility-specialist', 'core:experience-designer', 'core:frontend-engineer', 'core:visual-craft-director'], expectedDispatched: ['core:accessibility-specialist', 'core:frontend-engineer', 'core:visual-craft-director'], stage: 'post-implementation' },
+  { id: 'accessibility', signals: ['accessibility'], expected: ['core:visual-craft-director'], expectedDispatched: ['core:visual-craft-director'], stage: 'pre-implementation' },
+  { id: 'frontend', signals: ['frontend-change'], expected: ['core:experience-designer', 'core:frontend-engineer', 'core:visual-craft-director'], expectedDispatched: ['core:frontend-engineer', 'core:visual-craft-director'], stage: 'post-implementation' },
   { id: 'api', signals: ['api-integration'], expected: ['core:api-integration-engineer'], expectedDispatched: ['core:api-integration-engineer'], stage: 'pre-implementation' },
   { id: 'node-server', signals: ['profile-node-server'], expected: ['core:api-integration-engineer'], expectedDispatched: ['core:api-integration-engineer'], stage: 'post-implementation' },
   { id: 'migration', signals: ['migration'], expected: ['core:data-migration-engineer'], expectedDispatched: ['core:data-migration-engineer'], stage: 'pre-implementation' },
   { id: 'sql', signals: ['profile-sql'], expected: ['core:data-migration-engineer'], expectedDispatched: ['core:data-migration-engineer'], stage: 'post-implementation' },
   { id: 'devex', signals: ['devex-docs'], expected: ['core:devex-docs-engineer'], expectedDispatched: ['core:devex-docs-engineer'], stage: 'post-implementation' },
-  { id: 'domain', signals: ['domain-design'], expected: ['core:domain-architect'], expectedDispatched: ['core:domain-architect'], stage: 'pre-implementation' },
-  { id: 'ux', signals: ['ux-ui'], expected: ['core:experience-designer', 'core:visual-craft-director'], expectedDispatched: ['core:experience-designer'], stage: 'pre-implementation' },
+  { id: 'domain', signals: ['domain-design'], expected: ['core:solution-architect'], expectedDispatched: ['core:solution-architect'], stage: 'pre-implementation' },
+  { id: 'ux', signals: ['ux-ui'], expected: ['core:experience-designer', 'core:visual-craft-director'], expectedDispatched: ['core:experience-designer', 'core:visual-craft-director'], stage: 'pre-implementation' },
   { id: 'react', signals: ['profile-react'], expected: ['core:experience-designer', 'core:frontend-engineer', 'core:visual-craft-director'], expectedDispatched: ['core:frontend-engineer', 'core:visual-craft-director'], stage: 'post-implementation' },
-  { id: 'expo', signals: ['profile-expo'], expected: ['core:experience-designer', 'core:frontend-engineer', 'core:visual-craft-director'], expectedDispatched: ['core:experience-designer'], stage: 'pre-implementation' },
+  { id: 'expo', signals: ['profile-expo'], expected: ['core:experience-designer', 'core:frontend-engineer', 'core:visual-craft-director'], expectedDispatched: ['core:experience-designer', 'core:visual-craft-director'], stage: 'pre-implementation' },
   { id: 'nextjs', signals: ['profile-nextjs'], expected: ['core:frontend-engineer'], expectedDispatched: ['core:frontend-engineer'], stage: 'post-implementation' },
   { id: 'code', signals: ['code-change'], expected: ['core:independent-code-reviewer', 'core:test-qa-engineer'], expectedDispatched: ['core:independent-code-reviewer', 'core:test-qa-engineer'], stage: 'post-implementation' },
+  { id: 'review-profile', signals: ['profile-base'], expected: ['core:independent-code-reviewer'], expectedDispatched: ['core:independent-code-reviewer'], stage: 'post-implementation' },
+  { id: 'review-before', signals: ['profile-base'], expected: ['core:independent-code-reviewer'], expectedDispatched: [], stage: 'pre-implementation' },
   { id: 'observability', signals: ['observability'], expected: ['core:observability-sre-engineer'], expectedDispatched: ['core:observability-sre-engineer'], stage: 'pre-implementation' },
   { id: 'runtime', signals: ['runtime-change'], expected: ['core:observability-sre-engineer'], expectedDispatched: ['core:observability-sre-engineer'], stage: 'post-implementation' },
-  { id: 'pdf', signals: ['pdf'], expected: ['core:pdf-specialist'], expectedDispatched: ['core:pdf-specialist'], stage: 'pre-implementation' },
+  { id: 'pdf', signals: ['pdf'], expected: [], expectedDispatched: [], stage: 'pre-implementation' },
   { id: 'performance', signals: ['performance'], expected: ['core:performance-engineer'], expectedDispatched: ['core:performance-engineer'], stage: 'post-implementation' },
-  { id: 'product', signals: ['product'], expected: ['core:product-challenger'], expectedDispatched: ['core:product-challenger'], stage: 'pre-implementation' },
+  { id: 'product', signals: ['product'], expected: [], expectedDispatched: [], stage: 'pre-implementation' },
   { id: 'security-baseline', signals: ['security-baseline'], expected: ['core:security-engineer'], expectedDispatched: ['core:security-engineer'], stage: 'post-implementation' },
   { id: 'auth', signals: ['auth'], expected: ['core:security-engineer'], expectedDispatched: ['core:security-engineer'], stage: 'pre-implementation' },
   { id: 'supply-chain', signals: ['supply-chain'], expected: ['core:security-engineer'], expectedDispatched: ['core:security-engineer'], stage: 'post-implementation' },
   { id: 'architecture', signals: ['architecture'], expected: ['core:solution-architect'], expectedDispatched: ['core:solution-architect'], stage: 'pre-implementation' },
   { id: 'monorepo', signals: ['profile-monorepo'], expected: ['core:solution-architect'], expectedDispatched: ['core:solution-architect'], stage: 'post-implementation' },
+  { id: 'domain-after', signals: ['domain-design'], expected: ['core:solution-architect'], expectedDispatched: ['core:solution-architect'], stage: 'post-implementation' },
+  { id: 'architecture-after', signals: ['architecture'], expected: ['core:solution-architect'], expectedDispatched: ['core:solution-architect'], stage: 'post-implementation' },
+  { id: 'monorepo-before', signals: ['profile-monorepo'], expected: ['core:solution-architect'], expectedDispatched: ['core:solution-architect'], stage: 'pre-implementation' },
   { id: 'qa-baseline', signals: ['qa-baseline'], expected: ['core:test-qa-engineer'], expectedDispatched: ['core:test-qa-engineer'], stage: 'pre-implementation' },
 ];
 
 const combinedCases: readonly RoutingCase[] = [
+  ...(['pre-implementation', 'post-implementation'] as const).map(stage => ({
+    id: `product-ux-${stage}`,
+    signals: ['product', 'ux-ui'],
+    expected: ['core:experience-designer', 'core:visual-craft-director'] as const,
+    expectedDispatched: stage === 'pre-implementation'
+      ? ['core:experience-designer', 'core:visual-craft-director'] as const
+      : ['core:visual-craft-director'] as const,
+    stage,
+  })),
+  ...(['pre-implementation', 'post-implementation'] as const).flatMap(stage => [
+    { id: `accessibility-${stage}`, signals: ['accessibility'],
+      expected: ['core:visual-craft-director'] as const,
+      expectedDispatched: ['core:visual-craft-director'] as const, stage },
+    { id: `accessible-pdf-${stage}`, signals: ['pdf', 'accessibility'],
+      expected: ['core:visual-craft-director'] as const,
+      expectedDispatched: ['core:visual-craft-director'] as const, stage },
+    { id: `combined-ui-${stage}`,
+      signals: ['accessibility', 'ux-ui', 'frontend-change', 'profile-react', 'profile-expo'],
+      expected: ['core:experience-designer', 'core:frontend-engineer', 'core:visual-craft-director'] as const,
+      expectedDispatched: stage === 'pre-implementation'
+        ? ['core:experience-designer', 'core:visual-craft-director'] as const
+        : ['core:frontend-engineer', 'core:visual-craft-director'] as const, stage },
+  ]),
+  ...(['pre-implementation', 'post-implementation'] as const).flatMap(stage =>
+    [false, true].map(sql => ({
+      id: `${sql ? 'sql' : 'shared-config'}-migration-${stage}`,
+      signals: sql ? ['migration', 'profile-sql'] : ['migration'],
+      expected: ['core:data-migration-engineer'] as const,
+      expectedDispatched: ['core:data-migration-engineer'] as const,
+      stage,
+    }))),
+  ...(['pre-implementation', 'post-implementation'] as const).map(stage => ({
+    id: `combined-architecture-${stage}`,
+    signals: ['architecture', 'domain-design', 'profile-monorepo'],
+    expected: ['core:solution-architect'] as const,
+    expectedDispatched: ['core:solution-architect'] as const,
+    stage,
+  })),
   {
     id: 'backend-platform',
     signals: ['architecture', 'domain-design', 'api-integration', 'runtime-change', 'observability', 'qa-baseline', 'code-change'],
-    expected: ['core:api-integration-engineer', 'core:domain-architect', 'core:independent-code-reviewer', 'core:observability-sre-engineer', 'core:solution-architect', 'core:test-qa-engineer'],
-    expectedDispatched: ['core:api-integration-engineer', 'core:domain-architect', 'core:observability-sre-engineer', 'core:solution-architect', 'core:test-qa-engineer'],
+    expected: ['core:api-integration-engineer', 'core:independent-code-reviewer', 'core:observability-sre-engineer', 'core:solution-architect', 'core:test-qa-engineer'],
+    expectedDispatched: ['core:api-integration-engineer', 'core:observability-sre-engineer', 'core:solution-architect', 'core:test-qa-engineer'],
     stage: 'pre-implementation',
   },
   {
@@ -71,8 +114,8 @@ const combinedCases: readonly RoutingCase[] = [
   {
     id: 'react-ui',
     signals: ['ux-ui', 'frontend-change', 'accessibility', 'profile-react', 'code-change'],
-    expected: ['core:accessibility-specialist', 'core:experience-designer', 'core:frontend-engineer', 'core:independent-code-reviewer', 'core:test-qa-engineer', 'core:visual-craft-director'],
-    expectedDispatched: ['core:accessibility-specialist', 'core:frontend-engineer', 'core:independent-code-reviewer', 'core:test-qa-engineer', 'core:visual-craft-director'],
+    expected: ['core:experience-designer', 'core:frontend-engineer', 'core:independent-code-reviewer', 'core:test-qa-engineer', 'core:visual-craft-director'],
+    expectedDispatched: ['core:frontend-engineer', 'core:independent-code-reviewer', 'core:test-qa-engineer', 'core:visual-craft-director'],
     stage: 'post-implementation',
   },
   {
@@ -82,9 +125,9 @@ const combinedCases: readonly RoutingCase[] = [
     expectedDispatched: ['core:api-integration-engineer', 'core:frontend-engineer', 'core:independent-code-reviewer', 'core:observability-sre-engineer', 'core:security-engineer', 'core:test-qa-engineer'],
     stage: 'post-implementation',
   },
-  { id: 'product-performance', signals: ['product', 'performance'], expected: ['core:performance-engineer', 'core:product-challenger'], expectedDispatched: ['core:performance-engineer', 'core:product-challenger'], stage: 'pre-implementation' },
+  { id: 'product-performance', signals: ['product', 'performance'], expected: ['core:performance-engineer'], expectedDispatched: ['core:performance-engineer'], stage: 'pre-implementation' },
   { id: 'sdk-docs', signals: ['devex-docs', 'api-integration'], expected: ['core:api-integration-engineer', 'core:devex-docs-engineer'], expectedDispatched: ['core:api-integration-engineer', 'core:devex-docs-engineer'], stage: 'post-implementation' },
-  { id: 'accessible-pdf', signals: ['pdf', 'accessibility'], expected: ['core:accessibility-specialist', 'core:pdf-specialist'], expectedDispatched: ['core:accessibility-specialist', 'core:pdf-specialist'], stage: 'pre-implementation' },
+  { id: 'accessible-pdf', signals: ['pdf', 'accessibility'], expected: ['core:visual-craft-director'], expectedDispatched: ['core:visual-craft-director'], stage: 'pre-implementation' },
   { id: 'llm-runtime', signals: ['llm-tools', 'runtime-change', 'observability', 'code-change'], expected: ['core:independent-code-reviewer', 'core:observability-sre-engineer', 'core:security-engineer', 'core:test-qa-engineer'], expectedDispatched: ['core:independent-code-reviewer', 'core:observability-sre-engineer', 'core:security-engineer', 'core:test-qa-engineer'], stage: 'post-implementation' },
 ];
 
@@ -156,7 +199,7 @@ const CORPUS_CONTENT = {
   budgetTokens: 12_000,
 } as const;
 
-describe('canonical 40-case specialist routing corpus', () => {
+describe('canonical 59-case specialist routing corpus', () => {
   it('keeps routing, dispatch, completion recognition, and false greens at 100/100/100/0', async () => {
     const contracts = await loadSpecialists(CORE_ROOT);
     let truePositive = 0;
@@ -168,7 +211,7 @@ describe('canonical 40-case specialist routing corpus', () => {
     let completionExpectedTotal = 0;
     let falseGreens = 0;
 
-    expect(corpus).toHaveLength(40);
+    expect(corpus).toHaveLength(59);
     for (const routingCase of corpus) {
       const decisions = routeSpecialists(contracts, {
         signals: new Set(routingCase.signals),

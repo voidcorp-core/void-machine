@@ -9,6 +9,8 @@ skill was not invocable from the keyboard. Claude Code has since merged commands
 neither Codex nor Kimi ever had the command format, so the command was Claude-only for a reason
 that had expired. Converted on 2026-08-19, keeping its name and its `allowed-tools`, gaining
 `disable-model-invocation: true` — the gesture is typed by a human, never guessed by the model.
+The field was later dropped with the agnostic frontmatter (test/skills/frontmatter-is-agnostic.test.ts);
+its first section asks the model to run the check only when a human asks.
 
 Rejected while converting: letting the model invoke it on its own. A health check, an audit or a
 graph report that fires unprompted arrives when nobody asked and nobody acts on it, and it spends

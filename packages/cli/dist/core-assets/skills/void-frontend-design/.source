@@ -84,3 +84,7 @@ Codex re-review, second batch: Unless patterns narrowed so they no longer hide r
 (`focus-visible:outline-none` alone, a custom property beside a z-index, a `vh` after `dvh`);
 `.7rem`, tabs before `onClick` or the event name, and `globalThis.confirm` are caught; the fix for
 slow motion says under 250ms; SKILL.md states the candidate rule too.
+Third Codex round: the documented pipeline filters numbered `rg -n` output, so an Unless pattern
+anchored with `^` never matched. The z-index exclusion moved into the main pattern (a custom
+property such as `--modal-z-index` no longer matches), the test forbids anchored Unless patterns,
+and parity was replayed through the exact `rg -n | rg -v` pipeline.

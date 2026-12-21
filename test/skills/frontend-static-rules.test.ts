@@ -59,6 +59,10 @@ describe('frontend-design static rules find real tells and spare clean code', ()
     expect(flat).toContain("`rg -n -U -g '!*.{test,stories}.*' -e '<pattern>' <files>`");
   });
 
+  it('keeps Unless patterns usable on numbered rg output', () => {
+    for (const rule of rules) expect(rule.unless?.source ?? '', rule.id).not.toMatch(/^\^|\|\^|\(\^/);
+  });
+
   it('uses only syntax both ripgrep and JavaScript read the same way', () => {
     for (const rule of rules) {
       for (const source of [rule.pattern.source, rule.unless?.source ?? '']) {

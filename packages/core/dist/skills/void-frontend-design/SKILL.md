@@ -89,7 +89,8 @@ Rewrite the element with a different structure when you are about to write one:
 3. **State inventory.** List every state the user can reach, as what they see: loading, empty,
    error, success, partial, offline, long and missing content, permission denied. A missing state
    is a finding.
-4. **Technical audit.** Contrast, keyboard path, focus order, names, 44px targets
+4. **Technical audit.** Run the patterns in `references/static-rules.md` over the changed files;
+   each hit is a candidate, and a confirmed one is a finding unless a recorded reason keeps it. Then contrast, keyboard path, focus order, names, 44px targets
    (`void-accessibility`), overflow at each breakpoint, LCP, layout-thrashing animation, image
    sizing.
 5. **Scoped refine.** Fix findings with one named mode, never a rewrite: polish, harden (errors,
@@ -107,5 +108,5 @@ alone; the specialist decides when visual and accessibility review apply.
 
 `DESIGN.md` owns brand identity. `void-accessibility` owns the accessibility floor. `void-qa`
 drives the browser; this skill never does, and makes no live request. `void-plan-review` judges a written plan before code;
-`void-devex-audit` judges developer-facing surfaces. No design hook is installed: captures on
-both viewports and review against the banned tells are the evidence.
+`void-devex-audit` judges developer-facing surfaces. No design hook is installed: the static
+rules, captures on both viewports and review against the banned tells are the evidence.

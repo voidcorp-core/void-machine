@@ -22,3 +22,4 @@ const reactions = ["thumbs-up", "party"];
 await dialog.confirm("Delete this invoice?");
 window.addEventListener("scrollend", savePosition);
 <p>The import failed: 3 rows have no email. Fix them and import again.</p>
+<div style={{ transition: `opacity ${ms}ms`, width: 200 }} />

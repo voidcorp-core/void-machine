@@ -36,3 +36,4 @@ globalThis.confirm("Delete?") // @alert-message
 window.addEventListener(	"scroll", onScroll) // @scroll-listener
 <div style={{ transition: `opacity ${ms}ms, width 200ms` }} /> // @layout-transition
 <span className="uppercase [&>svg]:size-4 tracking-widest">Menu</span> // @tracked-caps
+<span className={`uppercase ${[`tracking-wide`, `tracking-widest`][level]}`} /> // @tracked-caps

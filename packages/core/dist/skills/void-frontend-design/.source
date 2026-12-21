@@ -103,3 +103,6 @@ Seventh Codex round: the new bounds hid a template interpolation (`${ms}`) and a
 arbitrary variant (`[&>svg]`). The spans now accept `${...}` and `[...]` as units while still
 stopping at rule and tag bounds. These are search heuristics; the review pass confirms each hit and
 judges what text search cannot see.
+Eighth Codex round: the transition span ran past the closing backtick of a template literal, and
+the bracket unit swallowed a JavaScript array holding the tracking classes. The span now stops at
+backticks, and the bracket unit only takes arbitrary-variant shapes (no space, comma or backtick).

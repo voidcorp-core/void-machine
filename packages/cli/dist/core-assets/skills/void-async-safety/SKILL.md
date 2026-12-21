@@ -255,7 +255,7 @@ uncertain completion on the actual storage. Memory fixtures do not prove durable
 A retained SDK example must compile against the selected version; no unshipped wrapper example.
 
 - `void-security` owns input validation, authorization and secret handling.
-- `void-functional` owns typed states and errors; `void-hexagonal-architecture` owns adapter boundaries.
+- `void-functional` owns typed states and errors; `void-architecture` owns adapter boundaries.
 - `void-migrations` owns the consumer's inbox/outbox schema rollout.
 - `void-tdd` owns behavioral proofs; `void-code-review` checks async failure windows.
 - `void-observability` owns structured lifecycle events and trace propagation without sensitive payloads.

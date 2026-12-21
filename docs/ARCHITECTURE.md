@@ -1595,7 +1595,7 @@ TypeScript compiler settings or the separate static guards.
 ## TypeScript guidance ownership
 
 `void-functional` owns state unions, typed errors, absence, assertion guarantees
-and exhaustiveness judgment. `void-domain-driven-design` owns meaningful domain
+and exhaustiveness judgment. `void-architecture` owns meaningful domain
 brands. The strict preset in `pack-monorepo` owns compiler options; the project's
 configured linter owns syntax checks. A consumer must actually extend the preset
 and invoke its checks. The repository's Biome configuration is not installed there.

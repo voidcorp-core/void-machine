@@ -37,7 +37,7 @@ follow the real authentication SDK signature; do not invent a universal `getSess
 
 Choose the result from client needs and permitted disclosure. Map expected failures
 to the project's typed result convention (`void-functional`) and public API contract
-(`void-api-and-interface-design`), without exposing raw domain records or private errors.
+(`void-architecture`), without exposing raw domain records or private errors.
 Keep unexpected failures with the framework's error handling and `void-observability`.
 
 Check the installed React/framework serialization contract for arguments and results.
@@ -70,5 +70,5 @@ protocol. State checks not executed; do not construct a fictitious app to certif
 
 - `void-security`: trust boundary and business authorization.
 - `void-async-safety`: idempotence when action effects can be repeated.
-- `void-hexagonal-architecture`: services and external adapters behind the action.
+- `void-architecture`: services and external adapters behind the action.
 - `void-tdd`: faithful tests and real boundary evidence.

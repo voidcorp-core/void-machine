@@ -69,7 +69,7 @@ false against the actual change; a ticket's declared passes may add one, never c
    tracker ticket: read status and relations, then set In Progress and assign before edits;
    stop if it cannot read or write. Under `void-autopilot`, reuse the coordinator's claim.
 2. **Architecture pass** (IF a boundary, data model or public contract changes).
-   `void-hexagonal-architecture`, `void-domain-driven-design`; a layer earns its place by an
+   `void-architecture`; a layer earns its place by an
    invariant, never by its name. `void-decide` only for a lasting structural choice.
 3. **Source grounding** (ALWAYS). Read the owning contract, types and docs before the first
    line. Third-party: `void-source-driven-development`, docs of the installed version.

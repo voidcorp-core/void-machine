@@ -230,7 +230,7 @@ Adopt an escape hatch only after measuring why the existing migration path canno
 - **With `void-code-review`**: dimension `correctness` includes "lock analysis present, banned patterns absent, two-phase where required."
 - **Commit rationale**: migration commits' "why" mentions the linked plan + the two-phase decomposition if applicable.
 - **With `void-ticket`**: multi-migration schema changes flow through brainstorm + plans.
-- **With `void-domain-driven-design`**: schema changes are downstream of aggregate / value object decisions.
+- **With `void-architecture`**: schema changes are downstream of aggregate / value object decisions.
 
 ---
 

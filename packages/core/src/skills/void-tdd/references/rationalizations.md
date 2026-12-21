@@ -24,7 +24,7 @@ skipping test-first. Each excuse has already been tried; here is why it fails.
 |---|---|
 | Do not know how to test | Write the desired signature. Write the assertion first. Ask the user. |
 | Test too complex | Design too complex. Simplify the API. |
-| Must mock everything | Code too coupled. Use parameter injection (`void-hexagonal-architecture`). |
+| Must mock everything | Code too coupled. Use parameter injection (`void-architecture`). |
 | Huge test setup | Extract helpers. Still complex? Rethink the design. |
 
 ## Gotchas

@@ -69,9 +69,8 @@ CommonJS must import; read its documentation before enabling it in a CommonJS pr
 ## Not by default
 
 Effect-TS, fp-ts, monad transformers and point-free style are not defaults; a project that needs
-them adopts them deliberately. Where the core and shell split sits belongs to
-`void-hexagonal-architecture`, aggregates to `void-domain-driven-design`, and test design to
-`void-tdd`.
+them adopts them deliberately. Where the core and shell split sits and what an aggregate holds belong to
+`void-architecture`, and test design to `void-tdd`.
 
 Run the configured typecheck and linter, and confirm their severity and file coverage before
 claiming a rule is enforced.

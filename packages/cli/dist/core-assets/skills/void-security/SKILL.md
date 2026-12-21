@@ -31,8 +31,8 @@ if (!parsed.success) return err({ kind: 'invalid_input', issues: parsed.error.is
 return checkoutCart(deps, parsed.data);
 ```
 
-The adapter owns validation (`void-hexagonal-architecture`). `void-functional`
-owns narrowing and typed errors; `void-domain-driven-design` owns domain brands.
+The adapter owns validation and `void-architecture` owns domain brands. `void-functional`
+owns narrowing and typed errors.
 For webhooks, compose `void-async-safety` for signatures and replay protection.
 
 ## Application secrets and customer credentials

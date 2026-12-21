@@ -7,7 +7,7 @@ description: Audit the DX of an existing API, CLI, SDK or docs journey. Measured
 
 Audit an existing API, CLI, SDK or documentation journey against its intended users and agreed
 objectives. `void-plan-review` critiques promises before implementation;
-`void-api-and-interface-design` owns contract design. **Attribution**: see `.source`.
+`void-architecture` owns contract design. **Attribution**: see `.source`.
 
 ## Observe the journey
 

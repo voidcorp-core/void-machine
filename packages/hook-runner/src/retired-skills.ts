@@ -31,6 +31,9 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   'void-audit': undefined,
   'writing-plans': 'void-ticket',
   'void-plan': 'void-ticket',
+  'void-api-and-interface-design': 'void-architecture',
+  'void-domain-driven-design': 'void-architecture',
+  'void-hexagonal-architecture': 'void-architecture',
 
   // Every skill this harness ships gained the `void-` prefix. A project installed
   // before that carries journals full of the bare names, and someone who learnt
@@ -38,7 +41,7 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   accessibility: 'void-accessibility',
   'accessibility-check': 'void-accessibility',
   'void-accessibility-check': 'void-accessibility',
-  'api-and-interface-design': 'void-api-and-interface-design',
+  'api-and-interface-design': 'void-architecture',
   'async-safety': 'void-async-safety',
   autopilot: 'void-autopilot',
   'background-job-pattern': 'void-async-safety',
@@ -57,7 +60,7 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   decide: 'void-decide',
   'dependency-direction': 'void-dependency-direction',
   'devex-audit': 'void-devex-audit',
-  'domain-driven-design': 'void-domain-driven-design',
+  'domain-driven-design': 'void-architecture',
   'drizzle-migration-safe': 'void-migrations',
   'void-drizzle-migration-safe': 'void-migrations',
   'eas-build-profile': 'void-eas-build-profile',
@@ -67,7 +70,7 @@ export const RETIRED_SKILLS: Readonly<Record<string, string | undefined>> = {
   'form-pattern': 'void-form-pattern',
   'frontend-design': 'void-frontend-design',
   functional: 'void-functional',
-  'hexagonal-architecture': 'void-hexagonal-architecture',
+  'hexagonal-architecture': 'void-architecture',
   implement: 'void-implement',
   'install-prompt-ux': 'void-install-prompt-ux',
   'instrumentation-setup': 'void-instrumentation-setup',

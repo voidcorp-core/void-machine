@@ -37,6 +37,6 @@ CSS pixel targets and web checks do not certify a native interface.
 Compose with `harness-react` for presentation, forms and state decisions where applicable.
 It supplies no cross-platform `Tappable` or other component implementation.
 Keep data access behind the project's supported mobile API and server authorization.
-`void-api-and-interface-design` owns that interface contract. Shared schemas do not
+`void-architecture` owns that interface contract. Shared schemas do not
 establish a transport; use Server Actions only with explicit framework support
 and integration evidence for the actual mobile client.

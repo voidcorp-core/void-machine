@@ -64,6 +64,6 @@ that proof of the distributed contract.
 ## Composition
 
 - `void-security`: trust, authorization and safe errors.
-- `void-api-and-interface-design`: response and retry contracts.
+- `void-architecture`: response and retry contracts.
 - `void-async-safety`: provider delivery, durable acceptance and retries.
 - `void-llm-cost-discipline`: measured usage and model/provider budgets.

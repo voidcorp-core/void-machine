@@ -10,7 +10,7 @@ decides which directions belong. Use the actual public exports, including legiti
 subpaths; a TypeScript alias changes resolution, not architectural permission.
 Type imports create dependencies too.
 
-When a dependency violates an accepted boundary, `void-hexagonal-architecture`
+When a dependency violates an accepted boundary, `void-architecture`
 owns the port and adapter decision. `void-package-extraction` owns the cost of
 creating or changing a package boundary. A lasting structural exception follows
 `void-decide`. No universal topology through `@repo/core` is imposed.

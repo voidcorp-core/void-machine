@@ -1,7 +1,7 @@
 {
   "base": [
     "void-accessibility",
-    "void-api-and-interface-design",
+    "void-architecture",
     "void-async-safety",
     "void-autopilot",
     "void-brainstorm",
@@ -12,10 +12,8 @@
     "void-decide",
     "void-devex-audit",
     "void-doctor",
-    "void-domain-driven-design",
     "void-frontend-design",
     "void-functional",
-    "void-hexagonal-architecture",
     "void-implement",
     "void-learn",
     "void-llm-cost-discipline",

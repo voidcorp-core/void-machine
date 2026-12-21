@@ -140,3 +140,13 @@ docs does not claim successful execution. Historical motivation and corrections:
   runtime fact (no development build needed for routing) stays here.
 - `scripts/validate-eas.mjs` is copied unchanged from void-eas-build-profile, with its test
   repointed; the pack copy leaves with the packs.
+
+Review correction, 2026-12-21: previews use a channel and a branch separate from production, and an
+update carries the environment values of its build; a configuration value or plugin option counts
+as a native change; an in-session reload preserves the user's work and never blocks launch; plugin
+compatibility and composition are checked, and resolution proves composed values only; recovery
+checks locally persisted data; each cached task owns its output directory and a restore runs no
+task. The reference requires `--visibility secret` for EAS build secrets, keeps validator
+diagnostics local, notes that a development client ignores `channel` and that links need a
+development build. The validator now counts profile and platform resolutions, and its test adds a
+missing parent after a valid profile. The contract pins the whole frontmatter.

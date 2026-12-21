@@ -26,14 +26,16 @@ async function main() {
   const accessor = EasJsonAccessor.fromProjectPath(project);
   await accessor.readAsync();
   const profiles = await EasJsonUtils.getBuildProfileNamesAsync(accessor);
+  let resolutions = 0;
   for (const profile of profiles) {
     for (const platform of [Platform.ANDROID, Platform.IOS]) {
       await EasJsonUtils.getBuildProfileAsync(accessor, platform, profile);
+      resolutions += 1;
     }
   }
   process.stdout.write(
-    `eas.json: schema valid; ${profiles.length} build profiles resolved for Android and iOS `
-    + `(@expo/eas-json ${version}). No build or remote state checked.\n`,
+    `eas.json: schema valid; ${profiles.length} build profiles, ${resolutions} profile and platform `
+    + `resolutions for Android and iOS (@expo/eas-json ${version}). No build or remote state checked.\n`,
   );
 }
 

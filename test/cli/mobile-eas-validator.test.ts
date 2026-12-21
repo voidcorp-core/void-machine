@@ -51,7 +51,7 @@ describe('shipped offline EAS validation', () => {
     const script = join(delivery, runtime, 'skills/void-release/scripts/validate-eas.mjs');
     const result = run(script);
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toContain('2 build profiles');
+    expect(result.stdout).toContain('2 build profiles, 4 profile and platform resolutions');
     expect(result.stdout).toContain('@expo/eas-json 28.2.0');
     expect(readFileSync(script)).toEqual(readFileSync(source));
     expect(readFileSync(join(project, 'eas.json'), 'utf8')).toBe(content);
@@ -61,6 +61,11 @@ describe('shipped offline EAS validation', () => {
     { name: 'invalid enum', value: { build: { preview: { android: { buildType: 'aab' } } } }, error: /buildType.*app-bundle/s },
     { name: 'invalid iOS field', value: { build: { preview: { ios: { simulator: 'invalid' } } } }, error: /simulator.*boolean/s },
     { name: 'missing parent', value: { build: { preview: { extends: 'absent' } } }, error: /non-existent.*absent/s },
+    {
+      name: 'missing parent after a valid profile',
+      value: { build: { first: { distribution: 'internal' }, second: { extends: 'absent' } } },
+      error: /non-existent.*absent/s,
+    },
     { name: 'cycle', value: { build: { preview: { extends: 'base' }, base: { extends: 'preview' } } }, error: /cycle/ },
     { name: 'malformed file', value: '{ broken', error: /invalid/i },
   ])('refuses $name and preserves the input', ({ value, error }) => {
@@ -76,7 +81,7 @@ describe('shipped offline EAS validation', () => {
     config({});
     const result = run();
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toContain('0 build profiles');
+    expect(result.stdout).toContain('0 build profiles, 0 profile and platform resolutions');
   });
 
   it('reports the missing eas.json without creating it', () => {

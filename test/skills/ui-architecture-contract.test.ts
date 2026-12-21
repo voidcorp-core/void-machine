@@ -191,7 +191,7 @@ const REFERENCE: Array<readonly [string, string[]]> = [
     'React Server Components (Next.js 16.5 App Router)',
     [
       "`'use client'` marks a module and its imports as client code, except functions from a `'use server'` module, which the client calls by reference.",
-      'Client Components are prerendered to HTML too.',
+      'Client Components are prerendered to HTML too, except one loaded through `dynamic()` with `ssr: false`.',
       'Import `server-only` in a server module so the build rejects a client import of it.',
       'Cache Components and the previous caching model have different contracts;',
       'never mix their options.',

@@ -149,3 +149,5 @@ are refused. The test keeps whitespace inside a line, so a directive stays exact
 Second review correction, 2026-12-21: `use cache` also works under the older
 `experimental.useCache` flag; the prerender rule excludes code whose server rendering is skipped;
 the test keeps code spans exact even across lines.
+Third review correction, 2026-12-21: the reference names the `ssr: false` exception to the
+Client Component prerender.

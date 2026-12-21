@@ -16,7 +16,9 @@ Map each criterion to fulfilled, missing (incomplete or unproven) or exceeded. A
 requirement and unauthorized behavior both block; necessary implementation details are not scope
 expansion. A structural problem larger than the diff is a question plus a follow-up issue. Judge
 quality only once the candidate conforms: read the whole diff by dimension, not by file:
-correctness, tests, security, structure, readability, performance.
+correctness, tests, security, structure, readability, performance. A speed claim, a performance
+budget or a change made for speed needs a measured number that passes
+`references/performance-measurement.md`.
 
 Read each hunk that weakens a proof: a test removed, skipped or focused; a snapshot regenerated
 without its test; a placeholder; a test that cannot fail; acceptance text edited to match; product

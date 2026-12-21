@@ -5,12 +5,13 @@ const read = (path: string): string => readFileSync(new URL(path, import.meta.ur
 const reference = read('../../packages/core/src/skills/void-frontend-design/references/static-rules.md');
 const skill = read('../../packages/core/src/skills/void-frontend-design/SKILL.md');
 
-type Rule = { id: string; tier: string; pattern: RegExp; unless: RegExp | undefined };
+type Rule = { id: string; tier: string; multiline: boolean; pattern: RegExp; unless: RegExp | undefined };
 const rules: Rule[] = [
-  ...reference.matchAll(/^- `([a-z-]+)` \((block|ask)\): .+? Pattern: `(.+?)`\.(?: Unless: `(.+?)`\.)? Fix: .+$/gm),
-].map(([, id = '', tier = '', source = '', unless]) => ({
+  ...reference.matchAll(/^- `([a-z-]+)` \((block|ask)(, multi-line)?\): .+? Pattern: `(.+?)`\.(?: Unless: `(.+?)`\.)? Fix: .+$/gm),
+].map(([, id = '', tier = '', multiline, source = '', unless]) => ({
   id,
   tier,
+  multiline: multiline !== undefined,
   pattern: new RegExp(source, 'u'),
   unless: unless === undefined ? undefined : new RegExp(unless, 'u'),
 }));
@@ -57,7 +58,27 @@ describe('frontend-design static rules find real tells and spare clean code', ()
     expect(flat).toContain('A hit is a candidate: read the line before reporting it.');
     expect(flat).toContain('A confirmed block hit is fixed before merge unless `DESIGN.md` records an override.');
     expect(flat).toContain("`rg -n -g '!*.{test,stories}.*' -e '<pattern>' <files>`");
-    expect(flat).toContain('run this one alone with `rg -U` so it spans lines.');
+    expect(flat).toContain('A rule marked multi-line runs alone with `rg -n -U` so it spans lines, as formatters split long values.');
+  });
+
+  it('finds formatter-split tells with the multi-line rules', () => {
+    const blocks = read('../fixtures/design-static-rules/bad-multiline.txt').split(/\n\s*\n/).filter((block) => block.trim() !== '');
+    const tagged = new Set<string>();
+    for (const block of blocks) {
+      const [tagLine = '', ...body] = block.split('\n');
+      const id = /@([a-z-]+)/.exec(tagLine)?.[1] ?? '';
+      const rule = rules.find((candidate) => candidate.id === id);
+      expect(rule?.multiline, id).toBe(true);
+      const text = body.join('\n');
+      expect(rule?.pattern.test(text), id).toBe(true);
+      expect(body.some((line) => rule?.pattern.test(line)), `${id} must need more than one line`).toBe(false);
+      tagged.add(id);
+    }
+    expect([...tagged].sort()).toEqual(rules.filter((rule) => rule.multiline).map((rule) => rule.id).sort());
+  });
+
+  it('keeps line boundaries out of multi-line rules', () => {
+    for (const rule of rules.filter((candidate) => candidate.multiline)) expect(rule.pattern.source, rule.id).not.toMatch(/\(\^\||\|\$\)/);
   });
 
   it('keeps Unless patterns usable on numbered rg output', () => {

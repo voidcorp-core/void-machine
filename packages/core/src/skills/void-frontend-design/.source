@@ -91,3 +91,8 @@ and parity was replayed through the exact `rg -n | rg -v` pipeline.
 Fourth Codex round: under `rg -U` a negated class matches a newline, so a hit was also reported
 on the line before. Only clickable-div needs multi-line search; the documented command drops
 `-U` and that rule says to run alone with it.
+Fifth Codex round: dropping `-U` for every rule lost formatter-split values (a multi-line
+`transition`, a wrapped class string, a split `cubic-bezier`). Rules built to span lines are now
+marked multi-line and run with `rg -n -U`; the others run line by line. A multi-line fixture
+proves each marked rule needs more than one line, and the test keeps line-boundary forms out of
+marked rules so `-U` cannot report the line before.

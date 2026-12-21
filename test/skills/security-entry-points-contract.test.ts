@@ -8,23 +8,23 @@ const observability = read('void-observability/SKILL.md');
 const between = (text: string, from: string, to: string): string => text.slice(text.indexOf(from), text.indexOf(to));
 const sentencesOf = (text: string): string[] =>
   text
-    .replace(/^#+ .*$/gm, '')
     .replace(/^\s*- /gm, '')
     .replace(/\*\*/g, '')
     .replace(/\s+/g, ' ')
     .trim()
     .split(/(?<=[.;])\s+/);
-/** Each section heading mapped to its sentences, in order. */
-const sectionsOf = (text: string): Record<string, string[]> =>
-  Object.fromEntries(
-    text
-      .split(/^## /m)
-      .slice(1)
-      .map((part) => {
-        const [heading = '', ...body] = part.split('\n');
-        return [heading, sentencesOf(body.join('\n'))] as const;
-      }),
-  );
+/**
+ * Each section heading mapped to its sentences, in order, with any text before the first section
+ * under the empty key. Deeper headings stay inside the sentences, so a rule cannot be relabelled.
+ */
+const sectionsOf = (text: string): Record<string, string[]> => {
+  const [preamble = '', ...parts] = text.split(/^## /m);
+  const sections = parts.map((part) => {
+    const [heading = '', ...body] = part.split('\n');
+    return [heading, sentencesOf(body.join('\n'))] as const;
+  });
+  return Object.fromEntries(preamble.trim() === '' ? sections : [['', sentencesOf(preamble)], ...sections]);
+};
 
 /*
  * Every sentence below is pinned, in order, under its heading. A rule or a framework fact cannot
@@ -99,6 +99,10 @@ const ERRORS: Record<string, string[]> = {
 };
 
 const SECURITY_STACK: Record<string, string[]> = {
+  '': [
+    '# Stack examples for void-security Facts checked against the versions named;',
+    'recheck the installed version before relying on one.',
+  ],
   'Server actions (React Server Functions, Next.js 16.5)': [
     'Browser-callable arguments are untrusted even with TypeScript.',
     'Keep actions at the application edge, such as `apps/<app>/src/actions/`;',
@@ -146,6 +150,10 @@ const SECURITY_STACK: Record<string, string[]> = {
 };
 
 const OBSERVABILITY_STACK: Record<string, string[]> = {
+  '': [
+    '# Stack examples for void-observability Facts checked against the versions named;',
+    'recheck the installed version before relying on one.',
+  ],
   'Next.js 16.5 instrumentation': [
     'Place `instrumentation.ts` at the application root, or beside `app` inside `src`.',
     'Its `register` runs once per server instance.',
@@ -180,6 +188,13 @@ describe('security carries the server pitfalls of the retired packs, without a f
 
   it('states exactly the reviewed rules', () => {
     expect(sectionsOf(rules)).toEqual(SERVER_RULES);
+  });
+
+  it('limits the whole-form conversion example to single-value forms', () => {
+    expect(security).toContain(
+      '// Every field of this form has one value; read repeated fields with formData.getAll.\n' +
+        'const parsed = CheckoutInputSchema.safeParse(Object.fromEntries(formData));',
+    );
   });
 
   it('wires instrumentation inside the reviewed error rules', () => {

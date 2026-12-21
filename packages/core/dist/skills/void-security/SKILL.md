@@ -26,6 +26,7 @@ A TypeScript assertion or JSON parse does not validate input. Return a typed
 failure for invalid data; do not defer validation until after the boundary.
 
 ```typescript
+// Every field of this form has one value; read repeated fields with formData.getAll.
 const parsed = CheckoutInputSchema.safeParse(Object.fromEntries(formData));
 if (!parsed.success) return err({ kind: 'invalid_input', issues: parsed.error.issues });
 return checkoutCart(deps, parsed.data);
@@ -92,11 +93,12 @@ and the verified tool own execution; the agent owns checking scope and selecting
 ## Public entry points
 
 A function the browser can call, such as a server action, a route handler or an RPC procedure,
-is a public endpoint even when the caller uses types. Parse its arguments, authenticate,
-authorize the actual resource and tenant, apply its limit, then act. A supplied user id, a hidden
-field or a bound argument proves nothing. Decide explicitly whether unknown fields are stripped or
+is a public endpoint even when the caller uses types. Parse its arguments. For private work,
+authenticate and authorize the actual resource and tenant. Apply its limit, then act. An endpoint
+open to anonymous callers, such as sign-up or contact, is a deliberate decision, not a missing
+check. A supplied user id, a hidden field or a bound argument proves nothing. Decide explicitly whether unknown fields are stripped or
 rejected. Read repeated form fields as a list; converting a whole form to an object keeps one
-value. Return only what the client may see: expected failures as the typed result, unexpected
+value, so do it only when every field has a single value. Return only what the client may see: expected failures as the typed result, unexpected
 ones to the framework's error handling. A serializer that accepts a value does not authorize
 disclosing it. Prove invalid input, missing permission, another tenant's resource, limit denial
 and success; a refused request performs no effect.
@@ -110,18 +112,22 @@ missing secret. Validate before the first dependent operation, at the moment the
 build, start or request. Parsing at import proves a startup failure only if startup runs that
 import. Expose separate server and client configuration modules and keep server exports out of
 the client import graph, barrels included. The framework build proves that separation; a runtime
-branch or a cast does not. A public value inlined at build stays fixed when the same build is
-promoted to another environment.
+branch or a cast does not. Expose to the client only the public values the build uses. A public value
+inlined at build stays fixed when the same build is promoted to another environment. Prove the
+schema with a valid minimum configuration, a missing required value and an absent optional value,
+and exercise the real start path before claiming a startup failure.
 
 ## Abuse limits
 
 Use the project's existing limiter. Name what a limit protects and size it from legitimate
-traffic and cost; no threshold is universal. Key it on a verified principal and the action scope,
-and decide deliberately which budgets are shared. An IP limit uses the deployment's trusted proxy
+traffic and cost; no threshold is universal. Decide the acceptable burst and sustained rate from the
+limiter's actual algorithm. Key it on a verified principal and the action scope, and decide
+deliberately which budgets are shared. An IP limit uses the deployment's trusted proxy
 contract; the first forwarded address is not an identity, and shared networks limit what an IP
-quota proves. With combined limits, refuse when any limit denies; separate calls are not one
-atomic reservation. Treat denial, provider failure and provider timeout as distinct outcomes and
-decide for each whether work proceeds; never read permission from a success-looking response.
+quota proves. Define the outcome when the address is missing or untrusted. A quota keyed on one
+webhook source can penalize every tenant receiving its events. With combined limits, refuse when any limit denies; separate calls are not one
+atomic reservation. A denial refuses the work. Treat provider failure and provider timeout as distinct
+outcomes and decide for each whether work proceeds; never read permission from a success-looking response.
 Answer with a stable denial and retry outcome, such as HTTP 429 with retry metadata, and never
 reveal whether an account exists. Prove allowed then denied, distinct principals, combined denial
 and the chosen failure outcomes, with no protected effect on denial. A test double proves the

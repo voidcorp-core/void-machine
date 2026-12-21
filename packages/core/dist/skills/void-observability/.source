@@ -41,3 +41,7 @@ and configurations must be checked before applying these APIs. No upstream text 
 The 2026-06-01 audit called the vendor bootstrap canonical. Its SDK versions and delivery were unproved; the retained subject is Next wiring, not a second observability standard.
 The P3.3 editorial pass reuses the recorded research and type-probe limits. It retains
 no code example and claims no Next build, rendering, cache, authorization or telemetry proof.
+
+Review correction, 2026-12-21: wiring is proven by an error on the changed path and a check of the
+payload received; the runtime branch applies only to an SDK the runtime cannot load. The
+attribution line moved out of the skill body to stay under the size cap.

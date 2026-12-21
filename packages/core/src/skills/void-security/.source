@@ -103,3 +103,9 @@ approximate, and timeout can allow work; the consumer must inspect its installed
 Core security, API, async safety, observability and testing own their respective controls.
 Upstash/MDN pages are dated consultations, not immutable SDK patch specifications.
 No Redis/backend request, auth operation or consumer quota certification was performed.
+
+Review correction, 2026-12-21: authentication applies to private work and an anonymous endpoint is
+a deliberate decision; a quota denial refuses the work; the form example is limited to
+single-value fields; the burst choice, the missing address, the shared webhook quota, public
+values exposed and the three schema checks return from the pack sources; Zod 4 uses
+`z.strictObject()`. The test pins every rule and reference sentence under its heading.

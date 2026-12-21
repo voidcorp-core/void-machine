@@ -27,7 +27,9 @@ const RULES: Record<string, string[]> = {
     'A grab-bag package of utilities, hooks or types has no responsibility: return each part to the owner that uses it.',
     "Weigh the boundary's cost (coordinated changes, builds, release compatibility) against keeping the code local;",
     'neither a consumer count nor elapsed time decides extraction.',
-    'Exports expose source or compiled files as the consumers can load them.',
+    'Exports expose source or compiled files as the consumers can load them;',
+    'verify them from the real consumers through the path they load.',
+    'Fold a package back when that removes real coordination cost without losing an independent contract.',
   ],
   'Placement and direction': [
     'Domain: entities, value objects, rules and the port interfaces it owns.',

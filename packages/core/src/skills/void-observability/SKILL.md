@@ -5,7 +5,7 @@ description: Structured logs (no string interp), trace IDs end-to-end, error bou
 
 # void-observability
 
-If production cannot show what happened, the fix targets a guess. Attribution: `.source`.
+If production cannot show what happened, the fix targets a guess.
 
 ## Logs
 
@@ -32,8 +32,9 @@ context, then return a typed failure or rethrow. Never swallow an error; logging
 nothing. On the client, an error boundary reports to the project's error tracker.
 
 Initialize instrumentation once per server instance. Give each error one capturing owner so it
-is not reported twice. Prove wiring by provoking one error; a matching callback type proves no
-delivery. Framework specifics are in `references/stack-examples.md`.
+is not reported twice. Prove wiring by provoking an error on the changed path and checking the
+payload received; a matching callback type proves nothing. Specifics:
+`references/stack-examples.md`.
 
 ## Never log
 

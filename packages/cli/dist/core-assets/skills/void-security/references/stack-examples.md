@@ -6,7 +6,8 @@ Facts checked against the versions named; recheck the installed version before r
 
 - Browser-callable arguments are untrusted even with TypeScript. Keep actions at the application
   edge, such as `apps/<app>/src/actions/`; shared packages own services, not action entry points.
-- Zod objects strip unknown keys by default; rejecting them needs `.strict()`.
+- Zod objects strip unknown keys by default. To reject them, use `z.strictObject()` in Zod 4;
+  `.strict()` is the deprecated Zod 3 form and Zod Mini lacks it.
 - `formData.getAll(name)` keeps repeated fields; `Object.fromEntries(formData)` keeps one.
   Account for framework metadata fields when choosing what to validate.
 - `cookies()` and `headers()` are asynchronous in Next.js 16; await them and follow the real

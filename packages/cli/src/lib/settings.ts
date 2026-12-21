@@ -5,7 +5,7 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { CORE_PLUGIN_NAME, enabledPluginsKey, MARKETPLACE_NAME, RETIRED_PACK_PLUGINS } from './marketplace.js';
+import { CORE_PLUGIN_NAME, enabledPluginsKey, MARKETPLACE_NAME, MARKETPLACE_REPO, RETIRED_PACK_PLUGINS } from './marketplace.js';
 
 export interface ClaudeSettings {
   readonly extraKnownMarketplaces?: Record<string, unknown>;
@@ -74,11 +74,32 @@ export async function readSettings(settingsPath: string): Promise<ClaudeSettings
   return read.kind === 'present' ? read.settings : {};
 }
 
+/** Whether `extraKnownMarketplaces.voidcorp` names the official repository. */
+export function voidcorpIsOfficial(settings: ClaudeSettings): boolean {
+  const markets = settings.extraKnownMarketplaces;
+  if (!isObject(markets)) return false;
+  const entry = (markets as Record<string, unknown>)[MARKETPLACE_NAME];
+  const source = isObject(entry) ? (entry as Record<string, unknown>).source : undefined;
+  return isObject(source) && (source as Record<string, unknown>).repo === MARKETPLACE_REPO;
+}
+
+/**
+ * The retired stack plugins, by exact name, when the official repository is the
+ * one that no longer lists them. A private source of the same marketplace name
+ * may still list them, so its entries stay.
+ */
+function withoutRetiredPlugins(plugins: Record<string, unknown>, official: boolean): Record<string, unknown> {
+  if (!official) return plugins;
+  const kept = { ...plugins };
+  for (const name of RETIRED_PACK_PLUGINS) delete kept[enabledPluginsKey(name)];
+  return kept;
+}
+
 /**
  * Merge our marketplace and the core plugin activation into settings without
- * touching other keys. The retired stack plugins are removed by exact name:
- * left in place, they ask Claude Code for a plugin the marketplace no longer
- * lists. Every other plugin, of this marketplace or another, stays.
+ * touching other keys. The retired stack plugins are removed by exact name when
+ * the marketplace written is the official one: left in place, they ask Claude
+ * Code for a plugin it no longer lists. Every other plugin stays.
  * Returns the merged object (ready to JSON.stringify).
  */
 export function mergeSettings(existing: ClaudeSettings, mutation: SettingsMutation): ClaudeSettings {
@@ -96,13 +117,13 @@ export function mergeSettings(existing: ClaudeSettings, mutation: SettingsMutati
     },
   };
 
-  for (const name of RETIRED_PACK_PLUGINS) delete plugins[enabledPluginsKey(name)];
-  plugins[enabledPluginsKey(CORE_PLUGIN_NAME)] = true;
+  const kept = withoutRetiredPlugins(plugins, mutation.marketplaceRepo === MARKETPLACE_REPO);
+  kept[enabledPluginsKey(CORE_PLUGIN_NAME)] = true;
 
   return {
     ...existing,
     extraKnownMarketplaces: markets,
-    enabledPlugins: plugins,
+    enabledPlugins: kept,
   };
 }
 
@@ -115,6 +136,9 @@ function isHarnessHook(value: unknown): boolean {
 /**
  * Merge local harness hooks without replacing user hooks. Re-running first
  * removes the prior local harness entries, so the operation is idempotent.
+ * The local assets replace the core plugin, so its activation goes, with the
+ * retired stack plugins under the official source. Any other plugin of the
+ * marketplace stays, and so does the marketplace entry it resolves through.
  */
 export function mergeLocalSettings(
   existing: ClaudeSettings,
@@ -130,19 +154,19 @@ export function mergeLocalSettings(
   }
 
   const merged: Record<string, unknown> = { ...existing, hooks };
-  if (isObject(existing.extraKnownMarketplaces)) {
+  let marketplaceStillUsed = false;
+  if (isObject(existing.enabledPlugins)) {
+    const plugins = withoutRetiredPlugins({ ...existing.enabledPlugins }, voidcorpIsOfficial(existing));
+    delete plugins[enabledPluginsKey(CORE_PLUGIN_NAME)];
+    marketplaceStillUsed = Object.keys(plugins).some((key) => key.endsWith(`@${MARKETPLACE_NAME}`));
+    if (Object.keys(plugins).length > 0) merged.enabledPlugins = plugins;
+    else delete merged.enabledPlugins;
+  }
+  if (isObject(existing.extraKnownMarketplaces) && !marketplaceStillUsed) {
     const markets = { ...existing.extraKnownMarketplaces };
     delete markets[MARKETPLACE_NAME];
     if (Object.keys(markets).length > 0) merged.extraKnownMarketplaces = markets;
     else delete merged.extraKnownMarketplaces;
-  }
-  if (isObject(existing.enabledPlugins)) {
-    const plugins = { ...existing.enabledPlugins };
-    for (const key of Object.keys(plugins)) {
-      if (key.endsWith(`@${MARKETPLACE_NAME}`)) delete plugins[key];
-    }
-    if (Object.keys(plugins).length > 0) merged.enabledPlugins = plugins;
-    else delete merged.enabledPlugins;
   }
   return merged;
 }

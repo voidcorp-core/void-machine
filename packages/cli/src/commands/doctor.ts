@@ -20,6 +20,7 @@ import {
 } from '@voidcorp/hook-runner';
 import { readAutopilotAuthority } from '../lib/autopilot/authority.js';
 import { validateConfig } from '../lib/config-schema.js';
+import { describeLegacyPacks, hasLegacyPacks, hasRemovableLegacyPacks, observeLegacyPacks } from '../lib/legacy-packs.js';
 import { checkGlyph, checkShowsFix } from '../lib/doctor-render.js';
 import { INSTALL_MANIFEST_PATH, parseInstallManifest, verifyInstallManifest } from '../lib/install-manifest.js';
 import { inspectHarnessLintExclusion } from '../lib/lint-exclusion.js';
@@ -209,6 +210,21 @@ export async function doctor(args: readonly string[]): Promise<void> {
   // Advisory: is the same floor also enforced server-side (void-enforce
   // Action)? Never a blocker (ok stays true).
   checks.push(checkEnforceWorkflow(root));
+
+  // Advisory: what the retired stack packs left behind. Never a blocker, because
+  // what remains after `update` is what the harness cannot prove it wrote.
+  const legacy = await observeLegacyPacks(root);
+  if (hasLegacyPacks(legacy)) {
+    checks.push({
+      name: 'retired packs',
+      ok: true,
+      status: 'advisory',
+      message: `retired pack state remains: ${describeLegacyPacks(legacy)}`,
+      fix: hasRemovableLegacyPacks(legacy)
+        ? `${PRODUCT_COMMAND} update`
+        : 'not provably installed by the harness: remove it by hand if unused',
+    });
+  }
 
   // Layout hygiene: does this project actually keep observed state out of its
   // history? Proven with git, not inferred from the ignore file being present.

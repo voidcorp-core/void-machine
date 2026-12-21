@@ -20,7 +20,13 @@ import { CODEX_HOOKS_DIR, refreshCodexFloor } from '../lib/codex-floor.js';
 import { CODEX_SKILLS_DIR, wireCodexSkills } from '../lib/codex-skills.js';
 import { readInstallManifest, sha256Of, INSTALL_MANIFEST_PATH } from '../lib/install-manifest.js';
 import { computePinBumps } from '../lib/core-pin.js';
-import { describeLegacyPacks, hasLegacyPacks, observeLegacyPacks, retireLegacyPacks } from '../lib/legacy-packs.js';
+import {
+  describeLegacyPacks,
+  hasLegacyPacks,
+  hasRemovableLegacyPacks,
+  observeLegacyPacks,
+  retireLegacyPacks,
+} from '../lib/legacy-packs.js';
 import { CORE_PLUGIN_NAME, MARKETPLACE_NAME, MARKETPLACE_REPO } from '../lib/marketplace.js';
 import { cliVersion, findCoreSource } from '../lib/paths.js';
 import { fetchPinnedPluginVersion, fetchRemoteMarketplace } from '../lib/remote.js';
@@ -168,11 +174,23 @@ export async function update(args: readonly string[]): Promise<void> {
 
   // Step 2b: retire what the stack packs left behind. `init` cleans it on the
   // local channel; a marketplace install has no other command that would.
+  // Only what the records prove the harness wrote is deleted; the receipt and
+  // the manifest are rewritten in the same step, so neither names a gone file.
   const legacy = await observeLegacyPacks(projectRoot);
-  const legacyRetired = hasLegacyPacks(legacy);
+  const legacyRetired = hasRemovableLegacyPacks(legacy);
+  let remaining = legacy;
   if (legacyRetired) {
-    if (!opts.dryRun) await retireLegacyPacks(projectRoot, legacy);
-    line(`${opts.dryRun ? c.yellow(glyph.up) : c.green(glyph.check)}  ${c.dim('packs'.padEnd(12))}retired ${opts.dryRun ? c.yellow('will remove') : 'removed'}: ${describeLegacyPacks(legacy)}`);
+    const removed = [
+      legacy.configPacks && '`packs` in .void/config.json',
+      legacy.plugins.length > 0 && `plugin(s) ${legacy.plugins.join(', ')}`,
+      legacy.removable.length > 0 && `${legacy.removable.length} unchanged pack skill file(s)`,
+      legacy.recorded.length > 0 && `${legacy.recorded.length} path(s) from the receipt and manifest`,
+    ].filter(Boolean).join('; ');
+    if (!opts.dryRun) remaining = await retireLegacyPacks(projectRoot, legacy);
+    line(`${opts.dryRun ? c.yellow(glyph.up) : c.green(glyph.check)}  ${c.dim('packs'.padEnd(12))}retired ${opts.dryRun ? c.yellow('will remove') : 'removed'}: ${removed}`);
+  }
+  if (!opts.dryRun && hasLegacyPacks(remaining)) {
+    line(`${c.yellow('!')}  ${c.dim('packs'.padEnd(12))}kept, not provably ours: ${describeLegacyPacks(remaining)}; remove by hand if unused`);
   }
 
   // Step 3: re-stage the Codex safety floor to the running CLI's version. The

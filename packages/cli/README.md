@@ -164,12 +164,15 @@ There are no stack packs. Every project receives the whole core catalogue; stack
 traps live in the core skill that owns their concern. The `add`, `remove` and `list`
 commands are removed. `init --pack`, `--all-packs` and `--replace-packs` only print
 a warning. `init` removes a legacy `packs` key from `.void/config.json`
-and keeps every other field. On the marketplace channel it enables only the core
-plugin and drops the six retired `harness-<stack>@voidcorp` entries by exact name;
-every other plugin stays. Update removes unchanged receipt-owned pack skills and
-preserves modified copies. On the marketplace channel, `update` also removes the
-`packs` key, the retired plugin entries and the pack skills it staged for Codex,
-and `check` reports that state until then. Most retired pack skill names resolve
+and keeps every other field. The six retired `harness-<stack>@voidcorp` entries
+are dropped by exact name only while `voidcorp` points at the official repository;
+a private source keeps them, and every other plugin stays. Update removes unchanged
+receipt-owned pack skills and preserves modified copies. On the marketplace
+channel, `update` also removes the `packs` key, the retired plugin entries and each
+pack skill file of the 28 that v8.0.1 shipped when the receipt or the manifest
+records it with the same bytes. It never removes a file no record lists, removes a
+folder only once empty, and drops those paths from both records in the same step.
+`check` and `doctor` report what remains for you to remove by hand. Most retired pack skill names resolve
 to their successor in the historical-name register. The four PWA skills
 (`install-prompt-ux`, `manifest-checklist`, `offline-first-mutation`,
 `service-worker-strategy`) retire without a successor. The pack hooks

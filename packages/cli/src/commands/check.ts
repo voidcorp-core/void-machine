@@ -20,7 +20,7 @@ import { readInstallReceipt } from '../lib/receipts.js';
 import { INSTALL_MANIFEST_PATH, readInstallManifest } from '../lib/install-manifest.js';
 import { publishedVersionCheck } from '../lib/freshness-check.js';
 import { updateRouteFor } from './update.js';
-import { describeLegacyPacks, hasLegacyPacks, observeLegacyPacks } from '../lib/legacy-packs.js';
+import { describeLegacyPacks, hasLegacyPacks, hasRemovableLegacyPacks, observeLegacyPacks } from '../lib/legacy-packs.js';
 
 
 interface LocalConfig {
@@ -69,7 +69,9 @@ export async function check(args: readonly string[], options: CheckOptions = {})
   banner('check');
   if (hasLegacyPacks(legacy)) {
     status(`retired pack state remains: ${describeLegacyPacks(legacy)}`, 'warn');
-    line(c.dim(`${where}${PRODUCT_COMMAND} update removes it`));
+    line(c.dim(hasRemovableLegacyPacks(legacy)
+      ? `${where}${PRODUCT_COMMAND} update removes what the harness recorded`
+      : 'not provably installed by the harness: remove it by hand if unused'));
   }
   if (unknownChannel) {
     status('unknown (install receipt is unreadable or invalid; installation channel cannot be established)', 'warn');
@@ -112,7 +114,9 @@ export async function check(args: readonly string[], options: CheckOptions = {})
   if (route !== 'marketplace' || unknownChannel) return;
 
   if (hasLegacyPacks(legacy)) {
-    footer(`${c.yellow('retired pack state')} ${glyph.emdash} run ${where}${c.bold(`${PRODUCT_COMMAND} update`)}`);
+    footer(hasRemovableLegacyPacks(legacy)
+      ? `${c.yellow('retired pack state')} ${glyph.emdash} run ${where}${c.bold(`${PRODUCT_COMMAND} update`)}`
+      : `${c.yellow('retired pack state')} ${glyph.emdash} ${c.dim('left for you to remove by hand')}`);
   } else if (drift > 0) {
     footer(
       `${c.yellow(`${drift} plugin${drift > 1 ? 's' : ''} behind`)} ${glyph.emdash} run ${where}${c.bold(

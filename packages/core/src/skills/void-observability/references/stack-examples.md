@@ -16,4 +16,4 @@ Facts checked against the versions named; recheck the installed version before r
 ## Sources
 
 Next.js 16.5.0 docs (instrumentation file conventions). Distilled from the retired pack-nextjs
-skill void-instrumentation-setup.
+instrumentation skill.

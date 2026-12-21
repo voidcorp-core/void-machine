@@ -4,8 +4,8 @@ export const COMMAND_CATALOG = {
     "aliases": [],
     "help": [
       {
-        "signature": "init [--pack] [--runtime]",
-        "description": "Install bundled local assets by default: detect runtimes + stack, activate packs, write doctrine. --runtime claude|codex|both, --source marketplace, --force."
+        "signature": "init [--runtime]",
+        "description": "Install bundled local assets by default: detect runtimes + stack, install the whole catalogue, write doctrine. --runtime claude|codex|both, --source marketplace, --force."
       }
     ]
   },
@@ -15,37 +15,6 @@ export const COMMAND_CATALOG = {
       {
         "signature": "runtime <list|add <r>>",
         "description": "Show which runtimes are wired, or add one (claude|codex) a posteriori without a reinstall \u2014 touches only that runtime."
-      }
-    ]
-  },
-  "add": {
-    "aliases": [],
-    "help": [
-      {
-        "signature": "add <pack>",
-        "description": "Activate a stack pack in the current project."
-      }
-    ]
-  },
-  "remove": {
-    "aliases": [
-      "rm"
-    ],
-    "help": [
-      {
-        "signature": "remove <pack>",
-        "description": "Deactivate a pack (core cannot be removed)."
-      }
-    ]
-  },
-  "list": {
-    "aliases": [
-      "ls"
-    ],
-    "help": [
-      {
-        "signature": "list",
-        "description": "Show active and available packs."
       }
     ]
   },

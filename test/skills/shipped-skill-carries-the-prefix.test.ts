@@ -19,32 +19,22 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
 function shippedSkillDirectories(): string[] {
-  const roots = [join(ROOT, 'packages/core/src/skills')];
-  for (const pack of readdirSync(join(ROOT, 'packages/packs'), { withFileTypes: true })) {
-    if (pack.isDirectory()) roots.push(join(ROOT, 'packages/packs', pack.name, 'src', 'skills'));
-  }
-  return roots.flatMap((root) => {
-    try {
-      return readdirSync(root, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => entry.name);
-    } catch {
-      return [];
-    }
-  });
+  return readdirSync(join(ROOT, 'packages/core/src/skills'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
 }
 
 describe('every shipped skill carries the void- prefix', () => {
-  it('holds across core and every pack, which is what the ignore pattern relies on', () => {
+  it('holds across the whole catalogue, which is what the ignore pattern relies on', () => {
     const shipped = shippedSkillDirectories();
-    expect(shipped.length).toBeGreaterThan(40);
+    expect(shipped.length).toBeGreaterThan(20);
     expect(shipped.filter((name) => !name.startsWith('void-'))).toEqual([]);
   });
 });
@@ -64,7 +54,6 @@ describe('anti-bloat-check refuses a shipped skill without the prefix', () => {
     mkdirSync(skill, { recursive: true });
     writeFileSync(join(skill, 'SKILL.md'), `---\nname: ${name}\ndescription: probe.\n---\n\n# ${name}\n`);
     writeFileSync(join(skill, 'harness.yaml'), 'kind: standard\n');
-    mkdirSync(join(root, 'packages', 'packs'), { recursive: true });
     return root;
   }
 

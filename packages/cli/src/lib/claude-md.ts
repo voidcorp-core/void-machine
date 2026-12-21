@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { lstat, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { hasManagedBlock, PRODUCT_IDENTITY, replaceManagedBlock } from '@voidcorp/hook-runner';
-import { MARKETPLACE_NAME, MARKETPLACE_REPO, type PackDescriptor } from './packs.js';
+import { MARKETPLACE_NAME, MARKETPLACE_REPO } from './marketplace.js';
 import type { Runtime } from './runtime.js';
 import type { InstallSource } from './runtime-assets.js';
 
@@ -25,8 +25,6 @@ export function docFileFor(runtime: Runtime): string {
 }
 
 export interface ClaudeMdBlockInputs {
-  readonly enabledPlugins: readonly string[];
-  readonly enabledPacks: readonly PackDescriptor[];
   /**
    * How the harness was installed, which is what decides whether a skill name
    * carries a namespace. Only a Claude Code marketplace plugin prefixes one; a
@@ -41,7 +39,6 @@ export interface ClaudeMdBlockInputs {
 }
 
 export function harnessBlock(input: ClaudeMdBlockInputs, runtime: Runtime = 'claude'): string {
-  const packLines = input.enabledPacks.map((p) => `- \`${p.name}\` — ${p.description}`);
   if (runtime === 'claude') return [MARKERS.current.begin, '', '@AGENTS.md', '', MARKERS.current.end].join('\n');
   const doctrineLead = '### Doctrine — read at the start of every session';
   const imports = [`@${input.philosophyPath ?? '.void/PHILOSOPHY.md'}`, '@.void/PROJECT-DOCTRINE.md'];
@@ -63,7 +60,6 @@ export function harnessBlock(input: ClaudeMdBlockInputs, runtime: Runtime = 'cla
       : `Shared doctrine active in this project:`,
     '',
     `- \`void\` — universal craftsman skills (TDD, TypeScript strict, hexagonal, DDD, ...)`,
-    ...packLines,
     '',
     doctrineLead,
     '',
@@ -177,9 +173,8 @@ export async function publishedPhilosophyPath(projectRoot: string): Promise<NonN
 
 /**
  * Refresh existing runtime documents and their common AGENTS owner. Never create
- * CLAUDE.md in a Codex-only project. Used by `add` / `remove`, which update the current plugin list
- * without changing which runtimes a project targets (that is `runtime add`'s
- * job). Returns the runtimes whose doc was patched.
+ * CLAUDE.md in a Codex-only project. Used by `runtime add`, which refreshes the
+ * existing documents beside the one it wires. Returns the runtimes whose doc was patched.
  */
 export async function patchExistingRuntimeDocs(
   projectRoot: string,

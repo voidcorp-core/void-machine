@@ -1,13 +1,14 @@
 ---
 name: void-setup
-description: "Use to install, complete or check the harness in a project: propose the packs the repository's evidence supports, give the pinned install command, write instructions, doctrine and hooks after agreement, and report gaps with their repair."
+description: "Use to install, complete or check the harness in a project: give the pinned command that installs the whole catalogue, write instructions, doctrine and hooks after agreement, and report gaps with their repair."
 disable-model-invocation: true
 ---
 
 # setup
 
-Install the harness the way the project needs it, never more. The person decides; this skill
-gathers evidence, proposes, and states the exact command.
+Install the harness the way the project needs it. Every project receives the whole catalogue;
+there is no pack to choose. The person decides; this skill gathers evidence, proposes, and states
+the exact command.
 
 ## 1. Analyse
 
@@ -19,13 +20,10 @@ node <skill-directory>/scripts/analyze.mjs
 
 It prints JSON and writes nothing:
 
-- `signals`: dependencies across the root and one level of workspaces, workspaces, the files the
-  pack signals name, a `.void/` directory from an earlier harness, runtime folders, instruction
-  files, and the `void-setup` entry of `skills-lock.json`.
-- `proposals`: each pack the evidence supports, with the signal behind it.
-- `command`: the pinned install command, or `commandError` when it cannot be built.
-
-Deeper workspace globs are not expanded. Read them yourself when `workspaces` looks incomplete.
+- `signals`: a `.void/` directory from an earlier harness, runtime folders, instruction files,
+  and the `void-setup` entry of `skills-lock.json`.
+- `command`: the pinned install command for every skill of `skills.json`, or `commandError` when
+  it cannot be built.
 
 ## 2. Stop where setup does not apply
 
@@ -33,7 +31,7 @@ Deeper workspace globs are not expanded. Read them yourself when `workspaces` lo
   authorized step. Report it and stop; do not install over it.
 - `commandError: source must be pinned to a release tag` means the lock has no release tag.
   Install `void-setup` itself from a tagged release (`owner/repo@vX.Y.Z`); never pin a branch.
-- Any other `commandError` names a wrong pack, runtime or option. Fix the input and run again.
+- Any other `commandError` names a wrong runtime or option. Fix the input and run again.
 - `unreadable` lists project files that are not valid JSON. Report them; do not guess their content.
 
 ## Update notice
@@ -48,16 +46,15 @@ lock together. `npx skills update` keeps a tag pin; only `add <source>@<new tag>
 
 ## 3. Ask only what the evidence leaves open
 
-1. Confirm each proposed pack, citing its evidence. Offer a pack only on evidence or on request.
-2. Confirm the runtimes. The default is Claude Code and Codex; never add an agent nobody chose.
-3. Name existing instruction files (`AGENTS.md`, `CLAUDE.md`). They stay; the person's text wins.
+1. Confirm the runtimes. The default is Claude Code and Codex; never add an agent nobody chose.
+2. Name existing instruction files (`AGENTS.md`, `CLAUDE.md`). They stay; the person's text wins.
 
 ## 4. Propose, then wait
 
-Show the final pack list and the exact command, rebuilt with the agreed choices:
+Show the exact command, rebuilt with the agreed runtimes:
 
 ```sh
-node <skill-directory>/scripts/analyze.mjs --packs react,server --runtimes claude-code,codex
+node <skill-directory>/scripts/analyze.mjs --runtimes claude-code,codex
 ```
 
 Run the command only after an explicit yes. A proposal is not consent. After it runs, show

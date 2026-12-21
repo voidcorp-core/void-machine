@@ -46,7 +46,7 @@ describe('judge', () => {
   it('judges every package, not just the first that breaches', () => {
     const verdict = judge([
       { package: PRODUCT_IDENTITY.packageName, bytes: PACKAGE_LIMITS[PRODUCT_IDENTITY.packageName] + 1 },
-      { package: '@voidcorp/pack-monorepo', bytes: 20_001 },
+      { package: '@voidcorp/unlisted', bytes: 20_001 },
     ]);
 
     expect(verdict.failures).toHaveLength(2);

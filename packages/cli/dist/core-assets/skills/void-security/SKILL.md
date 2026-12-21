@@ -206,8 +206,7 @@ logging and anonymized user scope. Logger redaction is defense in depth, not
 permission to send secret values to the logger.
 
 The floor's `secret-content` rule refuses edits containing detected secrets.
-The server pack's `no-process-env-in-app` hook refuses direct environment access
-in application source outside env modules. Neither certifies external transfers.
+It does not certify external transfers.
 No gitleaks or eval hook ships. Optional project scanners remain project-owned.
 
 `scripts/guard.mjs` is the agent hook that carries this floor from 9.0. Before a tool

@@ -11,8 +11,9 @@ Sources for `void-async-safety` skill (see `docs/plans/skill-audits/void-async-s
 Strategy: distill. Principles from Stripe + Outbox + Pat Helland. Provider SDKs, durable stores,
 job/cron integration and outbox dispatch belong to the consumer, not a harness backend.
 
-Companion: the shipped pack-nextjs withWebhookSafety contract and its canonical tested example.
-No job/cron wrappers, outbox table or dispatcher are shipped. No new core hook.
+Companion: the pack-nextjs withWebhookSafety wrapper retired with the packs on 2026-12-21. The
+skill describes its contract for a wrapper the project owns. No job/cron wrappers, outbox table or
+dispatcher are shipped. No new core hook.
 
 2026-12-09 P3.6b consolidation:
 - Retired server background-job-pattern provenance: native taxonomy distillation, no external
@@ -23,7 +24,8 @@ No job/cron wrappers, outbox table or dispatcher are shipped. No new core hook.
 - Estimated 65–80% overlap by responsibility groups with this owner, not invocation counts.
 - Preserve deadline/trigger/responsibility/concurrency/recovery judgment and conditional
   provider distinctions. Remove universal timing thresholds and unshipped wrappers.
-- Canonical executable webhook example and withWebhookSafety source/tests remain unchanged.
+- At the time, the webhook example and withWebhookSafety source/tests stayed unchanged; they
+  retired with the packs on 2026-12-21.
 
 Official references consulted 2026-12-09 (web documentation, not installed consumer versions):
 - Stripe raw-body verification, signed delivery freshness, live/sandbox retries:

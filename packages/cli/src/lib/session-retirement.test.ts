@@ -26,7 +26,7 @@ describe.each(['claude', 'codex'] as const)('%s manual session continuity', runt
       mkdirSync(join(root, '.void/machine'), { recursive: true });
       writeFileSync(join(root, '.void/machine/checkpoint.md'), checkpoint);
       await adapterFor(runtime).wire({ stageRoot: root, installRoot: root,
-        sourceRoot: resolve('packages/cli/dist/core-assets'), enabledPlugins: ['harness'], enabledPacks: [],
+        sourceRoot: resolve('packages/cli/dist/core-assets'),
         source: 'local', marketplaceRepo: 'test/harness', pinVersion: '0.0.0' });
       const manifest: { hooks: Record<string, Entry[]> } = JSON.parse(readFileSync(settings, 'utf8'));
       const commands = Object.values(manifest.hooks).flatMap(entries => entries.flatMap(entry => entry.hooks.map(hook => hook.command)));

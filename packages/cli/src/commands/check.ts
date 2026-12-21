@@ -4,7 +4,7 @@
 import { existsSync } from 'node:fs';
 import { lstat, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { CORE_PLUGIN_NAME, MARKETPLACE_NAME, MARKETPLACE_REPO, PACKS } from '../lib/packs.js';
+import { CORE_PLUGIN_NAME, MARKETPLACE_NAME, MARKETPLACE_REPO } from '../lib/marketplace.js';
 import { remedyPrefix, resolveProjectRoots } from '../lib/project-roots.js';
 import { readSettings, settingsPathFor } from '../lib/settings.js';
 import {
@@ -24,7 +24,6 @@ import { updateRouteFor } from './update.js';
 
 interface LocalConfig {
   readonly core?: string;
-  readonly packs?: Record<string, string>;
 }
 
 /** The three reads `check` makes of the marketplace, `gh` by default. */
@@ -155,9 +154,6 @@ function reportVersionDrift(
   const localVersions: Record<string, string | undefined> = {
     [CORE_PLUGIN_NAME]: local.core,
   };
-  for (const pack of PACKS) {
-    localVersions[pack.name] = local.packs?.[`@voidcorp/${pack.name}`];
-  }
 
   let drift = 0;
 

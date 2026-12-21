@@ -47,7 +47,7 @@ describe.each(['claude', 'codex'] as const)('%s installed style-gate retirement'
         writeFileSync(settings, JSON.stringify({ hooks: { PreToolUse: existing } }));
       }
       await adapterFor(runtime).wire({ stageRoot: root, installRoot: root,
-        sourceRoot: resolve('packages/cli/dist/core-assets'), enabledPlugins: ['harness'], enabledPacks: [],
+        sourceRoot: resolve('packages/cli/dist/core-assets'),
         source: 'local', marketplaceRepo: 'test/harness', pinVersion: '0.0.0' });
       const manifest = JSON.parse(readFileSync(settings, 'utf8')) as Manifest;
       const testPath = join(root, 'src/token.test.ts');

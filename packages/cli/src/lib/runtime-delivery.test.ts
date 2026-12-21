@@ -1,9 +1,8 @@
-import { chmodSync, statSync, cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, statSync, cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { adapterFor } from './runtime-adapters.js';
-import { PACKS, packDirForName } from './packs.js';
 import { prepareInstallCommit } from './local-install.js';
 import { buildInstallReceipt, encodeReceipt, INSTALL_RECEIPT_PATH } from './receipts.js';
 import { commitFileTransaction } from './transaction.js';
@@ -38,7 +37,7 @@ describe.each(['claude', 'codex'] as const)('%s obsolete worker migration', runt
         files: [{ path, content: Buffer.from(original), mode: 0o644 }],
       })));
       await adapterFor(runtime).wire({ stageRoot: stage, installRoot: root,
-        sourceRoot: resolve('packages/cli/dist/core-assets'), enabledPlugins: ['harness'], enabledPacks: [],
+        sourceRoot: resolve('packages/cli/dist/core-assets'),
         source: 'local', marketplaceRepo: 'test/harness', pinVersion: '0.0.0' });
       expect(existsSync(join(stage, path))).toBe(false);
       const prepared = await prepareInstallCommit({ projectRoot: root, stageRoot: stage,
@@ -59,22 +58,31 @@ describe.each(['claude', 'codex'] as const)('%s obsolete worker migration', runt
 });
 
 
+// The third column also proves a permission change counts as an edit.
 describe.each([
-  [['void-context'], 'void-checkpoint', undefined, 'core'],
-  [['void-typescript-strict'], 'void-functional', undefined, 'core'],
-  [['void-commit-discipline'], 'void-implement', undefined, 'core'],
-  [['void-security-guidance', 'void-security-audit'], 'void-security', undefined, 'core'],
-  [['void-service-package'], 'void-package-extraction', 'pack-monorepo', 'packs/pack-monorepo'],
-  [['void-accessibility-check'], 'void-accessibility', 'pack-react', 'core'],
-  [['void-drizzle-migration-safe'], 'void-migrations', 'pack-server', 'core'],
-  [['void-background-job-pattern', 'void-webhook-handler-pattern'], 'void-async-safety', 'pack-server', 'core'],
-  [['void-testing-server-modules'], 'void-tdd', 'pack-server', 'core'],
-  [['void-testing'], 'void-tdd', undefined, 'core'],
-  [['void-orchestrate'], 'void-implement', undefined, 'core'],
-  [['void-verify'], 'void-implement', undefined, 'core'],
-] as const)('%s retirement to %s', (retired, replacement, pack, replacementSource) => {
+  [['void-context'], 'void-checkpoint', false],
+  [['void-typescript-strict'], 'void-functional', false],
+  [['void-commit-discipline'], 'void-implement', false],
+  [['void-security-guidance', 'void-security-audit'], 'void-security', false],
+  [['void-accessibility-check'], 'void-accessibility', true],
+  [['void-drizzle-migration-safe'], 'void-migrations', true],
+  [['void-background-job-pattern', 'void-webhook-handler-pattern'], 'void-async-safety', true],
+  [['void-testing-server-modules'], 'void-tdd', true],
+  [['void-testing'], 'void-tdd', false],
+  [['void-orchestrate'], 'void-implement', false],
+  [['void-verify'], 'void-implement', false],
+  // The retired stack packs: an installed pack skill leaves with the packs.
+  [['void-dependency-direction', 'void-package-extraction', 'void-service-package'], 'void-architecture', true],
+  [['void-turbo-pipeline-tuning', 'void-eas-build-profile', 'void-expo-config-plugins',
+    'void-ota-update-strategy'], 'void-release', false],
+  [['void-cache-component-pattern', 'void-loading-error-boundaries', 'void-client-vs-server-component',
+    'void-form-pattern', 'void-state-architecture', 'void-expo-router-pattern', 'void-parallel-routes-slots',
+    'void-route-group-decision'], 'void-ui-architecture', false],
+  [['void-instrumentation-setup'], 'void-observability', false],
+  [['void-env-validation', 'void-rate-limit-strategy', 'void-server-action'], 'void-security', false],
+] as const)('%s retirement to %s', (retired, replacement, checksMode) => {
   describe.each(['claude', 'codex'] as const)('%s runtime', runtime => {
-    const changes = pack && process.platform !== 'win32'
+    const changes = checksMode && process.platform !== 'win32'
       ? ['unchanged', 'content', 'mode'] : ['unchanged', 'content'];
     it.each(changes)('removes only the unchanged owned skill, change=%s', async change => {
       const edited = change !== 'unchanged';
@@ -103,17 +111,11 @@ describe.each([
           files: paths.map(path => ({ path, content: Buffer.from(original), mode: 0o644 })),
         })));
         await adapterFor(runtime).wire({ stageRoot: stage, installRoot: root,
-          sourceRoot: resolve('packages/cli/dist/core-assets'), enabledPlugins: ['harness'],
-          enabledPacks: pack ? PACKS.filter(item => packDirForName(item.name) === pack) : [],
+          sourceRoot: resolve('packages/cli/dist/core-assets'),
           source: 'local', marketplaceRepo: 'test/harness', pinVersion: '0.0.0' });
-        // Prove the selected pack is active, even when its replacement comes from core.
-        const survivingPackSkills = pack ? readdirSync(resolve('packages/packs', pack, 'src/skills')) : [];
-        for (const name of survivingPackSkills) {
-          expect(existsSync(join(stage, skills, name, 'SKILL.md'))).toBe(true);
-        }
         for (const path of paths) expect(existsSync(join(stage, path))).toBe(false);
         expect(readFileSync(join(stage, skills, replacement, 'SKILL.md'), 'utf8')).toBe(
-          readFileSync(resolve(`packages/${replacementSource}/src/skills`, replacement, 'SKILL.md'), 'utf8'),
+          readFileSync(resolve('packages/core/src/skills', replacement, 'SKILL.md'), 'utf8'),
         );
         const prepared = await prepareInstallCommit({ projectRoot: root, stageRoot: stage,
           version: '8.0.1', source: 'local', runtimes: [runtime], force: false });
@@ -189,7 +191,7 @@ describe.each([
           mkdirSync(dirname(join(root, INSTALL_RECEIPT_PATH)), { recursive: true });
           writeFileSync(join(root, INSTALL_RECEIPT_PATH), receipt);
           await adapterFor(runtime).wire({ stageRoot: stage, installRoot: root,
-            sourceRoot: resolve('packages/cli/dist/core-assets'), enabledPlugins: ['harness'], enabledPacks: [],
+            sourceRoot: resolve('packages/cli/dist/core-assets'),
             source: 'local', marketplaceRepo: 'test/harness', pinVersion: '0.0.0' });
           for (const path of paths) expect(existsSync(join(stage, path))).toBe(false);
           const replacement = kind === 'skill'

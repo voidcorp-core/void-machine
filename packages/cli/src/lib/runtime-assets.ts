@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { chmod, cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import { claudeExecution, withClaudeExecution } from './claude-skill-frontmatter.js';
-import { isCodexEligible, packSkillsDir, readHarnessMeta } from './codex-skills.js';
+import { isCodexEligible, readHarnessMeta } from './codex-skills.js';
 import { wiredHooks } from './plugin-cache.js';
 import { compileClaudeSpecialist } from './specialists/compile-claude.js';
 import { loadSpecialists } from './specialists/load.js';
@@ -160,15 +160,10 @@ async function stageHooks(
 export async function wireClaudeLocalAssets(
   projectRoot: string,
   sourceRoot: string,
-  packDirectories: readonly string[],
 ): Promise<ClaudeLocalAssets> {
   const skillsDestination = join(projectRoot, '.claude', 'skills');
   await mkdir(skillsDestination, { recursive: true });
-  let skills = await stageSkills(join(sourceRoot, 'skills'), skillsDestination, 'claude');
-  for (const packDirectory of packDirectories) {
-    const source = packSkillsDir(sourceRoot, packDirectory);
-    if (source !== undefined) skills += await stageSkills(source, skillsDestination, 'claude');
-  }
+  const skills = await stageSkills(join(sourceRoot, 'skills'), skillsDestination, 'claude');
   const manifest = JSON.parse(
     await readFile(join(sourceRoot, '.claude-plugin', 'plugin.json'), 'utf8'),
   ) as { hooks?: Record<string, Array<{ hooks?: Array<{ command?: string }> }>> };
@@ -188,42 +183,4 @@ export async function wireClaudeLocalAssets(
     hooks,
     hookConfiguration: compileClaudeHooks(manifest.hooks),
   };
-}
-
-export async function localPackAssetIssues(
-  projectRoot: string,
-  sourceRoot: string,
-  packDirectories: readonly string[],
-  runtimes: readonly ('claude' | 'codex')[],
-): Promise<string[]> {
-  const issues: string[] = [];
-  for (const packDirectory of packDirectories) {
-    const source = packSkillsDir(sourceRoot, packDirectory);
-    if (source === undefined) {
-      issues.push(`${packDirectory}: bundled skills missing`);
-      continue;
-    }
-    const entries = await readdir(source, { withFileTypes: true });
-    for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
-      const markdown = await readOrUndefined(join(source, entry.name, 'SKILL.md'));
-      if (markdown === undefined) continue;
-      const frontmatter = await readHarnessMeta(join(source, entry.name));
-      if (
-        runtimes.includes('claude')
-        && isClaudeEligible(frontmatter)
-        && !existsSync(join(projectRoot, '.claude', 'skills', entry.name, 'SKILL.md'))
-      ) {
-        issues.push(`${packDirectory}/${entry.name}: Claude asset missing`);
-      }
-      if (
-        runtimes.includes('codex')
-        && isCodexEligible(frontmatter)
-        && !existsSync(join(projectRoot, '.agents', 'skills', entry.name, 'SKILL.md'))
-      ) {
-        issues.push(`${packDirectory}/${entry.name}: Codex asset missing`);
-      }
-    }
-  }
-  return issues;
 }

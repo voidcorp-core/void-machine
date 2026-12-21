@@ -807,8 +807,6 @@ describe('parseMissionArgs', () => {
       stageRoot: main,
       installRoot: main,
       sourceRoot: CORE_ROOT,
-      enabledPlugins: ['harness'],
-      enabledPacks: [],
       source: 'local',
       marketplaceRepo: 'acme/void-harness-fork',
       pinVersion: '0.17.0',

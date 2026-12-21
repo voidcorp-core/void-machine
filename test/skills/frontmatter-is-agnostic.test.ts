@@ -39,20 +39,12 @@ const SPEC_FIELDS = new Set(['name', 'description', 'license', 'compatibility', 
 /** The one client field admitted, for a skill only a person launches (adr:d27ece75). */
 const HIDE_FROM_CLAUDE = 'disable-model-invocation';
 
-/** Every core and pack skill directory, as [label, absolute path]. */
+/** Every core skill directory, as [label, absolute path]. */
 function skillDirectories(): [string, string][] {
   const found: [string, string][] = [];
   const core = join(ROOT, 'packages/core/src/skills');
   for (const name of readdirSync(core)) {
     if (existsSync(join(core, name, 'SKILL.md'))) found.push([name, join(core, name)]);
-  }
-  const packs = join(ROOT, 'packages/packs');
-  for (const pack of readdirSync(packs)) {
-    const dir = join(packs, pack, 'src', 'skills');
-    if (!existsSync(dir)) continue;
-    for (const name of readdirSync(dir)) {
-      if (existsSync(join(dir, name, 'SKILL.md'))) found.push([`${pack}/${name}`, join(dir, name)]);
-    }
   }
   return found;
 }
@@ -75,7 +67,6 @@ function frontmatterKeys(path: string): string[] {
 describe('the skill file carries only what the specification defines', () => {
   it('finds the skills to check, so an empty sweep cannot pass silently', () => {
     expect(SKILLS.length).toBeGreaterThan(30);
-    expect(SKILLS.some(([label]) => label.includes('/'))).toBe(true);
   });
 
   it.each(SKILLS)('%s declares no field outside the spec', (_label, path) => {

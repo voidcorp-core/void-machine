@@ -19,8 +19,8 @@ import { isHarnessSourceRepo } from '../lib/self-repo.js';
 import { CODEX_HOOKS_DIR, refreshCodexFloor } from '../lib/codex-floor.js';
 import { CODEX_SKILLS_DIR, wireCodexSkills } from '../lib/codex-skills.js';
 import { readInstallManifest, sha256Of, INSTALL_MANIFEST_PATH } from '../lib/install-manifest.js';
-import { computePinBumps } from '../lib/pack-config.js';
-import { configPackDirs, CORE_PLUGIN_NAME, MARKETPLACE_NAME, MARKETPLACE_REPO } from '../lib/packs.js';
+import { computePinBumps } from '../lib/core-pin.js';
+import { CORE_PLUGIN_NAME, MARKETPLACE_NAME, MARKETPLACE_REPO } from '../lib/marketplace.js';
 import { cliVersion, findCoreSource } from '../lib/paths.js';
 import { fetchPinnedPluginVersion, fetchRemoteMarketplace } from '../lib/remote.js';
 import { banner, blank, c, footer, glyph, line, meta, row, status } from '../lib/render.js';
@@ -43,7 +43,6 @@ import { PRODUCT_COMMAND } from '@voidcorp/hook-runner';
 
 interface LocalConfig {
   core?: string;
-  packs?: Record<string, string>;
   [k: string]: unknown;
 }
 
@@ -477,16 +476,13 @@ async function reportUntrackDerived(projectRoot: string, dryRun: boolean): Promi
  */
 export function localInitArgs(
   receipt: InstallReceipt,
-  packs: readonly string[],
   options: { readonly force: boolean; readonly preserveDoctrine?: boolean },
 ): string[] {
   const args = [
     '--no-interactive',
-    '--replace-packs',
     '--runtime',
     receipt.runtimes.join(','),
   ];
-  for (const pack of packs) args.push('--pack', pack);
   if (options.force) args.push('--force');
   // The source repo owns its doctrine rather than deriving it, so recompiling
   // everything else and leaving those files alone is the whole update there.
@@ -526,15 +522,6 @@ async function updateLocal(
   ownershipNotice?: string,
   legacyRegistryNotice?: LegacyRegistryNotice,
 ): Promise<void> {
-  let packs: string[] = [];
-  try {
-    const config = JSON.parse(await readFile(join(projectRoot, '.void', 'config.json'), 'utf8')) as {
-      packs?: Record<string, string>;
-    };
-    packs = Object.keys(config.packs ?? {}).map((key) => key.replace(/^@voidcorp\//, ''));
-  } catch {
-    // init will surface the invalid/missing config and rebuild only when safe.
-  }
   banner('update');
   renderLegacyRegistryNotice(legacyRegistryNotice);
   // Under the banner rather than before it: printed first, it opened a second
@@ -550,7 +537,7 @@ async function updateLocal(
     footer(c.dim('dry-run — local assets would be recompiled, smoked and reconciled transactionally'));
     return;
   }
-  await init(localInitArgs(receipt, packs, { force, preserveDoctrine: isHarnessSourceRepo(projectRoot) }));
+  await init(localInitArgs(receipt, { force, preserveDoctrine: isHarnessSourceRepo(projectRoot) }));
 }
 
 interface LegacyRegistryNotice {
@@ -616,17 +603,10 @@ async function refreshCodexFloorStep(projectRoot: string, dryRun: boolean): Prom
   }
 
   // Skills re-stage alongside the floor: an idempotent overwrite to the running
-  // CLI's version, so `update` keeps a Codex project's .agents/skills current —
-  // core plus whatever packs the config activated.
+  // CLI's version, so `update` keeps a Codex project's .agents/skills current:
+  // the whole catalogue.
   if (!dryRun) {
-    let packDirs: string[] = [];
-    try {
-      const cfg = JSON.parse(await readFile(join(projectRoot, '.void', 'config.json'), 'utf8'));
-      packDirs = configPackDirs(cfg);
-    } catch {
-      // no/unreadable config -> core skills only
-    }
-    const n = await wireCodexSkills(projectRoot, sourceRoot, packDirs);
+    const n = await wireCodexSkills(projectRoot, sourceRoot);
     line(`${c.green(glyph.check)}  ${c.dim('codex skills'.padEnd(12))}${n} skill(s) staged → ${CODEX_SKILLS_DIR}/`);
   }
 

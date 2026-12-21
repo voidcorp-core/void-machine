@@ -14,8 +14,7 @@ skills; invoke one explicitly when you want a particular workflow. Codex uses
 | Leave a resumable handoff | `void-checkpoint` |
 
 Use the runtime's native skill discovery for available skills and their triggers.
-Run `void-machine --help` for the current CLI, `void-machine list` for packs,
-and `void-machine doctor --no-remote` to diagnose the local installation.
+Run `void-machine --help` for the current CLI and `void-machine doctor --no-remote` to diagnose the local installation.
 For a new project, follow the [installation guide](../README.md).
 
 The generated catalogue and `void-machine cheatsheet` command have been retired,

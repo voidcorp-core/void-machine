@@ -4,7 +4,8 @@
 // path) instead of silently breaking a hook later (audit 2026-07-09, issue #68).
 //
 // Grounded in the installed zod (v4): z.object strips unknown keys by default,
-// so legacy configs with extra fields validate cleanly; safeParse().error.issues
+// so legacy configs with extra fields (such as the retired `packs` pin map)
+// validate cleanly; safeParse().error.issues
 // each carry a `.path` array we render as a dotted JSON path.
 
 import { z } from 'zod';
@@ -17,7 +18,7 @@ const semverRange = z
   .regex(/^[\^~]?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/, 'not a semver range (e.g. ^0.14.0)');
 
 // Every field is optional so a legacy or partial config is tolerated; what is
-// PRESENT is type-checked. `packs` values must be semver ranges; `paths` values
+// PRESENT is type-checked. `core` must be a semver range; `paths` values
 // are strings. Commands use argv arrays in v3; legacy shell strings remain
 // readable for one migration window and are surfaced as warnings.
 const command = z
@@ -49,7 +50,6 @@ const command = z
 export const configSchema = z.object({
   autopilot: autopilotAuthoritySchema.optional(),
   core: semverRange.optional(),
-  packs: z.record(z.string(), semverRange).optional(),
   stack: z
     .object({
       packageManager: z.string(),
@@ -106,28 +106,4 @@ function legacyCommandWarnings(raw: unknown): string[] {
     .map(([name]) =>
       `commands.${name}: legacy shell string; migrate to argv, e.g. ["pnpm","test"]`,
     );
-}
-
-/**
- * Coherence between the packs activated in .claude/settings.json and the packs
- * pinned in .void/config.json. A pack enabled in settings but absent from the
- * config (or vice versa) means one of the two is stale — the plugin loads but is
- * unpinned, or is pinned but never loads. Both plain pack-name sets EXCLUDE the
- * core plugin (its pin lives in config.core, not config.packs). Pure; returns a
- * human line per divergence, empty when in sync.
- */
-export function packsCoherenceIssues(
-  enabledPackNames: readonly string[],
-  configPackNames: readonly string[],
-): readonly string[] {
-  const enabled = new Set(enabledPackNames);
-  const pinned = new Set(configPackNames);
-  const issues: string[] = [];
-  for (const name of enabled) {
-    if (!pinned.has(name)) issues.push(`${name}: enabled in settings.json but not pinned in .void/config.json`);
-  }
-  for (const name of pinned) {
-    if (!enabled.has(name)) issues.push(`${name}: pinned in .void/config.json but not enabled in settings.json`);
-  }
-  return issues;
 }

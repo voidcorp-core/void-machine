@@ -11,7 +11,7 @@
 //     !.void/PROJECT-DOCTRINE.md
 //
 // It rescued the doctrine and silently ignored `config.json` with it — the file
-// carrying the pack pins and `paths.business`, the glob the enforcement runner
+// carrying the core pin and `paths.business`, the glob the enforcement runner
 // reads to decide what the TDD guard covers. A teammate cloning that repo got the
 // doctrine and no enforcement configuration, with nothing reporting it.
 //

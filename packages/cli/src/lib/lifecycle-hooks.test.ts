@@ -102,7 +102,7 @@ describe('distributed first-ticket host discovery', () => {
       + 'if (!result) { require("node:fs").writeFileSync("unexpected-herdr-command", JSON.stringify(args)); process.exit(1); }\n'
       + 'process.stdout.write(JSON.stringify({result}));\n', { mode: 0o755 });
     await adapterFor(runtime).wire({ stageRoot: root, installRoot: root,
-      sourceRoot: resolve('packages/cli/dist/core-assets'), enabledPlugins: ['harness'], enabledPacks: [],
+      sourceRoot: resolve('packages/cli/dist/core-assets'),
       source: 'local', marketplaceRepo: 'test/harness', pinVersion: '0.0.0' });
     const installedManifest = JSON.parse(readFileSync(resolve(root,
       runtime === 'codex' ? '.codex/hooks.json' : '.claude/settings.json'), 'utf8')) as HookManifest;

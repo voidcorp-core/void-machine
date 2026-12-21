@@ -79,8 +79,8 @@ with native outcomes; their barrier rejects missing/skipped/cancelled required w
 before archive preparation. Build failure stops build-dependent checks. No test retry
 or suite bail is imposed. The source freshness comparison precedes lifecycle repairs.
 
-The reference step, `pnpm skills:check-references`, also refuses skill, agent, command
-and pack prose that names a hook no plugin manifest runs, or a `@voidcorp/` specifier
+The reference step, `pnpm skills:check-references`, also refuses skill, agent and command
+prose that names a hook no plugin manifest runs, or a `@voidcorp/` specifier
 no workspace package exports. A promised guard that never runs is worse than none.
 Third-party npm package names stay outside CI: proving them needs the network, and a
 network result is not a deterministic gate.

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const repository = resolve(import.meta.dirname, '../..');
 const manifest = JSON.parse(readFileSync(join(repository, 'package.json'), 'utf8'));
-const packages = ['hook-runner', 'mission-engine', 'void-machine', 'packs/pack-monorepo', 'packs/pack-nextjs'];
+const packages = ['hook-runner', 'mission-engine', 'void-machine'];
 let root: string;
 
 function write(path: string, content: string): void {
@@ -42,8 +42,6 @@ beforeEach(() => {
     cpSync(join(repository, path, 'package.json'), join(root, path, 'package.json'));
     symlinkSync(join(root, path), join(root, 'node_modules/@voidcorp', name.split('/').at(-1) ?? name), 'dir');
   }
-  write('packages/packs/pack-monorepo/dist/result.js', 'export const value = 1;\n');
-  write('packages/packs/pack-nextjs/dist/async/index.js', 'export const value = 1;\n');
   write('packages/mission-engine/dist/events/index.js', 'export const value = 1;\n');
   write('packages/mission-engine/dist/session/index.js', 'export const value = 1;\n');
   write('packages/void-machine/dist/application/doctor.js', 'export const value = 1;\n');
@@ -63,8 +61,7 @@ function refused(path: string, specifier: string, rule: string): void {
 describe('installed standard package boundary command', () => {
   it('accepts public roots, subpaths, the exported hook source and same-package internals', () => {
     const imports = ['hook-runner', 'mission-engine', 'mission-engine/events', 'mission-engine/session',
-      'void-machine', 'void-machine/agents', 'pack-monorepo', 'pack-monorepo/result',
-      'pack-nextjs', 'pack-nextjs/async'];
+      'void-machine', 'void-machine/agents'];
     write('apps/probe/src/index.ts', imports.map((name, index) =>
       `export * as public${index} from '@voidcorp/${name}';`).join('\n'));
     const result = cruise();
@@ -73,9 +70,9 @@ describe('installed standard package boundary command', () => {
     expect(result.stdout).toContain('no dependency violations found');
   });
 
-  it.each(['../../../../apps/probe/src/index.js', '@probe/apps/probe/src/index.ts'])(
+  it.each(['../../../apps/probe/src/index.js', '@probe/apps/probe/src/index.ts'])(
     'rejects a package importing an app through %s', specifier => {
-      refused('packages/packs/pack-nextjs/src/consumer.ts', specifier, 'packages-do-not-import-apps');
+      refused('packages/mission-engine/src/consumer.ts', specifier, 'packages-do-not-import-apps');
     },
   );
   it.each(['../../cli/src/internal.js', '@probe/packages/cli/src/internal.ts'])(
@@ -89,21 +86,17 @@ describe('installed standard package boundary command', () => {
       refused('apps/probe/src/consumer.ts', `../../../packages/${name}/${directory}/private.js`, 'no-private-package-imports');
     }
   });
-  it('does not make a filename public merely because it starts with an exported JSON filename', () => {
-    write('packages/packs/pack-monorepo/dist/tsconfig.strict.json-private.js', 'export const value = 1;\n');
-    refused('apps/probe/src/consumer.ts', '../../../packages/packs/pack-monorepo/dist/tsconfig.strict.json-private.js', 'no-private-package-imports');
-  });
   it('rejects a private target reached through a TypeScript alias', () => {
-    refused('apps/probe/src/consumer.ts', '@probe/packages/packs/pack-monorepo/src/private.ts', 'no-private-package-imports');
+    refused('apps/probe/src/consumer.ts', '@probe/packages/mission-engine/src/private.ts', 'no-private-package-imports');
   });
-  it.each(['@probe/missing.ts', '@voidcorp/pack-monorepo/src/private'])(
+  it.each(['@probe/missing.ts', '@voidcorp/mission-engine/src/private'])(
     'rejects incomplete resolution of %s', specifier => {
       refused('apps/probe/src/consumer.ts', specifier, 'no-unresolved');
     },
   );
   it('requires the compiled public export even when its source exists', () => {
-    rmSync(join(root, 'packages/packs/pack-monorepo/dist/result.js'));
-    write('packages/packs/pack-monorepo/src/result.ts', 'export const value = 1;\n');
-    refused('apps/probe/src/consumer.ts', '@voidcorp/pack-monorepo/result', 'no-unresolved');
+    rmSync(join(root, 'packages/mission-engine/dist/events/index.js'));
+    write('packages/mission-engine/src/events/index.ts', 'export const value = 1;\n');
+    refused('apps/probe/src/consumer.ts', '@voidcorp/mission-engine/events', 'no-unresolved');
   });
 });

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -9,7 +9,6 @@ import {
   codexSkillsHealth,
   isCodexEligible,
   listCodexSkills,
-  packSkillsDir,
   parseFrontmatter,
   wireCodexSkills,
 } from './codex-skills.js';
@@ -97,6 +96,14 @@ describe('listCodexSkills', () => {
 });
 
 describe('wireCodexSkills + codexSkillsHealth', () => {
+  it('stages the whole core catalogue, with no pack choice', async () => {
+    const source = resolve(here, '..', '..', '..', 'core', 'src', 'skills');
+    const catalogue = readdirSync(source).filter((name) => existsSync(join(source, name, 'SKILL.md'))).sort();
+    const project = tmp('void-codex-skills-');
+    expect(await wireCodexSkills(project, CORE_ROOT)).toBe(catalogue.length);
+    expect(readdirSync(join(project, CODEX_SKILLS_DIR)).sort()).toEqual(catalogue);
+  });
+
   it('stages each eligible skill as .agents/skills/<name>/SKILL.md and reports healthy', async () => {
     const src = fakeSource({ alpha: ['claude', 'codex'], beta: ['claude'] });
     const project = tmp('void-codex-skills-');
@@ -125,10 +132,10 @@ describe('wireCodexSkills + codexSkillsHealth', () => {
     await expect(wireCodexSkills(project, src)).resolves.toBe(1);
   });
 
-  it('stages pack skills too, and copies the WHOLE skill folder (not just SKILL.md), minus .source', () => {
+  it('copies the WHOLE skill folder (not just SKILL.md), minus .source', () => {
     const src = fakeSource({ alpha: ['codex'] });
-    // a pack with one codex skill carrying an extra script + a .source sidecar
-    const skillDir = join(src, 'packs', 'pack-nextjs', 'skills', 'route-group');
+    // a skill carrying an extra script + a .source sidecar
+    const skillDir = join(src, 'skills', 'route-group');
     mkdirSync(join(skillDir, 'scripts'), { recursive: true });
     writeFileSync(join(skillDir, 'SKILL.md'), '---\nname: route-group\ndescription: x\n---\nbody\n');
     writeFileSync(join(skillDir, 'harness.yaml'), 'runtimes: [codex]\n');
@@ -136,8 +143,8 @@ describe('wireCodexSkills + codexSkillsHealth', () => {
     writeFileSync(join(skillDir, '.source'), 'internal metadata\n');
     return (async () => {
       const project = tmp('void-codex-skills-');
-      const count = await wireCodexSkills(project, src, ['pack-nextjs']);
-      expect(count).toBe(2); // alpha (core) + route-group (pack)
+      const count = await wireCodexSkills(project, src);
+      expect(count).toBe(2); // alpha + route-group
       // whole folder copied
       expect(existsSync(join(project, CODEX_SKILLS_DIR, 'route-group', 'SKILL.md'))).toBe(true);
       expect(existsSync(join(project, CODEX_SKILLS_DIR, 'route-group', 'scripts', 'gen.sh'))).toBe(true);
@@ -145,14 +152,6 @@ describe('wireCodexSkills + codexSkillsHealth', () => {
       expect(existsSync(join(project, CODEX_SKILLS_DIR, 'route-group', '.source'))).toBe(false);
       expect(readFileSync(join(project, CODEX_SKILLS_DIR, 'route-group', 'scripts', 'gen.sh'), 'utf8')).toContain('helper');
     })();
-  });
-
-  it('packSkillsDir resolves the tarball layout (sourceRoot/packs/<dir>/skills)', () => {
-    const src = fakeSource({ alpha: ['codex'] });
-    const dir = join(src, 'packs', 'pack-nextjs', 'skills');
-    mkdirSync(dir, { recursive: true });
-    expect(packSkillsDir(src, 'pack-nextjs')).toBe(dir);
-    expect(packSkillsDir(src, 'pack-absent')).toBeUndefined();
   });
 
   it('health flags a project with no .agents/skills dir', async () => {

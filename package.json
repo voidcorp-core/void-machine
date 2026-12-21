@@ -2,7 +2,7 @@
   "name": "void-harness",
   "version": "0.0.0",
   "private": true,
-  "description": "Production-grade Claude Code harness for VoidCorp. Core craftsman skills + pluggable stack packs.",
+  "description": "Production-grade Claude Code harness for VoidCorp. One catalogue of core craftsman skills.",
   "license": "MIT",
   "author": "Florent Pellegrin <florent.pellegrin@voidcorp.io>",
   "homepage": "https://github.com/voidcorp-core/void-machine",
@@ -41,7 +41,7 @@
     "hooks:check": "pnpm --filter @voidcorp/mission-engine build && node packages/hook-runner/scripts/build.mjs --check",
     "test:engine": "vitest run --project=engine",
     "test:local": "vitest run --project=local",
-    "boundaries:check": "depcruise --config dependency-cruiser.config.json --output-type err-long \"packages/*/src\" \"packages/packs/*/src\" \"apps/*/src\""
+    "boundaries:check": "depcruise --config dependency-cruiser.config.json --output-type err-long \"packages/*/src\" \"apps/*/src\""
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.16",

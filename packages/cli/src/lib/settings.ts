@@ -1,11 +1,11 @@
 // Non-destructive read/merge/write for <project>/.claude/settings.json.
 // Preserves user-written keys; only touches extraKnownMarketplaces.<our-name>
-// and enabledPlugins["<plugin>@<marketplace>"].
+// and the enabledPlugins entries of our marketplace.
 
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { enabledPluginsKey, MARKETPLACE_NAME } from './packs.js';
+import { CORE_PLUGIN_NAME, enabledPluginsKey, MARKETPLACE_NAME } from './marketplace.js';
 
 export interface ClaudeSettings {
   readonly extraKnownMarketplaces?: Record<string, unknown>;
@@ -18,8 +18,6 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 export interface SettingsMutation {
-  /** Plugin names to enable (without marketplace suffix). Always includes core. */
-  readonly enabledPlugins: readonly string[];
   /** GitHub repo hosting the marketplace, `owner/name`, this repository when self-hosted. */
   readonly marketplaceRepo: string;
 }
@@ -77,8 +75,11 @@ export async function readSettings(settingsPath: string): Promise<ClaudeSettings
 }
 
 /**
- * Merge our marketplace + plugin activations into settings without touching
- * other keys. Returns the merged object (ready to JSON.stringify).
+ * Merge our marketplace and the core plugin activation into settings without
+ * touching other keys. The whole catalogue ships as the core plugin, so any other
+ * entry of our marketplace names a retired stack plugin and is removed: left in
+ * place, it asks Claude Code for a plugin the marketplace no longer lists.
+ * Returns the merged object (ready to JSON.stringify).
  */
 export function mergeSettings(existing: ClaudeSettings, mutation: SettingsMutation): ClaudeSettings {
   const markets = isObject(existing.extraKnownMarketplaces)
@@ -95,9 +96,10 @@ export function mergeSettings(existing: ClaudeSettings, mutation: SettingsMutati
     },
   };
 
-  for (const name of mutation.enabledPlugins) {
-    plugins[enabledPluginsKey(name)] = true;
+  for (const key of Object.keys(plugins)) {
+    if (key.endsWith(`@${MARKETPLACE_NAME}`)) delete plugins[key];
   }
+  plugins[enabledPluginsKey(CORE_PLUGIN_NAME)] = true;
 
   return {
     ...existing,

@@ -66,7 +66,7 @@ describe('shared primary Node', () => {
 
 it('aligns every first-party declared Node floor with the exact runtime CI proves', () => {
   const version = readFileSync(resolve(ROOT, '.node-version'), 'utf8').trim();
-  const directories = ['.', ...['apps', 'packages', 'packages/packs'].flatMap(parent =>
+  const directories = ['.', ...['apps', 'packages'].flatMap(parent =>
     readdirSync(resolve(ROOT, parent), { withFileTypes: true })
       .filter(entry => entry.isDirectory())
       .map(entry => `${parent}/${entry.name}`))];

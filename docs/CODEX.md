@@ -43,8 +43,8 @@ skills and hooks). See the official docs: [build-skills] and [build-plugins].
 We use the **directory-convention** path: `init` **materializes** the skills
 into `.agents/skills`. Every skill that declares `codex` in its `runtimes`
 frontmatter is staged as `.agents/skills/<name>/` — the whole skill folder
-(SKILL.md + scripts/references), core **and** the skills of every activated pack
-(the pack skills ship bundled in the CLI tarball). A Codex user thus gets both the
+(SKILL.md + scripts/references), the whole core catalogue bundled in the CLI
+tarball. There are no packs. A Codex user thus gets both the
 doctrine (via `AGENTS.md` + `.void/`) **and** the invocable skills. `doctor`
 reports how many are discoverable; `update` re-stages them to the running CLI's
 version. This is chosen because it is universal, reproducible, and account-free
@@ -121,8 +121,8 @@ guessed windows. The handler does not invoke `/clear`, `/compact`, or a semantic
 The runtime-secret policy in
 [`void-security`](../packages/core/src/skills/void-security/SKILL.md)
 uses the project's adopted manager for runtime injection and preserves protected legacy `.env`
-setups. The [server onboarding guide](../packages/packs/pack-server/src/skills/void-env-validation/SKILL.md)
-documents configuration without requiring a plaintext secret file.
+setups. Its [stack examples](../packages/core/src/skills/void-security/references/stack-examples.md)
+document configuration without requiring a plaintext secret file.
 
 The existing `protected-file` PreToolUse handler also refuses direct reads of
 `.env` and `.env.*`, before its write-only gate or `ALLOW_SECRET_EDIT` override.

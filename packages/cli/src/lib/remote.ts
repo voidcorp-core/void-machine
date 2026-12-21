@@ -3,7 +3,7 @@
 // instead of the base64-wrapped contents API envelope.
 
 import { execFileSync } from 'node:child_process';
-import { CORE_PLUGIN_NAME } from './packs.js';
+import { CORE_PLUGIN_NAME } from './marketplace.js';
 
 export interface RemotePluginSource {
   readonly source: string;

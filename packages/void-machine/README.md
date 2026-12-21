@@ -35,7 +35,7 @@ Source grounding:
 - TypeScript 7.0.2 [release notes](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)
   and [6.0 transition notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html):
   the package has an autonomous strict NodeNext configuration with explicit
-  `types: ["node"]` and `rootDir: "./src"`. The consumer pack baseline was not
+  `types: ["node"]` and `rootDir: "./src"`. The shared strict preset was not
   changed. Emit Node ESM. Distribution needs no
   runtime TS loader. Doctor contract tests run current sources with the existing
   CLI test dependency tsx 4.22.4 through Node --import, as the repository stdin

@@ -149,8 +149,6 @@ jobs:
           RELEASE_COMMIT: ${{ steps.resolve.outputs.release_commit }}
         run: |
           pnpm version:check
-          pnpm --filter @voidcorp/pack-monorepo build
-          pnpm --filter @voidcorp/pack-nextjs build
           pnpm typecheck
           pnpm test
           node "$CONTROL_ROOT/scripts/prepare-release-artifact.mjs" check

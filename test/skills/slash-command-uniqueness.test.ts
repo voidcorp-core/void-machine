@@ -18,38 +18,16 @@
  * no shipped surface has a `commands/` directory.
  */
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
-/** Every directory that ships a runtime surface: the core, then each pack. */
+/** Every directory that ships a runtime surface: the core, the only one. */
 function surfaceRoots(): string[] {
-  const packs = join(ROOT, 'packages/packs');
-  const roots = [join(ROOT, 'packages/core/src')];
-  for (const entry of readdirSync(packs)) {
-    const path = join(packs, entry);
-    if (statSync(path).isDirectory()) roots.push(join(path, 'src'));
-  }
-  return roots;
-}
-
-function commandNames(root: string): string[] {
-  const directory = join(root, 'commands');
-  if (!existsSync(directory)) return [];
-  return readdirSync(directory)
-    .filter((entry) => entry.endsWith('.md'))
-    .map((entry) => entry.slice(0, -'.md'.length));
-}
-
-function skillNames(root: string): string[] {
-  const directory = join(root, 'skills');
-  if (!existsSync(directory)) return [];
-  return readdirSync(directory).filter((entry) =>
-    existsSync(join(directory, entry, 'SKILL.md')),
-  );
+  return [join(ROOT, 'packages/core/src')];
 }
 
 describe('slash command namespace', () => {
@@ -60,21 +38,6 @@ describe('slash command namespace', () => {
     expect(withCommands).toEqual([]);
   });
 
-
-  it('holds across roots too, so one pack cannot shadow another surface', () => {
-    const owners = new Map<string, Set<string>>();
-    for (const root of surfaceRoots()) {
-      const relative = root.replace(ROOT, '');
-      for (const name of [...commandNames(root), ...skillNames(root)]) {
-        owners.set(name, (owners.get(name) ?? new Set<string>()).add(relative));
-      }
-    }
-    expect(owners.size).toBeGreaterThan(0);
-    const shared = [...owners.entries()]
-      .filter(([, roots]) => roots.size > 1)
-      .map(([name, roots]) => `${name}: ${[...roots].join(', ')}`);
-    expect(shared).toEqual([]);
-  });
 
   /** The retained diagnostic gesture is a skill every runtime receives. */
   it.each(['void-doctor'])('keeps %s invocable, as a skill', (name) => {

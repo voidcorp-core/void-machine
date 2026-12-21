@@ -6,14 +6,14 @@
 //   2. Copy PHILOSOPHY.md into .void/ (managed, restorable)
 //   3. Seed .void/PROJECT-DOCTRINE.md from the template, or refresh it while
 //      the project has still never written into it
-//   4. Merge `.claude/settings.json` with `extraKnownMarketplaces.void-machine`
-//      pointing to the GitHub repo, and `enabledPlugins` for the chosen packs
+//   4. Install the whole catalogue: bundled local skills, agents and hooks by
+//      default; with --marketplace, `extraKnownMarketplaces` pointing to the
+//      GitHub repo and `enabledPlugins` for the core plugin, the only one
 //   5. Patch CLAUDE.md (and its Codex sister AGENTS.md) with the void-machine
 //      block (doctrine imports + skill summary)
 //
-// This command does NOT copy skills/agents/hooks — Claude Code fetches the
-// plugin from the marketplace on session start. Skills appear as
-// /harness:void-tdd, /harness-nextjs:..., etc.
+// There is no pack choice: the stack packs retired and every project receives
+// the same catalogue. A legacy `packs` key in the config is removed.
 
 import { existsSync, readFileSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
@@ -31,15 +31,7 @@ import {
   stageInstallManifest,
   withholdProjectOwned,
 } from '../lib/local-install.js';
-import { type PackConfig, resolveEffectivePin } from '../lib/pack-config.js';
-import { configSchema } from '../lib/config-schema.js';
-import {
-  CORE_PLUGIN_NAME,
-  findPack,
-  MARKETPLACE_REPO,
-  PACKS,
-  type PackDescriptor,
-} from '../lib/packs.js';
+import { CORE_PLUGIN_NAME, MARKETPLACE_REPO } from '../lib/marketplace.js';
 import { cliVersion, findCoreSource } from '../lib/paths.js';
 import type { CheckResult } from '../lib/prerequisites.js';
 import { resolveCorePin } from '../lib/remote.js';
@@ -57,9 +49,8 @@ import { commandsFor, detectStack, type Stack } from '../lib/stack.js';
 import { commitFileTransaction } from '../lib/transaction.js';
 
 interface InitOptions {
-  readonly explicitPacks: readonly string[];
-  readonly allPacks: boolean;
-  readonly interactive: boolean;
+  /** A retired pack flag was passed: named once, then ignored. */
+  readonly retiredPackFlags: boolean;
   readonly force: boolean;
   /**
    * Internal: keep the doctrine this installation already carries instead of
@@ -67,8 +58,6 @@ interface InitOptions {
    * where the doctrine is the original rather than a copy of it.
    */
   readonly preserveDoctrine: boolean;
-  /** Internal pack lifecycle mode: config.packs becomes exactly explicitPacks. */
-  readonly replacePacks: boolean;
   readonly marketplaceRepo: string;
   readonly source: InstallSource;
   readonly explicitRuntimes: readonly Runtime[];
@@ -77,33 +66,25 @@ interface InitOptions {
 }
 
 function parseArgs(args: readonly string[]): InitOptions {
-  const explicitPacks: string[] = [];
   const explicitRuntimes: Runtime[] = [];
   const invalidRuntimeArgs: string[] = [];
-  let allPacks = false;
-  let interactive = true;
+  let retiredPackFlags = false;
   let force = false;
   let preserveDoctrine = false;
-  let replacePacks = false;
   let marketplaceRepo = MARKETPLACE_REPO;
   const source = resolveInstallSource(args);
 
   for (let i = 0; i < args.length; i += 1) {
     const a = args[i] ?? '';
-    if (a === '--pack' && i + 1 < args.length) {
-      const next = args[i + 1];
-      if (next !== undefined) explicitPacks.push(next);
+    if (a === '--pack') {
+      retiredPackFlags = true;
       i += 1;
-    } else if (a === '--all-packs') {
-      allPacks = true;
-    } else if (a === '--no-interactive') {
-      interactive = false;
+    } else if (a === '--all-packs' || a === '--replace-packs') {
+      retiredPackFlags = true;
     } else if (a === '--force') {
       force = true;
     } else if (a === '--preserve-doctrine') {
       preserveDoctrine = true;
-    } else if (a === '--replace-packs') {
-      replacePacks = true;
     } else if (a === '--marketplace-repo' && i + 1 < args.length) {
       const next = args[i + 1];
       if (next !== undefined) marketplaceRepo = next;
@@ -121,10 +102,8 @@ function parseArgs(args: readonly string[]): InitOptions {
     }
   }
 
-  // If --pack flags are present, default to non-interactive (script-friendly).
-  if (explicitPacks.length > 0 || allPacks) interactive = false;
-
-  return { explicitPacks, allPacks, interactive, force, preserveDoctrine, replacePacks, marketplaceRepo, source, explicitRuntimes, invalidRuntimeArgs };
+  // `--no-interactive` stays accepted and changes nothing: init asks no question.
+  return { retiredPackFlags, force, preserveDoctrine, marketplaceRepo, source, explicitRuntimes, invalidRuntimeArgs };
 }
 
 export function resolveInstallSource(args: readonly string[]): InstallSource {
@@ -139,9 +118,8 @@ interface ConfigSeed {
   readonly stack: Stack;
 }
 
-export function buildDefaultConfig(seed: ConfigSeed): Record<string, unknown> & { packs: Record<string, string> } {
-  const config: Record<string, unknown> & { packs: Record<string, string> } = {
-    packs: {} as Record<string, string>,
+export function buildDefaultConfig(seed: ConfigSeed): Record<string, unknown> {
+  const config: Record<string, unknown> = {
     stack: { ...seed.stack },
     paths: DEFAULT_PROJECT_PATHS,
     commands: commandsFor(seed.stack),
@@ -207,7 +185,7 @@ export function sourceRepoVerdict(input: {
  *
  * `--force` seizes ownership of a *managed* asset: one the harness owns alone
  * and can prove it wrote. The config is *co-owned* -- the project tunes paths,
- * modes and commands, the harness only records pack pins -- so the flag has
+ * modes and commands, the harness only records the core pin -- so the flag has
  * nothing to say about it, and treating it as licence to overwrite cost a
  * monorepo its whole enforcement floor: `paths.business` fell back to the
  * single-app default, the config stayed valid, and nothing went red.
@@ -318,9 +296,11 @@ export async function init(args: readonly string[]): Promise<void> {
     process.exit(2);
   }
 
-  // Choose packs (runtime-agnostic) — selection only, no writes yet.
-  const packs = await effectivePacks(projectRoot, opts);
-  const enabledPlugins = [CORE_PLUGIN_NAME, ...packs.map((pk) => pk.name)];
+  if (opts.retiredPackFlags) {
+    p.log.warn('Packs are retired: the whole catalogue installs. --pack, --all-packs and --replace-packs are ignored.');
+  }
+  // Refuse before staging: an unreadable config may carry consent no install may discard.
+  await readableConfigOrRefuse(join(projectRoot, '.void', 'config.json'), opts.force);
 
   // COMPILE IN ISOLATION. Only the finite mutation set is published after each
   // selected runtime proves installed + wired + fired in this stage.
@@ -330,7 +310,7 @@ export async function init(args: readonly string[]): Promise<void> {
   try {
     await seedInstallStage(projectRoot, stageRoot);
     // 1. Write .void/config.json (runtime-agnostic)
-    await writeConfig(stageRoot, packs, opts, { pinVersion, stack });
+    await writeConfig(stageRoot, { pinVersion, stack }, opts.force);
     // 2. Copy PHILOSOPHY.md + seed or refresh PROJECT-DOCTRINE.md
     await installDoctrineFiles(stageRoot, sourceRoot, {
       installRoot: projectRoot,
@@ -341,8 +321,6 @@ export async function init(args: readonly string[]): Promise<void> {
       stageRoot,
       installRoot: projectRoot,
       sourceRoot,
-      enabledPlugins,
-      enabledPacks: packs,
       source: opts.source,
       marketplaceRepo: opts.marketplaceRepo,
       pinVersion,
@@ -460,7 +438,7 @@ export async function init(args: readonly string[]): Promise<void> {
   // "plugins" is what the marketplace channel calls them. On the default path
   // nothing is installed as a plugin, and reporting one invites the reader to
   // go looking for something this project does not have.
-  meta(opts.source === 'marketplace' ? 'plugins' : 'doctrine', enabledPlugins.join(', '));
+  meta(opts.source === 'marketplace' ? 'plugins' : 'doctrine', CORE_PLUGIN_NAME);
 
   // Numbered "what's left" checklist: each adapter's start-steps, then every
   // unmet prerequisite as an unmissable FAILED line.
@@ -474,10 +452,11 @@ export async function init(args: readonly string[]): Promise<void> {
   });
   footer(opts.source === 'local'
     ? `project-local skills are discoverable by name in each selected runtime`
-    : `skills appear as ${c.bold('/harness:<name>')}, ${c.bold('/harness-<stack>:<name>')}`);
+    : `skills appear as ${c.bold(`/${CORE_PLUGIN_NAME}:<name>`)}`);
 }
 
-async function readPackConfig(configPath: string): Promise<PackConfig | undefined> {
+/** The config as a JSON object, or undefined when it cannot be read as one. */
+async function readConfigObject(configPath: string): Promise<Record<string, unknown> | undefined> {
   let parsed: unknown;
   try {
     parsed = JSON.parse(await readFile(configPath, 'utf8'));
@@ -485,114 +464,31 @@ async function readPackConfig(configPath: string): Promise<PackConfig | undefine
     return undefined;
   }
   if (typeof parsed !== 'object' || !parsed || Array.isArray(parsed)) return undefined;
-  const packs = configSchema.shape.packs.safeParse('packs' in parsed ? parsed.packs : undefined);
-  if (!packs.success) {
-    const issues = packs.error.issues.map(issue =>
-      `${['packs', ...issue.path].join('.')}: ${issue.message}`).join('; ');
-    throw new Error(`Cannot reconcile .void/config.json: ${issues}. Repair the pack declarations.`);
-  }
-  // Validate only the pack boundary; preserve every co-owned project field.
-  return packs.data === undefined ? { ...parsed } : { ...parsed, packs: packs.data };
+  return { ...parsed };
 }
 
-async function effectivePacks(
-  projectRoot: string, opts: InitOptions,
-): Promise<readonly PackDescriptor[]> {
-  const configPath = join(projectRoot, '.void', 'config.json');
-  const config = await readPackConfig(configPath);
+async function readableConfigOrRefuse(configPath: string, force: boolean): Promise<void> {
   const verdict = configWriteVerdict({
-    exists: existsSync(configPath), readable: config !== undefined, force: opts.force,
+    exists: existsSync(configPath), readable: await readConfigObject(configPath) !== undefined, force,
   });
   if (verdict === 'keep-unreadable') {
     throw new Error('Cannot reconcile .void/config.json: unreadable configuration, left untouched. '
       + 'Restore the JSON object explicitly; --force cannot discard unknown Autopilot permissions.');
   }
-  const retained = opts.replacePacks ? [] : Object.keys(config?.packs ?? {}).map(key => {
-    const pack = findPack(key.replace(/^@voidcorp\//, ''));
-    if (pack === undefined) {
-      throw new Error(`Cannot reconcile .void/config.json: unknown retained pack '${key}'. `
-        + 'Repair the declaration or use --replace-packs to select the exact supported set.');
-    }
-    return pack;
-  });
-  const selected = await choosePacks(projectRoot, opts);
-  return [...new Map([...retained, ...selected].map(pack => [pack.name, pack])).values()];
 }
 
-async function choosePacks(projectRoot: string, opts: InitOptions): Promise<readonly PackDescriptor[]> {
-  if (opts.allPacks) return PACKS;
-
-  if (opts.explicitPacks.length > 0) {
-    const resolved: PackDescriptor[] = [];
-    for (const name of opts.explicitPacks) {
-      const found = findPack(name);
-      if (!found) {
-        p.log.warn(`Unknown pack '${name}', skipping. Available: ${PACKS.map((pk) => pk.name).join(', ')}`);
-        continue;
-      }
-      resolved.push(found);
-    }
-    return resolved;
-  }
-
-  if (!opts.interactive) return [];
-
-  // Auto-detect + interactive prompt.
-  const detected = new Set(PACKS.filter((pack) => pack.detect(projectRoot)).map((pk) => pk.name));
-  const detectionLines = PACKS.map((pack) => {
-    const sym = detected.has(pack.name) ? '✓' : '✗';
-    return `  ${sym} ${pack.name} — ${pack.description}`;
-  });
-  p.log.message(['Detected project signals:', ...detectionLines].join('\n'));
-
-  const selected = await p.multiselect({
-    message: 'Activate packs (core is always active):',
-    options: PACKS.map((pack) => {
-      const base: { value: string; label: string; hint?: string } = {
-        value: pack.name,
-        label: pack.label,
-      };
-      if (detected.has(pack.name)) base.hint = 'detected';
-      return base;
-    }),
-    initialValues: PACKS.filter((pack) => detected.has(pack.name)).map((pk) => pk.name),
-    required: false,
-  });
-
-  if (p.isCancel(selected)) {
-    p.cancel('Aborted.');
-    process.exit(0);
-  }
-
-  return PACKS.filter((pack) => (selected as string[]).includes(pack.name));
-}
-
-async function writeConfig(
-  projectRoot: string,
-  packs: readonly PackDescriptor[],
-  opts: InitOptions,
-  seed: ConfigSeed,
-): Promise<void> {
+async function writeConfig(projectRoot: string, seed: ConfigSeed, force: boolean): Promise<void> {
   const voidDir = join(projectRoot, '.void');
   const configPath = join(voidDir, 'config.json');
   await mkdir(voidDir, { recursive: true });
-
-  // undefined pin (core version not resolved): activate packs in settings.json but
-  // do NOT stamp a stale version pin into config; the checklist flags it (#67).
-  const pin = seed.pinVersion !== undefined ? `^${seed.pinVersion}` : undefined;
   const tag = (status: string) =>
     line(`${c.green(glyph.check)}  ${c.dim('.void/config.json'.padEnd(18))}${status}`);
-
-  // Pack pin: a resolved marketplace pin, else this CLI's version — the packs are
-  // materialized from THIS CLI (the Codex path has no marketplace), so config
-  // must record every activated pack, never leave it absent (the fake-pack bug).
-  const packPin = pin ?? `^${cliVersion()}`;
 
   // Read before deciding: whether the config can be merged into is the fact the
   // verdict turns on, and it is only knowable after parsing it.
   const exists = existsSync(configPath);
-  const parsed = await readPackConfig(configPath);
-  const verdict = configWriteVerdict({ exists, readable: parsed !== undefined, force: opts.force });
+  const parsed = await readConfigObject(configPath);
+  const verdict = configWriteVerdict({ exists, readable: parsed !== undefined, force });
 
   if (verdict === 'keep-unreadable') {
     line(`${c.yellow(glyph.up)}  ${c.dim('.void/config.json'.padEnd(18))}unreadable, leaving untouched (restore the JSON object explicitly)`);
@@ -600,47 +496,22 @@ async function writeConfig(
   }
 
   if (verdict === 'scaffold') {
-    const config = buildDefaultConfig(seed);
-    for (const pack of packs) config.packs[`@voidcorp/${pack.name}`] = packPin;
-    await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`);
-    tag(pin !== undefined ? 'written' : 'written (core unpinned; packs pinned to CLI version)');
+    await writeFile(configPath, `${JSON.stringify(buildDefaultConfig(seed), null, 2)}\n`);
+    // undefined pin (core version not resolved): never stamp a stale version (#67).
+    tag(seed.pinVersion !== undefined ? 'written' : 'written (core unpinned)');
     return;
   }
 
-  // Merge in any newly-selected packs without touching the user's hand-tuned
-  // paths/commands/modes or existing pack pins.
-  const existing: PackConfig = parsed ?? {};
-  const currentPacks = { ...(existing.packs ?? {}) };
-  // A fresh remote pin wins; else the config's canonical pin; else this CLI's
-  // version — an activated pack is always recorded with a valid version, never
-  // added-in-message-only (the fake-pack bug).
-  const effectivePin = pin ?? resolveEffectivePin(existing) ?? `^${cliVersion()}`;
-  if (opts.replacePacks) {
-    const exactPacks: Record<string, string> = {};
-    for (const pack of packs) {
-      const key = `@voidcorp/${pack.name}`;
-      exactPacks[key] = currentPacks[key] ?? effectivePin;
-    }
-    const merged = { ...existing, packs: exactPacks };
-    await writeFile(configPath, `${JSON.stringify(merged, null, 2)}\n`);
-    tag(`reconciled (${packs.length} selected pack${packs.length === 1 ? '' : 's'})`);
+  // The project's hand-tuned paths, commands, modes and authority stay as they
+  // are. The only field init still owns here is the retired pack map: pinning
+  // plugins that no longer exist would describe an installation nobody has.
+  if (parsed === undefined || !('packs' in parsed)) {
+    tag(c.dim('unchanged'));
     return;
   }
-  const added: string[] = [];
-  for (const pack of packs) {
-    const key = `@voidcorp/${pack.name}`;
-    if (currentPacks[key] === undefined) {
-      currentPacks[key] = effectivePin;
-      added.push(pack.name);
-    }
-  }
-  if (added.length === 0) {
-    tag(c.dim('already has selected packs, unchanged'));
-    return;
-  }
-  const merged = { ...existing, packs: currentPacks };
-  await writeFile(configPath, `${JSON.stringify(merged, null, 2)}\n`);
-  tag(`merged (added ${c.bold(added.join(', '))} at ${effectivePin})`);
+  const { packs: _retired, ...rest } = parsed;
+  await writeFile(configPath, `${JSON.stringify(rest, null, 2)}\n`);
+  tag('legacy pack pins removed (packs are retired; the whole catalogue installs)');
 }
 
 /**

@@ -165,7 +165,6 @@ describe('the release tree is validated and packed without OIDC', () => {
   it('prepares the fresh CLI once, then validates and binds those exact bytes without repacking', () => {
     expect(validateReleaseJob).toContain('package_json_file: release-tree/package.json');
     const commands = ['node release-control/scripts/prepare-release-artifact.mjs pack', 'pnpm version:check',
-      'pnpm --filter @voidcorp/pack-monorepo build', 'pnpm --filter @voidcorp/pack-nextjs build',
       'pnpm typecheck', 'pnpm test', 'node "$CONTROL_ROOT/scripts/prepare-release-artifact.mjs" check',
       'node release-control/scripts/prepare-release-artifact.mjs prepare'];
     const positions = commands.map(command => validateReleaseJob.indexOf(command));

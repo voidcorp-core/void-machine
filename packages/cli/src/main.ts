@@ -1,12 +1,9 @@
 import { commandName, type CommandName } from './lib/command-catalog.js';
-// CLI entry — dispatches to init / add / remove / list / doctor / help.
+// CLI entry: dispatches every command of the catalog.
 
 import { install } from './commands/install.js';
 import { init } from './commands/init.js';
 import { runtime } from './commands/runtime.js';
-import { add } from './commands/add.js';
-import { remove } from './commands/remove.js';
-import { list } from './commands/list.js';
 import { doctor } from './commands/doctor.js';
 import { hydrate } from './commands/hydrate.js';
 import { check } from './commands/check.js';
@@ -83,9 +80,6 @@ export async function main(argv: readonly string[]): Promise<void> {
 const HANDLERS = {
   'init': init,
   'runtime': runtime,
-  'add': add,
-  'remove': remove,
-  'list': list,
   'status': status,
   'doctor': doctor,
   'update': update,

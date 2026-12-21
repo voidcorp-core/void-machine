@@ -122,7 +122,7 @@ describe('sourceRepoVerdict', () => {
 
 // `--force` seizes ownership of a MANAGED asset: one the harness owns alone and
 // can prove it wrote. `.void/config.json` is co-owned -- the project tunes its
-// paths, modes and commands, and the harness only adds pack pins. So the flag
+// paths, modes and commands, and the harness only adds the core pin. So the flag
 // buys nothing here, and overwriting cost a monorepo its enforcement floor.
 // Even malformed bytes may contain consent: only a deliberate repair may replace them.
 describe('configWriteVerdict', () => {

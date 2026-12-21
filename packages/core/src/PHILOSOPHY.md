@@ -12,8 +12,8 @@ independently memorized by Machine. Direct harness use remains supported.
 The shipped development harness assumes **TypeScript + web**. Its `core/` is not
 stack-agnostic: it carries TS strict, Zod, UI and code-quality conventions. The
 coding rules below govern that specialty; they do not make Git, TDD or a developer
-panel prerequisites for a non-code mission. Existing `packs/` specialize software
-stacks, not arbitrary professions. No general Cortex integration is implied.
+panel prerequisites for a non-code mission. Stack-specific facts live in core skill
+references, not in arbitrary professions. No general Cortex integration is implied.
 
 Prefer existing execution primitives and direct execution for simple capabilities.
 Delegate only for useful expertise, independence or parallelism. Other specialties
@@ -127,7 +127,7 @@ These rules apply to ALL my projects regardless of stack. Project-specific excep
 - **No em dashes or emojis as AI-slop filler.** Both are allowed where they carry meaning (typographic separators in prose, glyphs in code such as the render layer); just do not sprinkle them decoratively. A prose rule of this philosophy, deliberately **not** a hard CI gate (DECISIONS.md, 2026-06-01).
 - **No `process.env.*` directly in business code.** Use Zod-validated `@repo/core/env` (`void-security` skill). This governs the app's OWN secrets; a customer-provided credential (BYO key) is application data — store it encrypted at rest per tenant (master key in env), not in env itself.
 - **Read the official documentation of any third-party tool BEFORE writing its config or wrapping its SDK.** Shortcuts based on assumed semantics produce subtle bugs that take hours to find. (Anti-rustine, formalized.)
-- **Match file naming exactly** per the convention of the active pack (e.g. `Name.tsx`, `Name.helper.ts`, `Name.test.ts`).
+- **Match file naming exactly** per the project's convention (e.g. `Name.tsx`, `Name.helper.ts`, `Name.test.ts`).
 - **No unverified escape from TypeScript checks.** Reject explicit `any` through the existing syntax-aware linter and implicit `any` through strict typechecking. Prefer `unknown` plus narrowing; assertions need an identifiable guarantee. See `void-functional`.
 - **No raw SQL string concatenation.** Parameterized queries via Drizzle. (`void-security` skill.)
 - **Auth via Better-Auth (or Clerk opt-in).** Never hand-rolled password hashing, session tokens, or CSRF.
@@ -191,7 +191,7 @@ Concrete invariants enforced by `void-frontend-design` + `void-accessibility` sk
 - No mobile-only nor desktop-only feature without an equivalent on the other surface (or an explicit, documented decision)
 - Both viewports are screenshotted in design review (mobile portrait + desktop) before any UI ships
 
-Source: Folpe operating principle. Translated into mechanical checks via `void-accessibility`, `void-frontend-design`, and the `pack-react` / `pack-pwa` design-review hooks.
+Source: Folpe operating principle. Translated into mechanical checks via `void-accessibility` and `void-frontend-design`.
 
 ## Dépendre, ne pas copier
 

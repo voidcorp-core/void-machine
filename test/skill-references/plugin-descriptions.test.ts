@@ -30,7 +30,6 @@ describe('plugin description CLI validation', () => {
   it.each([
     'packages/core/src/.claude-plugin/plugin.json',
     'packages/cli/dist/core-assets/.claude-plugin/plugin.json',
-    'packages/packs/pack-react/src/.claude-plugin/plugin.json',
   ])('rejects a missing explicit skill in %s', (path) => {
     const result = fixture({ [path]: JSON.stringify({ description: 'Use void-does-not-exist.' }) });
     expect(result.status).toBe(1);
@@ -46,11 +45,10 @@ describe('plugin description CLI validation', () => {
     expect(fixture({ 'packages/core/src/.claude-plugin/plugin.json': JSON.stringify(manifest) }).status).toBe(0);
   });
 
-  it('resolves new core and pack skills from their shipped sources without generated data', () => {
+  it('resolves a new core skill from its shipped source without generated data', () => {
     const result = fixture({
       'packages/core/src/skills/void-example/SKILL.md': '---\nname: void-example\n---\n',
-      'packages/packs/pack-example/src/skills/void-pack-example/SKILL.md': '---\nname: void-pack-example\n---\n',
-      'packages/core/src/.claude-plugin/plugin.json': '{"description":"void-example and void-pack-example"}',
+      'packages/core/src/.claude-plugin/plugin.json': '{"description":"void-example"}',
     });
     expect(result.stderr).toBe('');
     expect(result.status).toBe(0);
@@ -134,11 +132,6 @@ describe('live Markdown reference CLI validation', () => {
     'packages/core/dist/skills/void-tdd/SKILL.md',
     'packages/core/dist/agents/reviewer.md',
     'packages/cli/dist/core-assets/skills/void-tdd/SKILL.md',
-    'packages/cli/dist/core-assets/packs/pack-react/skills/void-form/SKILL.md',
-    'packages/cli/dist/core-assets/packs/pack-react/skills/void-form/references/guide.md',
-    'packages/packs/pack-react/src/skills/void-form/SKILL.md',
-    'packages/packs/pack-react/dist/skills/void-form/SKILL.md',
-    'packages/packs/pack-react/dist/claude/modules/guide.md',
   ])('refuses retired invocations in %s even with a retirement mapping', (path) => {
     const result = fixture({
       'packages/hook-runner/src/retired-skills.ts': "export const retired = { 'void-commit-discipline': 'void-tdd' };",

@@ -40,18 +40,16 @@ describe('update routing', () => {
 });
 
 describe('localInitArgs', () => {
-  it('carries the recorded runtimes and the selected packs', () => {
-    const args = localInitArgs(receipt('local'), ['monorepo', 'react'], { force: false });
+  it('carries the recorded runtimes and selects no pack', () => {
+    const args = localInitArgs(receipt('local'), { force: false });
 
     expect(args).toContain('--no-interactive');
-    expect(args).toContain('--replace-packs');
     expect(args.join(' ')).toContain('--runtime codex');
-    expect(args.join(' ')).toContain('--pack monorepo');
-    expect(args.join(' ')).toContain('--pack react');
+    expect(args.join(' ')).not.toMatch(/--(?:replace-)?packs?\b/);
   });
 
   it('does not force by default', () => {
-    expect(localInitArgs(receipt('local'), [], { force: false })).not.toContain('--force');
+    expect(localInitArgs(receipt('local'), { force: false })).not.toContain('--force');
   });
 
   /**
@@ -62,7 +60,7 @@ describe('localInitArgs', () => {
    * printed it. An instruction that cannot be followed is worse than none.
    */
   it('forwards --force so the remedy it prints can actually be applied', () => {
-    expect(localInitArgs(receipt('local'), [], { force: true })).toContain('--force');
+    expect(localInitArgs(receipt('local'), { force: true })).toContain('--force');
   });
 
   /**
@@ -73,7 +71,7 @@ describe('localInitArgs', () => {
    * effect of unblocking two hook files.
    */
   it('carries --preserve-doctrine alongside --force, since they answer different things', () => {
-    const args = localInitArgs(receipt('local'), [], { force: true, preserveDoctrine: true });
+    const args = localInitArgs(receipt('local'), { force: true, preserveDoctrine: true });
     expect(args).toContain('--force');
     expect(args).toContain('--preserve-doctrine');
     expect(sourceRepoVerdict({ isSourceRepo: true, force: true, preserveDoctrine: true }))

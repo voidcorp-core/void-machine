@@ -3,8 +3,8 @@
 // Verifies:
 //   1. .void/config.json valid JSON
 //   2. .void/PHILOSOPHY.md + .void/PROJECT-DOCTRINE.md present
-//   3. .claude/settings.json has extraKnownMarketplaces.void-machine + at
-//      least harness@voidcorp in enabledPlugins
+//   3. .claude/settings.json has extraKnownMarketplaces.void-machine +
+//      harness@voidcorp in enabledPlugins
 //   4. CLAUDE.md contains the void-machine block
 // Remote version comparisons belong to `check`; doctor only inspects local state.
 
@@ -19,15 +19,14 @@ import {
   VOID_MACHINE_DIR,
 } from '@voidcorp/hook-runner';
 import { readAutopilotAuthority } from '../lib/autopilot/authority.js';
-import { packsCoherenceIssues, validateConfig } from '../lib/config-schema.js';
+import { validateConfig } from '../lib/config-schema.js';
 import { checkGlyph, checkShowsFix } from '../lib/doctor-render.js';
 import { INSTALL_MANIFEST_PATH, parseInstallManifest, verifyInstallManifest } from '../lib/install-manifest.js';
 import { inspectHarnessLintExclusion } from '../lib/lint-exclusion.js';
 import { observeKeptTracked } from '../lib/git-exclude.js';
 import { type ObservedPathObservation, observedWriteCandidates } from '../lib/observed-write-paths.js';
 import { type DiscoveredAsset, looksHarnessAuthored, orphanedAssets } from '../lib/orphaned-assets.js';
-import { CORE_PLUGIN_NAME, packDirForName } from '../lib/packs.js';
-import { cliVersion, findCoreSource } from '../lib/paths.js';
+import { cliVersion } from '../lib/paths.js';
 import { remedyPrefix, resolveProjectRoots } from '../lib/project-roots.js';
 import { type CheckResult, checkEnforceWorkflow } from '../lib/prerequisites.js';
 import { readInstallReceipt } from '../lib/receipts.js';
@@ -39,25 +38,8 @@ import {
   suspendsStructureChecks,
 } from '../lib/runner-staleness.js';
 import { detectedAdapters } from '../lib/runtime-adapters.js';
-import { localPackAssetIssues } from '../lib/runtime-assets.js';
-import { readSettings, settingsPathFor } from '../lib/settings.js';
 import { judgeLayout, judgeProjectSkills, type LayoutObservation, type ManifestObservation, type ReceiptObservation } from '../lib/void-hygiene.js';
 import { ownedDerivedPaths } from '../lib/void-migration.js';
-
-/** Plain pack names (no @voidcorp/ prefix, core excluded) pinned in config.packs. */
-function configPackNames(config: { packs?: Record<string, string> }): string[] {
-  return Object.keys(config.packs ?? {})
-    .map((k) => k.replace(/^@voidcorp\//, ''))
-    .filter((name) => name !== CORE_PLUGIN_NAME);
-}
-
-/** Plain pack names enabled (=== true) in settings.enabledPlugins, core excluded. */
-function enabledPackNames(plugins: Record<string, unknown>): string[] {
-  return Object.keys(plugins)
-    .filter((k) => plugins[k] === true)
-    .map((k) => k.split('@')[0] ?? '')
-    .filter((name) => name.length > 0 && name !== CORE_PLUGIN_NAME);
-}
 
 /**
  * The one autopilot fact doctor can read from disk: whether the project declares consent, and
@@ -136,18 +118,12 @@ export async function doctor(args: readonly string[]): Promise<void> {
     process.exit(1);
   }
 
-  // Parsed config is reused by the schema check AND the settings<->config
-  // coherence check further down, so capture it once here.
-  let parsedConfig: { packs?: Record<string, string> } & Record<string, unknown> = {};
-  let configReadable = false;
-
   const configPath = join(root, '.void', 'config.json');
   if (!existsSync(configPath)) {
     checks.push({ name: 'project config', ok: false, message: '.void/config.json missing', fix: `${PRODUCT_COMMAND} init` });
   } else {
     try {
-      parsedConfig = JSON.parse(await readFile(configPath, 'utf8'));
-      configReadable = true;
+      const parsedConfig: unknown = JSON.parse(await readFile(configPath, 'utf8'));
       // Shape validation, not just parseability: a mistyped path / non-semver
       // pin passes JSON.parse but breaks a hook later, so report it with its
       // JSON path (#68).
@@ -193,8 +169,6 @@ export async function doctor(args: readonly string[]): Promise<void> {
   // never dinged for a missing CLAUDE.md, and vice versa. The command never
   // branches on a runtime name — it iterates the detected adapters.
   const detected = detectedAdapters(root);
-  const claudeDetected = detected.some((a) => a.id === 'claude');
-  const receipt = await readInstallReceipt(root);
   if (detected.length === 0) {
     // No footprint at all ⇒ nothing is wired. Without this, a project that has
     // .void/config.json but no CLAUDE.md/.claude or AGENTS.md/.codex would run
@@ -227,48 +201,6 @@ export async function doctor(args: readonly string[]): Promise<void> {
         ? {}
         : { fix: `${PRODUCT_COMMAND} runtime add ${adapter.id}` }),
     });
-  }
-
-  // Coherence: a pack enabled in settings.json but not pinned in config (or the
-  // reverse). Claude-marketplace concern — only when Claude is wired and both
-  // files are readable (#68).
-  if (configReadable && receipt?.source === 'local') {
-    const packNames = configPackNames(parsedConfig);
-    const packDirectories = packNames
-      .map(packDirForName)
-      .filter((directory): directory is string => directory !== undefined);
-    let issues: string[];
-    try {
-      issues = await localPackAssetIssues(
-        root,
-        await findCoreSource(),
-        packDirectories,
-        detected.map((adapter) => adapter.id),
-      );
-    } catch (error) {
-      issues = [`could not inspect bundled pack assets: ${(error as Error).message}`];
-    }
-    checks.push(issues.length === 0
-      ? { name: 'packs coherence', ok: true, message: 'local pack assets match .void/config.json' }
-      : {
-          name: 'packs coherence',
-          ok: false,
-          message: issues.join('; '),
-          fix: `${PRODUCT_COMMAND} init to reconcile local pack assets`,
-        });
-  } else if (claudeDetected && configReadable && existsSync(settingsPathFor(root))) {
-    const settings = await readSettings(settingsPathFor(root));
-    const issues = packsCoherenceIssues(enabledPackNames(settings.enabledPlugins ?? {}), configPackNames(parsedConfig));
-    if (issues.length === 0) {
-      checks.push({ name: 'packs coherence', ok: true, message: 'settings.json ⇄ .void/config.json in sync' });
-    } else {
-      checks.push({
-        name: 'packs coherence',
-        ok: false,
-        message: issues.join('; '),
-        fix: `${PRODUCT_COMMAND} add/remove <pack> to realign, or edit .void/config.json`,
-      });
-    }
   }
 
   // Runtime-independent, ownership-scoped advice; diagnostics never edit project config.

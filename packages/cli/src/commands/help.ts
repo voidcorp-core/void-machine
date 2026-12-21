@@ -4,7 +4,7 @@ import { PRODUCT_COMMAND, PRODUCT_IDENTITY } from '@voidcorp/hook-runner';
 // shared render layer so the front door wears the same "void" identity as every
 // other command (a plain template string used to read as an afterthought).
 
-import { CORE_PLUGIN_NAME, MARKETPLACE_REPO } from '../lib/packs.js';
+import { CORE_PLUGIN_NAME, MARKETPLACE_REPO } from '../lib/marketplace.js';
 import { blank, brand, c, glyph, heading, termWidth } from '../lib/render.js';
 
 const write = (s: string): void => void process.stdout.write(s);
@@ -38,8 +38,8 @@ function cmd(sig: string, desc: string): void {
   for (const l of lines.slice(1)) write(`  ${' '.repeat(SIG)}${c.muted(l)}\n`);
 }
 
-/** One pack row: `  <name>   <description>`. */
-function pack(name: string, desc: string): void {
+/** One plugin row: `  <name>   <description>`. */
+function plugin(name: string, desc: string): void {
   write(`  ${c.accent2(name.padEnd(SIG - 2))}  ${c.muted(desc)}\n`);
 }
 
@@ -63,19 +63,12 @@ export function printHelp(): void {
     for (const row of command.help) cmd(row.signature, row.description);
   }
 
-  heading('Packs');
-  pack(CORE_PLUGIN_NAME, 'core — universal craftsman skills (always active)');
-  pack('harness-monorepo', 'Turborepo monorepo conventions');
-  pack('harness-react', 'React 19 + shadcn/Radix + accessibility');
-  pack('harness-nextjs', 'Next.js 16 App Router conventions');
-  pack('harness-server', 'Server Actions, webhooks, Drizzle, Zod boundaries');
-  pack('harness-pwa', 'PWA manifest, service worker, offline-first');
-  pack('harness-mobile', 'Expo + React Native + native modules');
-  write(`  ${c.muted('--pack accepts the bare stack too: nextjs, monorepo, react, …')}\n`);
+  heading('Catalogue');
+  plugin(CORE_PLUGIN_NAME, 'every craftsman skill, installed in every project');
 
   heading('Examples');
-  example(`${PRODUCT_COMMAND} init`, 'interactive, auto-detects runtimes + packs');
-  example(`${PRODUCT_COMMAND} init --pack nextjs --pack monorepo`, 'script-friendly');
+  example(`${PRODUCT_COMMAND} init`, 'auto-detects runtimes, installs the whole catalogue');
+  example(`${PRODUCT_COMMAND} init --no-interactive`, 'script-friendly');
   example(`${PRODUCT_COMMAND} init --runtime codex`, 'Codex-only: wire its safety floor');
   example(`${PRODUCT_COMMAND} init --marketplace`, 'explicit opt-in to the secondary Claude marketplace');
   example(`${PRODUCT_COMMAND} runtime add codex`, 'add Codex to a Claude project, later');
@@ -88,7 +81,7 @@ export function printHelp(): void {
   example(`${PRODUCT_COMMAND} mission plan --ticket ticket.md --json`, 'compile risk, applicability, and DAG');
 
   blank();
-  write(`  ${c.muted('Skills load as')} ${c.accent('/harness:<name>')} ${c.muted('and')} ${c.accent('/harness-<stack>:<name>')}${c.muted('.')}\n`);
+  write(`  ${c.muted('Marketplace skills load as')} ${c.accent('/harness:<name>')}${c.muted('.')}\n`);
   write(`  ${c.muted('Marketplace (optional):')} ${c.muted(`github.com/${MARKETPLACE_REPO}`)}\n`);
   blank();
 }

@@ -96,8 +96,8 @@ the project's tsconfig so path aliases resolve, and run `depcruise` on the sourc
 blocks domain imports of use-cases, adapters or infrastructure; use-case imports of adapters or
 infrastructure; infrastructure imports of the domain, use-cases or adapters; imports between
 contexts inside the domain, except a `shared` kernel; cycles; and imports it cannot resolve. Type
-imports and aliased imports count. Context folders use lowercase letters, digits and hyphens. A
-rule covers only the paths it names: check that they match the project before claiming
+imports and aliased imports count. Context folders use lowercase letters, digits and hyphens; the
+reference refuses any other name. A rule covers only the paths it names: check that they match the project before claiming
 enforcement. This repository runs the reference
 against fixtures in its own CI.
 

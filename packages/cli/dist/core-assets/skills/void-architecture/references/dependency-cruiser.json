@@ -29,6 +29,13 @@
       "to": { "path": "^src/domain/", "pathNot": "^src/domain/($1|shared)/" }
     },
     {
+      "name": "context-folders-use-plain-names",
+      "comment": "A context folder outside [a-z0-9-] would escape the rule above; rename it.",
+      "severity": "error",
+      "from": { "path": "^src/domain/[^/]*[^a-z0-9/-][^/]*/" },
+      "to": {}
+    },
+    {
       "name": "no-cycles",
       "severity": "error",
       "from": {},

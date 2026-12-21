@@ -84,3 +84,7 @@ error code. The reference now loads the project's tsconfig so aliased imports ar
 refuses unresolved imports, captures only `[a-z0-9-]` context names because dependency-cruiser
 inserts the captured name into a regular expression unescaped, and allows a `shared` kernel. The
 test now pins every rule sentence and every expected violation with its target.
+Second Codex round: the reference refuses a context folder outside `[a-z0-9-]`, which the capture
+would otherwise skip; the fixtures add an infrastructure-to-adapter import; the fixture tsconfig
+drops `baseUrl` so both repository compilers accept it, and the test compiles the passing fixture;
+the test pins each rule under its own heading, so moving a heading fails it.

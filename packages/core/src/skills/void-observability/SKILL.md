@@ -5,7 +5,7 @@ description: Structured logs (no string interp), trace IDs end-to-end, error bou
 
 # void-observability
 
-If production cannot show what happened, the fix targets a guess. Attribution: `.source`.
+If production cannot show what happened, the fix targets a guess.
 
 ## Logs
 
@@ -30,6 +30,11 @@ never mint a new one mid-request. Child loggers carry it.
 Catch at the boundary that owns the diagnosis, usually the adapter. Log the failure once, with
 context, then return a typed failure or rethrow. Never swallow an error; logging alone recovers
 nothing. On the client, an error boundary reports to the project's error tracker.
+
+Initialize instrumentation once per server instance. Give each error one capturing owner so it
+is not reported twice. Prove wiring by provoking an error on the changed path and checking the
+payload received; a matching callback type proves nothing. Specifics:
+`references/stack-examples.md`.
 
 ## Never log
 

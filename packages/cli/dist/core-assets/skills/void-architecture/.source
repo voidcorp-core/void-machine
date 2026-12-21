@@ -88,3 +88,24 @@ Second Codex round: the reference refuses a context folder outside `[a-z0-9-]`, 
 would otherwise skip; the fixtures add an infrastructure-to-adapter import; the fixture tsconfig
 drops `baseUrl` so both repository compilers accept it, and the test compiles the passing fixture;
 the test pins each rule under its own heading, so moving a heading fails it.
+
+## Package boundaries from the retired packs, 2026-12-21 (unit P6.R6)
+
+One rule under Modules and seams distils void-package-extraction (pack-monorepo): a coherent
+responsibility and a needed contract, no grab-bag package, cost against keeping code local, no
+count or time rule, exports matching what consumers load. Its source follows.
+
+Sources for void-package-extraction:
+
+- Native judgment from the former package-extraction and service-package skills.
+- Turborepo 2.11.14 internal package strategies:
+  https://github.com/vercel/turborepo/blob/v2.11.14/apps/docs/content/docs/core-concepts/internal-packages.mdx
+
+Adaptation: retain responsibility, public contract, current consumers and reversal
+cost. Absorb service-package's useful boundary judgment; core API, domain, ports,
+functional and testing standards already own its implementation advice. Remove
+mandatory 5+5 files, speculative topology and unsupported numeric thresholds.
+Existing manifests decide source or compiled exports; Turbo only orchestrates.
+The original native scaffold rationale and rejected generator remain in
+ docs/plans/skill-audits/void-service-package.md. Fusion and responsibility estimates:
+ docs/plans/skill-audits/void-package-extraction.md, P3.2b entry.

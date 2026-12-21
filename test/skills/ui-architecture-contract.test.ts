@@ -29,7 +29,8 @@ const sectionsOf = (text: string): Array<readonly [string, string[]]> => {
   return preamble.trim() === '' ? sections : [['', sentencesOf(preamble)] as const, ...sections];
 };
 
-const DESCRIPTION = 'Decide where UI code runs and who owns its state. Server and client boundary, URL, stale responses, caching, forms, failure states, routes. Use when building app screens.';
+/** The whole frontmatter, so a continuation line cannot extend the parsed description. */
+const FRONTMATTER = "---\nname: void-ui-architecture\ndescription: Decide where UI code runs and who owns its state. Server and client boundary, URL, stale responses, caching, forms, failure states, routes. Use when building app screens.\n---\n";
 
 /*
  * Every sentence below is pinned, in order, under its heading. A rule or a framework fact cannot
@@ -253,8 +254,8 @@ const REFERENCE: Array<readonly [string, string[]]> = [
 ];
 
 describe('void-ui-architecture states exactly its reviewed rules and framework facts', () => {
-  it('states exactly the reviewed rules and description, in agnostic words', () => {
-    expect(raw.match(/^description: (.*)$/m)?.[1]).toBe(DESCRIPTION);
+  it('states exactly the reviewed rules and frontmatter, in agnostic words', () => {
+    expect(raw.match(/^---\n[\s\S]*?\n---\n/)?.[0]).toBe(FRONTMATTER);
     expect(sectionsOf(body)).toEqual(RULES);
     expect(raw).not.toMatch(/\b(Next|React|Expo|Zod|Remix|Svelte|Vue)\b/);
   });

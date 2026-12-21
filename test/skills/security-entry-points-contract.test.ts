@@ -14,16 +14,17 @@ const sentencesOf = (text: string): string[] =>
     .trim()
     .split(/(?<=[.;])\s+/);
 /**
- * Each section heading mapped to its sentences, in order, with any text before the first section
- * under the empty key. Deeper headings stay inside the sentences, so a rule cannot be relabelled.
+ * Each section as a heading and its sentences, in order, after the text before the first section
+ * under the empty heading. A list, not a map: a repeated or empty heading cannot hide another
+ * section. Deeper headings stay inside the sentences, so a rule cannot be relabelled.
  */
-const sectionsOf = (text: string): Record<string, string[]> => {
+const sectionsOf = (text: string): Array<readonly [string, string[]]> => {
   const [preamble = '', ...parts] = text.split(/^## /m);
   const sections = parts.map((part) => {
     const [heading = '', ...body] = part.split('\n');
     return [heading, sentencesOf(body.join('\n'))] as const;
   });
-  return Object.fromEntries(preamble.trim() === '' ? sections : [['', sentencesOf(preamble)], ...sections]);
+  return preamble.trim() === '' ? sections : [['', sentencesOf(preamble)] as const, ...sections];
 };
 
 /*
@@ -187,7 +188,7 @@ describe('security carries the server pitfalls of the retired packs, without a f
   });
 
   it('states exactly the reviewed rules', () => {
-    expect(sectionsOf(rules)).toEqual(SERVER_RULES);
+    expect(sectionsOf(rules)).toEqual(Object.entries(SERVER_RULES));
   });
 
   it('limits the whole-form conversion example to single-value forms', () => {
@@ -198,11 +199,11 @@ describe('security carries the server pitfalls of the retired packs, without a f
   });
 
   it('wires instrumentation inside the reviewed error rules', () => {
-    expect(sectionsOf(between(observability, '## Errors', '## Never log'))).toEqual(ERRORS);
+    expect(sectionsOf(between(observability, '## Errors', '## Never log'))).toEqual(Object.entries(ERRORS));
   });
 
   it('ships exactly the reviewed framework facts', () => {
-    expect(sectionsOf(read('void-security/references/stack-examples.md'))).toEqual(SECURITY_STACK);
-    expect(sectionsOf(read('void-observability/references/stack-examples.md'))).toEqual(OBSERVABILITY_STACK);
+    expect(sectionsOf(read('void-security/references/stack-examples.md'))).toEqual(Object.entries(SECURITY_STACK));
+    expect(sectionsOf(read('void-observability/references/stack-examples.md'))).toEqual(Object.entries(OBSERVABILITY_STACK));
   });
 });

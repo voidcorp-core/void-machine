@@ -38,8 +38,8 @@ For webhooks, compose `void-async-safety` for signatures and replay protection.
 ## Application secrets and customer credentials
 
 Use the project's existing secret manager to inject application secrets into the
-runtime environment. Validate them through the env module, never read `process.env`
-directly in business code. `void-env-validation` owns that module and onboarding.
+runtime environment. Validate them through the configuration module (see Configuration),
+never read `process.env` directly in business code.
 An unavailable manager stops only dependent work, with no plaintext fallback.
 Existing protected `.env` setups remain supported; unrelated work requires no migration.
 Public configuration and secret-free examples remain allowed by the existing guards.
@@ -88,6 +88,47 @@ operation to unblock it. Local protected-file and secret-content guards remain a
 instructions do not mechanically certify an external transfer: provider/runtime access controls
 and the verified tool own execution; the agent owns checking scope and selecting a suitable tool.
 
+
+## Public entry points
+
+A function the browser can call, such as a server action, a route handler or an RPC procedure,
+is a public endpoint even when the caller uses types. Parse its arguments, authenticate,
+authorize the actual resource and tenant, apply its limit, then act. A supplied user id, a hidden
+field or a bound argument proves nothing. Decide explicitly whether unknown fields are stripped or
+rejected. Read repeated form fields as a list; converting a whole form to an object keeps one
+value. Return only what the client may see: expected failures as the typed result, unexpected
+ones to the framework's error handling. A serializer that accepts a value does not authorize
+disclosing it. Prove invalid input, missing permission, another tenant's resource, limit denial
+and success; a refused request performs no effect.
+
+## Configuration
+
+Classify each variable as server-only or deliberately public. A public prefix is an exposure
+decision, never a way to reach a secret from a component. Mark a value required from the
+operation's real needs; an optional value has a defined absence path, and a default never hides a
+missing secret. Validate before the first dependent operation, at the moment the value is needed:
+build, start or request. Parsing at import proves a startup failure only if startup runs that
+import. Expose separate server and client configuration modules and keep server exports out of
+the client import graph, barrels included. The framework build proves that separation; a runtime
+branch or a cast does not. A public value inlined at build stays fixed when the same build is
+promoted to another environment.
+
+## Abuse limits
+
+Use the project's existing limiter. Name what a limit protects and size it from legitimate
+traffic and cost; no threshold is universal. Key it on a verified principal and the action scope,
+and decide deliberately which budgets are shared. An IP limit uses the deployment's trusted proxy
+contract; the first forwarded address is not an identity, and shared networks limit what an IP
+quota proves. With combined limits, refuse when any limit denies; separate calls are not one
+atomic reservation. Treat denial, provider failure and provider timeout as distinct outcomes and
+decide for each whether work proceeds; never read permission from a success-looking response.
+Answer with a stable denial and retry outcome, such as HTTP 429 with retry metadata, and never
+reveal whether an account exists. Prove allowed then denied, distinct principals, combined denial
+and the chosen failure outcomes, with no protected effect on denial. A test double proves the
+local decision, not the distributed backend.
+
+Framework specifics for these three sections are in `references/stack-examples.md`; read it when
+the changed paths match.
 
 ## SQL, authentication and cookies
 

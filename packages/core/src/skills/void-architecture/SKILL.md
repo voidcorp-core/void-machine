@@ -20,6 +20,11 @@ This skill decides where code lives, what the domain words mean and what a modul
   file system, needs no port: test with the stand-in.
 - The interface is the test surface. A test that must reach past it means the module has the
   wrong shape.
+- A package earns its boundary through one coherent responsibility and a public contract its
+  consumers need. A grab-bag package of utilities, hooks or types has no responsibility: return
+  each part to the owner that uses it. Weigh the boundary's cost (coordinated changes, builds,
+  release compatibility) against keeping the code local; neither a consumer count nor elapsed
+  time decides extraction. Exports expose source or compiled files as the consumers can load them.
 
 ## Placement and direction
 

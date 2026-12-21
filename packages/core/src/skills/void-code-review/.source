@@ -47,3 +47,7 @@ for new paths, Google's inclusive thresholds at p75 split by device, INP needing
 TBT in the lab, an open-model load for tail percentiles, `EXPLAIN ANALYZE` on writes inside a
 rolled-back transaction and named as PostgreSQL syntax, memory growth as a leak candidate until a
 heap snapshot confirms it, and a regression defined by direction.
+Codex re-review, second batch: the paired test is sign or Wilcoxon signed-rank (rank-sum ignores
+the pairing); a leak needs two snapshots after the same repeated workload showing objects nothing
+should still hold, since a filling cache retains objects legitimately; the SQL plan and the
+regression direction are pinned by the test.

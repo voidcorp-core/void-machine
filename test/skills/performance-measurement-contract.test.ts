@@ -42,7 +42,7 @@ describe('a performance claim needs a number that survives seven questions', () 
       reference,
       'At least 5 runs per side, alternating A, B, A, B.',
       'Report the median and the range.',
-      'A gap inside the run-to-run range is no difference unless a paired test on the alternating runs (sign or rank-sum) shows a consistent shift.',
+      'A gap inside the run-to-run range is no difference unless a paired test on the alternating runs (sign or signed-rank) shows a consistent shift.',
       'A new path with an absolute budget has no A side: report 5 runs against the budget.',
       'A one-run ballpark is allowed only when asked for, labelled as one run, with questions 4 and 7 answered.',
       'Await the work inside the timed region;',
@@ -67,7 +67,9 @@ describe('a performance claim needs a number that survives seven questions', () 
       'Bundle: the JavaScript and CSS the route loads, from the build output.',
       'p50, p95 and p99 latency and throughput under load at realistic concurrency, with a constant arrival rate',
       '`ANALYZE` runs the statement: wrap a write in a transaction you roll back, never on production.',
-      'Growth that does not level off is a leak candidate; a heap snapshot showing retained objects confirms it.',
+      'Growth that does not level off is a leak candidate; two heap snapshots after the same repeated workload confirm it when objects keep accumulating that nothing should still hold.',
+      'Query: the database\'s plan with real execution on production-shaped data, such as PostgreSQL `EXPLAIN (ANALYZE, BUFFERS)`;',
+      'A regression is a change for the worse past the baseline\'s range, or a new or larger breach of the project\'s budget;',
       'a change that improves but stays over budget is an improvement and still a budget miss.',
     ]) {
       expect(text).toContain(part);

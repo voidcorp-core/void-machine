@@ -2,7 +2,7 @@
 
 Tells a search finds in source, before anyone looks at a screen. Run each pattern over the changed
 `.tsx`, `.jsx`, `.css` and `.html` files, outside tests and stories:
-`rg -n -U -g '!*.{test,stories}.*' -e '<pattern>' <files>`. When a rule has an Unless pattern,
+`rg -n -g '!*.{test,stories}.*' -e '<pattern>' <files>`. When a rule has an Unless pattern,
 drop the lines it matches: `| rg -v -e '<unless>'`.
 
 A hit is a candidate: read the line before reporting it. A confirmed block hit is fixed before
@@ -26,7 +26,7 @@ pass judge the rest, including gradients written with hex stops.
 - `slow-ui-motion` (ask): a UI transition of 250ms or more. Pattern: `duration-(2[5-9][0-9]|[3-9][0-9]{2}|[0-9]{4,})|(^|[^0-9.])(2[5-9][0-9]|[3-9][0-9]{2}|[1-9][0-9]{3,})ms|(^|[^0-9.A-Za-z])(0?\.(2[5-9]|[3-9])[0-9]*|[1-9][0-9]*(\.[0-9]+)?)s([^A-Za-z]|$)`. Fix: under 250ms, usually 150 to 200ms.
 - `scale-zero-entrance` (ask): an entrance growing from nothing. Pattern: `(^|[^A-Za-z-])scale-0([^.0-9]|$)|scale\(0\)`. Fix: start at 0.95 with opacity 0.
 - `bounce-motion` (ask): bounce on functional UI. Pattern: `animate-bounce|ease-bounce|cubic-bezier\([^)]*(-[0-9.]*[1-9]|1\.[0-9]*[1-9]|[2-9]\.)`. Fix: an exponential ease-out.
-- `clickable-div` (ask): a click handler on a non-control; `-U` finds it across lines. Pattern: `<(div|span|li)[ \t\n][^>]*on[Cc]lick=`. Fix: a `<button>` or `<a href>`.
+- `clickable-div` (ask): a click handler on a non-control; run this one alone with `rg -U` so it spans lines. Pattern: `<(div|span|li)[ \t\n][^>]*on[Cc]lick=`. Fix: a `<button>` or `<a href>`.
 - `dead-link` (ask): a link to nowhere. Pattern: `href=[\x22\x27{]*#[\x22\x27}]`. Fix: link it, or render a disabled control.
 - `alert-message` (ask): a blocking browser dialog for a message. Pattern: `(^|[^.A-Za-z0-9_])((window|globalThis|self)\.)?(alert|confirm|prompt)\(`. Fix: the message inline, or the project's dialog.
 - `scroll-listener` (ask): work on every scroll event. Pattern: `addEventListener\([ \t]*[\x22\x27]scroll[\x22\x27]`. Fix: `IntersectionObserver`, or `requestAnimationFrame`.

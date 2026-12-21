@@ -88,3 +88,6 @@ Third Codex round: the documented pipeline filters numbered `rg -n` output, so a
 anchored with `^` never matched. The z-index exclusion moved into the main pattern (a custom
 property such as `--modal-z-index` no longer matches), the test forbids anchored Unless patterns,
 and parity was replayed through the exact `rg -n | rg -v` pipeline.
+Fourth Codex round: under `rg -U` a negated class matches a newline, so a hit was also reported
+on the line before. Only clickable-div needs multi-line search; the documented command drops
+`-U` and that rule says to run alone with it.

@@ -56,7 +56,8 @@ describe('frontend-design static rules find real tells and spare clean code', ()
     const flat = reference.replace(/\s+/g, ' ');
     expect(flat).toContain('A hit is a candidate: read the line before reporting it.');
     expect(flat).toContain('A confirmed block hit is fixed before merge unless `DESIGN.md` records an override.');
-    expect(flat).toContain("`rg -n -U -g '!*.{test,stories}.*' -e '<pattern>' <files>`");
+    expect(flat).toContain("`rg -n -g '!*.{test,stories}.*' -e '<pattern>' <files>`");
+    expect(flat).toContain('run this one alone with `rg -U` so it spans lines.');
   });
 
   it('keeps Unless patterns usable on numbered rg output', () => {

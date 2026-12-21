@@ -98,8 +98,8 @@ function withoutRetiredPlugins(plugins: Record<string, unknown>, official: boole
 /**
  * Merge our marketplace and the core plugin activation into settings without
  * touching other keys. The retired stack plugins are removed by exact name when
- * the marketplace written is the official one: left in place, they ask Claude
- * Code for a plugin it no longer lists. Every other plugin stays.
+ * the configured marketplace is the official one: left in place, they ask
+ * Claude Code for a plugin it no longer lists. Every other plugin stays.
  * Returns the merged object (ready to JSON.stringify).
  */
 export function mergeSettings(existing: ClaudeSettings, mutation: SettingsMutation): ClaudeSettings {
@@ -110,6 +110,12 @@ export function mergeSettings(existing: ClaudeSettings, mutation: SettingsMutati
     ? { ...(existing.enabledPlugins as Record<string, unknown>) }
     : {};
 
+  // Decided from the source already configured, not the one requested: a
+  // private catalogue may still list the retired names, and init replacing its
+  // source (behaviour that predates the packs' retirement) must not also
+  // remove its plugins. With no source configured, the requested one decides.
+  const configured = isObject(markets[MARKETPLACE_NAME]);
+  const official = configured ? voidcorpIsOfficial(existing) : mutation.marketplaceRepo === MARKETPLACE_REPO;
   markets[MARKETPLACE_NAME] = {
     source: {
       source: 'github',
@@ -117,7 +123,7 @@ export function mergeSettings(existing: ClaudeSettings, mutation: SettingsMutati
     },
   };
 
-  const kept = withoutRetiredPlugins(plugins, mutation.marketplaceRepo === MARKETPLACE_REPO);
+  const kept = withoutRetiredPlugins(plugins, official);
   kept[enabledPluginsKey(CORE_PLUGIN_NAME)] = true;
 
   return {

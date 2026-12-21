@@ -71,7 +71,10 @@ const legacyPlugins = {
 
 describe('mergeSettings', () => {
   it('removes the retired stack plugins by exact name under the official repository', () => {
-    const merged = mergeSettings({ enabledPlugins: legacyPlugins }, { marketplaceRepo: PRODUCT_IDENTITY.repositorySlug });
+    const merged = mergeSettings(
+      { extraKnownMarketplaces: { voidcorp: official }, enabledPlugins: legacyPlugins },
+      { marketplaceRepo: PRODUCT_IDENTITY.repositorySlug },
+    );
     expect(merged.enabledPlugins).toEqual({
       'harness@voidcorp': true,
       'forge@voidcorp': true,
@@ -82,6 +85,14 @@ describe('mergeSettings', () => {
 
   it('keeps the retired plugin names when voidcorp resolves to a private repository', () => {
     const merged = mergeSettings({ enabledPlugins: legacyPlugins }, { marketplaceRepo: 'acme/private' });
+    expect(merged.enabledPlugins).toEqual(legacyPlugins);
+  });
+
+  it('decides from the configured private source even when the official one is requested', () => {
+    const merged = mergeSettings(
+      { extraKnownMarketplaces: { voidcorp: { source: { source: 'github', repo: 'acme/private' } } }, enabledPlugins: legacyPlugins },
+      { marketplaceRepo: PRODUCT_IDENTITY.repositorySlug },
+    );
     expect(merged.enabledPlugins).toEqual(legacyPlugins);
   });
 });

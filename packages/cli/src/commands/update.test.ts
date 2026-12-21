@@ -7,6 +7,8 @@ import {
   mkdtempSync,
   readFileSync,
   realpathSync,
+  renameSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -386,13 +388,21 @@ describe('update on a marketplace install that predates the receipt', () => {
     expect(before.out).toContain('retired pack state');
     expect(before.out).not.toContain('all up to date');
 
+    // A personal copy, reached through a symlink where the installed folder was:
+    // its bytes still match the records, and it is not the harness's to delete.
+    const personal = mkdtempSync(join(tmpdir(), 'personal-skills-'));
+    renameSync(join(project, '.agents/skills/void-server-action'), join(personal, 'void-server-action'));
+    symlinkSync(join(personal, 'void-server-action'), join(project, '.agents/skills/void-server-action'));
+
     const updated = run('update --pins-only', project, env);
     expect(updated.code, updated.out).toBe(0);
 
-    for (const name of V8_PACK_SKILLS.filter((skill) => skill !== 'void-form-pattern')) {
+    const kept = ['void-form-pattern', 'void-server-action'];
+    for (const name of V8_PACK_SKILLS.filter((skill) => !kept.includes(skill))) {
       expect(existsSync(join(project, '.agents/skills', name)), name).toBe(false);
     }
     expect(readFileSync(join(project, '.agents/skills/void-form-pattern/SKILL.md'), 'utf8')).toContain('mine');
+    expect(existsSync(join(personal, 'void-server-action/SKILL.md'))).toBe(true);
     expect(readFileSync(join(project, '.agents/skills/server-action/notes.md'), 'utf8')).toBe('project notes\n');
     expect(existsSync(join(project, '.agents/skills/server-action/SKILL.md'))).toBe(true);
     expect(existsSync(join(project, '.agents/skills/void-tdd/SKILL.md'))).toBe(true);
@@ -417,6 +427,29 @@ describe('update on a marketplace install that predates the receipt', () => {
     expect(after.out).toContain('retired pack state');
     expect(after.out).toContain('remove by hand');
     expect(after.out).not.toContain('update removes');
+  });
+
+  it('deletes no pack file when the install records cannot be written', () => {
+    const project = mkdtempSync(join(tmpdir(), 'update-legacy-readonly-'));
+    const env = { ...process.env, PATH: fakeGhOnPath() };
+    legacyInstall(project, env, PRODUCT_IDENTITY.repositorySlug);
+    // The manifest's folder refuses new entries, so its atomic rewrite fails.
+    chmodSync(join(project, '.void'), 0o555);
+    let updated: { code: number; out: string };
+    try {
+      updated = run('update --pins-only', project, env);
+    } finally {
+      chmodSync(join(project, '.void'), 0o755);
+    }
+
+    expect(updated.code, updated.out).toBe(1);
+    expect(updated.out).toContain('no pack file removed');
+    for (const name of V8_PACK_SKILLS) {
+      expect(existsSync(join(project, '.agents/skills', name, 'SKILL.md')), name).toBe(true);
+    }
+    const receipt = parseReceipt(readFileSync(join(project, INSTALL_RECEIPT_PATH), 'utf8'));
+    expect(retiredPaths(receipt?.files ?? [])).toHaveLength(V8_PACK_SKILLS.length);
+    expect(retiredPaths(readInstallManifest(project)?.files ?? [])).toHaveLength(V8_PACK_SKILLS.length);
   });
 
   it('keeps the retired plugins of a private voidcorp marketplace, and reports them', () => {

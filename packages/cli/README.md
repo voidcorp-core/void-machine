@@ -170,8 +170,10 @@ a private source keeps them, and every other plugin stays. Update removes unchan
 receipt-owned pack skills and preserves modified copies. On the marketplace
 channel, `update` also removes the `packs` key, the retired plugin entries and each
 pack skill file of the 28 that v8.0.1 shipped when the receipt or the manifest
-records it with the same bytes. It never removes a file no record lists, removes a
-folder only once empty, and drops those paths from both records in the same step.
+records it with the same bytes, in place under the project (never through a
+symlink). It never removes a file no record lists, and removes a folder only once
+empty. It drops those paths from both records first; when a record cannot be
+written, no file is removed.
 `check` and `doctor` report what remains for you to remove by hand. Most retired pack skill names resolve
 to their successor in the historical-name register. The four PWA skills
 (`install-prompt-ux`, `manifest-checklist`, `offline-first-mutation`,

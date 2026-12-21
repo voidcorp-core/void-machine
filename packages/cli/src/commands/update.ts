@@ -174,8 +174,9 @@ export async function update(args: readonly string[]): Promise<void> {
 
   // Step 2b: retire what the stack packs left behind. `init` cleans it on the
   // local channel; a marketplace install has no other command that would.
-  // Only what the records prove the harness wrote is deleted; the receipt and
-  // the manifest are rewritten in the same step, so neither names a gone file.
+  // Only what the records prove the harness wrote is deleted, and only after the
+  // receipt and the manifest no longer name it: a record that cannot be written
+  // stops the step with every file still in place.
   const legacy = await observeLegacyPacks(projectRoot);
   const legacyRetired = hasRemovableLegacyPacks(legacy);
   let remaining = legacy;
@@ -186,7 +187,14 @@ export async function update(args: readonly string[]): Promise<void> {
       legacy.removable.length > 0 && `${legacy.removable.length} unchanged pack skill file(s)`,
       legacy.recorded.length > 0 && `${legacy.recorded.length} path(s) from the receipt and manifest`,
     ].filter(Boolean).join('; ');
-    if (!opts.dryRun) remaining = await retireLegacyPacks(projectRoot, legacy);
+    if (!opts.dryRun) {
+      try {
+        remaining = await retireLegacyPacks(projectRoot, legacy);
+      } catch (error) {
+        line(`${c.red('x')}  ${c.dim('packs'.padEnd(12))}install records not writable, no pack file removed: ${errorMessage(error)}`);
+        process.exit(1);
+      }
+    }
     line(`${opts.dryRun ? c.yellow(glyph.up) : c.green(glyph.check)}  ${c.dim('packs'.padEnd(12))}retired ${opts.dryRun ? c.yellow('will remove') : 'removed'}: ${removed}`);
   }
   if (!opts.dryRun && hasLegacyPacks(remaining)) {

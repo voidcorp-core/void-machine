@@ -20,6 +20,7 @@ import { CODEX_HOOKS_DIR, refreshCodexFloor } from '../lib/codex-floor.js';
 import { CODEX_SKILLS_DIR, wireCodexSkills } from '../lib/codex-skills.js';
 import { readInstallManifest, sha256Of, INSTALL_MANIFEST_PATH } from '../lib/install-manifest.js';
 import { computePinBumps } from '../lib/core-pin.js';
+import { describeLegacyPacks, hasLegacyPacks, observeLegacyPacks, retireLegacyPacks } from '../lib/legacy-packs.js';
 import { CORE_PLUGIN_NAME, MARKETPLACE_NAME, MARKETPLACE_REPO } from '../lib/marketplace.js';
 import { cliVersion, findCoreSource } from '../lib/paths.js';
 import { fetchPinnedPluginVersion, fetchRemoteMarketplace } from '../lib/remote.js';
@@ -165,6 +166,15 @@ export async function update(args: readonly string[]): Promise<void> {
     pinsTouched = await bumpPins(projectRoot, head, opts.dryRun);
   }
 
+  // Step 2b: retire what the stack packs left behind. `init` cleans it on the
+  // local channel; a marketplace install has no other command that would.
+  const legacy = await observeLegacyPacks(projectRoot);
+  const legacyRetired = hasLegacyPacks(legacy);
+  if (legacyRetired) {
+    if (!opts.dryRun) await retireLegacyPacks(projectRoot, legacy);
+    line(`${opts.dryRun ? c.yellow(glyph.up) : c.green(glyph.check)}  ${c.dim('packs'.padEnd(12))}retired ${opts.dryRun ? c.yellow('will remove') : 'removed'}: ${describeLegacyPacks(legacy)}`);
+  }
+
   // Step 3: re-stage the Codex safety floor to the running CLI's version. The
   // floor scripts ship inside this CLI, so `update` is where a Codex project
   // catches version drift (the marketplace cache/pins above are Claude-only).
@@ -194,7 +204,8 @@ export async function update(args: readonly string[]): Promise<void> {
     pinsTouched === 0 &&
     (cacheRefreshed === 'fresh' || cacheRefreshed === 'skipped') &&
     !floorApplied &&
-    !receiptWritten
+    !receiptWritten &&
+    !legacyRetired
   ) {
     footer(c.dim(`already at ^${head} ${glyph.emdash} nothing to update`));
     return;
@@ -207,6 +218,7 @@ export async function update(args: readonly string[]): Promise<void> {
   if (cacheRefreshed === 'missing') parts.push(c.dim('cache not present (Claude Code never ran the plugin here?)'));
   if (cacheRefreshed === 'failed') parts.push(c.yellow('cache pull failed (manual `/plugin marketplace update` in Claude)'));
   if (floorApplied) parts.push(c.green('codex floor refreshed'));
+  if (legacyRetired) parts.push(c.green('retired packs removed'));
 
   const claudeTouched = pinsTouched > 0 || cacheRefreshed === 'pulled';
   const tail = claudeTouched ? ` ${glyph.emdash} ${c.bold('restart Claude Code to load the new version')}` : '';

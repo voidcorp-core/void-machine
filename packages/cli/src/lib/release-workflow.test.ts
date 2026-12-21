@@ -17,7 +17,10 @@
  * silently, and it would only be noticed at the next release.
  */
 
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const releaseWorkflow = readFileSync(
@@ -181,6 +184,35 @@ describe('the release tree is validated and packed without OIDC', () => {
     expect(validateReleaseJob).toContain('RELEASE_COMMIT:');
     // historical-release-preparation.test.ts executes the producer's pre-generation freshness refusal.
     // release-prepared-artifact.test.ts proves the canonical rename preserves those bytes.
+  });
+
+  // A tag cut before the stack packs retired (8.0.1) typechecks against the built
+  // packs (TS2307 on @voidcorp/pack-monorepo/result without them); a newer tree
+  // has no packs. The pack builds therefore run only where the packs exist.
+  it.each([[true], [false]])('builds the packs before typecheck only when the tree has them: %s', (hasPacks) => {
+    const lines = validateReleaseJob.split('\n').map(line => line.trim());
+    const builds = lines.filter(line => line.includes('pnpm --filter @voidcorp/pack-'));
+    expect(builds).toHaveLength(2);
+    const typecheck = lines.indexOf('pnpm typecheck');
+    for (const build of builds) expect(lines.indexOf(build)).toBeLessThan(typecheck);
+    const tree = mkdtempSync(join(tmpdir(), 'release-tree-'));
+    const bin = mkdtempSync(join(tmpdir(), 'release-pnpm-'));
+    try {
+      if (hasPacks) for (const pack of ['pack-monorepo', 'pack-nextjs']) mkdirSync(join(tree, 'packages/packs', pack), { recursive: true });
+      writeFileSync(join(bin, 'pnpm'), `#!/bin/sh\necho "$*" >> "${join(tree, 'calls.log')}"\n`);
+      chmodSync(join(bin, 'pnpm'), 0o755);
+      const result = spawnSync('sh', ['-ec', builds.join('\n')], {
+        cwd: tree, encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ''}` },
+      });
+      expect(result.status, result.stderr).toBe(0);
+      const calls = existsSync(join(tree, 'calls.log')) ? readFileSync(join(tree, 'calls.log'), 'utf8') : '';
+      expect(calls).toBe(hasPacks
+        ? '--filter @voidcorp/pack-monorepo build\n--filter @voidcorp/pack-nextjs build\n'
+        : '');
+    } finally {
+      rmSync(tree, { recursive: true, force: true });
+      rmSync(bin, { recursive: true, force: true });
+    }
   });
 
   it('uploads one short-lived integrity-bound artifact and exposes its identity', () => {

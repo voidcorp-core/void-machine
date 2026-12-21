@@ -19,8 +19,9 @@ npx voidmachine doctor
 ```
 
 Use `--runtime claude` or `--runtime codex` for one runtime. If omitted, `init`
-selects existing project footprints, or both when none exist. Remove
-`--no-interactive` for setup prompts.
+selects existing project footprints, or both when none exist. `init` asks no
+question: the whole catalogue installs. `--no-interactive` is still accepted and
+changes nothing.
 
 The default `--source local` installs assets from the running CLI. npm may need
 network access to acquire the package, but materializing bundled assets requires
@@ -164,9 +165,14 @@ traps live in the core skill that owns their concern. The `add`, `remove` and `l
 commands are removed. `init --pack`, `--all-packs` and `--replace-packs` only print
 a warning. `init` removes a legacy `packs` key from `.void/config.json`
 and keeps every other field. On the marketplace channel it enables only the core
-plugin and drops stale `harness-<stack>@voidcorp` entries. Update removes unchanged
-receipt-owned pack skills and preserves modified copies. Retired pack skill names
-resolve to their successor in the historical-name register. The pack hooks
+plugin and drops the six retired `harness-<stack>@voidcorp` entries by exact name;
+every other plugin stays. Update removes unchanged receipt-owned pack skills and
+preserves modified copies. On the marketplace channel, `update` also removes the
+`packs` key, the retired plugin entries and the pack skills it staged for Codex,
+and `check` reports that state until then. Most retired pack skill names resolve
+to their successor in the historical-name register. The four PWA skills
+(`install-prompt-ux`, `manifest-checklist`, `offline-first-mutation`,
+`service-worker-strategy`) retire without a successor. The pack hooks
 (`no-db-in-components`, `require-img-alt`, `no-process-env-in-app`) and the pack
 runtime exports (`Result`/`Option`/`pipe`, `withWebhookSafety`) are not replaced.
 

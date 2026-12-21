@@ -17,3 +17,12 @@ export const CORE_PLUGIN_NAME = 'harness';
 export function enabledPluginsKey(pluginName: string): string {
   return `${pluginName}@${MARKETPLACE_NAME}`;
 }
+
+/**
+ * The stack plugins this marketplace listed until the packs retired (adr:64d81199).
+ * Exactly these, never a pattern: another plugin of the same marketplace, or a
+ * private mirror, stays the project's.
+ */
+export const RETIRED_PACK_PLUGINS: readonly string[] = [
+  'harness-monorepo', 'harness-react', 'harness-nextjs', 'harness-server', 'harness-pwa', 'harness-mobile',
+];

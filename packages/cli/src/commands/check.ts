@@ -20,6 +20,7 @@ import { readInstallReceipt } from '../lib/receipts.js';
 import { INSTALL_MANIFEST_PATH, readInstallManifest } from '../lib/install-manifest.js';
 import { publishedVersionCheck } from '../lib/freshness-check.js';
 import { updateRouteFor } from './update.js';
+import { describeLegacyPacks, hasLegacyPacks, observeLegacyPacks } from '../lib/legacy-packs.js';
 
 
 interface LocalConfig {
@@ -63,7 +64,13 @@ export async function check(args: readonly string[], options: CheckOptions = {})
   const hasManifest = existsSync(join(installRoot, INSTALL_MANIFEST_PATH));
   const unknownChannel = receipt === undefined && !hasManifest && await receiptEvidenceExists(installRoot);
   const route = updateRouteFor(receipt, hasManifest);
+  // What the retired stack packs left behind is not "up to date", whatever the pins say.
+  const legacy = await observeLegacyPacks(installRoot);
   banner('check');
+  if (hasLegacyPacks(legacy)) {
+    status(`retired pack state remains: ${describeLegacyPacks(legacy)}`, 'warn');
+    line(c.dim(`${where}${PRODUCT_COMMAND} update removes it`));
+  }
   if (unknownChannel) {
     status('unknown (install receipt is unreadable or invalid; installation channel cannot be established)', 'warn');
     if (!doctrine) return;
@@ -104,7 +111,9 @@ export async function check(args: readonly string[], options: CheckOptions = {})
 
   if (route !== 'marketplace' || unknownChannel) return;
 
-  if (drift > 0) {
+  if (hasLegacyPacks(legacy)) {
+    footer(`${c.yellow('retired pack state')} ${glyph.emdash} run ${where}${c.bold(`${PRODUCT_COMMAND} update`)}`);
+  } else if (drift > 0) {
     footer(
       `${c.yellow(`${drift} plugin${drift > 1 ? 's' : ''} behind`)} ${glyph.emdash} run ${where}${c.bold(
         `${PRODUCT_COMMAND} update`,

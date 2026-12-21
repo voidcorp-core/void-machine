@@ -33,7 +33,8 @@ npx voidmachine doctor
 
 Choose `--runtime claude`, `--runtime codex`, or `--runtime both` explicitly.
 Without that option, `init` uses existing project footprints, or both runtimes
-when none are detected. Omit `--no-interactive` for the setup prompts.
+when none are detected. `init` asks no question: every project receives the whole
+catalogue. `--no-interactive` is still accepted and changes nothing.
 
 The default `--source local` uses assets bundled in the CLI. Downloading the npm
 package can require network access; once available, local installation does not

@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { inspectSettings, readSettings, settingsWriteVerdict } from './settings.js';
+import { inspectSettings, mergeSettings, readSettings, settingsWriteVerdict } from './settings.js';
 
 function fileWith(content: string): string {
   const path = join(mkdtempSync(join(tmpdir(), 'void-settings-unit-')), 'settings.json');
@@ -55,5 +55,25 @@ describe('settingsWriteVerdict', () => {
   it('keeps an unreadable file, and only replaces it when asked in so many words', () => {
     expect(settingsWriteVerdict({ read: 'unreadable', force: false })).toBe('keep-unreadable');
     expect(settingsWriteVerdict({ read: 'unreadable', force: true })).toBe('overwrite-unreadable');
+  });
+});
+
+describe('mergeSettings', () => {
+  it('removes the retired stack plugins by exact name and keeps every other plugin', () => {
+    const merged = mergeSettings({
+      enabledPlugins: {
+        'harness-react@voidcorp': true,
+        'harness-mobile@voidcorp': false,
+        'forge@voidcorp': true,
+        'harness-react@private-mirror': true,
+        'other@elsewhere': false,
+      },
+    }, { marketplaceRepo: 'acme/mirror' });
+    expect(merged.enabledPlugins).toEqual({
+      'forge@voidcorp': true,
+      'harness-react@private-mirror': true,
+      'other@elsewhere': false,
+      'harness@voidcorp': true,
+    });
   });
 });

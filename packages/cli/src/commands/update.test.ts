@@ -324,6 +324,55 @@ describe('update on a marketplace install that predates the receipt', () => {
     expect(after.out).toMatch(/doctrine files\s+PHILOSOPHY\.md \+ PROJECT-DOCTRINE\.md present/);
   });
 
+  // An 8.0.1 marketplace install with both runtimes and a pack: the config pins
+  // the pack, settings enable its plugin, and Codex received its skills. After
+  // the packs retired, `check` must not call that up to date, and `update` must
+  // remove exactly those traces and nothing the project owns.
+  it('retires the pack state of an 8.0.1 marketplace install, and check stops reporting it', () => {
+    const project = mkdtempSync(join(tmpdir(), 'update-legacy-packs-'));
+    installWithoutReceipt(project);
+    const head = JSON.parse(readFileSync(join(REPO, 'packages/core/dist/.claude-plugin/plugin.json'), 'utf8')).version;
+    writeFileSync(join(project, '.void', 'config.json'), JSON.stringify({
+      core: `^${head}`, packs: { '@voidcorp/harness-react': '^8.0.1' }, paths: { business: ['src/**'] },
+    }));
+    writeFileSync(join(project, '.claude', 'settings.json'), JSON.stringify({
+      extraKnownMarketplaces: { voidcorp: { source: { source: 'github', repo: PRODUCT_IDENTITY.repositorySlug } } },
+      enabledPlugins: { 'harness@voidcorp': true, 'harness-react@voidcorp': true, 'forge@voidcorp': true },
+    }));
+    mkdirSync(join(project, '.codex'), { recursive: true });
+    writeFileSync(join(project, 'AGENTS.md'), '# Project\n');
+    const skill = (name: string, declared: string): void => {
+      mkdirSync(join(project, '.agents', 'skills', name), { recursive: true });
+      writeFileSync(join(project, '.agents', 'skills', name, 'SKILL.md'), `---\nname: ${declared}\ndescription: x\n---\n`);
+    };
+    skill('void-form-pattern', 'void-form-pattern');
+    skill('state-architecture', 'state-architecture');
+    skill('void-route-group-decision', 'my-route-groups'); // same folder name, the project's own skill
+    skill('my-own', 'my-own');
+    const env = { ...process.env, PATH: fakeGhOnPath() };
+
+    const before = run('check', project, env);
+    expect(before.out).toContain('retired pack state');
+    expect(before.out).not.toContain('all up to date');
+
+    const updated = run('update --pins-only', project, env);
+    expect(updated.code, updated.out).toBe(0);
+
+    const config = JSON.parse(readFileSync(join(project, '.void', 'config.json'), 'utf8'));
+    expect(config).toEqual({ core: `^${head}`, paths: { business: ['src/**'] } });
+    expect(JSON.parse(readFileSync(join(project, '.claude', 'settings.json'), 'utf8')).enabledPlugins)
+      .toEqual({ 'harness@voidcorp': true, 'forge@voidcorp': true });
+    expect(existsSync(join(project, '.agents/skills/void-form-pattern'))).toBe(false);
+    expect(existsSync(join(project, '.agents/skills/state-architecture'))).toBe(false);
+    expect(existsSync(join(project, '.agents/skills/void-route-group-decision/SKILL.md'))).toBe(true);
+    expect(existsSync(join(project, '.agents/skills/my-own/SKILL.md'))).toBe(true);
+    expect(existsSync(join(project, '.agents/skills/void-tdd/SKILL.md'))).toBe(true);
+
+    const after = run('check', project, env);
+    expect(after.out).not.toContain('retired pack state');
+    expect(after.out).toContain('all up to date');
+  });
+
   it('previews and then retires the obsolete registry through update', () => {
     const project = mkdtempSync(join(tmpdir(), 'update-registry-project-'));
     const globalDir = mkdtempSync(join(tmpdir(), 'update-registry-global-'));

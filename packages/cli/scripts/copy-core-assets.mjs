@@ -3,7 +3,7 @@
 // Sources are versioned src assets; the hook bundle is an explicit built dependency.
 import { cp, mkdir, readdir, rm, stat, readFile, writeFile, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tsImport } from 'tsx/esm/api';
 
@@ -11,9 +11,35 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const PACKAGES = resolve(HERE, '../..');
 const SOURCE = join(PACKAGES, 'core/src');
 const CORE = join(PACKAGES, 'core/dist');
-const args = process.argv.slice(2);
-const check = args.includes('--check');
-const destination = args.find((arg) => !arg.startsWith('--'));
+const USAGE = 'usage: copy-core-assets.mjs [<absolute destination>] [--check]';
+
+/**
+ * The only accepted shapes: no argument, `--check`, and one absolute destination.
+ * The destination is emptied before it is refilled, so a retired option such as
+ * `--pack pack-monorepo` must never fall through as a relative destination: it
+ * would delete `<cwd>/pack-monorepo`. Refused before anything is read or removed.
+ */
+function parseCopyArguments(argv) {
+  const options = argv.filter((arg) => arg.startsWith('-'));
+  const positional = argv.filter((arg) => !arg.startsWith('-'));
+  const unknown = options.filter((arg) => arg !== '--check');
+  if (unknown.length > 0) throw new Error(`unknown option ${unknown.join(', ')}. ${USAGE}`);
+  if (positional.length > 1) throw new Error(`one destination at most, got ${positional.length}. ${USAGE}`);
+  const [destination] = positional;
+  if (destination !== undefined && !isAbsolute(destination)) {
+    throw new Error(`destination must be an absolute path, got ${destination}. ${USAGE}`);
+  }
+  return { check: options.includes('--check'), destination };
+}
+
+let parsed;
+try {
+  parsed = parseCopyArguments(process.argv.slice(2));
+} catch (error) {
+  process.stderr.write(`copy-core-assets: ${error.message}\n`);
+  process.exit(2);
+}
+const { check, destination } = parsed;
 const TARGET = resolve(destination ?? join(PACKAGES, 'cli/dist/core-assets'));
 
 const SHIPPED = new Map([

@@ -5,7 +5,7 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { CORE_PLUGIN_NAME, enabledPluginsKey, MARKETPLACE_NAME } from './marketplace.js';
+import { CORE_PLUGIN_NAME, enabledPluginsKey, MARKETPLACE_NAME, RETIRED_PACK_PLUGINS } from './marketplace.js';
 
 export interface ClaudeSettings {
   readonly extraKnownMarketplaces?: Record<string, unknown>;
@@ -76,9 +76,9 @@ export async function readSettings(settingsPath: string): Promise<ClaudeSettings
 
 /**
  * Merge our marketplace and the core plugin activation into settings without
- * touching other keys. The whole catalogue ships as the core plugin, so any other
- * entry of our marketplace names a retired stack plugin and is removed: left in
- * place, it asks Claude Code for a plugin the marketplace no longer lists.
+ * touching other keys. The retired stack plugins are removed by exact name:
+ * left in place, they ask Claude Code for a plugin the marketplace no longer
+ * lists. Every other plugin, of this marketplace or another, stays.
  * Returns the merged object (ready to JSON.stringify).
  */
 export function mergeSettings(existing: ClaudeSettings, mutation: SettingsMutation): ClaudeSettings {
@@ -96,9 +96,7 @@ export function mergeSettings(existing: ClaudeSettings, mutation: SettingsMutati
     },
   };
 
-  for (const key of Object.keys(plugins)) {
-    if (key.endsWith(`@${MARKETPLACE_NAME}`)) delete plugins[key];
-  }
+  for (const name of RETIRED_PACK_PLUGINS) delete plugins[enabledPluginsKey(name)];
   plugins[enabledPluginsKey(CORE_PLUGIN_NAME)] = true;
 
   return {

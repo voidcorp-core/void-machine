@@ -8,7 +8,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { CORE_PLUGIN_NAME, MARKETPLACE_NAME } from './marketplace.js';
+import { PRODUCT_IDENTITY } from '@voidcorp/hook-runner';
+import { CORE_PLUGIN_NAME, MARKETPLACE_NAME, MARKETPLACE_REPO, RETIRED_PACK_PLUGINS } from './marketplace.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(here, '..', '..', '..', '..'); // cli/src/lib -> repo root
@@ -38,5 +39,18 @@ describe('marketplace catalog invariants', () => {
         `${plugin.name} has no plugin.json at ${src}`,
       ).toBe(true);
     }
+  });
+});
+
+describe('marketplace identity', () => {
+  it('self-hosts the catalog in this repo, marketplace still named after the entity', () => {
+    // Name stays `voidcorp` so existing `harness@voidcorp` enabledPlugins keep resolving.
+    expect(MARKETPLACE_NAME).toBe('voidcorp');
+    expect(MARKETPLACE_REPO).toBe(PRODUCT_IDENTITY.repositorySlug);
+  });
+
+  it('names as retired only plugins the catalog no longer lists', () => {
+    expect(RETIRED_PACK_PLUGINS).toHaveLength(6);
+    for (const name of RETIRED_PACK_PLUGINS) expect(catalog.plugins.map((p) => p.name)).not.toContain(name);
   });
 });

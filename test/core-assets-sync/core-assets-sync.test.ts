@@ -15,7 +15,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -84,5 +84,27 @@ it('checks assembly freshness without mutating the stale delivery', () => {
     expect(readFileSync(doctrine, 'utf8')).toBe('stale artifact\n');
   } finally {
     rmSync(destination, { recursive: true, force: true });
+  }
+});
+
+// The copier empties its destination before refilling it. A retired option, or a
+// relative path, must be refused before it can name a directory to delete.
+it.each([
+  [['--pack', 'pack-monorepo'], 'pack-monorepo'],
+  [['pack-monorepo'], 'pack-monorepo'],
+  [['--all-packs'], 'kept'],
+  [[join(tmpdir(), 'a'), join(tmpdir(), 'b')], 'kept'],
+])('refuses %j before deleting anything', (args, directory) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'void-copier-args '));
+  const copier = resolve('packages/cli/scripts/copy-core-assets.mjs');
+  try {
+    mkdirSync(join(cwd, directory));
+    writeFileSync(join(cwd, directory, 'owned.txt'), 'project file\n');
+    const result = spawnSync(process.execPath, [copier, ...args], { cwd, encoding: 'utf8' });
+    expect(result.status).toBe(2);
+    expect(result.stderr).toMatch(/usage: copy-core-assets\.mjs/);
+    expect(readFileSync(join(cwd, directory, 'owned.txt'), 'utf8')).toBe('project file\n');
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
   }
 });

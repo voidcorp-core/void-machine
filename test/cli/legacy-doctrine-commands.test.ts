@@ -3,9 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { add } from '../../packages/cli/src/commands/add.js';
 import { init } from '../../packages/cli/src/commands/init.js';
-import { remove } from '../../packages/cli/src/commands/remove.js';
 import { runtime } from '../../packages/cli/src/commands/runtime.js';
 import { INSTALL_RECEIPT_PATH } from '../../packages/cli/src/lib/receipts.js';
 import { INSTALL_MANIFEST_PATH } from '../../packages/cli/src/lib/install-manifest.js';
@@ -69,25 +67,6 @@ describe('partial commands on legacy doctrine installations', () => {
     expect(readFileSync(join(root, oldPath), 'utf8')).toBe(before);
     expect(existsSync(join(root, newPath))).toBe(conflict);
     if (conflict) expect(readFileSync(join(root, newPath), 'utf8')).toBe('Unclaimed conflict\n');
-  });
-
-  it.each(['add', 'remove'] as const)('marketplace %s preserves modified legacy doctrine and a conflicting new destination', async (command) => {
-    keepOnly('claude');
-    rmSync(join(root, INSTALL_RECEIPT_PATH)); // a cloned marketplace install has no machine-local receipt
-    writeFileSync(join(root, oldPath), 'User-edited published doctrine\n');
-    writeFileSync(join(root, newPath), 'Unclaimed conflict\n');
-    mkdirSync(join(root, '.claude'), { recursive: true });
-    writeFileSync(join(root, '.claude/settings.json'), JSON.stringify({ enabledPlugins: {
-      'harness@voidcorp': true, 'harness-nextjs@voidcorp': command === 'remove',
-    } }));
-    // No config pin lookup is needed to exercise the marketplace document refresh.
-    rmSync(join(root, '.void/config.json'));
-    await (command === 'add' ? add : remove)(['harness-nextjs']);
-    expectLegacyReference();
-    expect(readFileSync(join(root, 'CLAUDE.md'), 'utf8')).toContain('Keep project guidance.');
-    expect(readFileSync(join(root, 'CLAUDE.md'), 'utf8')).toContain('@AGENTS.md');
-    expect(readFileSync(join(root, oldPath), 'utf8')).toBe('User-edited published doctrine\n');
-    expect(readFileSync(join(root, newPath), 'utf8')).toBe('Unclaimed conflict\n');
   });
 
   it('keeps the old instructions and doctrine when runtime preparation refuses a conflict', async () => {

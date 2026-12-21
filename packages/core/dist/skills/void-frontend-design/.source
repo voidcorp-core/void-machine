@@ -13,7 +13,7 @@ Strategy: vendor-plugin + distill. Adapt Anthropic's plugin for the Void Machine
 
 Companion hooks: none. Copy judgment and actual mobile/desktop capture review remain in the frontend skills; the unwired scripts were retired in P2.11.
 
-@repo/ui, design system tokens and Tailwind config are project-owned; no pack ships them.
+@repo/ui, design system tokens and Tailwind config are project-owned; the harness ships none of them.
 
 DEV-444 adaptation: consumes a fresh-context Experience Designer brief before build; independent
 post-build judgment remains downstream in ui-review and Visual Craft Director.

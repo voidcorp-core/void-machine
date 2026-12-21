@@ -5,7 +5,6 @@
 # not a published npm package.
 packages:
   - 'packages/cli'
-  - 'packages/packs/*'
   - 'packages/mission-engine'
   - 'packages/hook-runner'
   - 'apps/*'

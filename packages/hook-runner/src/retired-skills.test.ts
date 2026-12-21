@@ -5,31 +5,11 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { RETIRED_SKILLS, wasEverOurs } from './retired-skills.js';
 
-/**
- * The skills this repository actually ships today — core AND packs.
- *
- * Reading only `core/` was enough while the register held core renames alone. It
- * stopped being enough the day every shipped skill took the `void-` prefix,
- * because a pack skill then became a target like any other and read as dangling.
- */
+/** The skills this repository actually ships today: the core catalogue, the only one. */
 function shippedSkills(): ReadonlySet<string> {
   const packages = join(fileURLToPath(import.meta.url), '..', '..', '..');
-  const roots = [join(packages, 'core', 'src', 'skills')];
-  const packs = join(packages, 'packs');
-  for (const pack of readdirSync(packs, { withFileTypes: true })) {
-    if (pack.isDirectory()) roots.push(join(packs, pack.name, 'src', 'skills'));
-  }
-  const names = new Set<string>();
-  for (const root of roots) {
-    let entries: Dirent[] = [];
-    try {
-      entries = readdirSync(root, { withFileTypes: true });
-    } catch {
-      continue;
-    }
-    for (const entry of entries) if (entry.isDirectory()) names.add(entry.name);
-  }
-  return names;
+  const entries: Dirent[] = readdirSync(join(packages, 'core', 'src', 'skills'), { withFileTypes: true });
+  return new Set(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name));
 }
 
 describe('the retired-name register', () => {
@@ -47,8 +27,8 @@ describe('the retired-name register', () => {
     ['void-security-audit', 'void-security'],
     ['accessibility-check', 'void-accessibility'],
     ['void-accessibility-check', 'void-accessibility'],
-    ['service-package', 'void-package-extraction'],
-    ['void-service-package', 'void-package-extraction'],
+    ['service-package', 'void-architecture'],
+    ['void-service-package', 'void-architecture'],
     ['drizzle-migration-safe', 'void-migrations'],
     ['void-drizzle-migration-safe', 'void-migrations'],
     ['background-job-pattern', 'void-async-safety'],
@@ -58,6 +38,15 @@ describe('the retired-name register', () => {
     ['testing-server-modules', 'void-tdd'],
     ['void-testing-server-modules', 'void-tdd'],
     ['void-testing', 'void-tdd'],
+    ['void-dependency-direction', 'void-architecture'],
+    ['package-extraction', 'void-architecture'],
+    ['void-turbo-pipeline-tuning', 'void-release'],
+    ['void-expo-config-plugins', 'void-release'],
+    ['void-cache-component-pattern', 'void-ui-architecture'],
+    ['route-group-decision', 'void-ui-architecture'],
+    ['void-instrumentation-setup', 'void-observability'],
+    ['void-server-action', 'void-security'],
+    ['env-validation', 'void-security'],
   ])(
     'resolves %s directly to %s', (name, replacement) => {
       expect(wasEverOurs(name)).toBe(true);
@@ -86,6 +75,13 @@ describe('the retired-name register', () => {
 
     expect(Object.keys(RETIRED_SKILLS).filter((name) => shipped.has(name))).toEqual([]);
   });
+
+  it.each(['install-prompt-ux', 'void-manifest-checklist', 'void-offline-first-mutation', 'service-worker-strategy'])(
+    'records the PWA skill %s as ours, retired without a successor', (name) => {
+      expect(wasEverOurs(name)).toBe(true);
+      expect(RETIRED_SKILLS[name]).toBeUndefined();
+    },
+  );
 
   it('answers for a name it carries and declines every other', () => {
     expect(wasEverOurs('session-handoff')).toBe(true);

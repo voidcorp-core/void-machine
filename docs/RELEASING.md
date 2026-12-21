@@ -9,8 +9,6 @@ This lockstep policy continues after 1.0; private tooling versions are independe
 Distinguish **versioned** (all manifests, in lockstep) from **published to npm** (only the CLI):
 
 - Plugin manifests (each `plugin.json`; the catalog is self-hosted at `.claude-plugin/marketplace.json`) — versioned.
-- Packs (`@voidcorp/pack-monorepo`, `@voidcorp/pack-nextjs`, …) are versioned;
-  their skills ship via the marketplace and CLI assets.
 - **CLI npm package (`voidmachine`, named in `packages/core/src/data/identity.json`) — the only package
   published to npm.** Self-contained (the kernel is bundled in), so `npx voidmachine` needs nothing
   else from the registry. Releases up to 3.x were published under the former name the identity
@@ -26,7 +24,7 @@ A skill change, a CLI bugfix, and a runtime helper addition all ship under the s
 
 ### When we might split
 
-If runtime npm packages and Claude Code plugins develop genuinely independent cadences (multiple pack runtime patches between marketplace releases), we revisit. Until that's a real observed problem, single number stays.
+If runtime npm packages and the Claude Code plugin develop genuinely independent cadences (multiple runtime patches between marketplace releases), we revisit. Until that's a real observed problem, single number stays.
 
 ## Branches: what each one guarantees
 
@@ -183,9 +181,7 @@ The bump script touches **all of these**. Don't edit them by hand.
 | File | What it's for |
 |---|---|
 | `packages/core/src/.claude-plugin/plugin.json` | Core plugin manifest. |
-| `packages/packs/<pack>/.claude-plugin/plugin.json` (6 files) | Each pack's plugin manifest. |
 | `packages/cli/package.json` | CLI npm package version. |
-| `packages/packs/<pack>/package.json` (pack-monorepo, pack-nextjs) | Runtime npm packages with shipped code. |
 
 `packages/cli/dist/core-assets/.claude-plugin/plugin.json` is **generated** at `prepack` time — do not edit.
 
@@ -447,7 +443,7 @@ void-machine update    # refresh marketplace cache + bump .void/config.json pins
 
 `pnpm check:size` reads the same CLI archive as safety and conformance in CI and
 release. Only the CLI is published by the supported release workflow; internal
-packs are still built and tested, but are not separately packed or size-budgeted.
+workspace packages are still built and tested, but are not separately packed or size-budgeted.
 Standalone inspection prepares its own lifecycle-complete archive after checking
 original delivery freshness.
 
@@ -462,7 +458,7 @@ necessary ceiling revision requires a measured archive and a documented reason.
 The existing SemVer policy applies to the shared release version:
 
 - **Major**: removes/renames a skill, hook, agent, or manifest field consumers reference. Changes the location of doctrine files. Changes a runtime npm package's public API in a breaking way.
-- **Minor**: new skill, new hook, new pack, new runtime export. Additive change to PHILOSOPHY.md.
+- **Minor**: new skill, new hook, new runtime export. Additive change to PHILOSOPHY.md.
 - **Patch**: skill content edits, hook bugfixes, CLI bugfixes, internal refactors with no consumer-visible API change.
 
 When in doubt, prefer minor over patch — consumers are alerted either way.

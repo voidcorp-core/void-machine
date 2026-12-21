@@ -19,8 +19,15 @@ import { isHarnessSourceRepo } from '../lib/self-repo.js';
 import { CODEX_HOOKS_DIR, refreshCodexFloor } from '../lib/codex-floor.js';
 import { CODEX_SKILLS_DIR, wireCodexSkills } from '../lib/codex-skills.js';
 import { readInstallManifest, sha256Of, INSTALL_MANIFEST_PATH } from '../lib/install-manifest.js';
-import { computePinBumps } from '../lib/pack-config.js';
-import { configPackDirs, CORE_PLUGIN_NAME, MARKETPLACE_NAME, MARKETPLACE_REPO } from '../lib/packs.js';
+import { computePinBumps } from '../lib/core-pin.js';
+import {
+  describeLegacyPacks,
+  hasLegacyPacks,
+  hasRemovableLegacyPacks,
+  observeLegacyPacks,
+  retireLegacyPacks,
+} from '../lib/legacy-packs.js';
+import { CORE_PLUGIN_NAME, MARKETPLACE_NAME, MARKETPLACE_REPO } from '../lib/marketplace.js';
 import { cliVersion, findCoreSource } from '../lib/paths.js';
 import { fetchPinnedPluginVersion, fetchRemoteMarketplace } from '../lib/remote.js';
 import { banner, blank, c, footer, glyph, line, meta, row, status } from '../lib/render.js';
@@ -43,7 +50,6 @@ import { PRODUCT_COMMAND } from '@voidcorp/hook-runner';
 
 interface LocalConfig {
   core?: string;
-  packs?: Record<string, string>;
   [k: string]: unknown;
 }
 
@@ -166,6 +172,35 @@ export async function update(args: readonly string[]): Promise<void> {
     pinsTouched = await bumpPins(projectRoot, head, opts.dryRun);
   }
 
+  // Step 2b: retire what the stack packs left behind. `init` cleans it on the
+  // local channel; a marketplace install has no other command that would.
+  // Only what the records prove the harness wrote is deleted, and only after the
+  // receipt and the manifest no longer name it: a record that cannot be written
+  // stops the step with every file still in place.
+  const legacy = await observeLegacyPacks(projectRoot);
+  const legacyRetired = hasRemovableLegacyPacks(legacy);
+  let remaining = legacy;
+  if (legacyRetired) {
+    const removed = [
+      legacy.configPacks && '`packs` in .void/config.json',
+      legacy.plugins.length > 0 && `plugin(s) ${legacy.plugins.join(', ')}`,
+      legacy.removable.length > 0 && `${legacy.removable.length} unchanged pack skill file(s)`,
+      legacy.recorded.length > 0 && `${legacy.recorded.length} path(s) from the receipt and manifest`,
+    ].filter(Boolean).join('; ');
+    if (!opts.dryRun) {
+      try {
+        remaining = await retireLegacyPacks(projectRoot, legacy);
+      } catch (error) {
+        line(`${c.red('x')}  ${c.dim('packs'.padEnd(12))}install records not writable, no pack file removed: ${errorMessage(error)}`);
+        process.exit(1);
+      }
+    }
+    line(`${opts.dryRun ? c.yellow(glyph.up) : c.green(glyph.check)}  ${c.dim('packs'.padEnd(12))}retired ${opts.dryRun ? c.yellow('will remove') : 'removed'}: ${removed}`);
+  }
+  if (!opts.dryRun && hasLegacyPacks(remaining)) {
+    line(`${c.yellow('!')}  ${c.dim('packs'.padEnd(12))}kept, not provably ours: ${describeLegacyPacks(remaining)}; remove by hand if unused`);
+  }
+
   // Step 3: re-stage the Codex safety floor to the running CLI's version. The
   // floor scripts ship inside this CLI, so `update` is where a Codex project
   // catches version drift (the marketplace cache/pins above are Claude-only).
@@ -195,7 +230,8 @@ export async function update(args: readonly string[]): Promise<void> {
     pinsTouched === 0 &&
     (cacheRefreshed === 'fresh' || cacheRefreshed === 'skipped') &&
     !floorApplied &&
-    !receiptWritten
+    !receiptWritten &&
+    !legacyRetired
   ) {
     footer(c.dim(`already at ^${head} ${glyph.emdash} nothing to update`));
     return;
@@ -208,6 +244,7 @@ export async function update(args: readonly string[]): Promise<void> {
   if (cacheRefreshed === 'missing') parts.push(c.dim('cache not present (Claude Code never ran the plugin here?)'));
   if (cacheRefreshed === 'failed') parts.push(c.yellow('cache pull failed (manual `/plugin marketplace update` in Claude)'));
   if (floorApplied) parts.push(c.green('codex floor refreshed'));
+  if (legacyRetired) parts.push(c.green('retired packs removed'));
 
   const claudeTouched = pinsTouched > 0 || cacheRefreshed === 'pulled';
   const tail = claudeTouched ? ` ${glyph.emdash} ${c.bold('restart Claude Code to load the new version')}` : '';
@@ -477,16 +514,13 @@ async function reportUntrackDerived(projectRoot: string, dryRun: boolean): Promi
  */
 export function localInitArgs(
   receipt: InstallReceipt,
-  packs: readonly string[],
   options: { readonly force: boolean; readonly preserveDoctrine?: boolean },
 ): string[] {
   const args = [
     '--no-interactive',
-    '--replace-packs',
     '--runtime',
     receipt.runtimes.join(','),
   ];
-  for (const pack of packs) args.push('--pack', pack);
   if (options.force) args.push('--force');
   // The source repo owns its doctrine rather than deriving it, so recompiling
   // everything else and leaving those files alone is the whole update there.
@@ -526,15 +560,6 @@ async function updateLocal(
   ownershipNotice?: string,
   legacyRegistryNotice?: LegacyRegistryNotice,
 ): Promise<void> {
-  let packs: string[] = [];
-  try {
-    const config = JSON.parse(await readFile(join(projectRoot, '.void', 'config.json'), 'utf8')) as {
-      packs?: Record<string, string>;
-    };
-    packs = Object.keys(config.packs ?? {}).map((key) => key.replace(/^@voidcorp\//, ''));
-  } catch {
-    // init will surface the invalid/missing config and rebuild only when safe.
-  }
   banner('update');
   renderLegacyRegistryNotice(legacyRegistryNotice);
   // Under the banner rather than before it: printed first, it opened a second
@@ -550,7 +575,7 @@ async function updateLocal(
     footer(c.dim('dry-run — local assets would be recompiled, smoked and reconciled transactionally'));
     return;
   }
-  await init(localInitArgs(receipt, packs, { force, preserveDoctrine: isHarnessSourceRepo(projectRoot) }));
+  await init(localInitArgs(receipt, { force, preserveDoctrine: isHarnessSourceRepo(projectRoot) }));
 }
 
 interface LegacyRegistryNotice {
@@ -616,17 +641,10 @@ async function refreshCodexFloorStep(projectRoot: string, dryRun: boolean): Prom
   }
 
   // Skills re-stage alongside the floor: an idempotent overwrite to the running
-  // CLI's version, so `update` keeps a Codex project's .agents/skills current —
-  // core plus whatever packs the config activated.
+  // CLI's version, so `update` keeps a Codex project's .agents/skills current:
+  // the whole catalogue.
   if (!dryRun) {
-    let packDirs: string[] = [];
-    try {
-      const cfg = JSON.parse(await readFile(join(projectRoot, '.void', 'config.json'), 'utf8'));
-      packDirs = configPackDirs(cfg);
-    } catch {
-      // no/unreadable config -> core skills only
-    }
-    const n = await wireCodexSkills(projectRoot, sourceRoot, packDirs);
+    const n = await wireCodexSkills(projectRoot, sourceRoot);
     line(`${c.green(glyph.check)}  ${c.dim('codex skills'.padEnd(12))}${n} skill(s) staged → ${CODEX_SKILLS_DIR}/`);
   }
 

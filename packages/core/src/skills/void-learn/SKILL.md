@@ -83,7 +83,7 @@ verbatim, so the human confirms where the rule lands.
 
 Infer the gap from the conversation; ask one short question only when it is truly unclear. File
 only when it is **agnostic** (helps any consumer; a project quirk goes to A) and
-**harness-worthy** (it would change a skill, hook, pack, CLI or doctrine line, and nothing
+**harness-worthy** (it would change a skill, hook, CLI or doctrine line, and nothing
 covers it).
 In doubt, do not file: the ADR sweep behind issue #34 rejected all but one narrow correction.
 

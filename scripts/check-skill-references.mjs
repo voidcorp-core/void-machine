@@ -118,7 +118,7 @@ export function prefixedTokens(text) {
 }
 
 /**
- * A namespaced skill name, core (`harness:tdd`) or pack (`harness-server:x`), in
+ * A namespaced skill name, core (`harness:tdd`) or a retired pack (`harness-server:x`), in
  * prose or as a slash command, but never one of the product's own `<name>:` markers.
  *
  * This used to be how a reference was written. It is now what a reference must
@@ -147,22 +147,15 @@ const SURFACES = [
   'packages/core/src/agents',
   'packages/core/src/commands',
   'packages/core/src/hooks',
-  'packages/packs',
 ];
 
 /** Runtime instructions, including assembled mirrors; archives are not instructions. */
 function liveMarkdownSurfaces() {
   const core = ['packages/core/src', 'packages/core/dist', 'packages/cli/dist/core-assets'];
-  const cliPacks = 'packages/cli/dist/core-assets/packs';
-  const packs = children(resolve(ROOT, 'packages/packs')).flatMap((pack) =>
-    ['src', 'dist'].map((delivery) => `packages/packs/${pack}/${delivery}`));
   return [
     'AGENTS.md', 'CLAUDE.md', 'README.md', 'CONTRIBUTING.md', 'docs/CHEATSHEET.md',
     ...core.flatMap((root) => ['PHILOSOPHY.md', 'PROJECT-DOCTRINE.template.md',
       'skills', 'agents', 'commands', 'modules'].map((part) => `${root}/${part}`)),
-    ...children(resolve(ROOT, cliPacks)).map((pack) => `${cliPacks}/${pack}/skills`),
-    ...packs.flatMap((root) => ['skills', 'agents', 'commands', 'claude/modules']
-      .map((part) => `${root}/${part}`)),
   ];
 }
 
@@ -262,7 +255,7 @@ export function extractPluginReferences(description) {
 
 /**
  * The references resolving to nothing. `known` holds skills, agents, commands
- * and packs alike: they share one spelling, so splitting them would report every
+ * and plugins alike: they share one spelling, so splitting them would report every
  * agent as dangling.
  */
 export function danglingReferences(references, known) {
@@ -297,14 +290,8 @@ function walk(path, code = false, seen = []) {
 
 function knownNames() {
   const names = new Set();
-  for (const root of ['packages/core/src/skills', 'packages/packs']) {
-    for (const file of walk(resolve(ROOT, root))) {
-      if (basename(file) === 'SKILL.md') names.add(basename(dirname(file)));
-      if (basename(file) === 'plugin.json') {
-        const name = JSON.parse(readFileSync(file, 'utf8')).name;
-        if (typeof name === 'string') names.add(name);
-      }
-    }
+  for (const file of walk(resolve(ROOT, 'packages/core/src/skills'))) {
+    if (basename(file) === 'SKILL.md') names.add(basename(dirname(file)));
   }
   for (const root of ['packages/core/src/agents', 'packages/core/src/commands']) {
     for (const file of walk(resolve(ROOT, root))) {
@@ -350,7 +337,6 @@ const COMPANION_SURFACES = [
   'packages/core/src/skills',
   'packages/core/src/agents',
   'packages/core/src/commands',
-  'packages/packs',
 ];
 
 /** Workspace packages by name, each with its export keys. */
@@ -365,10 +351,7 @@ function children(path) {
 
 function workspacePackages() {
   const packages = new Map();
-  // A pack without a package.json is still named `@voidcorp/<pack>` in its
-  // modules. The bare label resolves; no subpath does, since nothing exports one.
-  for (const pack of children(resolve(ROOT, 'packages/packs'))) packages.set(`@voidcorp/${pack}`, ['.']);
-  const roots = ['packages', 'packages/packs', 'apps'];
+  const roots = ['packages', 'apps'];
   for (const root of roots) {
     for (const child of children(resolve(ROOT, root))) {
       let manifest;
@@ -388,7 +371,7 @@ function workspacePackages() {
 /** Plugin manifests whose `hooks` say what actually runs. */
 function pluginManifests() {
   const manifests = [];
-  for (const file of walk(resolve(ROOT, 'packages/core/src')).concat(walk(resolve(ROOT, 'packages/packs')))) {
+  for (const file of walk(resolve(ROOT, 'packages/core/src'))) {
     if (basename(file) === 'plugin.json') manifests.push(JSON.parse(readFileSync(file, 'utf8')));
   }
   return manifests;

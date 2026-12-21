@@ -12,7 +12,7 @@ it('collects hook and indirect subprocess tests once in native projects', () => 
   const paths = [
     { path: 'packages/hook-runner/src/cli.test.ts', project: 'local' },
     { path: 'test/cli/force-preserves-co-owned.test.ts', project: 'local' },
-    { path: 'test/cli/add-remove-parity.test.ts', project: 'local' },
+    { path: 'test/cli/mobile-eas-validator.test.ts', project: 'local' },
     { path: 'packages/void-machine/test/cli-note-contract.test.ts', project: 'network' },
     { path: 'packages/void-machine/test/process-signal.test.ts', project: 'network' },
   ];

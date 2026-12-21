@@ -30,21 +30,13 @@ function problemsOf(text: string): readonly string[] {
   return result.ok ? [] : result.problems;
 }
 
-/** Every source manifest: core skills and pack skills. The core-assets mirror is generated from these. */
+/** Every source manifest: the core skills. The core-assets mirror is generated from these. */
 function sourceManifests(): string[] {
   const skillDirs = (root: string): string[] =>
     readdirSync(root, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => join(root, entry.name));
-  const core = skillDirs(join(REPO_ROOT, 'packages', 'core', 'src', 'skills'));
-  const packs = skillDirs(join(REPO_ROOT, 'packages', 'packs')).flatMap((pack) => {
-    try {
-      return skillDirs(join(pack, 'src', 'skills'));
-    } catch {
-      return []; // A pack that ships no skills has no skills/ directory.
-    }
-  });
-  return [...core, ...packs].map((dir) => join(dir, 'harness.yaml'));
+  return skillDirs(join(REPO_ROOT, 'packages', 'core', 'src', 'skills')).map((dir) => join(dir, 'harness.yaml'));
 }
 
 describe('validateHarnessManifest', () => {
@@ -142,10 +134,9 @@ describe('validateHarnessManifest', () => {
 describe('every source harness.yaml', () => {
   const manifests = sourceManifests();
 
-  it('covers the core skills and the pack skills', () => {
+  it('covers the core skills', () => {
     const rel = manifests.map((path) => relative(REPO_ROOT, path));
     expect(rel.some((path) => path.startsWith('packages/core/src/skills/'))).toBe(true);
-    expect(rel.some((path) => path.startsWith('packages/packs/'))).toBe(true);
   });
 
   it('validates against the closed schema, parsed without a silent catch', () => {

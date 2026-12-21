@@ -5,11 +5,10 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { configSchema, packsCoherenceIssues, validateConfig } from './config-schema.js';
+import { configSchema, validateConfig } from './config-schema.js';
 
 const VALID = {
   core: '^0.14.0',
-  packs: { '@voidcorp/harness-nextjs': '^0.14.0' },
   stack: { packageManager: 'pnpm', testRunner: 'vitest', e2eRunner: 'none' },
   paths: { business: 'apps/*/src/**', tests: 'apps/*/src/**/*.test.ts' },
   commands: { test: ['pnpm', 'test'] },
@@ -61,10 +60,9 @@ describe('validateConfig', () => {
     expect(r.issues.some((i) => i.startsWith('core:') && i.includes('semver'))).toBe(true);
   });
 
-  it('flags a non-semver pack pin with the pack path', () => {
-    const r = validateConfig({ ...VALID, packs: { '@voidcorp/harness-nextjs': 'garbage' } });
-    expect(r.ok).toBe(false);
-    expect(r.issues.some((i) => i.includes('packs.@voidcorp/harness-nextjs'))).toBe(true);
+  it('tolerates the retired pack pin map of an older install, whatever its shape', () => {
+    expect(validateConfig({ ...VALID, packs: { '@voidcorp/harness-nextjs': '^0.14.0' } }).ok).toBe(true);
+    expect(validateConfig({ ...VALID, packs: { '@voidcorp/harness-nextjs': 'garbage' } }).ok).toBe(true);
   });
 
   it('flags a malformed stack (missing/typed field)', () => {
@@ -102,35 +100,6 @@ describe('Herdr context window config', () => {
       .not.toHaveProperty('checkpointThresholdPercent');
   });
 
-});
-
-describe('packsCoherenceIssues', () => {
-  it('reports nothing when enabled and pinned packs match', () => {
-    expect(packsCoherenceIssues(['harness-nextjs', 'harness-react'], ['harness-nextjs', 'harness-react'])).toEqual([]);
-  });
-
-  it('flags a pack enabled in settings but not pinned in config', () => {
-    const issues = packsCoherenceIssues(['harness-nextjs'], []);
-    expect(issues).toHaveLength(1);
-    expect(issues[0]).toContain('harness-nextjs');
-    expect(issues[0]).toContain('not pinned');
-  });
-
-  it('flags a pack pinned in config but not enabled in settings', () => {
-    const issues = packsCoherenceIssues([], ['harness-react']);
-    expect(issues).toHaveLength(1);
-    expect(issues[0]).toContain('harness-react');
-    expect(issues[0]).toContain('not enabled');
-  });
-
-  it('reports both directions of divergence', () => {
-    const issues = packsCoherenceIssues(['harness-nextjs'], ['harness-react']);
-    expect(issues).toHaveLength(2);
-  });
-
-  it('treats empty/empty as in sync (zero packs)', () => {
-    expect(packsCoherenceIssues([], [])).toEqual([]);
-  });
 });
 
 // A project whose business logic lives in two roots could not declare both while

@@ -8,7 +8,8 @@
 Void Machine installs engineering instructions, skills, native agents and tool
 hooks for **Claude Code and Codex**. The npm package carries the runtime assets;
 a normal project install does not need the Claude marketplace. The shipped core
-is opinionated toward TypeScript and web development; packs specialize that guidance.
+is opinionated toward TypeScript and web development. The whole catalogue installs
+in every project; stack-specific traps live in the skill that owns their concern.
 
 Machine's architectural vocation is to be **Void Cortex's execution system**.
 The product available today is a development harness that also works directly
@@ -32,27 +33,13 @@ npx voidmachine doctor
 
 Choose `--runtime claude`, `--runtime codex`, or `--runtime both` explicitly.
 Without that option, `init` uses existing project footprints, or both runtimes
-when none are detected. Omit `--no-interactive` for the setup prompts.
+when none are detected. `init` asks no question: every project receives the whole
+catalogue. `--no-interactive` is still accepted and changes nothing.
 
 The default `--source local` uses assets bundled in the CLI. Downloading the npm
 package can require network access; once available, local installation does not
 fetch a marketplace or require GitHub authentication. The harness is MIT-licensed
 and needs no VoidCorp account or API key. Runtime services have their own requirements.
-
-Add stack conventions during setup or later:
-
-```sh
-npx voidmachine init --runtime both --pack nextjs --pack monorepo --no-interactive
-npx voidmachine add react
-npx voidmachine remove react
-```
-
-Available packs: `nextjs`, `monorepo`, `react`, `server`, `pwa`, `mobile`.
-`init` also detects stack candidates. `list` shows the available packs and detection.
-The bundled `dist/core-assets/data/stack-catalog.json` lists core and pack skills
-with their runtime support and pack detection signals. Read it as JSON without
-running the CLI. This catalogue proposes available guidance; it activates nothing.
-See [catalogue ownership](docs/ARCHITECTURE.md#portable-stack-catalogue).
 
 Upgrading an existing project? Read the [complete-release migration notes](packages/cli/README.md#migration-notes)
 for compatibility changes and removed interfaces.
@@ -69,7 +56,7 @@ for compatibility changes and removed interfaces.
 Both runtimes use the packaged Node hook runner under `.void/hooks/` and the
 published doctrine at `.void/PHILOSOPHY.md`. Your own rules live separately in
 `.void/PROJECT-DOCTRINE.md`. `.void/config.json` holds project configuration,
-including packs, commands, paths and testing modes.
+including commands, paths and testing modes.
 
 The committed `.void/install-manifest.json` records the installed version and
 file hashes. The local `.void/machine/receipts/install-v1.json` records installation
@@ -109,12 +96,11 @@ totals, not the inventory of an installed release or a promise that every item r
 | | Count | Role |
 |---|---|---|
 | Core skills | 32 | Workflows and engineering standards |
-| Stack pack skills | 22 | Guidance across all available packs |
 | Hooks | 7 | Core public shell entrypoints; not seven wired runtime hooks |
 | Agents | 13 | Compiled agent definitions |
 | Specialists | 12 | Structured specialist contracts, not additional agent counts |
 
-Counts come from `packages/core/src/skills`, pack `src/skills`, public core
+Counts come from `packages/core/src/skills`, public core
 `src/hooks/*.sh`, core `dist/agents` and `src/specialists`. Private libraries and
 bundles are excluded from the shell count. Runtime manifests define active wiring.
 

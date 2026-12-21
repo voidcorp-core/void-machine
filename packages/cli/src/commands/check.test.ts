@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { compareFreshness } from '@voidcorp/hook-runner';
 import { buildInstallReceipt, encodeReceipt, INSTALL_RECEIPT_PATH } from '../lib/receipts.js';
-import { CORE_PLUGIN_NAME } from '../lib/packs.js';
+import { CORE_PLUGIN_NAME } from '../lib/marketplace.js';
 import { check, type CheckRemote } from './check.js';
 
 // `check` compares what `init` installed with the marketplace at HEAD. The

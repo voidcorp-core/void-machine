@@ -12,6 +12,7 @@ import {
 import { EXPECTED_AGENT_NAMES } from './specialists/__fixtures__/catalog.js';
 
 const CORE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'core', 'dist');
+const CORE_SKILLS_SOURCE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'core', 'src', 'skills');
 const CLAUDE_PLUGIN_ROOT = '$' + '{CLAUDE_PLUGIN_ROOT}';
 
 function scratch(): string {
@@ -56,9 +57,13 @@ describe('wireClaudeLocalAssets', () => {
   it('stages native Claude surfaces from the bundled source only', async () => {
     const root = scratch();
 
-    const result = await wireClaudeLocalAssets(root, CORE_ROOT, []);
+    const result = await wireClaudeLocalAssets(root, CORE_ROOT);
 
-    expect(result.skills).toBeGreaterThan(20);
+    // No pack choice: every skill of the core catalogue is installed.
+    const catalogue = readdirSync(CORE_SKILLS_SOURCE)
+      .filter(name => existsSync(join(CORE_SKILLS_SOURCE, name, 'SKILL.md'))).sort();
+    expect(readdirSync(join(root, '.claude/skills')).sort()).toEqual(catalogue);
+    expect(result.skills).toBe(catalogue.length);
     expect(result.agents).toBe(EXPECTED_AGENT_NAMES.length);
     expect(readdirSync(join(root, '.claude/agents')).sort()).toEqual(
       EXPECTED_AGENT_NAMES.map(name => `${name}.md`),
@@ -100,7 +105,7 @@ describe('wireClaudeLocalAssets', () => {
     const sourceText = readFileSync(join(skill, 'SKILL.md'), 'utf8');
 
     const project = scratch();
-    await wireClaudeLocalAssets(project, source, []);
+    await wireClaudeLocalAssets(project, source);
 
     const installed = readFileSync(join(project, '.claude/skills/void-retrospective/SKILL.md'), 'utf8');
     const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(installed)?.[1] ?? '';
@@ -119,7 +124,7 @@ describe('wireClaudeLocalAssets', () => {
     writeFileSync(generated, readFileSync(generated, 'utf8').replaceAll('\n', '\r\n'));
 
     const project = scratch();
-    await expect(wireClaudeLocalAssets(project, source, [])).resolves.toMatchObject({ agents: EXPECTED_AGENT_NAMES.length });
+    await expect(wireClaudeLocalAssets(project, source)).resolves.toMatchObject({ agents: EXPECTED_AGENT_NAMES.length });
     expect(readFileSync(join(project, '.claude', 'agents', 'security-engineer.md'), 'utf8')).not.toContain('\r\n');
   });
 });

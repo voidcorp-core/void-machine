@@ -11,11 +11,11 @@
  *   - a NEW core file not mirrored (the gap `git diff --quiet` misses — an
  *     untracked mirror file is invisible to it),
  *   - a deleted core file left orphaned in the mirror.
- * Test files are excluded; the pack mirror is checked against its own source.
+ * Test files are excluded.
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -23,14 +23,9 @@ import { join, relative, resolve } from 'node:path';
 
 const CORE = resolve(process.cwd(), 'packages/core/dist');
 const MIRROR = resolve(process.cwd(), 'packages/cli/dist/core-assets');
-const PACKS_SRC = resolve(process.cwd(), 'packages/packs');
-const MIRROR_PACKS = join(MIRROR, 'packs'); // bundled from packages/packs/*/skills, not core
-
-/** Same test-file exclusion as copy-core-assets; packs have their own source. */
+/** Same test-file exclusion as copy-core-assets. */
 function excluded(absPath: string): boolean {
-  if (absPath.endsWith('.test.ts')) return true;
-  if (absPath === MIRROR_PACKS || absPath.startsWith(`${MIRROR_PACKS}/`)) return true;
-  return false;
+  return absPath.endsWith('.test.ts');
 }
 
 /** Relative paths (from `root`) of every file under `root` not matched by `isExcluded`. */
@@ -46,9 +41,6 @@ function walk(root: string, isExcluded: (p: string) => boolean, dir: string = ro
   }
   return out;
 }
-
-/** Pack-mirror exclusion: only test files (the packs dir is the subject here, not excluded). */
-const notTest = (p: string): boolean => p.endsWith('.test.ts');
 
 describe('core-assets mirror', () => {
   it('mirrors every runtime file from packages/core with identical content', () => {
@@ -76,23 +68,6 @@ describe('core-assets mirror', () => {
     }
     expect(orphans, `stale mirror files; run: pnpm --filter ./packages/cli build:assets`).toEqual([]);
   });
-
-  it('mirrors every pack skill file from packages/packs with identical content', () => {
-    // core-assets/packs/<pack>/skills/... is bundled from packages/packs/<pack>/skills/... so Codex
-    // installs can materialize pack skills. Same content-drift guard as the core mirror.
-    const drifted: string[] = [];
-    for (const rel of walk(MIRROR_PACKS, notTest)) {
-      // rel is `<pack>/skills/...`; the source lives under packages/packs/<pack>/skills/...
-      const src = join(PACKS_SRC, rel.split('/')[0]!, 'src', ...rel.split('/').slice(1));
-      try {
-        if (readFileSync(join(MIRROR_PACKS, rel)).equals(readFileSync(src))) continue;
-        drifted.push(`content differs: ${rel}`);
-      } catch {
-        drifted.push(`missing in source: ${rel}`);
-      }
-    }
-    expect(drifted, `run: pnpm --filter ./packages/cli build:assets`).toEqual([]);
-  });
 });
 
 // A stale already-dirty artifact must fail before any repair takes place.
@@ -109,5 +84,27 @@ it('checks assembly freshness without mutating the stale delivery', () => {
     expect(readFileSync(doctrine, 'utf8')).toBe('stale artifact\n');
   } finally {
     rmSync(destination, { recursive: true, force: true });
+  }
+});
+
+// The copier empties its destination before refilling it. A retired option, or a
+// relative path, must be refused before it can name a directory to delete.
+it.each([
+  [['--pack', 'pack-monorepo'], 'pack-monorepo'],
+  [['pack-monorepo'], 'pack-monorepo'],
+  [['--all-packs'], 'kept'],
+  [[join(tmpdir(), 'a'), join(tmpdir(), 'b')], 'kept'],
+])('refuses %j before deleting anything', (args, directory) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'void-copier-args '));
+  const copier = resolve('packages/cli/scripts/copy-core-assets.mjs');
+  try {
+    mkdirSync(join(cwd, directory));
+    writeFileSync(join(cwd, directory, 'owned.txt'), 'project file\n');
+    const result = spawnSync(process.execPath, [copier, ...args], { cwd, encoding: 'utf8' });
+    expect(result.status).toBe(2);
+    expect(result.stderr).toMatch(/usage: copy-core-assets\.mjs/);
+    expect(readFileSync(join(cwd, directory, 'owned.txt'), 'utf8')).toBe('project file\n');
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
   }
 });

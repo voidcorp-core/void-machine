@@ -23,12 +23,6 @@ describe('the README composition table matches shipped sources', () => {
     expect(statedCount('Core skills')).toBe(filesAt('packages/core/src/skills').filter(name => existsSync(resolve(ROOT, 'packages/core/src/skills', name, 'SKILL.md'))).length);
   });
 
-  it('counts stack pack skills', () => {
-    const count = filesAt('packages/packs').reduce((total, pack) =>
-      total + filesAt(`packages/packs/${pack}/src/skills`).length, 0);
-    expect(statedCount('Stack pack skills')).toBe(count);
-  });
-
   it('counts executable hook entries, excluding private libraries and bundles', () => {
     const count = filesAt('packages/core/src/hooks').filter(name => name.endsWith('.sh') && !name.startsWith('_')).length;
     expect(statedCount('Hooks')).toBe(count);
@@ -44,7 +38,7 @@ describe('the README composition table matches shipped sources', () => {
 });
 
 describe('the commands the README advertises', () => {
-  it.each([['status'], ['doctor'], ['add'], ['runtime'], ['update'], ['init']])(
+  it.each([['status'], ['doctor'], ['runtime'], ['update'], ['init']])(
     '`%s` exists in the CLI help',
     (command) => {
       expect(README).toContain(`${PRODUCT_IDENTITY.packageName} ${command}`);

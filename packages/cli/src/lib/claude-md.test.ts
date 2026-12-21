@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { existsSync } from 'node:fs';
 import { harnessBlock, hasHarnessBlock, patchClaudeMd, patchAgentsMd, patchExistingRuntimeDocs } from './claude-md.js';
 
-const input = { enabledPlugins: ['harness'], enabledPacks: [] as never[] };
+const input = {};
 
 describe('harnessBlock', () => {
   it('keeps Claude as a native import of the common instruction owner', () => {
@@ -153,7 +153,7 @@ describe('patchExistingRuntimeDocs (per-runtime, add/remove)', () => {
 // that does not exist here, which is how a skill ends up invoked under a
 // namespace that cannot resolve.
 describe('the provenance line', () => {
-  const inputs = { enabledPlugins: ['harness'], enabledPacks: [] } as const;
+  const inputs = {} as const;
 
   it('names the marketplace only when the install came from it', () => {
     const block = harnessBlock({ ...inputs, channel: 'marketplace' }, 'codex');

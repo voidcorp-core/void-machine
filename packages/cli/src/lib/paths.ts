@@ -7,11 +7,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
- * This CLI's own version, read from its package.json. Used to pin packs that a
- * project activates when no marketplace pin is available (e.g. a Codex install,
- * where skills are materialized from THIS CLI, not a versioned marketplace) — so
- * `.void/config.json` records the packs it actually staged instead of leaving
- * them unpinned/absent. Falls back to 0.0.0 rather than throwing in an install path.
+ * This CLI's own version, read from its package.json. Used as the core pin and the
+ * install receipt version when no marketplace pin is available (e.g. a Codex or
+ * local install, where skills are materialized from THIS CLI, not a versioned
+ * marketplace). Falls back to 0.0.0 rather than throwing in an install path.
  */
 export function cliVersion(): string {
   const here = dirname(fileURLToPath(import.meta.url));

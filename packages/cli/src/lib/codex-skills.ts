@@ -7,17 +7,14 @@
 // Without this, a Codex-wired project got the doctrine via AGENTS.md
 // but NONE of the invocable skills — the multi-runtime promise was unmet (#125).
 //
-// Scope: core skills + the skills of every activated pack (both ship in the CLI
-// tarball via core-assets/skills and core-assets/packs).
-// Pack skills are not bundled in the CLI yet — a separate bundling step is needed
-// before they can be staged for Codex.
+// Scope: the whole catalogue, shipped in the CLI tarball via core-assets/skills.
 //
 // This module owns the Codex-skills domain: the pure filters (frontmatter parse,
 // eligibility) and the imperative staging (wire) + the health read `doctor` uses.
 
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readdir, readFile } from 'node:fs/promises';
-import { join, resolve, sep } from 'node:path';
+import { join, sep } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { PRODUCT_COMMAND } from '@voidcorp/hook-runner';
 
@@ -121,20 +118,6 @@ export async function listCodexSkills(sourceRoot: string): Promise<string[]> {
 }
 
 /**
- * Locate a pack's skills directory relative to the resolved core source. In the
- * published tarball the packs are bundled at `<sourceRoot>/packs/<dir>/skills`;
- * in the dev monorepo `sourceRoot` is `packages/core/dist`, with each pack at
- * `packages/packs/<dir>/dist/skills`. Returns undefined when the pack ships no skills.
- */
-export function packSkillsDir(sourceRoot: string, packDir: string): string | undefined {
-  const candidates = [
-    join(sourceRoot, 'packs', packDir, 'skills'),
-    resolve(sourceRoot, '../..', 'packs', packDir, 'dist', 'skills'),
-  ];
-  return candidates.find((c) => existsSync(c));
-}
-
-/**
  * Stage every Codex-eligible skill directory found under `skillsDir` into
  * `<dst>/<name>/`, copying the WHOLE skill folder (SKILL.md + scripts/references/
  * assets) — not just SKILL.md — since Codex treats a skill as its full directory.
@@ -164,24 +147,14 @@ async function stageEligibleSkills(skillsDir: string, dst: string): Promise<numb
 }
 
 /**
- * Stage the Codex-eligible skills into <project>/.agents/skills — the core skills
- * plus the skills of every activated pack (`packDirs`, e.g. ['pack-nextjs']).
+ * Stage the Codex-eligible skills of the whole catalogue into <project>/.agents/skills.
  * Copies each skill as a full directory. Idempotent. Returns how many skills were
  * staged so the caller phrases its own status line.
  */
-export async function wireCodexSkills(
-  projectRoot: string,
-  sourceRoot: string,
-  packDirs: readonly string[] = [],
-): Promise<number> {
+export async function wireCodexSkills(projectRoot: string, sourceRoot: string): Promise<number> {
   const dst = join(projectRoot, CODEX_SKILLS_DIR);
   await mkdir(dst, { recursive: true });
-  let staged = await stageEligibleSkills(join(sourceRoot, 'skills'), dst);
-  for (const packDir of packDirs) {
-    const dir = packSkillsDir(sourceRoot, packDir);
-    if (dir) staged += await stageEligibleSkills(dir, dst);
-  }
-  return staged;
+  return stageEligibleSkills(join(sourceRoot, 'skills'), dst);
 }
 
 export interface CodexSkillsHealth {

@@ -121,19 +121,3 @@ export function workspacePackages(root: string): readonly WorkspacePackage[] {
   const unique = new Map(packages.map((item) => [item.path, item]));
   return Object.freeze([...unique.values()].sort((left, right) => left.path.localeCompare(right.path)));
 }
-
-export function workspaceHasFile(root: string, relativePaths: readonly string[]): boolean {
-  return workspacePackages(root).some((workspace) => relativePaths.some((path) =>
-    existsSync(join(workspace.directory, path))));
-}
-
-export function workspaceHasDependency(root: string, pattern: RegExp): boolean {
-  return workspacePackages(root).some(({ packageJson }) => {
-    const dependencies = {
-      ...(packageJson.dependencies ?? {}),
-      ...(packageJson.devDependencies ?? {}),
-      ...(packageJson.peerDependencies ?? {}),
-    };
-    return Object.keys(dependencies).some((dependency) => pattern.test(dependency));
-  });
-}

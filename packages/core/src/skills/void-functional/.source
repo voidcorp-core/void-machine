@@ -9,7 +9,8 @@ Sources for `void-functional` skill (see `docs/plans/skill-audits/void-functiona
 - Effect-TS — https://effect.website — referenced as future opt-in pack, NOT default
 - Eric Normand "Grokking Simplicity" — calculations vs actions framing
 
-Strategy: distill. Reject Effect-TS / fp-ts / point-free / monad transformers as defaults. Standardize Result<T, E> + Option<T> + pipe helpers in @voidcorp/pack-monorepo (≤ 50 LOC total).
+Strategy: distill. Reject Effect-TS / fp-ts / point-free / monad transformers as defaults. Standardize Result<T, E> + Option<T> + pipe helpers (formerly in the monorepo pack, retired
+with the packs on 2026-12-21; the skill shows the one-line types instead).
 
 Absence handling is checked through types, behavior tests and review; no literal-null write gate.
 
@@ -20,14 +21,15 @@ TypeScript judgment merged from void-typescript-strict (P2.5):
 - Biome rule contracts — https://biomejs.dev/linter/rules/no-enum/ and https://biomejs.dev/linter/rules/use-exhaustive-switch-cases/ — enforcement limits
 
 Adaptation: retain assertion guarantees and exhaustiveness judgment. Compiler settings
-stay in the strict preset; syntax checks stay in the consumer's configured tools.
+stay in the project's tsconfig; syntax checks stay in the consumer's configured tools.
 DDD owns domain brands. Result, state and absence already belong here; do not copy
 them again. Preserve the historical audit at docs/plans/skill-audits/void-typescript-strict.md.
 
 Rewrite (2026-12-20, P6.R4): 13.5 KB to about 4.0 KB, under the 5 KB target of the 2026-12-19
 comparison audit, which asks to point to the tsconfig preset. The preset option set is
-packages/packs/pack-monorepo/src/tsconfig.strict.json, tested on TypeScript 5.8 to 7.0 by
-tsconfig-strict.test.ts. @voidcorp/pack-monorepo is not published on npm (registry 404 on
+packages/packs/pack-monorepo/src/tsconfig.strict.json at the time, tested on TypeScript 5.8 to 7.0 by
+tsconfig-strict.test.ts. Since 2026-12-21 it is the repository root tsconfig.strict.json, an internal
+build preset. The monorepo pack package was not published on npm (registry 404 on
 2026-12-20), so the skill no longer tells a consumer to import `Result` or `pipe` from it or to
 extend its preset: it lists the options and shows the one-line `Result` type instead. Kept:
 functional core and imperative shell with ports passing observed values, errors as values without

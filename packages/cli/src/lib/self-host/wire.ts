@@ -1,5 +1,4 @@
 import { adaptersFor } from '../runtime-adapters.js';
-import { CORE_PLUGIN_NAME } from '../packs.js';
 
 export interface WireSelfHostRuntimeInput {
   readonly artifactRoot: string;
@@ -24,8 +23,6 @@ export const wireSelfHostRuntimeSurfaces: WireSelfHostRuntimeSurfaces = async (
       stageRoot: input.artifactRoot,
       installRoot: input.finalRoot,
       sourceRoot: input.overlayRoot,
-      enabledPlugins: [CORE_PLUGIN_NAME],
-      enabledPacks: [],
       source: 'local',
       marketplaceRepo: '',
       pinVersion: undefined,

@@ -2,9 +2,9 @@
 
 Install the [Void Machine](https://github.com/voidcorp-core/void-machine) development
 harness for Claude Code and Codex. The npm package includes the CLI, core skills,
-stack packs, native agents and portable Node hooks. **Bundled project-local
-installation is the default**; the Claude marketplace is optional. The shipped
-core assumes TypeScript and web development, with packs for more specific stacks.
+native agents and portable Node hooks. **Bundled project-local installation is the
+default**; the Claude marketplace is optional. The shipped core assumes TypeScript
+and web development. The whole catalogue installs in every project.
 
 ## Quick start
 
@@ -19,8 +19,9 @@ npx voidmachine doctor
 ```
 
 Use `--runtime claude` or `--runtime codex` for one runtime. If omitted, `init`
-selects existing project footprints, or both when none exist. Remove
-`--no-interactive` for setup prompts.
+selects existing project footprints, or both when none exist. `init` asks no
+question: the whole catalogue installs. `--no-interactive` is still accepted and
+changes nothing.
 
 The default `--source local` installs assets from the running CLI. npm may need
 network access to acquire the package, but materializing bundled assets requires
@@ -43,7 +44,7 @@ selection depend on the runtime. These are conversation commands, not shell comm
 | `.claude/settings.json`, `.codex/hooks.json` | Selected runtimes' hook wiring |
 | `.void/hooks/`, `.void/PHILOSOPHY.md` | Packaged hooks and universal doctrine |
 | `.void/PROJECT-DOCTRINE.md` | Your project-specific rules |
-| `.void/config.json` | Packs, project commands, paths and testing modes |
+| `.void/config.json` | Project commands, paths and testing modes |
 | `.void/install-manifest.json` | Committed version and file hashes for restoration |
 | `.void/machine/receipts/install-v1.json` | Local installation ownership receipt |
 
@@ -62,20 +63,6 @@ reported paths before deciding how to resolve them. `--force` is not a routine
 update requirement. See [ownership and installation architecture](https://github.com/voidcorp-core/void-machine/blob/main/docs/ARCHITECTURE.md).
 
 ## Commands for a bundled project
-
-### Packs
-
-```sh
-npx voidmachine init --runtime both --pack nextjs --pack monorepo --no-interactive
-npx voidmachine list
-npx voidmachine add react
-npx voidmachine remove react
-```
-
-Available packs: `nextjs`, `monorepo`, `react`, `server`, `pwa`, `mobile`.
-Names also accept the `pack-` and `harness-` prefixes. `init` detects stack
-candidates; `--all-packs` selects every pack. `add` and `remove` reconcile a local
-installation's selected pack assets and configuration.
 
 ### Update with a newer CLI
 
@@ -170,6 +157,29 @@ The complete release's [compatibility note](https://github.com/voidcorp-core/voi
 covers the Node requirement, doctrine-path migration and command removals.
 Generated `cheatsheet` exports are removed; use the workflow guide and native
 skill discovery. Existing exported files remain yours.
+
+### Stack packs retired
+
+There are no stack packs. Every project receives the whole core catalogue; stack
+traps live in the core skill that owns their concern. The `add`, `remove` and `list`
+commands are removed. `init --pack`, `--all-packs` and `--replace-packs` only print
+a warning. `init` removes a legacy `packs` key from `.void/config.json`
+and keeps every other field. The six retired `harness-<stack>@voidcorp` entries
+are dropped by exact name only while `voidcorp` points at the official repository;
+a private source keeps them, and every other plugin stays. Update removes unchanged
+receipt-owned pack skills and preserves modified copies. On the marketplace
+channel, `update` also removes the `packs` key, the retired plugin entries and each
+pack skill file of the 28 that v8.0.1 shipped when the receipt or the manifest
+records it with the same bytes, in place under the project (never through a
+symlink). It never removes a file no record lists, and removes a folder only once
+empty. It drops those paths from both records first; when a record cannot be
+written, no file is removed.
+`check` and `doctor` report what remains for you to remove by hand. Most retired pack skill names resolve
+to their successor in the historical-name register. The four PWA skills
+(`install-prompt-ux`, `manifest-checklist`, `offline-first-mutation`,
+`service-worker-strategy`) retire without a successor. The pack hooks
+(`no-db-in-components`, `require-img-alt`, `no-process-env-in-app`) and the pack
+runtime exports (`Result`/`Option`/`pipe`, `withWebhookSafety`) are not replaced.
 
 ### Unwired hook removal
 

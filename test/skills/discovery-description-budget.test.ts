@@ -9,7 +9,7 @@ const ANTI_BLOAT_CHECK = join(ROOT, 'scripts', 'anti-bloat-check.sh');
 const BUDGET_CHECK = join(ROOT, 'scripts', 'check-description-budgets.mjs');
 const fixtures: string[] = [];
 
-type DescriptionOwner = 'skill' | 'pack' | 'agent' | 'specialist';
+type DescriptionOwner = 'skill' | 'agent' | 'specialist';
 type ScalarStyle = 'plain' | 'quoted' | 'folded';
 
 interface Fixture {
@@ -54,18 +54,6 @@ function createFixture(
   write(join(root, 'docs', 'plans', 'skill-audits', 'void-example.md'), '# Fixture audit\n');
 
   let relativePath = 'packages/core/src/skills/void-example/SKILL.md';
-  if (owner === 'pack') {
-    relativePath = 'packages/packs/example/src/skills/void-pack-example/SKILL.md';
-    const packSkillDirectory = join(root, 'packages', 'packs', 'example', 'src', 'skills', 'void-pack-example');
-    write(
-      join(packSkillDirectory, 'SKILL.md'),
-      `---\nname: void-pack-example\n${descriptionField(descriptionLength, style)}\n---\n\n# Pack example\n`,
-    );
-    write(join(packSkillDirectory, 'harness.yaml'), 'kind: standard\nruntimes: [claude, codex]\n');
-    write(join(packSkillDirectory, '.source'), 'Fixture source.\n');
-    write(join(root, 'docs', 'plans', 'skill-audits', 'void-pack-example.md'), '# Pack fixture audit\n');
-  }
-
   if (owner === 'agent') {
     relativePath = 'packages/core/src/agents/example-agent.md';
     write(
@@ -106,7 +94,7 @@ afterEach(() => {
 });
 
 describe('discovery description budget', () => {
-  describe.each<DescriptionOwner>(['skill', 'pack', 'agent', 'specialist'])('%s boundary', (owner) => {
+  describe.each<DescriptionOwner>(['skill', 'agent', 'specialist'])('%s boundary', (owner) => {
     it('accepts 250 characters without a note', () => {
       const { result } = runGate(owner, 250);
       expect(result.status).toBe(0);

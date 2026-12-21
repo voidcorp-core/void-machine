@@ -11,7 +11,7 @@ While coding in a consumer project, when you perceive "the harness should have X
 Going direct-to-issue moves the pre-filter from "before the note exists" to "triage by close on the tracker". For a single-maintainer repo that is cheap, but it makes the filing bar load-bearing. Open an issue ONLY when the gap clears BOTH tests:
 
 - **Agnostic** — it helps any consumer of the harness, not just this project. A project-specific rule belongs in that project's `.void/PROJECT-DOCTRINE.md` (via `void-learn`), not on this tracker.
-- **Harness-worthy** — it would change a skill, hook, pack, CLI, or doctrine line; not a one-off preference, not already covered by an existing skill.
+- **Harness-worthy** — it would change a skill, hook, CLI, or doctrine line; not a one-off preference, not already covered by an existing skill.
 
 Calibrate against the ADR sweep behind issue #34: a full audit that rejected everything except one narrow rule correction. When in doubt, do not file.
 

@@ -96,8 +96,8 @@ Shape of a rule, with a plausible one to show what each line carries:
   verifies the signature AND the timestamp window (≤ 5 minutes).
   - **Why** : the incident that made it a rule — a replayed webhook
     re-credited an account. Composes with `void-async-safety`.
-  - **Enforced by** : `withWebhookSafety` wrapper from
-    `@voidcorp/pack-nextjs/async` + code review.
+  - **Enforced by** : the project's `withWebhookSafety` wrapper
+    (`src/lib/webhook-safety.ts`) + code review.
 
 ---
 

@@ -64,7 +64,7 @@ Le trim automatique des sorties a été retiré des deux runtimes ; aucun hook n
 | Règle | Seuil | Appliquée par un script |
 |---|---|---|
 | 1 — SKILL.md | concision, sans plafond de lignes | revue contextuelle |
-| 4 — description | plafond 250 caractères | oui, sur skills core/packs, agents et spécialistes canoniques |
+| 4 — description | plafond 250 caractères | oui, sur skills core, agents et spécialistes canoniques |
 | 5 — hooks | comportement ciblé, sans plafond de lignes | syntaxe et références exécutables vérifiées |
 | 2 — un skill, un sujet | — | non trouvé dans `scripts/` |
 | 3 — recouvrement > 30 % | — | non trouvé dans `scripts/` |

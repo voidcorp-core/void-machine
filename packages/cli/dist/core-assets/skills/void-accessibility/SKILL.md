@@ -87,7 +87,7 @@ Every interactive element ≥ **44×44px**, regardless of viewport. This is a ho
 // Tappable enforces min-h-11 min-w-11 (44px) regardless of icon size
 ```
 
-`Tappable` is a project-owned helper in `@repo/ui`, not shipped by any pack. It enforces minimum dimensions via Tailwind classes.
+`Tappable` is a project-owned helper in `@repo/ui`, not shipped by the harness. It enforces minimum dimensions via Tailwind classes.
 
 ---
 
@@ -242,7 +242,7 @@ No accessibility hook is installed. Evidence comes from an axe run on the render
 
 - **With `void-frontend-design`**: shared mobile-first dual-quality invariant. `void-frontend-design` decides density / hierarchy / motion; this skill enforces a11y across them.
 - **With `void-code-review`**: dimension `correctness` includes a11y at the UI surface.
-- **With `pack-react`**: component conventions for a project-owned `@repo/ui` (Radix-wrapped primitives, `Tappable`, palette tokens). No pack ships these components.
+- **With a project-owned `@repo/ui`**: component conventions (Radix-wrapped primitives, `Tappable`, palette tokens). The harness ships none of these components.
 - **With `void-frontend-design`**: its review pass includes the a11y dimension (contrast, keyboard, focus, 44px) and composes with this skill; `void-qa` drives the live browser.
 - **With `DESIGN.md`**: the design-system contract incorporates a11y constraints (produced by `impeccable document`/`init` or by hand).
 

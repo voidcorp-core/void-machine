@@ -8,11 +8,11 @@
 
 import * as p from '@clack/prompts';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cliVersion, findCoreSource } from '../lib/paths.js';
-import { CORE_PLUGIN_NAME, findPack, MARKETPLACE_REPO, type PackDescriptor } from '../lib/packs.js';
+import { MARKETPLACE_REPO } from '../lib/marketplace.js';
 import { marketplaceRepoFrom, readSettings, settingsPathFor } from '../lib/settings.js';
 import { ADAPTERS, adaptersFor } from '../lib/runtime-adapters.js';
 import { detectRuntimes, parseRuntimeArg, type Runtime } from '../lib/runtime.js';
@@ -75,8 +75,6 @@ async function runtimeAdd(rest: readonly string[]): Promise<void> {
   const sourceRoot = await findCoreSource();
   const settings = await readSettings(settingsPathFor(projectRoot));
   const marketplaceRepo = marketplaceRepoFrom(settings, MARKETPLACE_REPO);
-  const enabledPacks = await readEnabledPacks(projectRoot);
-  const enabledPlugins = [CORE_PLUGIN_NAME, ...enabledPacks.map((pk) => pk.name)];
   const pinVersion = cliVersion();
 
   banner('runtime add');
@@ -95,8 +93,6 @@ async function runtimeAdd(rest: readonly string[]): Promise<void> {
       stageRoot,
       installRoot: projectRoot,
       sourceRoot,
-      enabledPlugins,
-      enabledPacks,
       source: 'local' as const,
       marketplaceRepo,
       pinVersion,
@@ -120,7 +116,7 @@ async function runtimeAdd(rest: readonly string[]): Promise<void> {
     }
     // Adding a runtime does not publish doctrine. Refresh both document owners
     // against the already-published path, including a legacy Claude document.
-    await patchExistingRuntimeDocs(stageRoot, { enabledPlugins, enabledPacks, philosophyPath });
+    await patchExistingRuntimeDocs(stageRoot, { philosophyPath });
     const prepared = await prepareInstallCommit({
       projectRoot,
       stageRoot,
@@ -146,21 +142,4 @@ async function runtimeAdd(rest: readonly string[]): Promise<void> {
     line(`  ${failed ? c.red(label) : c.dim(label)}`);
   });
   footer(`${c.bold(`${PRODUCT_COMMAND} doctor`)} to verify`);
-}
-
-/** The packs already active in the project, read from .void/config.json. */
-async function readEnabledPacks(projectRoot: string): Promise<PackDescriptor[]> {
-  const configPath = join(projectRoot, '.void', 'config.json');
-  let config: { packs?: Record<string, string> } = {};
-  try {
-    config = JSON.parse(await readFile(configPath, 'utf8'));
-  } catch {
-    return [];
-  }
-  const packs: PackDescriptor[] = [];
-  for (const key of Object.keys(config.packs ?? {})) {
-    const found = findPack(key.replace(/^@voidcorp\//, ''));
-    if (found) packs.push(found);
-  }
-  return packs;
 }

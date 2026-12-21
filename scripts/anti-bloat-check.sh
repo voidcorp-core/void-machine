@@ -13,20 +13,21 @@ FAILED=0
 DESCRIPTION_TARGET=250
 DESCRIPTION_CAP=250
 # Aggregate budget for the skill listing the model sees: name plus description of every
-# skill not hidden by disable-model-invocation, core and packs. Claude Code fits its listing
+# skill not hidden by disable-model-invocation in the core catalogue. Claude Code fits its listing
 # into 1% of the context window, shared with every other plugin, and drops the descriptions
 # of the least-used skills beyond it. A ratchet: each unit that shrinks the catalogue lowers
-# it; nothing raises it. Target after the 9.0 rewrites: 6000 (adr:d27ece75).
-SKILL_LISTING_CAP=10380
+# it; nothing raises it. Target after the 9.0 rewrites: 6000 (adr:d27ece75), reached when the
+# stack packs retired (adr:64d81199).
+SKILL_LISTING_CAP=5911
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
 echo "anti-bloat-check"
 
-# Discover skill + hook files across core AND packs (the published surface),
+# Discover skill + hook files across core (the published surface),
 # excluding node_modules, build output, and the cli core-assets mirror.
 FIND_EXCL=(-not -path '*/node_modules/*' -not -path '*/dist/*' -not -path '*/core-assets/*')
-SKILL_FILES=$(find packages/core packages/packs -path '*/skills/*/SKILL.md' "${FIND_EXCL[@]}" 2>/dev/null || true)
-HOOK_FILES=$(find packages/core packages/packs -path '*/hooks/*.sh' "${FIND_EXCL[@]}" 2>/dev/null || true)
+SKILL_FILES=$(find packages/core -path '*/skills/*/SKILL.md' "${FIND_EXCL[@]}" 2>/dev/null || true)
+HOOK_FILES=$(find packages/core -path '*/hooks/*.sh' "${FIND_EXCL[@]}" 2>/dev/null || true)
 
 
 
@@ -48,7 +49,7 @@ if [[ -f "$PLUGIN_MANIFEST" ]] && command -v jq >/dev/null 2>&1; then
   done <<<"$WIRED"
 fi
 
-# Hook syntax (core + packs)
+# Hook syntax (core)
 echo "  shell syntax: all hooks"
 while IFS= read -r f; do
   [[ -n "$f" ]] || continue
@@ -58,7 +59,7 @@ while IFS= read -r f; do
   fi
 done <<<"$HOOK_FILES"
 
-# Frontmatter discovery budget (rule 4): skills (core + packs) + agents.
+# Frontmatter discovery budget (rule 4): core skills + agents.
 # Above-target descriptions remain valid, but the note keeps their catalogue
 # cost visible. Only the hard cap blocks the change.
 echo "  rule 4: frontmatter description target $DESCRIPTION_TARGET chars, hard cap $DESCRIPTION_CAP chars, skill listing cap $SKILL_LISTING_CAP chars"
@@ -90,7 +91,7 @@ done
 # (lowercase, hyphen-separated, no leading/trailing/double hyphen). A mismatch
 # breaks auto-discovery silently, so it is a hard gate.
 echo "  skill name == folder + naming convention"
-for f in packages/core/src/skills/*/SKILL.md packages/packs/*/src/skills/*/SKILL.md; do
+for f in packages/core/src/skills/*/SKILL.md; do
   [[ -e "$f" ]] || continue
   DIR=$(basename "$(dirname "$f")")
   NAME=$(awk '/^name:/{ sub(/^name: */,""); print; exit }' "$f" 2>/dev/null || true)

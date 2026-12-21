@@ -2,7 +2,7 @@
 
 Autopilot is optional. Its authority can now live in the project-owned, protected
 `.void/config.json`. Nothing installs, enables or migrates this block automatically.
-`init`, `update` and pack pin changes preserve it, even when its content is invalid;
+`init`, `update` and pin changes preserve it, even when its content is invalid;
 `init --force` refuses to overwrite unreadable JSON. Repair requires a deliberate edit.
 
 Only an explicit `autopilot` declaration with `schemaVersion: 3` and boolean `enabled`
@@ -101,7 +101,7 @@ summary limit remain. The full checkpoint path and non-authority notice survive 
 Project summary input/output no longer exposes `program`/`ProgramSignal` or offline programme
 unit counts. It retains local plan counts, Git and checkpoint observations; no remote counters
 are invented. CLI `autopilot/program` parsing/path exports and `ProgressLocator` are removed;
-authority types live in `autopilot/config`. Historical files and decisions are retained, not migrated by install/update/packs.
+authority types live in `autopilot/config`. Historical files and decisions are retained, not migrated by install/update.
 
 Before activating this retirement, acceptance requires real fresh Claude and Codex sessions on
 isolated candidate installations, with normal permissions. Installed hook subprocess tests prove

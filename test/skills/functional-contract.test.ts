@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 const raw = readFileSync(new URL('../../packages/core/src/skills/void-functional/SKILL.md', import.meta.url), 'utf8');
 const preset = JSON.parse(
-  readFileSync(new URL('../../packages/packs/pack-monorepo/src/tsconfig.strict.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../tsconfig.strict.json', import.meta.url), 'utf8'),
 ) as { compilerOptions: Record<string, unknown> };
 const prose = raw.replace(/^#+ .*$/gm, '').replace(/^\s*- /gm, '').replace(/\s+/g, ' ');
 const sentences = new Set(prose.split(/(?<=[.:;])\s+/));

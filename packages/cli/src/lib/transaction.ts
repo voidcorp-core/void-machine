@@ -79,7 +79,8 @@ function targetFor(projectRoot: string, relativePath: string): string {
   return target;
 }
 
-async function atomicWrite(target: string, content: Uint8Array, mode: number): Promise<void> {
+/** Write beside the target, then rename over it: a reader sees the old bytes or the new, never half. */
+export async function atomicWrite(target: string, content: Uint8Array, mode: number): Promise<void> {
   await mkdir(dirname(target), { recursive: true });
   const temporary = join(dirname(target), `.${basename(target)}.void-tx-${randomUUID()}`);
   try {

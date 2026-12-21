@@ -25,11 +25,9 @@ function ctxFor(projectRoot: string, pinVersion: string | undefined = '0.17.0'):
     stageRoot: projectRoot,
     installRoot: projectRoot,
     sourceRoot: CORE_ROOT,
-    enabledPlugins: ['harness'],
-    enabledPacks: [],
     source: 'local',
-    // A fork, deliberately: what this field still exists for is that add,
-    // remove, check and update never silently re-pin someone's fork or private
+    // A fork, deliberately: what this field still exists for is that
+    // check and update never silently re-pin someone's fork or private
     // mirror onto the default repo. Naming the retired catalog here described a
     // repository that no longer exists.
     marketplaceRepo: 'acme/void-machine-fork',

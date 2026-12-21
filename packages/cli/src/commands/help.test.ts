@@ -1,11 +1,11 @@
 // The help text is the CLI's front door. The audit (issue #69) found it named
-// the core plugin `void` (real: `harness`) and listed 2 of 6 packs. These
-// invariants keep it honest against the single source of truth in packs.ts.
+// the core plugin `void` (real: `harness`). These invariants keep it honest
+// against the single source of truth in marketplace.ts.
 
 import { describe, expect, it, vi } from 'vitest';
 import { PRODUCT_IDENTITY } from '@voidcorp/hook-runner';
 import { printHelp } from './help.js';
-import { CORE_PLUGIN_NAME, PACKS } from '../lib/packs.js';
+import { CORE_PLUGIN_NAME } from '../lib/marketplace.js';
 
 function capture(): string {
   let out = '';
@@ -26,11 +26,10 @@ describe('printHelp', () => {
     expect(out).not.toMatch(/^\s*void\s+core/m);
   });
 
-  it('lists every real pack from packs.ts', () => {
+  it('offers no pack: the whole catalogue installs', () => {
     const out = capture();
-    for (const pack of PACKS) {
-      expect(out).toContain(pack.name);
-    }
+    expect(out).not.toMatch(/--pack\b|harness-[a-z]+/);
+    expect(out).not.toMatch(/^\s+(?:add|remove|list)\s/m);
   });
 
   it('leads with the public account-free npx install (supersedes marketplace-only, 2026-07-21)', () => {

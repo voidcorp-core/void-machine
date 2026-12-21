@@ -24,8 +24,6 @@ Facts checked against the versions named; recheck the installed version before r
   The inlined values stay fixed when the build is promoted.
 - The Edge runtime can read environment variables; it is not limited to public ones. Use a
   runtime-specific server module when capabilities differ.
-- The `no-process-env-in-app` hook catches some direct reads outside the configuration module.
-  Its lexical scope proves neither full coverage nor correct runtime validation.
 
 ## Rate limits (Upstash Ratelimit)
 

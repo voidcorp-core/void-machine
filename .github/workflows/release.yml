@@ -149,8 +149,10 @@ jobs:
           RELEASE_COMMIT: ${{ steps.resolve.outputs.release_commit }}
         run: |
           pnpm version:check
-          pnpm --filter @voidcorp/pack-monorepo build
-          pnpm --filter @voidcorp/pack-nextjs build
+          # Republishing a tag cut before the stack packs retired (8.0.1 and older)
+          # still needs their builds before typecheck; a newer tree has no packs.
+          if [ -d packages/packs/pack-monorepo ]; then pnpm --filter @voidcorp/pack-monorepo build; fi
+          if [ -d packages/packs/pack-nextjs ]; then pnpm --filter @voidcorp/pack-nextjs build; fi
           pnpm typecheck
           pnpm test
           node "$CONTROL_ROOT/scripts/prepare-release-artifact.mjs" check

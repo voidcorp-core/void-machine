@@ -133,8 +133,6 @@ const SECURITY_STACK: Record<string, string[]> = {
     'The Edge runtime can read environment variables;',
     'it is not limited to public ones.',
     'Use a runtime-specific server module when capabilities differ.',
-    'The `no-process-env-in-app` hook catches some direct reads outside the configuration module.',
-    'Its lexical scope proves neither full coverage nor correct runtime validation.',
   ],
   'Rate limits (Upstash Ratelimit)': [
     'The sliding window is approximate: it estimates the previous window and allows some burst.',
@@ -169,7 +167,7 @@ const OBSERVABILITY_STACK: Record<string, string[]> = {
   ],
   'Sources': [
     'Next.js 16.5.0 docs (instrumentation file conventions).',
-    'Distilled from the retired pack-nextjs skill void-instrumentation-setup.',
+    'Distilled from the retired pack-nextjs instrumentation skill.',
   ],
 };
 

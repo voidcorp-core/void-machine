@@ -4,7 +4,7 @@
 import { existsSync } from 'node:fs';
 import { lstat, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { CORE_PLUGIN_NAME, MARKETPLACE_NAME, MARKETPLACE_REPO, PACKS } from '../lib/packs.js';
+import { CORE_PLUGIN_NAME, MARKETPLACE_NAME, MARKETPLACE_REPO } from '../lib/marketplace.js';
 import { remedyPrefix, resolveProjectRoots } from '../lib/project-roots.js';
 import { readSettings, settingsPathFor } from '../lib/settings.js';
 import {
@@ -20,11 +20,11 @@ import { readInstallReceipt } from '../lib/receipts.js';
 import { INSTALL_MANIFEST_PATH, readInstallManifest } from '../lib/install-manifest.js';
 import { publishedVersionCheck } from '../lib/freshness-check.js';
 import { updateRouteFor } from './update.js';
+import { describeLegacyPacks, hasLegacyPacks, hasRemovableLegacyPacks, observeLegacyPacks } from '../lib/legacy-packs.js';
 
 
 interface LocalConfig {
   readonly core?: string;
-  readonly packs?: Record<string, string>;
 }
 
 /** The three reads `check` makes of the marketplace, `gh` by default. */
@@ -64,7 +64,15 @@ export async function check(args: readonly string[], options: CheckOptions = {})
   const hasManifest = existsSync(join(installRoot, INSTALL_MANIFEST_PATH));
   const unknownChannel = receipt === undefined && !hasManifest && await receiptEvidenceExists(installRoot);
   const route = updateRouteFor(receipt, hasManifest);
+  // What the retired stack packs left behind is not "up to date", whatever the pins say.
+  const legacy = await observeLegacyPacks(installRoot);
   banner('check');
+  if (hasLegacyPacks(legacy)) {
+    status(`retired pack state remains: ${describeLegacyPacks(legacy)}`, 'warn');
+    line(c.dim(hasRemovableLegacyPacks(legacy)
+      ? `${where}${PRODUCT_COMMAND} update removes what the harness recorded`
+      : 'not provably installed by the harness: remove it by hand if unused'));
+  }
   if (unknownChannel) {
     status('unknown (install receipt is unreadable or invalid; installation channel cannot be established)', 'warn');
     if (!doctrine) return;
@@ -105,7 +113,11 @@ export async function check(args: readonly string[], options: CheckOptions = {})
 
   if (route !== 'marketplace' || unknownChannel) return;
 
-  if (drift > 0) {
+  if (hasLegacyPacks(legacy)) {
+    footer(hasRemovableLegacyPacks(legacy)
+      ? `${c.yellow('retired pack state')} ${glyph.emdash} run ${where}${c.bold(`${PRODUCT_COMMAND} update`)}`
+      : `${c.yellow('retired pack state')} ${glyph.emdash} ${c.dim('left for you to remove by hand')}`);
+  } else if (drift > 0) {
     footer(
       `${c.yellow(`${drift} plugin${drift > 1 ? 's' : ''} behind`)} ${glyph.emdash} run ${where}${c.bold(
         `${PRODUCT_COMMAND} update`,
@@ -155,9 +167,6 @@ function reportVersionDrift(
   const localVersions: Record<string, string | undefined> = {
     [CORE_PLUGIN_NAME]: local.core,
   };
-  for (const pack of PACKS) {
-    localVersions[pack.name] = local.packs?.[`@voidcorp/${pack.name}`];
-  }
 
   let drift = 0;
 

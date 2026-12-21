@@ -29,9 +29,9 @@ describe('pinnedCoordinates', () => {
       ref: 'HEAD',
     });
     // trailing slash tolerated, and the marketplace root maps to an empty basePath
-    expect(pinnedCoordinates('./packages/packs/pack-nextjs/', MKT)).toEqual({
+    expect(pinnedCoordinates('./packages/core/dist/', MKT)).toEqual({
       repo: MKT,
-      basePath: 'packages/packs/pack-nextjs/',
+      basePath: 'packages/core/dist/',
       ref: 'HEAD',
     });
   });

@@ -117,15 +117,17 @@ describe('doctor', () => {
     expect(out).not.toContain('gh CLI');
   });
 
-  it('checks local pack assets against config instead of marketplace settings', async () => {
-    await init(['--runtime', 'claude', '--pack', 'nextjs', '--no-interactive']);
+  it('judges no pack coherence: a retired pack pin left in the config is not a finding', async () => {
+    await init(['--runtime', 'claude', '--no-interactive']);
+    const configPath = join(dir, '.void', 'config.json');
+    const config = JSON.parse(readFileSync(configPath, 'utf8'));
+    writeFileSync(configPath, JSON.stringify({ ...config, packs: { '@voidcorp/harness-nextjs': '^3.0.0' } }));
     output = '';
 
     const out = await runDoctor();
 
-    expect(out).toContain('packs coherence');
-    expect(out).toContain('local pack assets match');
-    expect(out).not.toContain('pinned in config but not enabled');
+    expect(out).not.toContain('packs coherence');
+    expect(out).toContain('valid JSON + schema');
   });
 
   // The doctrine file is created once from a template and its own first lines

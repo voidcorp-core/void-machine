@@ -7,13 +7,18 @@ import {
   mkdtempSync,
   readFileSync,
   realpathSync,
+  renameSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { INSTALL_RECEIPT_PATH, type InstallReceipt } from '../lib/receipts.js';
+import { buildInstallManifest, INSTALL_MANIFEST_PATH, readInstallManifest, sha256Of } from '../lib/install-manifest.js';
+import { V8_PACK_SKILLS } from '../lib/legacy-packs.js';
+import { RETIRED_PACK_PLUGINS } from '../lib/marketplace.js';
+import { encodeReceipt, INSTALL_RECEIPT_PATH, type InstallReceipt, parseReceipt } from '../lib/receipts.js';
 import { sourceRepoVerdict } from './init.js';
 import {
   completeOwnership,
@@ -40,18 +45,16 @@ describe('update routing', () => {
 });
 
 describe('localInitArgs', () => {
-  it('carries the recorded runtimes and the selected packs', () => {
-    const args = localInitArgs(receipt('local'), ['monorepo', 'react'], { force: false });
+  it('carries the recorded runtimes and selects no pack', () => {
+    const args = localInitArgs(receipt('local'), { force: false });
 
     expect(args).toContain('--no-interactive');
-    expect(args).toContain('--replace-packs');
     expect(args.join(' ')).toContain('--runtime codex');
-    expect(args.join(' ')).toContain('--pack monorepo');
-    expect(args.join(' ')).toContain('--pack react');
+    expect(args.join(' ')).not.toMatch(/--(?:replace-)?packs?\b/);
   });
 
   it('does not force by default', () => {
-    expect(localInitArgs(receipt('local'), [], { force: false })).not.toContain('--force');
+    expect(localInitArgs(receipt('local'), { force: false })).not.toContain('--force');
   });
 
   /**
@@ -62,7 +65,7 @@ describe('localInitArgs', () => {
    * printed it. An instruction that cannot be followed is worse than none.
    */
   it('forwards --force so the remedy it prints can actually be applied', () => {
-    expect(localInitArgs(receipt('local'), [], { force: true })).toContain('--force');
+    expect(localInitArgs(receipt('local'), { force: true })).toContain('--force');
   });
 
   /**
@@ -73,7 +76,7 @@ describe('localInitArgs', () => {
    * effect of unblocking two hook files.
    */
   it('carries --preserve-doctrine alongside --force, since they answer different things', () => {
-    const args = localInitArgs(receipt('local'), [], { force: true, preserveDoctrine: true });
+    const args = localInitArgs(receipt('local'), { force: true, preserveDoctrine: true });
     expect(args).toContain('--force');
     expect(args).toContain('--preserve-doctrine');
     expect(sourceRepoVerdict({ isSourceRepo: true, force: true, preserveDoctrine: true }))
@@ -254,8 +257,8 @@ describe('update on a marketplace install that predates the receipt', () => {
   /**
    * A `gh` that answers `gh api repos/<repo>/contents/<path>` from this
    * checkout, so the marketplace route runs against the real catalog and the
-   * real core plugin.json without a network or an account. Nothing else of
-   * `gh` is imitated: the route asks for two files and stops.
+   * real core plugin.json without a network or an account. Beyond that it only
+   * reports itself installed and authenticated, which `init` checks first.
    */
   function fakeGhOnPath(): string {
     const bin = mkdtempSync(join(tmpdir(), 'update-gh-'));
@@ -264,6 +267,7 @@ describe('update on a marketplace install that predates the receipt', () => {
       script,
       [
         '#!/bin/sh',
+        'if [ "$1" = "--version" ] || [ "$1" = "auth" ]; then exit 0; fi',
         'for argument in "$@"; do target="$argument"; done',
         'path=$(printf %s "$target" | sed -e "s|^repos/[^/]*/[^/]*/contents/||" -e "s|?.*$||")',
         `exec cat "${REPO}/$path"`,
@@ -324,6 +328,143 @@ describe('update on a marketplace install that predates the receipt', () => {
     expect(after.out).not.toMatch(/^\s+installed\s+\//m);
     expect(after.out).toMatch(/project config\s+valid JSON \+ schema/);
     expect(after.out).toMatch(/doctrine files\s+PHILOSOPHY\.md \+ PROJECT-DOCTRINE\.md present/);
+  });
+
+  /**
+   * An 8.0.1-shaped marketplace install on both runtimes with every pack: the
+   * config pins them, settings enable their plugins, and the install staged all
+   * 28 pack skills for Codex and recorded them in the receipt and the manifest.
+   * Beside them: a project skill named like a bare pack skill with its own
+   * notes, a pack file edited after install, and another voidcorp plugin.
+   */
+  function legacyInstall(project: string, env: NodeJS.ProcessEnv, repo: string): void {
+    const init = run('init --marketplace --runtime both --no-interactive', project, env);
+    expect(init.code, init.out).toBe(0);
+    const recorded: { path: string; sha256: string; mode: number }[] = [];
+    for (const name of V8_PACK_SKILLS) {
+      const path = `.agents/skills/${name}/SKILL.md`;
+      mkdirSync(join(project, '.agents/skills', name), { recursive: true });
+      const body = `---\nname: ${name}\ndescription: pack skill\n---\n`;
+      writeFileSync(join(project, path), body);
+      chmodSync(join(project, path), 0o644);
+      recorded.push({ path, sha256: sha256Of(body), mode: 0o644 });
+    }
+    const manifest = readInstallManifest(project);
+    if (manifest === undefined) throw new Error('init wrote no manifest');
+    const manifestBody = `${JSON.stringify(buildInstallManifest(manifest.version,
+      [...manifest.files, ...recorded], manifest.projectDoctrineTemplateSha256), null, 2)}\n`;
+    writeFileSync(join(project, INSTALL_MANIFEST_PATH), manifestBody);
+    const receipt = parseReceipt(readFileSync(join(project, INSTALL_RECEIPT_PATH), 'utf8'));
+    if (receipt === undefined) throw new Error('init wrote no receipt');
+    writeFileSync(join(project, INSTALL_RECEIPT_PATH), encodeReceipt({ ...receipt, files: [
+      ...receipt.files.map((file) => file.path === INSTALL_MANIFEST_PATH ? { ...file, sha256: sha256Of(manifestBody) } : file),
+      ...recorded,
+    ] }));
+    writeFileSync(join(project, '.agents/skills/void-form-pattern/SKILL.md'), '---\nname: void-form-pattern\ndescription: edited\n---\nmine\n');
+    mkdirSync(join(project, '.agents/skills/server-action'), { recursive: true });
+    writeFileSync(join(project, '.agents/skills/server-action/SKILL.md'), '---\nname: server-action\ndescription: ours\n---\n');
+    writeFileSync(join(project, '.agents/skills/server-action/notes.md'), 'project notes\n');
+    const config = JSON.parse(readFileSync(join(project, '.void/config.json'), 'utf8'));
+    writeFileSync(join(project, '.void/config.json'), JSON.stringify({ ...config, packs: Object.fromEntries(
+      RETIRED_PACK_PLUGINS.map((name) => [`@voidcorp/${name}`, '^8.0.1'])) }));
+    const settings = JSON.parse(readFileSync(join(project, '.claude/settings.json'), 'utf8'));
+    writeFileSync(join(project, '.claude/settings.json'), JSON.stringify({
+      ...settings,
+      extraKnownMarketplaces: { voidcorp: { source: { source: 'github', repo } } },
+      enabledPlugins: { ...settings.enabledPlugins, 'forge@voidcorp': true,
+        ...Object.fromEntries(RETIRED_PACK_PLUGINS.map((name) => [`${name}@voidcorp`, true])) },
+    }));
+  }
+
+  const retiredPaths = (files: readonly { path: string }[]): string[] =>
+    files.map((file) => file.path).filter((path) => V8_PACK_SKILLS.some((name) => path.startsWith(`.agents/skills/${name}/`)));
+
+  it('retires only what the 8.0.1 records prove, keeps the records consistent, and reports the rest', () => {
+    const project = mkdtempSync(join(tmpdir(), 'update-legacy-packs-'));
+    const env = { ...process.env, PATH: fakeGhOnPath() };
+    legacyInstall(project, env, PRODUCT_IDENTITY.repositorySlug);
+
+    const before = run('check', project, env);
+    expect(before.out).toContain('retired pack state');
+    expect(before.out).not.toContain('all up to date');
+
+    // A personal copy, reached through a symlink where the installed folder was:
+    // its bytes still match the records, and it is not the harness's to delete.
+    const personal = mkdtempSync(join(tmpdir(), 'personal-skills-'));
+    renameSync(join(project, '.agents/skills/void-server-action'), join(personal, 'void-server-action'));
+    symlinkSync(join(personal, 'void-server-action'), join(project, '.agents/skills/void-server-action'));
+
+    const updated = run('update --pins-only', project, env);
+    expect(updated.code, updated.out).toBe(0);
+
+    const kept = ['void-form-pattern', 'void-server-action'];
+    for (const name of V8_PACK_SKILLS.filter((skill) => !kept.includes(skill))) {
+      expect(existsSync(join(project, '.agents/skills', name)), name).toBe(false);
+    }
+    expect(readFileSync(join(project, '.agents/skills/void-form-pattern/SKILL.md'), 'utf8')).toContain('mine');
+    expect(existsSync(join(personal, 'void-server-action/SKILL.md'))).toBe(true);
+    expect(readFileSync(join(project, '.agents/skills/server-action/notes.md'), 'utf8')).toBe('project notes\n');
+    expect(existsSync(join(project, '.agents/skills/server-action/SKILL.md'))).toBe(true);
+    expect(existsSync(join(project, '.agents/skills/void-tdd/SKILL.md'))).toBe(true);
+    expect(JSON.parse(readFileSync(join(project, '.void/config.json'), 'utf8'))).not.toHaveProperty('packs');
+    const plugins = JSON.parse(readFileSync(join(project, '.claude/settings.json'), 'utf8')).enabledPlugins;
+    expect(plugins).toEqual({ 'harness@voidcorp': true, 'forge@voidcorp': true });
+
+    const receipt = parseReceipt(readFileSync(join(project, INSTALL_RECEIPT_PATH), 'utf8'));
+    const manifest = readInstallManifest(project);
+    expect(retiredPaths(receipt?.files ?? [{ path: 'unreadable receipt/' }])).toEqual([]);
+    expect(retiredPaths(manifest?.files ?? [{ path: 'unreadable manifest/' }])).toEqual([]);
+    expect(receipt?.files.find((file) => file.path === INSTALL_MANIFEST_PATH)?.sha256)
+      .toBe(sha256Of(readFileSync(join(project, INSTALL_MANIFEST_PATH))));
+
+    const doctor = run('doctor --no-remote', project, env);
+    expect(doctor.out).not.toMatch(/receipt.*missing|differ from manifest/i);
+    expect(doctor.out).toMatch(/assets match manifest/);
+    expect(doctor.out).toMatch(/every file receipt \S+ recorded is on disk/);
+    expect(doctor.out).toMatch(/retired packs.*void-form-pattern.*server-action/);
+
+    const after = run('check', project, env);
+    expect(after.out).toContain('retired pack state');
+    expect(after.out).toContain('remove by hand');
+    expect(after.out).not.toContain('update removes');
+  });
+
+  it('deletes no pack file when the install records cannot be written', () => {
+    const project = mkdtempSync(join(tmpdir(), 'update-legacy-readonly-'));
+    const env = { ...process.env, PATH: fakeGhOnPath() };
+    legacyInstall(project, env, PRODUCT_IDENTITY.repositorySlug);
+    // The manifest's folder refuses new entries, so its atomic rewrite fails.
+    chmodSync(join(project, '.void'), 0o555);
+    let updated: { code: number; out: string };
+    try {
+      updated = run('update --pins-only', project, env);
+    } finally {
+      chmodSync(join(project, '.void'), 0o755);
+    }
+
+    expect(updated.code, updated.out).toBe(1);
+    expect(updated.out).toContain('no pack file removed');
+    for (const name of V8_PACK_SKILLS) {
+      expect(existsSync(join(project, '.agents/skills', name, 'SKILL.md')), name).toBe(true);
+    }
+    const receipt = parseReceipt(readFileSync(join(project, INSTALL_RECEIPT_PATH), 'utf8'));
+    expect(retiredPaths(receipt?.files ?? [])).toHaveLength(V8_PACK_SKILLS.length);
+    expect(retiredPaths(readInstallManifest(project)?.files ?? [])).toHaveLength(V8_PACK_SKILLS.length);
+  });
+
+  it('keeps the retired plugins of a private voidcorp marketplace, and reports them', () => {
+    const project = mkdtempSync(join(tmpdir(), 'update-legacy-private-'));
+    const env = { ...process.env, PATH: fakeGhOnPath() };
+    legacyInstall(project, env, 'acme/private');
+
+    const updated = run('update --pins-only', project, env);
+    expect(updated.code, updated.out).toBe(0);
+
+    const plugins = JSON.parse(readFileSync(join(project, '.claude/settings.json'), 'utf8')).enabledPlugins;
+    for (const name of RETIRED_PACK_PLUGINS) expect(plugins[`${name}@voidcorp`], name).toBe(true);
+    expect(plugins['forge@voidcorp']).toBe(true);
+    expect(run('check', project, env).out).toMatch(/non-official voidcorp marketplace/);
+    expect(run('doctor --no-remote', project, env).out).toMatch(/retired packs.*non-official/);
   });
 
   it('previews and then retires the obsolete registry through update', () => {

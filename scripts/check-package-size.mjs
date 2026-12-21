@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { withCliArtifact } from '../packages/cli/scripts/conformance-artifact.mjs';
 import { PRODUCT_IDENTITY } from './product-identity.mjs';
 
-// CLI only: the release workflow does not publish internal workspace packs.
+// CLI only: the release workflow does not publish internal workspace packages.
 // DEV-1143: the real post-retirement pnpm archive is 914,621 bytes.
 // 1.1 MB leaves about 20% headroom and still catches accidental doubling.
 export const PACKAGE_LIMITS = Object.freeze({ [PRODUCT_IDENTITY.packageName]: 1_100_000 });

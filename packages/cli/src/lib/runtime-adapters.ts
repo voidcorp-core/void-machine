@@ -52,9 +52,7 @@ import {
   CORE_PLUGIN_NAME,
   enabledPluginsKey,
   MARKETPLACE_NAME,
-  type PackDescriptor,
-  packDirForName,
-} from './packs.js';
+} from './marketplace.js';
 import { hookHealthIssues, locatePluginDir } from './plugin-cache.js';
 import { type CheckResult, checkGh, checkMarketplaceAccess } from './prerequisites.js';
 import { detectRuntimes, type Runtime } from './runtime.js';
@@ -86,8 +84,6 @@ export interface RuntimeWireContext {
   /** Where the harness is installed, as opposed to where this run stages it. */
   readonly installRoot: string;
   readonly sourceRoot: string;
-  readonly enabledPlugins: readonly string[];
-  readonly enabledPacks: readonly PackDescriptor[];
   readonly source: InstallSource;
   readonly marketplaceRepo: string;
   /** undefined when the Claude marketplace pin could not be resolved (offline). */
@@ -297,20 +293,14 @@ const claudeAdapter: RuntimeAdapter = {
     const existing = read.kind === 'present' ? read.settings : {};
     let status: string;
     let nextSteps: string[];
-    const packDirs = ctx.enabledPacks
-      .map((pack) => packDirForName(pack.name))
-      .filter((directory): directory is string => directory !== undefined);
     let merged: ClaudeSettings;
     if (ctx.source === 'local') {
-      const assets = await wireClaudeLocalAssets(ctx.stageRoot, ctx.sourceRoot, packDirs);
+      const assets = await wireClaudeLocalAssets(ctx.stageRoot, ctx.sourceRoot);
       merged = mergeLocalSettings(existing, assets.hookConfiguration);
       status = `settings.json + ${assets.skills} skills + ${assets.agents} agents + ${assets.hooks} hooks wired locally`;
       nextSteps = ['restart Claude Code (project-local skills and agents load on session start)'];
     } else {
-      merged = mergeSettings(existing, {
-        enabledPlugins: ctx.enabledPlugins,
-        marketplaceRepo: ctx.marketplaceRepo,
-      });
+      merged = mergeSettings(existing, { marketplaceRepo: ctx.marketplaceRepo });
       status = `settings.json: extraKnownMarketplaces.${MARKETPLACE_NAME} + enabledPlugins merged`;
       nextSteps = [
         'restart Claude Code (skills load on session start)',
@@ -341,8 +331,6 @@ const claudeAdapter: RuntimeAdapter = {
     const docResult = ctx.preserveDoctrineDoc === true
       ? 'preserved' as const
       : await patchRuntimeDoc(ctx.stageRoot, 'claude', {
-          enabledPlugins: ctx.enabledPlugins,
-          enabledPacks: ctx.enabledPacks,
           channel: ctx.source,
         });
     return {
@@ -481,13 +469,11 @@ const codexAdapter: RuntimeAdapter = {
   async wire(ctx) {
     const staged = await wireCodexFloor(ctx.stageRoot, ctx.sourceRoot);
     // For Codex we materialize the skills into .agents/skills (its directory-
-    // convention discovery) rather than a marketplace fetch — core skills plus the
-    // skills of every activated pack (marketplace name harness-<x> maps to the
-    // source dir pack-<x>). The native Codex plugin channel was evaluated and
-    // declined (decision log, `codex-plugin-channel-declined`): one surface per
-    // runtime, and no marketplace dependency to install.
-    const packDirs = ctx.enabledPacks.map((p) => packDirForName(p.name)).filter((d): d is string => d !== undefined);
-    const skills = await wireCodexSkills(ctx.stageRoot, ctx.sourceRoot, packDirs);
+    // convention discovery) rather than a marketplace fetch: the whole catalogue.
+    // The native Codex plugin channel was evaluated and declined (decision log,
+    // `codex-plugin-channel-declined`): one surface per runtime, and no
+    // marketplace dependency to install.
+    const skills = await wireCodexSkills(ctx.stageRoot, ctx.sourceRoot);
     // Both the five authored critics and the canonical v3 specialists compile
     // into native project-agent TOML. Skills remain a separate inline teaching
     // surface and never impersonate fresh-context agents.
@@ -495,8 +481,6 @@ const codexAdapter: RuntimeAdapter = {
     const docResult = ctx.preserveDoctrineDoc === true
       ? 'preserved' as const
       : await patchRuntimeDoc(ctx.stageRoot, 'codex', {
-          enabledPlugins: ctx.enabledPlugins,
-          enabledPacks: ctx.enabledPacks,
           channel: ctx.source,
         });
     return {

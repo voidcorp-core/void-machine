@@ -44,10 +44,11 @@ Every webhook handler does FOUR things, IN THIS ORDER:
 3. **Handle the event** (business logic)
 4. **Mark idempotency key as completed** (or release on failure for retry)
 
-The `pack-nextjs` provides a `withWebhookSafety()` wrapper:
+Keep the four steps in one `withWebhookSafety()` wrapper the project owns, beside its
+`IdempotencyStore` port:
 
 ```typescript
-import { withWebhookSafety } from '@voidcorp/pack-nextjs/async';
+import { withWebhookSafety } from './webhook-safety';
 
 const handleWebhook = withWebhookSafety({
   verify: (req) => verifyStripeSignature(req, env.STRIPE_WEBHOOK_SECRET),
@@ -72,7 +73,7 @@ the provider SDK adapter passed as `verify`; it runs before any claim or busines
 The verifier must use the provider SDK's authenticated delivery metadata and freshness policy.
 For Stripe, check the signed delivery timestamp through its SDK; do not reject an old
 business event merely because its creation time is old. Retries are new signed deliveries.
-The wrapper has no `replayWindowMs` option and supplies no universal five-minute policy.
+Give the wrapper no `replayWindowMs` option and no universal five-minute policy.
 A verifier failure is rejected before deduplication or business handling. Providers without
 a signed timestamp require their documented replay/deduplication policy, not a fabricated
 timestamp check. See the provider references in this skill's `.source`.
@@ -93,7 +94,7 @@ Load only the provider you actually use; these are conditional differences, not 
 | GitHub | Verify its signature contract and retain the delivery ID. Failed deliveries are not automatically retried; arrange recovery from delivery records. |
 | Internal sender | Specify authenticated metadata, stable key, replay policy, acknowledgment and retry owner together. A key merely seen is not completion. |
 
-The shipped wrapper returns 400 for verifier failure, 500 for handler/store failure,
+The wrapper returns 400 for verifier failure, 500 for handler/store failure,
 and 200 for completed work or a completed duplicate. Preserve its typed status/body.
 Pending claims and uncertain completion never become successful duplicate responses.
 
@@ -113,7 +114,7 @@ status with a universal retry instruction: provider behavior decides redelivery.
 
 ## Idempotency keys — port + store
 
-The exported `IdempotencyStore` in `@voidcorp/pack-nextjs/async` owns this contract:
+The project's `IdempotencyStore` port owns this contract:
 
 - `tryClaim` atomically claims a new key. `already-processed` means **completed**, never
   merely received or in progress. A pending claim returns a retryable store error.
@@ -126,13 +127,13 @@ The exported `IdempotencyStore` in `@voidcorp/pack-nextjs/async` owns this contr
   event key. After an uncertain completion, a retry may execute the handler again.
 
 Do not implement deduplication as "inbox row exists → acknowledge": an unfinished row
-must remain retryable. Keep this contract at the existing wrapper and durable adapter boundary.
+must remain retryable. Keep this contract at the wrapper and durable adapter boundary.
 
 ### Deduplication retention
 
 Choose retention from the provider's automatic and manual redelivery windows and the
-business invariant. The wrapper passes `dedupTtlMs` (default seven days) to the
-store; the durable adapter must enforce that retention. Override it when the
+business invariant. Have the wrapper pass a `dedupTtlMs` (seven days is a common default)
+to the store; the durable adapter must enforce that retention. Override it when the
 provider contract or business invariant requires a longer window.
 
 ---
@@ -170,7 +171,7 @@ await db.transaction(async (tx) => {
 
 If the transaction commits, the event is durable. If it fails, neither happened. The dispatcher retries the publish until success.
 
-The consumer owns the outbox schema and dispatcher; neither pack ships them.
+The consumer owns the outbox schema and dispatcher; the harness ships neither.
 Use `void-migrations` for schema changes. Bound dispatch attempts and retain failed
 publications for recovery; an outbox still requires idempotent downstream effects.
 
@@ -247,12 +248,12 @@ The harness ships no `withJobSafety` or `withCronSafety` implementation.
 
 ## Verification and composition
 
-Reuse the shipped webhook contract tests and the canonical example above when unchanged.
+Test the project's wrapper against the four-step contract: verify, claim, handle, mark or release.
 For a new provider adapter, exercise its official verifier with local fictitious secrets and
 payloads: valid signature, modified body and expired signed delivery where supported.
 For a durable store, test concurrent claims, restart recovery and effect success followed by
 uncertain completion on the actual storage. Memory fixtures do not prove durable acceptance.
-A retained SDK example must compile against the selected version; no unshipped wrapper example.
+A retained SDK example must compile against the selected version.
 
 - `void-security` owns input validation, authorization and secret handling.
 - `void-functional` owns typed states and errors; `void-architecture` owns adapter boundaries.

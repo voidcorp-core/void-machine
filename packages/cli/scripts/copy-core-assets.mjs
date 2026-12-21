@@ -3,7 +3,7 @@
 // Sources are versioned src assets; the hook bundle is an explicit built dependency.
 import { cp, mkdir, readdir, rm, stat, readFile, writeFile, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tsImport } from 'tsx/esm/api';
 
@@ -11,12 +11,35 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const PACKAGES = resolve(HERE, '../..');
 const SOURCE = join(PACKAGES, 'core/src');
 const CORE = join(PACKAGES, 'core/dist');
-const PACKS = join(PACKAGES, 'packs');
-const args = process.argv.slice(2);
-const check = args.includes('--check');
-const packIndex = args.indexOf('--pack');
-const onlyPack = packIndex < 0 ? undefined : args[packIndex + 1];
-const destination = args.find((arg, index) => !arg.startsWith('--') && (packIndex < 0 || index !== packIndex + 1));
+const USAGE = 'usage: copy-core-assets.mjs [<absolute destination>] [--check]';
+
+/**
+ * The only accepted shapes: no argument, `--check`, and one absolute destination.
+ * The destination is emptied before it is refilled, so a retired option such as
+ * `--pack pack-monorepo` must never fall through as a relative destination: it
+ * would delete `<cwd>/pack-monorepo`. Refused before anything is read or removed.
+ */
+function parseCopyArguments(argv) {
+  const options = argv.filter((arg) => arg.startsWith('-'));
+  const positional = argv.filter((arg) => !arg.startsWith('-'));
+  const unknown = options.filter((arg) => arg !== '--check');
+  if (unknown.length > 0) throw new Error(`unknown option ${unknown.join(', ')}. ${USAGE}`);
+  if (positional.length > 1) throw new Error(`one destination at most, got ${positional.length}. ${USAGE}`);
+  const [destination] = positional;
+  if (destination !== undefined && !isAbsolute(destination)) {
+    throw new Error(`destination must be an absolute path, got ${destination}. ${USAGE}`);
+  }
+  return { check: options.includes('--check'), destination };
+}
+
+let parsed;
+try {
+  parsed = parseCopyArguments(process.argv.slice(2));
+} catch (error) {
+  process.stderr.write(`copy-core-assets: ${error.message}\n`);
+  process.exit(2);
+}
+const { check, destination } = parsed;
 const TARGET = resolve(destination ?? join(PACKAGES, 'cli/dist/core-assets'));
 
 const SHIPPED = new Map([
@@ -27,7 +50,7 @@ const SHIPPED = new Map([
   ['agents', 'the specialist agent definitions each runtime stages'],
   ['codex', 'the Codex safety floor (hooks.json)'],
   ['contract-history', 'immutable released contracts required by declared open-mission migrations'],
-  ['data', 'portable product and stack descriptors consumed by the runtime'],
+  ['data', 'portable product descriptors consumed by the runtime'],
   ['enforce', 'the enforcement floor configuration'],
   ['hooks', 'the runtime hook bundle a consumer executes'],
   ['modules', 'extension point `install --global` copies when present'],
@@ -48,25 +71,12 @@ async function assembleCore(target) {
   const undeclared = (await readdir(SOURCE)).filter((entry) => !SHIPPED.has(entry));
   if (undeclared.length > 0) throw new Error(`Undeclared core delivery: ${undeclared.join(', ')}`);
   await copy(SOURCE, target);
-  const { buildStackCatalog } = await tsImport('../src/lib/stack-catalog.ts', import.meta.url);
-  const catalog = await buildStackCatalog(PACKAGES);
-  await writeFile(join(target, 'data/stack-catalog.json'), `${JSON.stringify(catalog, undefined, 2)}\n`);
   await copy(join(CORE, 'hooks/_void-hook.mjs'), join(target, 'hooks/_void-hook.mjs'));
   const { loadSpecialists } = await tsImport('../src/lib/specialists/load.ts', import.meta.url);
   const { compileClaudeSpecialist } = await tsImport('../src/lib/specialists/compile-claude.ts', import.meta.url);
   for (const contract of await loadSpecialists(SOURCE)) {
     const compiled = compileClaudeSpecialist(contract);
     await writeFile(join(target, 'agents', `${compiled.name}.md`), compiled.content);
-  }
-}
-
-const PACK_ASSETS = ['.claude-plugin', 'skills', 'hooks', 'claude', 'tsconfig.strict.json'];
-async function assemblePack(name, target) {
-  const source = join(PACKS, name, 'src');
-  for (const entry of PACK_ASSETS) {
-    try { await stat(join(source, entry)); }
-    catch (error) { if (error.code === 'ENOENT') continue; throw error; }
-    await copy(join(source, entry), join(target, entry));
   }
 }
 
@@ -106,38 +116,11 @@ async function publish(expected, actual) {
 
 const temporary = await mkdtemp(join(tmpdir(), 'assembly-'));
 try {
-  const names = (await readdir(PACKS, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name);
-  if (onlyPack !== undefined && !names.includes(onlyPack)) throw new Error(`Unknown pack: ${onlyPack}`);
-  for (const name of onlyPack === undefined ? names : [onlyPack]) {
-    const assembled = join(temporary, 'packs', name);
-    await assemblePack(name, assembled);
-    if (destination === undefined) {
-      // The pack's TypeScript compiler owns other dist entries.
-      for (const entry of PACK_ASSETS) {
-        const expected = join(assembled, entry);
-        try { await stat(expected); }
-        catch (error) {
-          if (error.code !== 'ENOENT') throw error;
-          await publish(expected, join(PACKS, name, 'dist', entry));
-          continue;
-        }
-        if (entry.endsWith('.json')) {
-          const actual = join(PACKS, name, 'dist', entry);
-          if (check) {
-            if (!(await readFile(expected)).equals(await readFile(actual))) throw new Error(`Stale delivery ${actual}`);
-          } else await copy(expected, actual);
-        } else await publish(expected, join(PACKS, name, 'dist', entry));
-      }
-    }
-  }
-  if (onlyPack === undefined) {
-    if (destination === undefined) await publish(join(PACKAGES, 'cli/src/bin'), join(PACKAGES, 'cli/dist/bin'));
-    const assembled = join(temporary, 'core');
-    await assembleCore(assembled);
-    if (destination === undefined) await publish(assembled, CORE);
-    for (const name of names) await copy(join(temporary, 'packs', name, 'skills'), join(assembled, 'packs', name, 'skills'));
-    await publish(assembled, TARGET);
-  }
+  if (destination === undefined) await publish(join(PACKAGES, 'cli/src/bin'), join(PACKAGES, 'cli/dist/bin'));
+  const assembled = join(temporary, 'core');
+  await assembleCore(assembled);
+  if (destination === undefined) await publish(assembled, CORE);
+  await publish(assembled, TARGET);
   process.stdout.write(`Assets ${check ? 'verified' : 'assembled'}.\n`);
 } finally {
   await rm(temporary, { recursive: true, force: true });

@@ -173,6 +173,13 @@
         ]
       },
       {
+        "name": "void-release",
+        "runtimes": [
+          "claude",
+          "codex"
+        ]
+      },
+      {
         "name": "void-retrospective",
         "runtimes": [
           "claude",

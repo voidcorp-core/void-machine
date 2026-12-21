@@ -7,7 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { init } from '../../packages/cli/src/commands/init.js';
 
-const source = resolve('packages/packs/pack-mobile/src/skills/void-eas-build-profile/scripts/validate-eas.mjs');
+const source = resolve('packages/core/src/skills/void-release/scripts/validate-eas.mjs');
 const require = createRequire(import.meta.url);
 const dependency = dirname(require.resolve('@expo/eas-json/package.json'));
 let delivery: string;
@@ -18,7 +18,7 @@ beforeAll(async () => {
   const previous = process.cwd();
   try {
     process.chdir(delivery);
-    await init(['--runtime', 'both', '--pack', 'mobile', '--no-interactive']);
+    await init(['--runtime', 'both', '--no-interactive']);
   } finally { process.chdir(previous); }
 });
 afterAll(() => rmSync(delivery, { recursive: true, force: true }));
@@ -48,7 +48,7 @@ const valid = { build: {
 describe('shipped offline EAS validation', () => {
   it.each(['.agents', '.claude'])('runs the delivered %s script using the target project dependency', runtime => {
     const content = config(valid);
-    const script = join(delivery, runtime, 'skills/void-eas-build-profile/scripts/validate-eas.mjs');
+    const script = join(delivery, runtime, 'skills/void-release/scripts/validate-eas.mjs');
     const result = run(script);
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toContain('2 build profiles');

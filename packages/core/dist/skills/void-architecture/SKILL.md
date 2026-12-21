@@ -55,8 +55,8 @@ This skill decides where code lives, what the domain words mean and what a modul
 - A repository is a port per aggregate with specific methods. Offer no delete for an aggregate
   that is never deleted.
 - A domain service exists only for an operation across aggregates; single-aggregate behaviour is
-  a method. Aggregates collect typed domain events; the use-case dispatches them through a port
-  after the transaction.
+  a method. Aggregates collect typed domain events. The use-case records them in the same transaction as
+  the change, and they are published afterwards (`void-async-safety` owns the outbox).
 
 ## Public contracts
 
@@ -69,15 +69,16 @@ This skill decides where code lives, what the domain words mean and what a modul
   Parse external input with a schema at the boundary.
 - Errors are part of the contract. Return a closed, typed set of failures with stable codes;
   consumers match the code, not the message. Each failure states whether work happened (none,
-  partial or unknown) and whether a retry is safe. Use the surface's native channel: an HTTP
-  status with an RFC 9457 problem-details body, a typed error class in a library, a non-zero exit
-  in a CLI. No stack trace, internal id, SQL, secret or personal data crosses the boundary.
+  partial, complete or unknown) and whether a retry is safe. Use the surface's documented error
+  format: an error status with an RFC 9457 body or a GraphQL `errors` field for HTTP, a typed
+  error class in a library, a non-zero exit in a CLI. Keep each code's HTTP status stable. No stack trace, internal id, SQL, secret or personal data crosses the boundary.
   `void-devex-audit` audits the full agent-ready error contract.
 - An additive change is minor. Removing, renaming, narrowing an input, adding a required output or
-  changing an error code breaks: ship a new major, or deprecate first (mark it with the
+  changing an error code or its status breaks: ship a new major, or deprecate first (mark it with the
   replacement, run both for a stated window, remove in the next major). A new error variant is
   additive only when consumers already have a default branch.
-- A network mutation that a client may retry accepts an idempotency key. A collection that can
+- A network mutation that a client may retry accepts an idempotency key, and the server applies
+  one effect per key. A collection that can
   grow is paginated with a stable cursor from the first version.
 
 ## Banned by default
@@ -90,11 +91,14 @@ decision recorded with `void-decide`.
 
 Review checks direction and contracts. For folder rules, start from
 `references/dependency-cruiser.json`: copy it to the repository root as
-`.dependency-cruiser.json`, rename its layer paths to the project's folders, and run `depcruise`
-on the sources in CI. It blocks domain imports of use-cases, adapters or infrastructure, use-case
-imports of adapters or infrastructure, infrastructure imports of the domain, imports across
-contexts and cycles, type-only imports included. A rule covers only the paths it names: check
-that they match the project before claiming enforcement. This repository runs the reference
+`.dependency-cruiser.json`, rename its layer paths to the project's folders, point `tsConfig` at
+the project's tsconfig so path aliases resolve, and run `depcruise` on the sources in CI. It
+blocks domain imports of use-cases, adapters or infrastructure; use-case imports of adapters or
+infrastructure; infrastructure imports of the domain, use-cases or adapters; imports between
+contexts inside the domain, except a `shared` kernel; cycles; and imports it cannot resolve. Type
+imports and aliased imports count. Context folders use lowercase letters, digits and hyphens. A
+rule covers only the paths it names: check that they match the project before claiming
+enforcement. This repository runs the reference
 against fixtures in its own CI.
 
 ## Boundaries

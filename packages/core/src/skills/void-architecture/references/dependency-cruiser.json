@@ -2,7 +2,7 @@
   "forbidden": [
     {
       "name": "domain-depends-on-nothing-outward",
-      "comment": "The domain owns its ports; use-cases, adapters and infrastructure depend on it, never the reverse.",
+      "comment": "The domain owns its ports and imports no use-case, adapter or infrastructure module.",
       "severity": "error",
       "from": { "path": "^src/domain/" },
       "to": { "path": "^src/(services|adapters|infrastructure)/" }
@@ -15,28 +15,36 @@
       "to": { "path": "^src/(adapters|infrastructure)/" }
     },
     {
-      "name": "infrastructure-does-not-know-the-domain",
-      "comment": "Client instances and configuration stay below the adapters.",
+      "name": "infrastructure-stays-below-the-adapters",
+      "comment": "Client instances and configuration import no domain, use-case or adapter module.",
       "severity": "error",
       "from": { "path": "^src/infrastructure/" },
       "to": { "path": "^src/(domain|services|adapters)/" }
     },
     {
       "name": "contexts-translate-at-the-boundary",
-      "comment": "A bounded context never imports another context's model; an adapter translates.",
+      "comment": "A context imports only itself and the shared kernel. Context folders use [a-z0-9-] so the captured name is a literal.",
       "severity": "error",
-      "from": { "path": "^src/domain/([^/]+)/" },
-      "to": { "path": "^src/domain/", "pathNot": "^src/domain/$1/" }
+      "from": { "path": "^src/domain/([a-z0-9-]+)/" },
+      "to": { "path": "^src/domain/", "pathNot": "^src/domain/($1|shared)/" }
     },
     {
       "name": "no-cycles",
       "severity": "error",
       "from": {},
       "to": { "circular": true }
+    },
+    {
+      "name": "resolve-every-import",
+      "comment": "An unresolved import escapes every rule above.",
+      "severity": "error",
+      "from": {},
+      "to": { "couldNotResolve": true }
     }
   ],
   "options": {
     "doNotFollow": { "path": "node_modules" },
-    "tsPreCompilationDeps": true
+    "tsPreCompilationDeps": true,
+    "tsConfig": { "fileName": "tsconfig.json" }
   }
 }

@@ -73,3 +73,14 @@ Companion hooks: none in v1 (versioning/compat discipline is guidance + code-rev
   Dependency-cruiser 18.9.0 (sverweij/dependency-cruiser, MIT): `tsPreCompilationDeps` keeps
   type-only imports in the graph; a `$1` group in `pathNot` keeps a context's own imports
   allowed. `test/skills/architecture-contract.test.ts` runs it on failing and passing fixtures.
+
+## Review correction, 2026-12-21
+
+Codex and the independent reviewer found rules weakened in the fold and gaps in the reference.
+Restored: domain events recorded in the same transaction and published afterwards (outbox, as
+void-async-safety requires); one effect per idempotency key; `complete` among the work states,
+as void-devex-audit lists; the GraphQL `errors` format beside RFC 9457; a stable HTTP status per
+error code. The reference now loads the project's tsconfig so aliased imports are checked,
+refuses unresolved imports, captures only `[a-z0-9-]` context names because dependency-cruiser
+inserts the captured name into a regular expression unescaped, and allows a `shared` kernel. The
+test now pins every rule sentence and every expected violation with its target.
